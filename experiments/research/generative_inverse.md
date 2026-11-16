@@ -7,6 +7,8 @@
 
 # Generative Inverse Design
 
+当前 INV-GEN-001 生成式研究入口见 [生成式逆向研究规划](../../docs/planning/生成式逆向/README.md)。本页保留历史候选/replay 协议和已有 mixture generator 的证据边界。
+
 目标是用多候选生成表达二维光子晶体 inverse design 的一对多解空间，并通过合法性、形态、多样性、surrogate 排序与 real-MPB replay 筛选候选。
 
 ## 当前模型身份

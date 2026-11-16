@@ -250,6 +250,13 @@ nav:
           - 旧实验与验证: planning/鲁棒带隙逆向/历史方案/实验与验证.md
           - 旧资源与迭代: planning/鲁棒带隙逆向/历史方案/资源与迭代.md
           - Full-cell inverse 扩展: planning/full_cell_forward_inverse_training/full_cell_inverse_design_extension_plan.md
+      - 生成式逆向:
+          - INV-GEN-001 入口: planning/生成式逆向/README.md
+          - 研究合同: planning/生成式逆向/研究合同.md
+          - 组件接口: planning/生成式逆向/组件接口.md
+          - 推进与交付: planning/生成式逆向/推进与交付.md
+          - 实验矩阵: planning/生成式逆向/实验矩阵.md
+          - 决策日志: planning/生成式逆向/决策日志.md
       - 规划参考:
           - 参考索引: planning/reference/README.md
           - 数据审计: planning/reference/repo_data_audit_20260617.md

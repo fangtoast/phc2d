@@ -1,0 +1,35 @@
+experiment:
+  experiment_id: EXP-INV-017
+  family: research
+  stage: inverse_physical_feasibility_pilot
+  status: prepared_not_run
+  primary_layer: L3
+  planning_entry: docs/planning/生成式逆向/README.md
+physics:
+  lattice: square
+  grid_shape: [64, 64]
+  material_mapping: epsilon_r = 1 + 7.9 * w
+  material_weight_range: [0.0, 1.0]
+  structure_state: binary
+  polarization: TE
+  solver: MPB
+  meep_role: deferred_device_validation
+targets:
+  manifest_path: configs/research/target_manifests/inv_gen_001_pilot_target_v1.json
+geometry:
+  approved_by: C01_and_Pilot_001
+  families: []
+  samples_per_family: 50
+dataset:
+  geometry_role: pilot_only
+  physical_role: pilot_only
+  split_policy: group_by_geometry_family_and_parameter_region
+runtime:
+  max_samples: 500
+  large_scale_submission: false
+validation:
+  require_full_bz_replay: true
+  require_resolution_audit: true
+  require_geometry_hash: true
+output:
+  runs_dir: runs

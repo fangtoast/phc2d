@@ -59,6 +59,7 @@ from phc2d.inverse.runner import (
 )
 from phc2d.inverse.diagnostics import run_inverse_design_diagnostic, run_inverse_diagnose
 from phc2d.inverse.benchmark import run_a2_benchmark
+from phc2d.inverse.target_manifest import TargetManifest
 
 __all__ = [
     "CandidateBatch",
@@ -105,4 +106,5 @@ __all__ = [
     "run_full_cell_stage_a_preflight",
     "run_full_cell_stage_a_train",
     "run_a2_benchmark",
+    "TargetManifest",
 ]
