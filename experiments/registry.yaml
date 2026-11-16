@@ -1132,6 +1132,27 @@ experiments:
       summary: 24项历史Full基线审计通过，训练与测试目标身份冻结；N56准入12/12通过并启动训练1754904，N40准入5524780排队。
     tags: [single-domain, ablation, global-local, admission]
 
+  - id: EXP-INV-018
+    title: C05 六模型生成式逆向对照
+    task: inverse
+    status: planned
+    mapping_status: complete
+    research_question: 在统一条件、结构表示、候选预算和 replay 选择协议下，网格生成模型与低维概率生成模型的接口和候选质量如何比较？
+    spec: [experiments/research/EXP-INV-018-生成模型对照.md]
+    config:
+      - configs/smoke/inv_gen_001_models.yaml
+      - configs/research/exp_inv_018_generative_models_v1.yaml
+    runs:
+      local: []
+      referenced_not_local: []
+    result: []
+    report: [docs/reports/phc2d_project_full_introduction_20260724.md]
+    related_experiments: [EXP-INV-017]
+    decision:
+      state: pending
+      summary: 六个模型已完成统一构建接口和 smoke 测试，正式训练、候选排序和 real-MPB replay 尚未执行。
+    tags: [inverse, generative, diffusion, cvae, cgan, mdn, cinn, smoke-only]
+
 deferred_history:
   - scope: 2026-05 至 2026-06 初期的 legacy reproduction、FEM/MPB 与 smoke runs
     reason: 历史价值存在，但不属于当前活跃或论文核心实验，暂不批量登记。

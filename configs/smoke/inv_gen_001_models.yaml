@@ -1,0 +1,43 @@
+experiment:
+  experiment_id: INV-GEN-001-smoke
+  formal_experiment_id: EXP-INV-018
+  family: research
+  stage: inverse_model_smoke
+data:
+  input_repr: binary_mask
+  input_shape: [1, 32, 32]
+  condition_fields:
+    - target_frequency
+    - target_gap
+    - lower_band_index
+    - polarization
+    - objective_type
+  condition_dim: 8
+models:
+  grid:
+    - standard_conditional_ddpm_grid
+    - periodic_conditional_ddpm_grid
+    - conditional_vae_grid
+    - conditional_gan_grid
+  parametric:
+    - mdn_parametric
+    - cinn_parametric
+diffusion:
+  num_train_timesteps: 32
+  beta_start: 0.0001
+  beta_end: 0.02
+  prediction_type: epsilon
+  guidance_scale: 1.0
+runtime:
+  device: auto
+  require_accelerator: false
+  precision: fp32
+  seed: 17
+metrics:
+  include:
+    - parameter_count
+    - validity_rate
+    - unique_rate
+    - diversity_hamming
+    - candidate_sampling_time_s
+    - wall_time_total_s

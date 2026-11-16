@@ -73,11 +73,17 @@ REGISTERED_MODEL_GROUPS: dict[str, tuple[str, ...]] = {
         "official_tucker_tfno_band_v1",
         "global_local_channel_gate_v1",
     ),
-    "Component-attribution identities": (
+    "Component and generative identities": (
         "fno2d_band_component_v1",
         "tfno2d_band_component_v1",
         "convnext_band_component_v1",
         "dual_lane_band_component_v1",
+        "standard_conditional_ddpm_grid",
+        "periodic_conditional_ddpm_grid",
+        "conditional_vae_grid",
+        "conditional_gan_grid",
+        "mdn_parametric",
+        "cinn_parametric",
     ),
 }
 
@@ -285,7 +291,7 @@ def registry_coverage() -> dict[str, Any]:
 
 def _plot_architecture_poster(output_base: Path, formats: Sequence[str]) -> list[Path]:
     figure, axis = _canvas(
-        "phc2d architecture poster: 30 registered models + inverse generators",
+        "phc2d architecture poster: 36 registered models + inverse generators",
         "Paper-style map of the main computational motifs; each family is expanded in the following atlas figures.",
         (19.0, 12.5),
     )
@@ -313,7 +319,7 @@ def _plot_registry_overview(output_base: Path, formats: Sequence[str]) -> list[P
     specs = _registry_specs()
     figure, axis = _canvas(
         "phc2d model architecture atlas: live registry overview",
-        "30 registered identities grouped by prediction contract. Component-attribution identities are models; inverse recipes and adapted PINO are shown separately.",
+        "36 registered identities grouped by prediction contract. Component and generative identities are models; inverse recipes and adapted PINO are shown separately.",
         (20.0, 12.5),
     )
     layouts = {
@@ -321,14 +327,14 @@ def _plot_registry_overview(output_base: Path, formats: Sequence[str]) -> list[P
         "Continuous query": (35, 49, 30, 41),
         "TE field": (67, 49, 31, 41),
         "Full-cell upgrades": (2, 7, 47, 37),
-        "Component-attribution identities": (51, 7, 47, 37),
+        "Component and generative identities": (51, 7, 47, 37),
     }
     kinds = {
         "Fixed full-band / pilot": "baseline",
         "Continuous query": "operator",
         "TE field": "field",
         "Full-cell upgrades": "local",
-        "Component-attribution identities": "warning",
+        "Component and generative identities": "warning",
     }
     for group, names in REGISTERED_MODEL_GROUPS.items():
         x, y, width, height = layouts[group]

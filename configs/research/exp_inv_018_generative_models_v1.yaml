@@ -1,0 +1,44 @@
+experiment:
+  experiment_id: EXP-INV-018
+  work_package: INV-GEN-001
+  family: research
+  stage: inverse_model_comparison
+dataset:
+  input_repr: binary_mask
+  condition_target: physical_condition
+  output_repr: binary_mask
+  input_shape: metadata_defined
+models:
+  grid:
+    - standard_conditional_ddpm_grid
+    - periodic_conditional_ddpm_grid
+    - conditional_vae_grid
+    - conditional_gan_grid
+  parametric:
+    - mdn_parametric
+    - cinn_parametric
+  incumbent:
+    - mixture_conditional_generator
+protocol:
+  same_split: true
+  same_condition_schema: true
+  same_candidate_budget: true
+  same_top_m_selection: true
+  replay_after_selection_only: true
+  metrics:
+    - validity_rate
+    - unique_rate
+    - diversity_hamming
+    - morphology_score
+    - best_of_k_surrogate_mre
+    - best_of_k_replay_mre
+    - surrogate_replay_gap
+    - candidate_sampling_time_s
+    - surrogate_ranking_time_s
+runtime:
+  device: auto
+  require_accelerator: true
+  precision: fp32
+  amp_enabled: false
+output:
+  runs_dir: runs

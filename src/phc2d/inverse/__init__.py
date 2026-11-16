@@ -60,6 +60,20 @@ from phc2d.inverse.runner import (
 from phc2d.inverse.diagnostics import run_inverse_design_diagnostic, run_inverse_diagnose
 from phc2d.inverse.benchmark import run_a2_benchmark
 from phc2d.inverse.target_manifest import TargetManifest
+from phc2d.inverse.diffusion import (
+    ConditionSpec,
+    ConditionVectorizer,
+    DiffusionModel,
+    DiffusionModelConfig,
+    DiffusionSampler,
+    NoiseScheduler,
+    classifier_free_guidance,
+    diffusion_loss,
+    flow_nll,
+    mdn_negative_log_likelihood,
+    parameter_count,
+    vae_loss,
+)
 
 __all__ = [
     "CandidateBatch",
@@ -107,4 +121,16 @@ __all__ = [
     "run_full_cell_stage_a_train",
     "run_a2_benchmark",
     "TargetManifest",
+    "ConditionSpec",
+    "ConditionVectorizer",
+    "DiffusionModel",
+    "DiffusionModelConfig",
+    "DiffusionSampler",
+    "NoiseScheduler",
+    "classifier_free_guidance",
+    "diffusion_loss",
+    "flow_nll",
+    "mdn_negative_log_likelihood",
+    "parameter_count",
+    "vae_loss",
 ]

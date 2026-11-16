@@ -1844,3 +1844,7 @@ Physically verified inverse design
 | AdjointDiffusion | literature/reference | 已实现或已有结果 |
 
 程序化结构生成器属于数据流水线组件，不计入神经网络模型数量。机器可审计的逐项字段、源路径和 SHA-256 以 [`phc2d_model_inventory_v1.yaml`](phc2d_model_inventory_v1.yaml) 为准。
+
+## C05 生成模型实现身份
+
+C05 已加入六个可构建的模型身份。standard_conditional_ddpm_grid、periodic_conditional_ddpm_grid、conditional_vae_grid 和 conditional_gan_grid 属于网格生成赛道。mdn_parametric 和 cinn_parametric 属于低维参数概率生成赛道。当前证据状态为 smoke_only，正式训练和 real-MPB replay 仍需通过 EXP-INV-018。
