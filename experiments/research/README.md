@@ -73,3 +73,5 @@
 - [`a2_inverse_surrogate_ablation_v1.md`](a2_inverse_surrogate_ablation_v1.md)：七 surrogate 固定候选池筛选与 promotion gate。
 
 实验 profile 中的 `config_ready`、命令或预期产物不能替代实际运行。正式状态以结果报告和源 artifacts 为准。
+
+- [EXP-INV-020 条件扩散邻域隔离](EXP-INV-020-条件扩散邻域隔离.md)：硬像素条件训练与真实 MPB 复核，Draft。

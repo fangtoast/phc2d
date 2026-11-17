@@ -243,6 +243,7 @@ class DiffusionSampler:
         device: Any | None = None,
         clip_x0: bool = False,
         variance_type: str = "fixed_large",
+        trajectory_callback: Any | None = None,
     ) -> Any:
         torch = self.scheduler.torch
         if shape is None:
@@ -264,6 +265,8 @@ class DiffusionSampler:
         if seed is not None:
             generator.manual_seed(int(seed))
         sample = torch.randn(shape, generator=generator, device=device, dtype=condition.dtype)
+        if trajectory_callback is not None:
+            trajectory_callback(self.scheduler.num_train_timesteps, sample.detach())
         unconditional = torch.zeros_like(condition)
         for index in range(self.scheduler.num_train_timesteps - 1, -1, -1):
             timestep = torch.full((batch,), index, device=device, dtype=torch.long)
@@ -281,6 +284,8 @@ class DiffusionSampler:
                 )
             sample = self.scheduler.step(prediction, timestep, sample, generator=generator,
                                          clip_x0=clip_x0, variance_type=variance_type)
+            if trajectory_callback is not None:
+                trajectory_callback(index, sample.detach())
         return sample
 
 

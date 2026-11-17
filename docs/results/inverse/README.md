@@ -47,3 +47,5 @@ primary_layer: L3
 逆向报告必须区分 surrogate MRE、候选排序和 real-MPB replay MRE；smoke、dry-run 与 preflight 不能写成正式训练结果。
 
 [返回研究结果与报告](../README.md)
+
+- [EXP-INV-020 条件扩散与 MPB 验证](EXP-INV-020-条件扩散与物理复核.md)：邻域隔离数据、目标条件采样与物理 replay。

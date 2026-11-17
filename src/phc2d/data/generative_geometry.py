@@ -32,6 +32,10 @@ def _fingerprint(mask: np.ndarray) -> str:
     return min(signatures)
 
 
+def geometry_fingerprint(mask: np.ndarray) -> str:
+    """Return the pilot's periodic translation and D4 invariant fingerprint."""
+    return _fingerprint(mask)
+
 def _make_structure(family: str, sample_id: str, rng: np.random.Generator):
     fraction = float(rng.uniform(0.10, 0.20))
     center = rng.uniform(-0.5 / 64, 0.5 / 64, size=2)
