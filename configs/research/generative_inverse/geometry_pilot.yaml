@@ -1,0 +1,53 @@
+# INV-GEN-001 C01/C02 geometry candidate contract.
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+
+experiment:
+  experiment_id: EXP-INV-017
+  stage: geometry_pilot
+  status: prepared_not_run
+  source_document: docs/planning/生成式逆向/几何文献调研.md
+  random_fourier_primary_source: false
+
+physics:
+  lattice: square
+  grid_shape: [64, 64]
+  epsilon_air: 1.0
+  epsilon_material: 8.9
+  material_mapping: epsilon_r = 1 + 7.9 * w
+  primary_polarization: TE
+  material_layout: high_dielectric_background_with_low_dielectric_holes
+
+families:
+  - family_id: single_circle
+    pilot_role: calibration_baseline
+    status: literature_supported_candidate
+    parameter_names: [radius_over_a, center_x_over_a, center_y_over_a]
+    constraints: [periodic_boundary, bounded_fill_fraction, minimum_feature]
+  - family_id: single_ellipse
+    pilot_role: anisotropy_candidate
+    status: literature_supported_candidate
+    parameter_names: [semi_axis_x_over_a, semi_axis_y_over_a, rotation_rad, center_x_over_a, center_y_over_a]
+    constraints: [periodic_boundary, bounded_fill_fraction, minimum_feature]
+  - family_id: mirror_double_hole
+    pilot_role: controlled_symmetry_breaking
+    status: literature_supported_candidate
+    parameter_names: [radius_1_over_a, radius_2_over_a, separation_over_a, orientation_rad]
+    constraints: [periodic_boundary, non_intersection, minimum_wall]
+  - family_id: periodic_sdf_reference
+    pilot_role: sparse_connected_reference
+    status: reference_only_pending_pilot
+    parameter_names: [sdf_coefficients, threshold, smoothing_scale]
+    constraints: [periodic_boundary, connectedness_audit, minimum_feature, soft_hard_replay]
+
+sampling:
+  samples_per_family: 50
+  parameter_ranges: pending_c01_c02_pilot_freeze
+  split_policy: group_by_family_and_parameter_region
+  deduplicate_by: geometry_hash
+
+output:
+  representation: [binary_mask, material_weight, epsilon_grid]
+  optional_representation: sdf
+  runs_dir: runs
