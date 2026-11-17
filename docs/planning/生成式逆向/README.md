@@ -48,3 +48,5 @@ related_results: []
 ## 证据边界
 
 历史 `generative_inverse.md`、cVAE 和 diffusion 配置只证明既有协议或配置，不证明本研究线已完成训练或物理成功。当前生成式研究的正式证据从 `EXP-INV-017` 起登记，运行产物进入 `runs/`，结论进入 `docs/results/inverse/`。
+
+- [几何与目标采样调整](几何与目标采样.md)：基于现有标签与物理扫描调整参数空间和条件采样。

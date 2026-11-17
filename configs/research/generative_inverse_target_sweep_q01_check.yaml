@@ -1,0 +1,13 @@
+# Fresh-seed Q01 scan after choosing the 0.42-0.45 exploratory region.
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+seed: 20261120
+grid_size: 64
+families: [Q01]
+per_family: 16
+development_per_family: 12
+air_fraction: [0.42, 0.45]
+min_clearance: 0.046875
+deduplicate_raster: true
+sample_prefix: qcheck_

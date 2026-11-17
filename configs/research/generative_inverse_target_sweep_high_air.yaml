@@ -1,0 +1,11 @@
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+# Exploratory high-air-fraction counterpart to the lower-fraction sweep.
+seed: 20261118
+grid_size: 64
+families: [circle, ellipse, T01, Q01]
+per_family: 16
+development_per_family: 12
+air_fraction: [0.40, 0.49]
+min_clearance: 0.046875

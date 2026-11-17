@@ -1,0 +1,13 @@
+# Boundary extension after an exploratory hit near 0.49.
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+seed: 20261119
+grid_size: 64
+families: [circle, ellipse]
+per_family: 16
+development_per_family: 12
+air_fraction: [0.49, 0.60]
+min_clearance: 0.046875
+deduplicate_raster: true
+sample_prefix: ext_

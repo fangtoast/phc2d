@@ -1,0 +1,11 @@
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+# Exploratory candidate distributions; not an approved production dataset.
+seed: 20261117
+grid_size: 64
+families: [circle, ellipse, T01, Q01]
+per_family: 16
+development_per_family: 12
+air_fraction: [0.20, 0.40]
+min_clearance: 0.046875
