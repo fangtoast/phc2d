@@ -60,3 +60,44 @@ def encode_bandgap_targets(targets, *, num_bands: int, frequency_scale: float = 
     if not encoded:
         return np.empty((0, num_bands + 3), dtype=np.float32)
     return np.stack(encoded)
+
+
+def sample_multiband_conditions(bands: np.ndarray, sample_indices: np.ndarray, *,
+                                count: int, rng: np.random.Generator,
+                                min_width: float = 0.0,
+                                frequency_margin: float = 0.1) -> tuple[np.ndarray, np.ndarray]:
+    """Sample supported band pairs uniformly and frequencies within their sampled gaps.
+
+    Indices refer to the supplied complete band array.  The caller provides the
+    split membership; samples outside that membership cannot be returned.  The
+    result reflects sampled k points and is not a converged physical certificate.
+    """
+    values = np.asarray(bands)
+    indices = np.asarray(sample_indices, dtype=np.int64)
+    if values.ndim != 3 or values.shape[1] == 0 or values.shape[2] < 2:
+        raise ValueError('bands must have shape [samples,k,bands]')
+    if indices.ndim != 1 or np.any(indices < 0) or np.any(indices >= len(values)):
+        raise ValueError('sample indices must identify samples in bands')
+    if count < 0 or not 0 <= frequency_margin < 0.5:
+        raise ValueError('invalid count or frequency margin')
+    records = positive_gap_records(values[indices], min_width=min_width)
+    by_pair: dict[int, list[dict]] = {}
+    for record in records:
+        by_pair.setdefault(record['lower_band'], []).append(record)
+    if not by_pair and count:
+        raise ValueError('no positive gaps in the specified split')
+    pairs = np.asarray(sorted(by_pair), dtype=np.int64)
+    selected = np.empty(count, dtype=np.int64)
+    conditions = np.zeros((count, values.shape[2] + 3), dtype=np.float32)
+    for i in range(count):
+        pair = int(rng.choice(pairs))
+        choices = by_pair[pair]
+        record = choices[int(rng.integers(len(choices)))]
+        lower, upper = record['lower_edge'], record['upper_edge']
+        frequency = rng.uniform(lower + frequency_margin * (upper - lower),
+                                upper - frequency_margin * (upper - lower))
+        target = InverseTargetSpec(target_id='sampled', objective_type='target_frequency_gap',
+                                   band_indices=(pair, pair + 1), target_frequency=frequency)
+        selected[i] = indices[record['sample_index']]
+        conditions[i] = encode_bandgap_target(target, num_bands=values.shape[2])
+    return selected, conditions

@@ -10,6 +10,26 @@ from pathlib import Path
 import numpy as np
 import yaml
 from phc2d.inverse.diffusion import DiffusionModel,NoiseScheduler,DiffusionSampler,diffusion_loss
+from phc2d.inverse.multiband_conditions import sample_multiband_conditions
+
+
+def multiband_training_step(model, scheduler, optimizer, masks, bands, split_indices, *,
+                            batch_size, rng, device, min_width=0.0):
+    """One conditional update, restricted to explicitly supplied split indices."""
+    import torch
+
+    indices, condition = sample_multiband_conditions(
+        bands, split_indices, count=batch_size, rng=rng, min_width=min_width)
+    x = torch.as_tensor(np.asarray(masks)[indices, None], dtype=torch.float32, device=device)
+    x = x * 2.0 - 1.0
+    c = torch.as_tensor(condition, dtype=torch.float32, device=device)
+    timesteps = torch.randint(scheduler.num_train_timesteps, (len(indices),), device=device)
+    noisy, noise = scheduler.q_sample(x, timesteps)
+    loss = diffusion_loss(model(noisy, timesteps, c), noise)
+    optimizer.zero_grad(set_to_none=True)
+    loss.backward()
+    optimizer.step()
+    return float(loss.detach()), indices
 
 
 def condition_examples(masks,rows,split,config,seed):
