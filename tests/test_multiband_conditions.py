@@ -99,3 +99,13 @@ def test_dense_edge_bounds_prevent_sampling_stale_coarse_gaps():
     pool = BalancedGapPool(bands, np.array([0, 1]), edge_bounds=(lower, upper))
     indices, _ = pool.sample(50, np.random.default_rng(4))
     assert set(indices) == {0}
+def test_frozen_target_sampling_respects_split_and_margin():
+    from phc2d.inverse.multiband_conditions import BalancedGapPool
+    bands = np.tile(np.array([.1, .3, .5])[None, None, :], (4, 2, 1))
+    pool = BalancedGapPool(bands, np.array([0, 1]), groups=np.array(['a', 'b', 'c', 'd']))
+    indices, conditions = pool.sample_targets(100, np.random.default_rng(42), [.2, .4], margin=.001)
+    assert set(indices) <= {0, 1}
+    assert set(np.argmax(conditions[:, :2], axis=1)) == {0, 1}
+    np.testing.assert_allclose(conditions[:, 2], np.where(conditions[:, 0] == 1, .2, .4))
+    with pytest.raises(ValueError, match='no positive samples'):
+        pool.sample_targets(1, np.random.default_rng(2), [.8, .4], margin=.001)

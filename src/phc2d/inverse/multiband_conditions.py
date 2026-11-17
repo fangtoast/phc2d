@@ -117,13 +117,18 @@ class BalancedGapPool:
         if frequency_bins < 1:
             raise ValueError("frequency_bins must be positive")
         self.num_bands = values.shape[-1]
+        self.indices = indices
+        self._target_cache: dict[tuple, list[np.ndarray]] = {}
         self.groups = np.arange(len(values)).astype(str) if groups is None else np.asarray(groups).astype(str)
         if self.groups.shape != (len(values),):
             raise ValueError("groups must contain one label per sample")
         if edge_bounds is None:
             records = positive_gap_records(values[indices], min_width=min_width)
+            self.lower = values[:, :, :-1].max(axis=1)
+            self.upper = values[:, :, 1:].min(axis=1)
         else:
             lower, upper = sampled_edge_bounds(values, edge_bounds)
+            self.lower, self.upper = lower, upper
             selected_lower, selected_upper = lower[indices], upper[indices]
             samples, pairs = np.nonzero((selected_upper > selected_lower)
                                         & ((selected_upper - selected_lower) >= min_width))
@@ -165,5 +170,34 @@ class BalancedGapPool:
             indices[i] = int(sample)
             conditions[i, pair - 1] = 1.
             conditions[i, self.num_bands - 1] = frequency
+            conditions[i, self.num_bands] = 1.
+        return indices, conditions
+
+    def sample_targets(self, count: int, rng: np.random.Generator,
+                       targets: list[float], *, margin: float) -> tuple[np.ndarray, np.ndarray]:
+        """Sample frozen targets evenly, then seed groups, within this split."""
+        if len(targets) != self.num_bands - 1 or count < 0 or margin < 0:
+            raise ValueError("invalid target sampling request")
+        key = (*targets, margin)
+        if key not in self._target_cache:
+            choices = []
+            for pair, frequency in enumerate(targets):
+                ids = self.indices[(self.lower[self.indices, pair] + margin < frequency)
+                                   & (self.upper[self.indices, pair] - margin > frequency)]
+                if not len(ids):
+                    raise ValueError("target has no positive samples in this split")
+                choices.append(ids)
+            self._target_cache[key] = choices
+        choices = self._target_cache[key]
+        indices = np.empty(count, dtype=np.int64)
+        conditions = np.zeros((count, self.num_bands + 3), dtype=np.float32)
+        for i in range(count):
+            pair = int(rng.integers(len(targets)))
+            ids = choices[pair]
+            names = self.groups[ids]
+            chosen_group = rng.choice(np.unique(names))
+            indices[i] = rng.choice(ids[names == chosen_group])
+            conditions[i, pair] = 1.
+            conditions[i, self.num_bands - 1] = targets[pair]
             conditions[i, self.num_bands] = 1.
         return indices, conditions

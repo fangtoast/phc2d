@@ -173,7 +173,8 @@ def main() -> None:
     remaining = (float(ledger["gpu_budget_s"])
                  - float(ledger["gpu_consumed_preflight_and_invalid_prior_upper_bound_s"])
                  - float(ledger.get("gpu_setup_overhead_reserve_s", 0))
-                 - float(prior["gpu_elapsed_s"]) - float(conditional["gpu_elapsed_s"]))
+                 - float(prior["gpu_elapsed_s"]) - float(conditional["gpu_elapsed_s"])
+                 - float(ledger.get("additional_gpu_seconds", 0)))
     if not 0 < args.gpu_seconds <= remaining:
         parser.error(f"remaining GPU budget is {remaining:.2f} seconds")
     print(json.dumps(sample_candidates(args.checkpoint, args.targets, args.output,

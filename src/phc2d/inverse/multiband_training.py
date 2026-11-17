@@ -109,7 +109,9 @@ def _sample_prior(model, scheduler, *, device, seed, batch_size, count, deadline
 def finetune(data_dir: Path, prior_checkpoint: Path, target_path: Path, output: Path, *,
              device: str, gpu_seconds: float, seed: int = 20261118,
              max_epochs: int = 200, batch_size: int = 32,
-             fixed_band4_frequency: float = .57, learning_rate: float = 2e-4):
+             fixed_band4_frequency: float = .57, learning_rate: float = 2e-4,
+             initial_conditional_checkpoint: Path | None = None,
+             target_sampling_probability: float = 0.0):
     """Train multi-band conditional DDPM from a gated prior checkpoint."""
     import torch
     from phc2d.inverse.multiband_conditions import BalancedGapPool
@@ -142,10 +144,20 @@ def finetune(data_dir: Path, prior_checkpoint: Path, target_path: Path, output: 
         raise ValueError("target support gate failed: " + json.dumps(support))
     if targets[3] != fixed_band4_frequency:
         raise ValueError("B4-B5 target differs from the experiment configuration")
+    if not 0 <= target_sampling_probability <= 1:
+        raise ValueError("target sampling probability must be between zero and one")
     prior = torch.load(prior_checkpoint, map_location=device, weights_only=False)
     prior_metrics = json.loads((prior_checkpoint.parent / "metrics.json").read_text(encoding="utf8"))
     if prior_metrics["status"] != "geometry_gate_pass":
         raise ValueError("pretraining geometry gate has not passed")
+    initial = prior
+    if initial_conditional_checkpoint is not None:
+        initial = torch.load(initial_conditional_checkpoint, map_location=device, weights_only=False)
+        previous = initial["config"]
+        if (previous.get("dataset_sha256") != dataset_sha256
+                or previous.get("target_sha256") != hashlib.sha256(target_path.read_bytes()).hexdigest()
+                or previous.get("model") != prior["config"]["model"]):
+            raise ValueError("conditional checkpoint does not match dataset, targets and architecture")
     if output.exists():
         raise FileExistsError(output)
     output.mkdir(parents=True)
@@ -156,6 +168,9 @@ def finetune(data_dir: Path, prior_checkpoint: Path, target_path: Path, output: 
               "dataset_sha256": dataset_sha256,
               "num_train_timesteps": prior["config"]["num_train_timesteps"],
               "learning_rate": learning_rate, "optimizer": "AdamW",
+              "initial_conditional_sha256": (hashlib.sha256(initial_conditional_checkpoint.read_bytes()).hexdigest()
+                                             if initial_conditional_checkpoint else None),
+              "target_sampling_probability": target_sampling_probability,
               "noise_schedule": prior["config"].get("noise_schedule", "cosine"),
               "augmentation": "periodic_translation_and_D4",
               "model": prior["config"]["model"], "target_support": support}
@@ -163,7 +178,7 @@ def finetune(data_dir: Path, prior_checkpoint: Path, target_path: Path, output: 
     rng = np.random.default_rng(seed)
     torch.manual_seed(seed)
     model = DiffusionModel({"model_params": config["model"]}).to(device)
-    model.module.load_state_dict(prior["state_dict"])
+    model.module.load_state_dict(initial["state_dict"])
     scheduler = NoiseScheduler(torch=torch, device=device,
                                num_train_timesteps=config["num_train_timesteps"],
                                schedule=config["noise_schedule"])
@@ -174,7 +189,12 @@ def finetune(data_dir: Path, prior_checkpoint: Path, target_path: Path, output: 
         raise ValueError("all adjacent band pairs require train and validation gaps")
     started, best = time.monotonic(), float("inf")
     history, status = [], "running"
-    fixed_indices, fixed_conditions = validation.sample(num_pairs * batch_size, np.random.default_rng(seed + 1))
+    if target_sampling_probability:
+        fixed_indices, fixed_conditions = validation.sample_targets(
+            num_pairs * batch_size, np.random.default_rng(seed + 1), targets,
+            margin=float(target_manifest["edge_margin"]))
+    else:
+        fixed_indices, fixed_conditions = validation.sample(num_pairs * batch_size, np.random.default_rng(seed + 1))
     deadline = started + gpu_seconds
     for epoch in range(1, max_epochs + 1):
         model.module.train()
@@ -184,6 +204,11 @@ def finetune(data_dir: Path, prior_checkpoint: Path, target_path: Path, output: 
                 status = "gpu_budget_exhausted"
                 break
             selected, condition = pool.sample(batch_size, rng)
+            if target_sampling_probability:
+                focus = rng.random(batch_size) < target_sampling_probability
+                focused_indices, focused_conditions = pool.sample_targets(
+                    int(focus.sum()), rng, targets, margin=float(target_manifest["edge_margin"]))
+                selected[focus], condition[focus] = focused_indices, focused_conditions
             # Train optional frequency and minimum-gap fields as well as both together.
             lower = (bands[selected, :, :-1].max(axis=1) if bounds is None else bounds[0][selected])
             upper = (bands[selected, :, 1:].min(axis=1) if bounds is None else bounds[1][selected])
@@ -393,6 +418,8 @@ def main():
     parser.add_argument("--gpu-seconds", type=float)
     parser.add_argument("--prior-checkpoint", type=Path)
     parser.add_argument("--targets", type=Path)
+    parser.add_argument("--initial-conditional-checkpoint", type=Path)
+    parser.add_argument("--target-sampling-probability", type=float, default=0.)
     args = parser.parse_args()
     config = yaml.safe_load(args.config.read_text(encoding="utf8"))
     limit = config["gpu_seconds_total"] if args.gpu_seconds is None else args.gpu_seconds
@@ -416,14 +443,17 @@ def main():
         prior_spend = float(ledger["gpu_consumed_preflight_and_invalid_prior_upper_bound_s"])
         remaining = (config["gpu_seconds_total"] - prior_spend
                      - float(ledger.get("gpu_setup_overhead_reserve_s", 0))
-                     - float(prior_metrics["gpu_elapsed_s"]))
+                     - float(prior_metrics["gpu_elapsed_s"])
+                     - float(ledger.get("additional_gpu_seconds", 0)))
         if remaining <= 0 or limit > remaining:
             parser.error(f"remaining GPU budget is {remaining:.2f} seconds; pass a lower --gpu-seconds")
         result = finetune(args.data, args.prior_checkpoint, args.targets, args.output,
                           device=config["device"], gpu_seconds=limit, seed=config["seed"] + 1,
                           max_epochs=config["conditional_max_epochs"], batch_size=config["batch_size"],
                           fixed_band4_frequency=config["target_band_4_5_frequency"],
-                          learning_rate=config["learning_rate"])
+                          learning_rate=config["learning_rate"],
+                          initial_conditional_checkpoint=args.initial_conditional_checkpoint,
+                          target_sampling_probability=args.target_sampling_probability)
     print(json.dumps(result, indent=2))
 
 
