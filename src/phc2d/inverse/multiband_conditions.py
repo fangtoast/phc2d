@@ -48,3 +48,15 @@ def positive_gap_records(bands: np.ndarray, *, min_width: float = 0.0) -> list[d
     return [{'sample_index': int(i), 'lower_band': int(j + 1),
              'lower_edge': float(lower[i, j]), 'upper_edge': float(upper[i, j])}
             for i, j in zip(samples, pairs)]
+
+
+def encode_bandgap_targets(targets, *, num_bands: int, frequency_scale: float = 1.0,
+                           gap_scale: float = 1.0) -> np.ndarray:
+    """Build a batch containing unconditional and adjacent-band conditions."""
+    encode_bandgap_target(None, num_bands=num_bands, frequency_scale=frequency_scale, gap_scale=gap_scale)
+    encoded = [encode_bandgap_target(item, num_bands=num_bands,
+                                    frequency_scale=frequency_scale, gap_scale=gap_scale)
+               for item in targets]
+    if not encoded:
+        return np.empty((0, num_bands + 3), dtype=np.float32)
+    return np.stack(encoded)

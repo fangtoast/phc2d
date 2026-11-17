@@ -22,3 +22,14 @@ def test_extracts_all_sampled_bz_gaps():
     assert [(r['sample_index'],r['lower_band']) for r in rows] == [(0,1),(0,2),(1,2)]
     with pytest.raises(ValueError):
         positive_gap_records(np.array([[[.2,.1]]]))
+
+
+def test_mixed_unconditional_and_multiband_batch():
+    from phc2d.inverse.multiband_conditions import encode_bandgap_targets
+    target = InverseTargetSpec(target_id='b2', objective_type='target_frequency_gap',
+                               band_indices=(2, 3), target_frequency=.42)
+    encoded = encode_bandgap_targets([None, target], num_bands=10)
+    assert encoded.shape == (2, 13)
+    assert not encoded[0].any()
+    assert encoded[1, 1] == 1 and encoded[1, 10] == 1
+    assert encode_bandgap_targets([], num_bands=10).shape == (0, 13)
