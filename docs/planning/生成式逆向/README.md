@@ -5,7 +5,7 @@ page_type: landing
 status: draft
 audience: 研究负责人、开发者与实验执行者
 owner: fangtoast
-last_reviewed: 2026-11-16
+last_reviewed: 2026-11-17
 reading_time: 4 minutes
 primary_layer: L1
 plan_state: active
@@ -44,6 +44,7 @@ related_results: []
 | 实验如何比较 | [实验矩阵](实验矩阵.md) |
 | 决策如何记录 | [决策日志](决策日志.md) |
 | 正式实验草案 | [EXP-INV-017](../../../experiments/research/EXP-INV-017-生成式逆向物理可行性.md) |
+| 九个相邻带对的两阶段实验 | [EXP-INV-022](../../../experiments/research/EXP-INV-022-两阶段多带对扩散.md) |
 
 ## 证据边界
 

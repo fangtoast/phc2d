@@ -9,6 +9,7 @@ from __future__ import annotations
 import math
 import numpy as np
 from phc2d.data.target_specs import InverseTargetSpec
+from phc2d.data.multiband_targets import sampled_edge_bounds
 
 
 def encode_bandgap_target(target: InverseTargetSpec | None, *, num_bands: int,
@@ -101,3 +102,68 @@ def sample_multiband_conditions(bands: np.ndarray, sample_indices: np.ndarray, *
         selected[i] = indices[record['sample_index']]
         conditions[i] = encode_bandgap_target(target, num_bands=values.shape[2])
     return selected, conditions
+
+
+class BalancedGapPool:
+    """Cache split-local gaps and balance band pairs then frequency bins."""
+
+    def __init__(self, bands: np.ndarray, sample_indices: np.ndarray, *, min_width: float = 0.0,
+                 frequency_bins: int = 5, groups: np.ndarray | None = None,
+                 edge_bounds: tuple[np.ndarray, np.ndarray] | None = None):
+        values = np.asarray(bands)
+        indices = np.asarray(sample_indices, dtype=np.int64)
+        if indices.ndim != 1 or np.any(indices < 0) or np.any(indices >= len(values)):
+            raise ValueError("sample indices must identify samples in bands")
+        if frequency_bins < 1:
+            raise ValueError("frequency_bins must be positive")
+        self.num_bands = values.shape[-1]
+        self.groups = np.arange(len(values)).astype(str) if groups is None else np.asarray(groups).astype(str)
+        if self.groups.shape != (len(values),):
+            raise ValueError("groups must contain one label per sample")
+        if edge_bounds is None:
+            records = positive_gap_records(values[indices], min_width=min_width)
+        else:
+            lower, upper = sampled_edge_bounds(values, edge_bounds)
+            selected_lower, selected_upper = lower[indices], upper[indices]
+            samples, pairs = np.nonzero((selected_upper > selected_lower)
+                                        & ((selected_upper - selected_lower) >= min_width))
+            records = [{"sample_index": int(i), "lower_band": int(j + 1),
+                        "lower_edge": float(selected_lower[i, j]), "upper_edge": float(selected_upper[i, j])}
+                       for i, j in zip(samples, pairs)]
+        pairs: dict[int, list[tuple[int, float, float]]] = {}
+        for row in records:
+            pairs.setdefault(row["lower_band"], []).append(
+                (int(indices[row["sample_index"]]), row["lower_edge"], row["upper_edge"]))
+        self.bins: dict[int, list[np.ndarray]] = {}
+        for pair, items in pairs.items():
+            array = np.asarray(items)
+            centers = (array[:, 1] + array[:, 2]) / 2
+            edges = np.linspace(centers.min(), centers.max(), frequency_bins + 1)
+            labels = np.searchsorted(edges[1:-1], centers, side="right")
+            self.bins[pair] = [array[labels == i] for i in range(frequency_bins)
+                               if np.any(labels == i)]
+
+    def sample(self, count: int, rng: np.random.Generator, *,
+               frequency_margin: float = .1) -> tuple[np.ndarray, np.ndarray]:
+        if count < 0 or not 0 <= frequency_margin < .5:
+            raise ValueError("invalid count or frequency margin")
+        if count and not self.bins:
+            raise ValueError("no positive gaps in the specified split")
+        pairs = sorted(self.bins)
+        indices = np.empty(count, dtype=np.int64)
+        conditions = np.zeros((count, self.num_bands + 3), dtype=np.float32)
+        for i in range(count):
+            pair = int(rng.choice(pairs))
+            bins = self.bins[pair]
+            group = bins[int(rng.integers(len(bins)))]
+            group_names = self.groups[group[:, 0].astype(np.int64)]
+            chosen_group = rng.choice(np.unique(group_names))
+            choices = group[group_names == chosen_group]
+            sample, lower, upper = choices[int(rng.integers(len(choices)))]
+            frequency = rng.uniform(lower + frequency_margin * (upper - lower),
+                                    upper - frequency_margin * (upper - lower))
+            indices[i] = int(sample)
+            conditions[i, pair - 1] = 1.
+            conditions[i, self.num_bands - 1] = frequency
+            conditions[i, self.num_bands] = 1.
+        return indices, conditions

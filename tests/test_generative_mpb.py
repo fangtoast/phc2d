@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 
 from phc2d.inverse.generative_mpb import (
-    _dataset_hash, _freeze_identity, coarse_masks, gap_record, refine_mask,
+    _dataset_hash, _freeze_identity, coarse_masks, extend_refinement, gap_record, refine_mask,
     select_for_refinement, select_reference,
 )
 
@@ -46,6 +46,39 @@ def test_refinement_preserves_coarse_extrema_and_reports_finite_grid(monkeypatch
     assert result["target_hit"]
     assert result["interpretation"] == "finite_grid_local_refinement"
     assert (tmp_path / "refined_spectrum.npz").exists()
+
+
+def test_refinement_accepts_frozen_high_resolution_protocol(monkeypatch, tmp_path):
+    calls = []
+    def fake_solver(mask, points, output, *, resolution, stage):
+        calls.append(resolution)
+        return np.tile(np.linspace(.1, 1.0, 10), (len(points), 1)), {}
+    monkeypatch.setattr("phc2d.inverse.generative_mpb.solve_mask_stage", fake_solver)
+    result = refine_mask(np.ones((8, 8), dtype=np.uint8), tmp_path, lower_band=4,
+                         frequency=.45, base_resolution=128,
+                         resolution_levels=(160, 192), fine_sampling_gate=True)
+    assert result["numerical_gate"]
+    assert calls[-2:] == [160, 192] and all(value == 128 for value in calls[:-2])
+    identity = json.loads((tmp_path / "identity.json").read_text())
+    assert identity["resolution_levels"] == [160, 192]
+
+
+def test_refinement_extension_reuses_completed_spectrum(monkeypatch, tmp_path):
+    calls = []
+    def fake_solver(mask, points, output, *, resolution, stage):
+        calls.append(stage)
+        return np.tile(np.linspace(.1, 1.0, 10), (len(points), 1)), {}
+    monkeypatch.setattr("phc2d.inverse.generative_mpb.solve_mask_stage", fake_solver)
+    mask = np.ones((8, 8), dtype=np.uint8)
+    prior = tmp_path / "prior"
+    refine_mask(mask, prior, lower_band=4, frequency=.45, base_resolution=128,
+                resolution_levels=(160, 192), fine_sampling_gate=True)
+    calls.clear()
+    result = extend_refinement(mask, prior, tmp_path / "extended", grid_side=33)
+    assert result["numerical_gate"]
+    assert calls[0] == "grid_33" and "grid_9" not in calls and "grid_25" not in calls
+    identity = json.loads((tmp_path / "extended" / "identity.json").read_text())
+    assert identity["grid_sides"] == [9, 17, 25, 33]
 
 
 def test_coarse_selection_preserves_source_identity(tmp_path):

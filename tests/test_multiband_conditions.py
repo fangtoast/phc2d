@@ -68,3 +68,34 @@ def test_multiband_condition_reaches_trainable_model():
         np.array([0]), batch_size=2, rng=np.random.default_rng(7), device='cpu')
     assert np.isfinite(loss) and set(indices) == {0}
     assert any(not torch.equal(a, b) for a, b in zip(before, model.parameters()))
+
+
+def test_cached_pool_balances_pairs_and_stays_in_split():
+    from phc2d.inverse.multiband_conditions import BalancedGapPool
+    bands = np.array([[[.1, .3, .4], [.2, .31, .5]],
+                      [[.1, .2, .3], [.19, .21, .31]],
+                      [[.1, .5, .6], [.2, .51, .7]]])
+    pool = BalancedGapPool(bands, np.array([0, 1]), min_width=.02)
+    indices, conditions = pool.sample(1000, np.random.default_rng(17))
+    assert set(indices) == {0, 1}
+    assert 400 < conditions[:, 0].sum() < 600
+    assert np.all(conditions[:, 3] == 1)
+
+
+def test_cached_pool_balances_seed_neighborhoods():
+    from phc2d.inverse.multiband_conditions import BalancedGapPool
+    bands = np.tile(np.array([[[.1, .4], [.2, .41]]]), (100, 1, 1))
+    groups = np.array(["a"] * 90 + ["b"] * 10)
+    pool = BalancedGapPool(bands, np.arange(100), groups=groups)
+    indices, _ = pool.sample(1000, np.random.default_rng(3))
+    assert 400 < np.count_nonzero(indices >= 90) < 600
+
+
+def test_dense_edge_bounds_prevent_sampling_stale_coarse_gaps():
+    from phc2d.inverse.multiband_conditions import BalancedGapPool
+    bands = np.tile(np.array([[[.1, .4], [.2, .41]]]), (2, 1, 1))
+    lower = np.array([[.2], [.2]])
+    upper = np.array([[.4], [.19]])
+    pool = BalancedGapPool(bands, np.array([0, 1]), edge_bounds=(lower, upper))
+    indices, _ = pool.sample(50, np.random.default_rng(4))
+    assert set(indices) == {0}

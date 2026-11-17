@@ -137,8 +137,9 @@ def solve_mask_stage(mask: np.ndarray, points: np.ndarray, output: Path, *,
 
 
 def coarse_masks(source: Path, output: Path, workers: int, *, lower_band: int = 4,
-                 frequency: float = 0.57) -> dict[str, Any]:
-    """Score a frozen candidate mask array on the 81-point grid."""
+                 frequency: float = 0.57, grid_side: int = 9,
+                 include_boundary: bool = False, boundary_only: bool = False) -> dict[str, Any]:
+    """Score a frozen candidate mask array on a full-BZ grid."""
     loaded = np.load(source, allow_pickle=False)
     if isinstance(loaded, np.ndarray):
         masks = loaded
@@ -149,7 +150,12 @@ def coarse_masks(source: Path, output: Path, workers: int, *, lower_band: int = 
     if masks.ndim != 3 or not np.isin(masks, (0, 1)).all():
         raise ValueError("candidate masks must be a binary [N,H,W] array")
     cfg = solver_config(64)
-    points, _ = build_full_bz_grid(9)
+    points, _ = build_full_bz_grid(grid_side)
+    boundary = np.asarray([[0, 0], [-.5, 0], [0, -.5], [-.5, -.5]], dtype=float)
+    if boundary_only:
+        points = boundary
+    elif include_boundary:
+        points = np.vstack([points, boundary])
     identity = {"schema": "inv_gen_mpb_coarse_v1", "source_sha256": _dataset_hash(source),
                 "count": len(masks), "solver": asdict(cfg), "k_points": points.tolist(),
                 "lower_band": lower_band, "frequency": frequency}
@@ -236,37 +242,57 @@ def select_reference(dataset: Path, output: Path, *, lower_band: int = 4,
 
 
 def refine_mask(mask: np.ndarray, output: Path, *, lower_band: int = 4,
-                frequency: float = 0.57, tolerance: float = 5e-4) -> dict[str, Any]:
+                frequency: float = 0.57, tolerance: float = 5e-4,
+                base_resolution: int = 64, resolution_levels: tuple[int, int] = (96, 128),
+                fine_sampling_gate: bool = False,
+                grid_sides: tuple[int, ...] = (9, 17, 25)) -> dict[str, Any]:
     """Audit BZ sampling and resolution for the exact thresholded candidate."""
     identity = {"schema": "inv_gen_refinement_v1", "mask_sha256": hashlib.sha256(
         np.ascontiguousarray(mask, dtype=np.uint8).tobytes()).hexdigest(),
         "shape": list(mask.shape), "lower_band": lower_band, "frequency": frequency,
         "tolerance": tolerance}
+    if base_resolution != 64 or resolution_levels != (96, 128) or fine_sampling_gate or grid_sides != (9, 17, 25):
+        identity.update(base_resolution=base_resolution, resolution_levels=list(resolution_levels),
+                        fine_sampling_gate=fine_sampling_gate, grid_sides=list(grid_sides))
+    if len(resolution_levels) != 2 or not (0 < base_resolution < resolution_levels[0] < resolution_levels[1]):
+        raise ValueError("resolution levels must be strictly increasing")
+    if len(grid_sides) < 3 or any(a >= b for a, b in zip(grid_sides, grid_sides[1:])):
+        raise ValueError("at least three strictly increasing grid sides are required")
     _freeze_identity(output, identity)
     points = np.empty((0, 2), dtype=np.float64)
     bands = np.empty((0, 10), dtype=np.float32)
     records: list[dict[str, Any]] = []
-    for side in (9, 17, 25):
+    for side in grid_sides:
         grid, _ = build_full_bz_grid(side)
-        if side == 25:
+        if side == 25 or (25 not in grid_sides and side == grid_sides[-1]):
             grid = np.vstack([grid, [[0, 0], [-0.5, 0], [0, -0.5], [-0.5, -0.5]]])
-        values, _ = solve_mask_stage(mask, grid, output / f"grid_{side}", resolution=64,
+        values, _ = solve_mask_stage(mask, grid, output / f"grid_{side}", resolution=base_resolution,
                                      stage=f"grid_{side}")
         points = np.vstack([points, grid])
         bands = np.vstack([bands, values])
         records.append(gap_record(bands, lower_band, frequency))
-    for index, step in enumerate((1 / 50, 1 / 100)):
+        if side == 25 and grid_sides[-1] > 25:
+            for index, step in enumerate((1 / 50, 1 / 100)):
+                extra = propose_gap_extrema_refinement_points(points, bands, step=step,
+                    lower_band_min_one_based=lower_band, lower_band_max_one_based=lower_band)
+                if len(extra):
+                    values, _ = solve_mask_stage(mask, extra, output / f"pre_refine_{index}",
+                                                 resolution=base_resolution, stage=f"pre_refine_{index}")
+                    points, bands = np.vstack([points, extra]), np.vstack([bands, values])
+                records.append(gap_record(bands, lower_band, frequency))
+    refinement_steps = (1 / 100, 1 / 200) if grid_sides[-1] > 25 else (1 / 50, 1 / 100)
+    for index, step in enumerate(refinement_steps):
         extra = propose_gap_extrema_refinement_points(points, bands, step=step,
             lower_band_min_one_based=lower_band, lower_band_max_one_based=lower_band)
         if len(extra):
-            values, _ = solve_mask_stage(mask, extra, output / f"refine_{index}", resolution=64,
+            values, _ = solve_mask_stage(mask, extra, output / f"refine_{index}", resolution=base_resolution,
                                          stage=f"refine_{index}")
             points = np.vstack([points, extra])
             bands = np.vstack([bands, values])
         records.append(gap_record(bands, lower_band, frequency))
     edge_points = points[[records[-1]["lower_edge_k_index"], records[-1]["upper_edge_k_index"]]]
     resolution_rows = [records[-1]]
-    for resolution in (96, 128):
+    for resolution in resolution_levels:
         edge_bands, _ = solve_mask_stage(mask, edge_points, output / f"resolution_{resolution}",
                                         resolution=resolution, stage=f"resolution_{resolution}")
         lower = float(edge_bands[0, lower_band - 1])
@@ -274,7 +300,10 @@ def refine_mask(mask: np.ndarray, output: Path, *, lower_band: int = 4,
         resolution_rows.append({"lower_edge_frequency": lower, "upper_edge_frequency": upper})
     def change(a: dict[str, Any], b: dict[str, Any]) -> float:
         return max(abs(a[key] - b[key]) for key in ("lower_edge_frequency", "upper_edge_frequency"))
-    sampling_error = max(change(left, right) for left, right in zip(records, records[1:]))
+    sampling_pairs = list(zip(records, records[1:]))
+    if fine_sampling_gate:
+        sampling_pairs = sampling_pairs[-3:]
+    sampling_error = max(change(left, right) for left, right in sampling_pairs)
     resolution_error = max(change(resolution_rows[0], resolution_rows[1]),
                            change(resolution_rows[1], resolution_rows[2]))
     uncertainty = sampling_error + resolution_error
@@ -287,6 +316,66 @@ def refine_mask(mask: np.ndarray, output: Path, *, lower_band: int = 4,
               "interpretation": "finite_grid_local_refinement"}
     np.savez_compressed(output / "refined_spectrum.npz", k_points=points, bands=bands)
     (output / "refinement.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    return result
+
+
+def extend_refinement(mask: np.ndarray, prior: Path, output: Path, *, grid_side: int = 33) -> dict[str, Any]:
+    """Extend a completed refinement with a denser grid without rerunning it."""
+    prior_identity = json.loads((prior / "identity.json").read_text(encoding="utf8"))
+    prior_result = json.loads((prior / "refinement.json").read_text(encoding="utf8"))
+    mask_hash = hashlib.sha256(np.ascontiguousarray(mask, dtype=np.uint8).tobytes()).hexdigest()
+    if mask_hash != prior_identity["mask_sha256"]:
+        raise ValueError("refinement extension mask does not match its source")
+    previous_sides = tuple(prior_identity.get("grid_sides", (9, 17, 25)))
+    if grid_side <= previous_sides[-1]:
+        raise ValueError("extension grid must be denser than the prior grid")
+    base = int(prior_identity.get("base_resolution", 64))
+    levels = tuple(prior_identity.get("resolution_levels", (96, 128)))
+    lower_band, frequency = int(prior_identity["lower_band"]), float(prior_identity["frequency"])
+    tolerance = float(prior_identity["tolerance"])
+    identity = dict(prior_identity, schema="inv_gen_refinement_extension_v1",
+                    base_resolution=base, resolution_levels=list(levels), fine_sampling_gate=True,
+                    grid_sides=list(previous_sides + (grid_side,)),
+                    parent_identity_sha256=_dataset_hash(prior / "identity.json"),
+                    parent_spectrum_sha256=_dataset_hash(prior / "refined_spectrum.npz"))
+    _freeze_identity(output, identity)
+    with np.load(prior / "refined_spectrum.npz") as data:
+        points, bands = data["k_points"], data["bands"]
+    records = list(prior_result["sampled_grids_and_refinement"])
+    grid, _ = build_full_bz_grid(grid_side)
+    values, _ = solve_mask_stage(mask, grid, output / f"grid_{grid_side}", resolution=base,
+                                 stage=f"grid_{grid_side}")
+    points, bands = np.vstack([points, grid]), np.vstack([bands, values])
+    records.append(gap_record(bands, lower_band, frequency))
+    for index, step in enumerate((1 / 100, 1 / 200)):
+        extra = propose_gap_extrema_refinement_points(points, bands, step=step,
+            lower_band_min_one_based=lower_band, lower_band_max_one_based=lower_band)
+        if len(extra):
+            values, _ = solve_mask_stage(mask, extra, output / f"refine_{index}", resolution=base,
+                                         stage=f"refine_{index}")
+            points, bands = np.vstack([points, extra]), np.vstack([bands, values])
+        records.append(gap_record(bands, lower_band, frequency))
+    edge_points = points[[records[-1]["lower_edge_k_index"], records[-1]["upper_edge_k_index"]]]
+    resolution_rows = [records[-1]]
+    for resolution in levels:
+        edge_bands, _ = solve_mask_stage(mask, edge_points, output / f"resolution_{resolution}",
+                                        resolution=resolution, stage=f"resolution_{resolution}")
+        resolution_rows.append({"lower_edge_frequency": float(edge_bands[0, lower_band - 1]),
+                                "upper_edge_frequency": float(edge_bands[1, lower_band])})
+    def change(a: dict[str, Any], b: dict[str, Any]) -> float:
+        return max(abs(a[key] - b[key]) for key in ("lower_edge_frequency", "upper_edge_frequency"))
+    sampling_error = max(change(a, b) for a, b in list(zip(records, records[1:]))[-3:])
+    resolution_error = max(change(a, b) for a, b in zip(resolution_rows, resolution_rows[1:]))
+    uncertainty = sampling_error + resolution_error
+    result = {"lower_band": lower_band, "frequency": frequency, "tolerance": tolerance,
+              "sampled_grids_and_refinement": records, "resolution_edges": resolution_rows,
+              "sampling_error": sampling_error, "resolution_error": resolution_error,
+              "numerical_gate": sampling_error <= tolerance and resolution_error <= tolerance,
+              "target_hit": sampling_error <= tolerance and resolution_error <= tolerance
+                            and records[-1]["target_margin"] > uncertainty,
+              "interpretation": "finite_grid_local_refinement"}
+    np.savez_compressed(output / "refined_spectrum.npz", k_points=points, bands=bands)
+    (output / "refinement.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf8")
     return result
 
 
@@ -306,6 +395,9 @@ def main() -> None:
     coarse.add_argument("--workers", type=int, default=1)
     coarse.add_argument("--lower-band", type=int, default=4)
     coarse.add_argument("--frequency", type=float, default=0.57)
+    coarse.add_argument("--grid-side", type=int, default=9)
+    coarse.add_argument("--include-boundary", action="store_true")
+    coarse.add_argument("--boundary-only", action="store_true")
     select = sub.add_parser("select")
     select.add_argument("--input", type=Path, required=True)
     select.add_argument("--scores", type=Path, required=True)
@@ -321,21 +413,38 @@ def main() -> None:
     refine.add_argument("--output", type=Path, required=True)
     refine.add_argument("--lower-band", type=int, default=4)
     refine.add_argument("--frequency", type=float, default=0.57)
+    refine.add_argument("--base-resolution", type=int, default=64)
+    refine.add_argument("--resolution-levels", type=int, nargs=2, default=(96, 128))
+    refine.add_argument("--fine-sampling-gate", action="store_true")
+    refine.add_argument("--grid-sides", type=int, nargs="+", default=(9, 17, 25))
+    extend = sub.add_parser("extend")
+    extend.add_argument("--mask", type=Path, required=True)
+    extend.add_argument("--prior", type=Path, required=True)
+    extend.add_argument("--output", type=Path, required=True)
+    extend.add_argument("--grid-side", type=int, default=33)
     args = parser.parse_args()
     if args.command == "labels":
         result = label_dataset(args.dataset, args.output, args.workers, args.per_family,
                                lower_band=args.lower_band, frequency=args.frequency)
     elif args.command == "coarse":
         result = coarse_masks(args.input, args.output, args.workers,
-                              lower_band=args.lower_band, frequency=args.frequency)
+                              lower_band=args.lower_band, frequency=args.frequency, grid_side=args.grid_side,
+                              include_boundary=args.include_boundary, boundary_only=args.boundary_only)
     elif args.command == "select":
         result = select_for_refinement(args.input, args.scores, args.output, limit=args.limit)
     elif args.command == "reference":
         result = select_reference(args.dataset, args.output,
                                   lower_band=args.lower_band, frequency=args.frequency)
-    else:
+    elif args.command == "refine":
         result = refine_mask(np.load(args.mask, allow_pickle=False), args.output,
-                             lower_band=args.lower_band, frequency=args.frequency)
+                             lower_band=args.lower_band, frequency=args.frequency,
+                             base_resolution=args.base_resolution,
+                             resolution_levels=tuple(args.resolution_levels),
+                             fine_sampling_gate=args.fine_sampling_gate,
+                             grid_sides=tuple(args.grid_sides))
+    else:
+        result = extend_refinement(np.load(args.mask, allow_pickle=False), args.prior,
+                                   args.output, grid_side=args.grid_side)
     print(json.dumps(result, indent=2))
 
 

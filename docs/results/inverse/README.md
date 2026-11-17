@@ -49,3 +49,4 @@ primary_layer: L3
 [返回研究结果与报告](../README.md)
 
 - [EXP-INV-020 条件扩散与 MPB 验证](EXP-INV-020-条件扩散与物理复核.md)：邻域隔离数据、目标条件采样与物理 replay。
+- [EXP-INV-022 带边采样校准](EXP-INV-022-带边采样校准.md)：B3–B4 与 B4–B5 的开发结构密 BZ 和分辨率证据。

@@ -33,3 +33,16 @@ def test_candidate_audit_and_frozen_selection(tmp_path):
         assert selected["binary_mask"].shape == (2, 16, 16)
     saved = json.loads((tmp_path / "locked" / "selection.json").read_text(encoding="utf-8"))
     assert saved["selected_indices"] == [0, 2]
+
+
+def test_candidate_selection_can_reject_isolated_small_components(tmp_path):
+    base = np.ones((16, 16), dtype=np.uint8)
+    base[3:10, 3:10] = 0
+    defective = base.copy()
+    defective[13, 13] = 0
+    source, data = tmp_path / "source.npz", tmp_path / "train.npz"
+    np.savez(source, binary_mask=np.stack([base, defective]))
+    np.savez(data, binary_mask=np.stack([base]), idx_train=np.asarray([0]))
+    result = freeze_candidates(source, data, tmp_path / "locked", 2, min_component_pixels=4)
+    assert result["selected_indices"] == [0]
+    assert not result["candidates"][1]["valid"]
