@@ -131,6 +131,7 @@ class NoiseScheduler:
         num_train_timesteps: int = 1000,
         beta_start: float = 1.0e-4,
         beta_end: float = 2.0e-2,
+        schedule: str = "linear",
         device: Any | None = None,
         torch: Any | None = None,
     ) -> None:
@@ -144,7 +145,15 @@ class NoiseScheduler:
             raise ValueError("beta schedule must satisfy 0 < beta_start < beta_end < 1")
         self.torch = torch
         self.num_train_timesteps = int(num_train_timesteps)
-        self.betas = torch.linspace(float(beta_start), float(beta_end), self.num_train_timesteps, device=device)
+        if schedule == "linear":
+            self.betas = torch.linspace(float(beta_start), float(beta_end), self.num_train_timesteps, device=device)
+        elif schedule == "cosine":
+            steps = torch.arange(self.num_train_timesteps + 1, device=device, dtype=torch.float64)
+            cumulative = torch.cos(((steps / self.num_train_timesteps + 0.008) / 1.008) * (torch.pi / 2)) ** 2
+            cumulative = cumulative / cumulative[0]
+            self.betas = torch.clamp(1.0 - cumulative[1:] / cumulative[:-1], max=0.999).float()
+        else:
+            raise ValueError(f"unsupported noise schedule: {schedule}")
         self.alphas = 1.0 - self.betas
         self.alpha_bars = torch.cumprod(self.alphas, dim=0)
         self.sqrt_alpha_bars = torch.sqrt(self.alpha_bars)
@@ -164,15 +173,34 @@ class NoiseScheduler:
         sqrt_noise = self._extract(self.sqrt_one_minus_alpha_bars, timestep, tuple(x0.shape), device=x0.device)
         return sqrt_alpha * x0 + sqrt_noise * noise, noise
 
-    def step(self, predicted_noise: Any, timestep: Any, sample: Any, *, generator: Any | None = None) -> Any:
+    def step(self, predicted_noise: Any, timestep: Any, sample: Any, *, generator: Any | None = None,
+             clip_x0: bool = False, variance_type: str = "fixed_large") -> Any:
+        if variance_type not in {"fixed_large", "posterior"}:
+            raise ValueError(f"unsupported variance_type: {variance_type}")
         timestep = timestep.to(device=sample.device, dtype=self.torch.long)
         beta = self._extract(self.betas, timestep, tuple(sample.shape), device=sample.device)
         alpha = self._extract(self.alphas, timestep, tuple(sample.shape), device=sample.device)
         alpha_bar = self._extract(self.alpha_bars, timestep, tuple(sample.shape), device=sample.device)
-        mean = (sample - beta * predicted_noise / self.torch.sqrt(1.0 - alpha_bar)) / self.torch.sqrt(alpha)
+        previous_timestep = self.torch.clamp(timestep - 1, min=0)
+        previous_alpha_bar = self._extract(self.alpha_bars, previous_timestep, tuple(sample.shape), device=sample.device)
+        previous_alpha_bar = self.torch.where(
+            (timestep == 0).reshape((timestep.shape[0],) + (1,) * (sample.ndim - 1)),
+            self.torch.ones_like(previous_alpha_bar), previous_alpha_bar,
+        )
+        if clip_x0:
+            x0 = (sample - self.torch.sqrt(1.0 - alpha_bar) * predicted_noise) / self.torch.sqrt(alpha_bar)
+            x0 = self.torch.clamp(x0, -1.0, 1.0)
+            mean = (self.torch.sqrt(previous_alpha_bar) * beta * x0
+                    + self.torch.sqrt(alpha) * (1.0 - previous_alpha_bar) * sample) / (1.0 - alpha_bar)
+            mean = self.torch.where(
+                (timestep == 0).reshape((timestep.shape[0],) + (1,) * (sample.ndim - 1)), x0, mean,
+            )
+        else:
+            mean = (sample - beta * predicted_noise / self.torch.sqrt(1.0 - alpha_bar)) / self.torch.sqrt(alpha)
         noise = self.torch.randn(sample.shape, generator=generator, device=sample.device, dtype=sample.dtype)
         nonzero = (timestep > 0).to(dtype=sample.dtype).reshape((sample.shape[0],) + (1,) * (sample.ndim - 1))
-        return mean + nonzero * self.torch.sqrt(beta) * noise
+        variance = beta if variance_type == "fixed_large" else beta * (1.0 - previous_alpha_bar) / (1.0 - alpha_bar)
+        return mean + nonzero * self.torch.sqrt(variance) * noise
 
 
 def diffusion_loss(predicted_noise: Any, target_noise: Any, *, reduction: str = "mean") -> Any:
@@ -213,6 +241,8 @@ class DiffusionSampler:
         guidance_scale: float = 1.0,
         seed: int | None = None,
         device: Any | None = None,
+        clip_x0: bool = False,
+        variance_type: str = "fixed_large",
     ) -> Any:
         torch = self.scheduler.torch
         if shape is None:
@@ -249,7 +279,8 @@ class DiffusionSampler:
                     unconditional_prediction,
                     guidance_scale=float(guidance_scale),
                 )
-            sample = self.scheduler.step(prediction, timestep, sample, generator=generator)
+            sample = self.scheduler.step(prediction, timestep, sample, generator=generator,
+                                         clip_x0=clip_x0, variance_type=variance_type)
         return sample
 
 

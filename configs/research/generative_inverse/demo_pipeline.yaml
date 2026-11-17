@@ -1,0 +1,137 @@
+# Budgeted end-to-end diffusion pilot stage sequence.
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+run_directory: runs/20261117/EXP-INV-019_orchestrated_20261117
+cuda_visible_device: '0'
+budget: {cpu_core_hours: 64, gpu_hours: 4}
+stages:
+  - id: geometry
+    action: geometry
+    args: [--output, runs/20261117/EXP-INV-019_orchestrated_20261117/geometry.npz]
+    outputs: [runs/20261117/EXP-INV-019_orchestrated_20261117/geometry.npz]
+    cpu_slots: 1
+    timeout_seconds: 900
+  - id: geometry_audit
+    action: geometry-audit
+    args: [--dataset, runs/20261117/EXP-INV-019_orchestrated_20261117/geometry.npz, --output, runs/20261117/EXP-INV-019_orchestrated_20261117/geometry_audit]
+    outputs: [runs/20261117/EXP-INV-019_orchestrated_20261117/geometry_audit/geometry_audit.json]
+    cpu_slots: 2
+    timeout_seconds: 900
+  - id: labels
+    action: labels
+    args: [--dataset, runs/20261117/EXP-INV-019_orchestrated_20261117/geometry.npz, --output, runs/20261117/EXP-INV-019_orchestrated_20261117/labels, --workers, '4', --per-family, '100']
+    outputs: [runs/20261117/EXP-INV-019_orchestrated_20261117/labels/labels.json]
+    cpu_slots: 5
+    timeout_seconds: 7200
+  - id: circle_train
+    action: train
+    args: [--config, configs/research/generative_inverse/diffusion_demo.yaml, --data, runs/20261117/EXP-INV-019_orchestrated_20261117/geometry.npz, --output, runs/20261117/EXP-INV-019_orchestrated_20261117/circle_train, --family, single_circle]
+    outputs: [runs/20261117/EXP-INV-019_orchestrated_20261117/circle_train/checkpoint_best.pt, runs/20261117/EXP-INV-019_orchestrated_20261117/circle_train/metrics.json]
+    cpu_slots: 2
+    gpu_slots: 1
+    timeout_seconds: 3600
+  - id: mixed_train
+    action: train
+    args: [--config, configs/research/generative_inverse/diffusion_demo.yaml, --data, runs/20261117/EXP-INV-019_orchestrated_20261117/geometry.npz, --output, runs/20261117/EXP-INV-019_orchestrated_20261117/mixed_train]
+    outputs: [runs/20261117/EXP-INV-019_orchestrated_20261117/mixed_train/checkpoint_best.pt, runs/20261117/EXP-INV-019_orchestrated_20261117/mixed_train/metrics.json]
+    cpu_slots: 2
+    gpu_slots: 1
+    timeout_seconds: 7200
+  - id: sample
+    action: sample
+    args: [--checkpoint, runs/20261117/EXP-INV-019_orchestrated_20261117/mixed_train/checkpoint_best.pt, --output, runs/20261117/EXP-INV-019_orchestrated_20261117/samples.npz, --count, '128', --batch-size, '8', --seed, '17', --clip-x0, --variance-type, posterior]
+    outputs: [runs/20261117/EXP-INV-019_orchestrated_20261117/samples.npz]
+    cpu_slots: 2
+    gpu_slots: 1
+    timeout_seconds: 3000
+  - id: random
+    action: random
+    args: [--output, runs/20261117/EXP-INV-019_orchestrated_20261117/random, --seed, '20261118']
+    outputs: [runs/20261117/EXP-INV-019_orchestrated_20261117/random/random_candidates.npz]
+    cpu_slots: 1
+    timeout_seconds: 900
+  - id: select_diffusion
+    action: select
+    args: [--source, runs/20261117/EXP-INV-019_orchestrated_20261117/samples.npz, --training-data, runs/20261117/EXP-INV-019_orchestrated_20261117/geometry.npz, --output, runs/20261117/EXP-INV-019_orchestrated_20261117/selected_diffusion, --budget, '20']
+    outputs: [runs/20261117/EXP-INV-019_orchestrated_20261117/selected_diffusion/selected.npz, runs/20261117/EXP-INV-019_orchestrated_20261117/selected_diffusion/selection.json]
+    cpu_slots: 1
+    timeout_seconds: 900
+  - id: select_random
+    action: select
+    args: [--source, runs/20261117/EXP-INV-019_orchestrated_20261117/random/random_candidates.npz, --training-data, runs/20261117/EXP-INV-019_orchestrated_20261117/geometry.npz, --output, runs/20261117/EXP-INV-019_orchestrated_20261117/selected_random, --budget, '20']
+    outputs: [runs/20261117/EXP-INV-019_orchestrated_20261117/selected_random/selected.npz, runs/20261117/EXP-INV-019_orchestrated_20261117/selected_random/selection.json]
+    cpu_slots: 1
+    timeout_seconds: 900
+  - id: coarse_diffusion
+    action: coarse
+    args: [--input, runs/20261117/EXP-INV-019_orchestrated_20261117/selected_diffusion/selected.npz, --output, runs/20261117/EXP-INV-019_orchestrated_20261117/coarse_diffusion, --workers, '4']
+    outputs: [runs/20261117/EXP-INV-019_orchestrated_20261117/coarse_diffusion/scores.json]
+    cpu_slots: 5
+    timeout_seconds: 3600
+  - id: coarse_random
+    action: coarse
+    args: [--input, runs/20261117/EXP-INV-019_orchestrated_20261117/selected_random/selected.npz, --output, runs/20261117/EXP-INV-019_orchestrated_20261117/coarse_random, --workers, '4']
+    outputs: [runs/20261117/EXP-INV-019_orchestrated_20261117/coarse_random/scores.json]
+    cpu_slots: 5
+    timeout_seconds: 3600
+  - id: select_refine_diffusion
+    action: select-refine
+    args: [--input, runs/20261117/EXP-INV-019_orchestrated_20261117/selected_diffusion/selected.npz, --scores, runs/20261117/EXP-INV-019_orchestrated_20261117/coarse_diffusion/scores.json, --output, runs/20261117/EXP-INV-019_orchestrated_20261117/refine_selection_diffusion]
+    outputs: [runs/20261117/EXP-INV-019_orchestrated_20261117/refine_selection_diffusion/selection.json]
+    cpu_slots: 1
+    timeout_seconds: 120
+  - id: refine_diffusion
+    action: refine-selected
+    args: [--selection-dir, runs/20261117/EXP-INV-019_orchestrated_20261117/refine_selection_diffusion, --output, runs/20261117/EXP-INV-019_orchestrated_20261117/refined_diffusion]
+    outputs: [runs/20261117/EXP-INV-019_orchestrated_20261117/refined_diffusion/summary.json]
+    cpu_slots: 2
+    timeout_seconds: 7200
+  - id: report_diffusion
+    action: report-selected
+    args: [--selection-dir, runs/20261117/EXP-INV-019_orchestrated_20261117/refine_selection_diffusion, --refinement-dir, runs/20261117/EXP-INV-019_orchestrated_20261117/refined_diffusion, --output, runs/20261117/EXP-INV-019_orchestrated_20261117/report_diffusion, --selection, runs/20261117/EXP-INV-019_orchestrated_20261117/selected_diffusion/selected.npz, --scores, runs/20261117/EXP-INV-019_orchestrated_20261117/coarse_diffusion/scores.json]
+    outputs: [runs/20261117/EXP-INV-019_orchestrated_20261117/report_diffusion/summary.json]
+    cpu_slots: 2
+    timeout_seconds: 1800
+  - id: select_refine_random
+    action: select-refine
+    args: [--input, runs/20261117/EXP-INV-019_orchestrated_20261117/selected_random/selected.npz, --scores, runs/20261117/EXP-INV-019_orchestrated_20261117/coarse_random/scores.json, --output, runs/20261117/EXP-INV-019_orchestrated_20261117/refine_selection_random]
+    outputs: [runs/20261117/EXP-INV-019_orchestrated_20261117/refine_selection_random/selection.json]
+    cpu_slots: 1
+    timeout_seconds: 120
+  - id: refine_random
+    action: refine-selected
+    args: [--selection-dir, runs/20261117/EXP-INV-019_orchestrated_20261117/refine_selection_random, --output, runs/20261117/EXP-INV-019_orchestrated_20261117/refined_random]
+    outputs: [runs/20261117/EXP-INV-019_orchestrated_20261117/refined_random/summary.json]
+    cpu_slots: 2
+    timeout_seconds: 7200
+  - id: report_random
+    action: report-selected
+    args: [--selection-dir, runs/20261117/EXP-INV-019_orchestrated_20261117/refine_selection_random, --refinement-dir, runs/20261117/EXP-INV-019_orchestrated_20261117/refined_random, --output, runs/20261117/EXP-INV-019_orchestrated_20261117/report_random, --selection, runs/20261117/EXP-INV-019_orchestrated_20261117/selected_random/selected.npz, --scores, runs/20261117/EXP-INV-019_orchestrated_20261117/coarse_random/scores.json]
+    outputs: [runs/20261117/EXP-INV-019_orchestrated_20261117/report_random/summary.json]
+    cpu_slots: 2
+    timeout_seconds: 1800
+  - id: reference
+    action: reference
+    args: [--dataset, data/full_cell_binary_bz9_10000_xingyi_v1.h5, --output, runs/20261117/EXP-INV-019_orchestrated_20261117/reference]
+    outputs: [runs/20261117/EXP-INV-019_orchestrated_20261117/reference/reference_mask.npy]
+    cpu_slots: 1
+    timeout_seconds: 300
+  - id: refine_reference
+    action: refine
+    args: [--mask, runs/20261117/EXP-INV-019_orchestrated_20261117/reference/reference_mask.npy, --output, runs/20261117/EXP-INV-019_orchestrated_20261117/refined_reference]
+    outputs: [runs/20261117/EXP-INV-019_orchestrated_20261117/refined_reference/refinement.json]
+    cpu_slots: 2
+    timeout_seconds: 3600
+  - id: report_reference
+    action: report
+    args: [--mask, runs/20261117/EXP-INV-019_orchestrated_20261117/reference/reference_mask.npy, --refinement-dir, runs/20261117/EXP-INV-019_orchestrated_20261117/refined_reference, --output, runs/20261117/EXP-INV-019_orchestrated_20261117/report_reference]
+    outputs: [runs/20261117/EXP-INV-019_orchestrated_20261117/report_reference/summary.json]
+    cpu_slots: 2
+    timeout_seconds: 1200
+  - id: summary
+    action: summary
+    args: [--output, runs/20261117/EXP-INV-019_orchestrated_20261117/summary, --ddpm-selection, runs/20261117/EXP-INV-019_orchestrated_20261117/selected_diffusion, --ddpm-coarse, runs/20261117/EXP-INV-019_orchestrated_20261117/coarse_diffusion/scores.json, --ddpm-refinement-dir, runs/20261117/EXP-INV-019_orchestrated_20261117/refined_diffusion, --ddpm-refinement-selection, runs/20261117/EXP-INV-019_orchestrated_20261117/refine_selection_diffusion/selection.json, --random-selection, runs/20261117/EXP-INV-019_orchestrated_20261117/selected_random, --random-coarse, runs/20261117/EXP-INV-019_orchestrated_20261117/coarse_random/scores.json, --random-refinement-dir, runs/20261117/EXP-INV-019_orchestrated_20261117/refined_random, --random-refinement-selection, runs/20261117/EXP-INV-019_orchestrated_20261117/refine_selection_random/selection.json, --checkpoint, runs/20261117/EXP-INV-019_orchestrated_20261117/mixed_train/checkpoint_best.pt, --training-dir, runs/20261117/EXP-INV-019_orchestrated_20261117/mixed_train, --resource-ledger, runs/20261117/EXP-INV-019_orchestrated_20261117/orchestration.json, --labels, runs/20261117/EXP-INV-019_orchestrated_20261117/labels/labels.json, --geometry-audit, runs/20261117/EXP-INV-019_orchestrated_20261117/geometry_audit/geometry_audit.json, --reference-refinement, runs/20261117/EXP-INV-019_orchestrated_20261117/refined_reference/refinement.json]
+    outputs: [runs/20261117/EXP-INV-019_orchestrated_20261117/summary/summary.json, runs/20261117/EXP-INV-019_orchestrated_20261117/summary/report.md]
+    cpu_slots: 1
+    timeout_seconds: 600

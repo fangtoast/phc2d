@@ -27,6 +27,7 @@ primary_layer: L3
 
 | 结果页面 | 状态与边界 |
 |---|---|
+| [EXP-INV-019 扩散生成与物理复核](EXP-INV-019-扩散生成物理闭环.md) | 单种子 DDPM 与随机各20例 MPB 粗筛均未覆盖0.57，有限加密结果与候选质量单列 |
 | [多代理 surrogate rerank](inverse_surrogate_rerank_v2_10000_20260630.md) | 历史代理排序证据 |
 | [10k inverse 重训](inverse_retrain_v2_10000_20260706.md) | 历史 inverse retrain 证据 |
 | [Test625 real-MPB replay](inverse_mpb_replay_mixture_v2_10000_test625_20260706.md) | 625-target 真实求解器回放；保留协议边界 |

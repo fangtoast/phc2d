@@ -1153,6 +1153,25 @@ experiments:
       summary: 六个模型已完成统一构建接口和 smoke 测试，正式训练、候选排序和 real-MPB replay 尚未执行。
     tags: [inverse, generative, diffusion, cvae, cgan, mdn, cinn, smoke-only]
 
+  - id: EXP-INV-019
+    title: 扩散生成与MPB物理闭环
+    task: inverse
+    status: completed
+    mapping_status: complete
+    research_question: 周期DDPM能否学习参数化晶胞并生成通过真实MPB评价的目标结构？
+    spec: [experiments/research/EXP-INV-019-扩散生成物理闭环.md]
+    config: [configs/research/generative_inverse/diffusion_demo.yaml]
+    runs:
+      local: [runs/20261117/EXP-INV-019_summary_20261117]
+      referenced_not_local: []
+    result: [docs/results/inverse/EXP-INV-019-扩散生成物理闭环.md]
+    report: []
+    related_experiments: [EXP-INV-017, EXP-INV-018]
+    decision:
+      state: stop
+      summary: 单种子DDPM与随机各20个候选MPB粗筛均未覆盖0.57，有限加密复核各两例均未命中；按结果调整下一轮几何采样。
+    tags: [inverse, diffusion, mpb, pilot]
+
 deferred_history:
   - scope: 2026-05 至 2026-06 初期的 legacy reproduction、FEM/MPB 与 smoke runs
     reason: 历史价值存在，但不属于当前活跃或论文核心实验，暂不批量登记。

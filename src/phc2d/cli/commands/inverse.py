@@ -16,6 +16,9 @@ def configure(sub: Any) -> None:
 
     inverse = sub.add_parser("inverse", help="Inverse design workflows.")
     inverse_sub = inverse.add_subparsers(dest="action", required=True)
+    from phc2d.cli.commands.inverse_diffusion_demo import configure_demo
+
+    configure_demo(inverse_sub)
     inverse_train = inverse_sub.add_parser(
         "train",
         help="Train dispersion inverse design using a frozen surrogate.",
@@ -155,6 +158,11 @@ def configure(sub: Any) -> None:
 def run(ns: Any) -> bool:
     """Run a parsed command when it belongs to this domain."""
 
+    if ns.command == "inverse diffusion-demo":
+        from phc2d.cli.commands.inverse_diffusion_demo import run_demo
+
+        run_demo(ns)
+        return True
     if ns.command == "inverse feedback-inspect":
         from phc2d.cli.commands.inverse_feedback import run_feedback_inspect
 

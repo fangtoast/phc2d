@@ -1,0 +1,16 @@
+model:
+  input_shape: [1, 64, 64]
+  condition_dim: 1
+  base_channels: 32
+  depth: 3
+  time_embedding_dim: 128
+  use_attention: false
+diffusion:
+  num_train_timesteps: 1000
+  schedule: cosine
+training:
+  seed: 17
+  epochs: 100
+  batch_size: 32
+  learning_rate: 0.0002
+  device: cuda

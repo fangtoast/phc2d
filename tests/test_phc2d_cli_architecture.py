@@ -40,6 +40,7 @@ EXPECTED_COMMANDS = {
     "inverse benchmark",
     "inverse design-diagnose",
     "inverse diagnose",
+    "inverse diffusion-demo",
     "inverse eval",
     "inverse feedback-inspect",
     "inverse full-cell-preflight",
@@ -83,6 +84,22 @@ def test_public_cli_entrypoint_is_a_thin_compatibility_facade() -> None:
 
 def test_cli_command_contract_is_preserved_after_module_split() -> None:
     assert _registered_commands(build_parser()) == EXPECTED_COMMANDS
+
+
+def test_diffusion_demo_stage_arguments() -> None:
+    parser = build_parser()
+    training = parser.parse_args(["inverse", "diffusion-demo", "train", "--config", "config.yaml", "--data", "data.npz", "--output", "run"])
+    selection = parser.parse_args(["inverse", "diffusion-demo", "select", "--source", "candidates.npz", "--training-data", "data.npz", "--output", "locked"])
+    assert training.command == selection.command == "inverse diffusion-demo"
+    assert training.demo_stage == "train"
+    assert selection.demo_stage == "select"
+    assert selection.budget == 20
+    labels = parser.parse_args(["inverse", "diffusion-demo", "labels", "--dataset", "data.npz", "--output", "labels"])
+    coarse = parser.parse_args(["inverse", "diffusion-demo", "coarse", "--input", "selected.npz", "--output", "coarse"])
+    refine = parser.parse_args(["inverse", "diffusion-demo", "refine", "--mask", "mask.npy", "--output", "refined"])
+    assert labels.per_family == 100
+    assert coarse.workers == 1
+    assert refine.tolerance == 5e-4
 
 
 def test_cli_modules_stay_scoped_by_command_domain() -> None:

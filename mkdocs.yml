@@ -252,6 +252,7 @@ nav:
           - Full-cell inverse 扩展: planning/full_cell_forward_inverse_training/full_cell_inverse_design_extension_plan.md
       - 生成式逆向:
           - INV-GEN-001 入口: planning/生成式逆向/README.md
+          - EXP-INV-019 扩散生成物理复核: results/inverse/EXP-INV-019-扩散生成物理闭环.md
           - 研究合同: planning/生成式逆向/研究合同.md
           - 组件接口: planning/生成式逆向/组件接口.md
           - C01 几何文献调研: planning/生成式逆向/几何文献调研.md
