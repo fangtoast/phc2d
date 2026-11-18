@@ -36,3 +36,7 @@ validity_rate、unique_rate、diversity_hamming、morphology_score、best_of_k_s
 ## 证据边界
 
 随机张量和合成几何 smoke 只证明接口、shape、采样和候选协议。正式训练和 real-MPB replay 需要在数据表示、split、forward surrogate 和 replay 合同冻结后单独执行。
+
+## DiT 与设计变量探索
+
+在二维 TE B4–B5 上，从头训练周期 U-Net、图块 DiT 和晶格相对注意力 DiT，以同一预算生成结构并逐个提交 MPB。另一组在 Q01 孔布局族中比较参数 DiT、均匀提议和基于带边插值的候选筛选。两组分别回答骨干选择和设计变量选择的问题。见[探索配置](../../configs/research/exp_inv_018_dit_layout_pilot.yaml)与[物理回放结果](../../docs/results/inverse/EXP-INV-018-DiT与孔布局.md)。

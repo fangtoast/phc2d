@@ -19,6 +19,28 @@ def _build_periodic_conditional_ddpm_grid(**kwargs: Any) -> Any:
     return build_periodic_conditional_ddpm_grid(**kwargs)
 
 
+def _build_patch_dit(**kwargs: Any) -> Any:
+    from phc2d.models.diffusion_transformer import ConditionalPatchDiT
+
+    return ConditionalPatchDiT(lattice=False, **kwargs)
+
+
+def _build_lattice_relative_dit(**kwargs: Any) -> Any:
+    from phc2d.models.diffusion_transformer import ConditionalPatchDiT
+
+    return ConditionalPatchDiT(lattice=True, **kwargs)
+
+
+def _dit_spec(name: str, lattice: bool) -> tuple[str, ModelFactory, ModelSpec]:
+    factory = _build_lattice_relative_dit if lattice else _build_patch_dit
+    return name, factory, ModelSpec(
+        name=name, family="diffusion", input_repr="binary_mask_or_sdf_grid+physical_condition",
+        output_target="grid_noise", supports_variable_grid=True, input_layout="image", requires=("torch",),
+        defaults=dict(input_shape=(1, 32, 32), condition_dim=8, patch_size=8, width=96, depth=4, heads=4),
+        source="ICCV 2023 DiT adaptation" if not lattice else "DiT with reciprocal-lattice relative attention bias",
+    )
+
+
 def _build_conditional_vae_grid(**kwargs: Any) -> Any:
     from phc2d.models.generative import build_conditional_vae_grid
 
@@ -65,6 +87,8 @@ def model_specs() -> tuple[tuple[str, ModelFactory, ModelSpec], ...]:
         "output_activation": "identity",
     }
     return (
+        _dit_spec("conditional_patch_dit", False),
+        _dit_spec("lattice_relative_dit", True),
         (
             "standard_conditional_ddpm_grid",
             _build_standard_conditional_ddpm_grid,

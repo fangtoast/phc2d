@@ -1,0 +1,37 @@
+experiment_id: EXP-INV-018
+stage: exploratory_backbone_and_representation_comparison
+target:
+  polarization: TE
+  lower_band_one_based: 4
+  intervals: [[0.5595, 0.5645], [0.5675, 0.5725]]
+  strict_margin: 0.0005
+grid_diffusion:
+  models: [periodic_conditional_ddpm_grid, conditional_patch_dit, lattice_relative_dit]
+  data_sha256: 7ee7b6a0fca07e2c4246eec40648651ed2e1a534787a4892bb1fcddd88758861
+  initialization: random
+  seed: [2026111811, 2026111812]
+  batch: 16
+  optimizer: AdamW
+  lr: 0.0003
+  paired_samples_by_update: {400: 4, 1500: 12}
+  transformer: {width: 96, depth: 4, heads: 4, patch_size: 8}
+  use_surrogate_ranking: false
+layout:
+  family: Q01
+  training_mpb_labels: 512
+  design_variables: [air_fraction_parameter, shape_parameter, moved_hole, vertical_shift, horizontal_shift]
+  parameter_dit: {width: 64, depth: 4, heads: 4, patch_size: 1, steps: 1500, batch: 16, pairs_per_seed: 12}
+  search: {pairs: 24, proposals_per_pair: 256, kernel: gaussian, neighbors: 32, smoothing: 0.015}
+  control: uniform_proposals_from_same_bank_with_same_novelty_filter
+  matched_ranking: {proposals_per_target_and_noise: 16, pairs_per_seed: 12, proposal_sources: [parameter_dit, uniform]}
+additional_windows:
+  intervals: [[0.552, 0.558], [0.564, 0.576], [0.578, 0.586]]
+  samples_per_method_and_window: 12
+  methods: [one_shot_parameter_dit_seed_2026111812, uniform16_coverage_ranking]
+  metrics: [complete_interval_coverage, mean_absolute_edge_error]
+physics:
+  dense_bz_grid_side: 17
+  mpb_resolution: 64
+  selected_pairs: [first, largest_coarse_separation_margin]
+  extrema_resolutions: [128, 192]
+  independent_layout_check: {grid_side: 25, resolutions: [128, 192, 256], selection: largest_coarse_separation_margin}

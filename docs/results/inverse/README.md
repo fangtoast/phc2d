@@ -27,6 +27,7 @@ primary_layer: L3
 
 | 结果页面 | 状态与边界 |
 |---|---|
+| [EXP-INV-018 DiT 与孔布局](EXP-INV-018-DiT与孔布局.md) | 固定预算的像素生成、参数生成与几何检索对照，含 M9 回放和 WSL 精细复算 |
 | [EXP-INV-019 扩散生成与物理复核](EXP-INV-019-扩散生成物理闭环.md) | 单种子 DDPM 与随机各20例 MPB 粗筛均未覆盖0.57，有限加密结果与候选质量单列 |
 | [多代理 surrogate rerank](inverse_surrogate_rerank_v2_10000_20260630.md) | 历史代理排序证据 |
 | [10k inverse 重训](inverse_retrain_v2_10000_20260706.md) | 历史 inverse retrain 证据 |

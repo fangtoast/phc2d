@@ -1847,4 +1847,4 @@ Physically verified inverse design
 
 ## C05 生成模型实现身份
 
-C05 已加入六个可构建的模型身份。standard_conditional_ddpm_grid、periodic_conditional_ddpm_grid、conditional_vae_grid 和 conditional_gan_grid 属于网格生成赛道。mdn_parametric 和 cinn_parametric 属于低维参数概率生成赛道。当前证据状态为 smoke_only，正式训练和 real-MPB replay 仍需通过 EXP-INV-018。
+C05 初始六个模型中，standard_conditional_ddpm_grid、periodic_conditional_ddpm_grid、conditional_vae_grid 和 conditional_gan_grid 生成网格，mdn_parametric 和 cinn_parametric 生成低维参数。EXP-INV-018 随后加入 conditional_patch_dit 和 lattice_relative_dit。周期 U-Net 与两种 DiT 在两个 B4–B5 目标上已有探索性训练与 MPB 回放。[设计变量与物理复核结果](../results/inverse/EXP-INV-018-DiT与孔布局.md)
