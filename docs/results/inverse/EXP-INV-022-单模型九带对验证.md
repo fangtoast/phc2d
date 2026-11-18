@@ -51,3 +51,5 @@ source_artifacts:
 为检验一次固定批次预算，另以随机种子 20261125 冻结每目标 64 个候选，并对每组最多 16 个进行粗筛、前两个高精度复核。该批次的 B7–B8 已完成且两个候选均未通过，因此这一批次不能达到 9/9；其余目标的测试仍受总体资源预算约束。[固定批次当前证据](../../../runs/20261117/EXP-INV-022_multiband_202611172130/fixed_batch_eval/partial_results.json)。
 
 该固定批次随后达到 CPU 预算上限：B7–B8、B9–B10 未通过，B1–B2 有一个通过，B2–B3 有一个通过但第二候选在预算停止，其余带对未运行。原始 runner 的状态字段曾将这一提前停止写成 `evaluation_complete`；独立审计已更正为 `cpu_budget_exhausted`。[预算审计](../../../runs/20261117/EXP-INV-022_multiband_202611172130/fixed_batch_eval/audit.json)；[全局资源汇总](../../../runs/20261117/EXP-INV-022_multiband_202611172130/global_resource_summary.json)。
+
+最终机器审计将这两种结论分开记录：[acceptance_audit.json](../../../runs/20261117/EXP-INV-022_multiband_202611172130/acceptance_audit.json)。
