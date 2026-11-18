@@ -7,7 +7,7 @@
 
 # EXP-INV-023：远程多带对扩展
 
-**状态：Planned remote preflight。** 本实验承接 EXP-INV-022 的同一冻结目标和最终条件 checkpoint，但使用新的远程运行谱系。EXP-INV-022 的本地 GPU/CPU 预算和 fixed-batch 证据保持原样，不在本实验中覆盖或改写。
+**状态：Active remote training。** 本实验承接 EXP-INV-022 的同一冻结目标和最终条件 checkpoint，但使用新的远程运行谱系。EXP-INV-022 的本地 GPU/CPU 预算和 fixed-batch 证据保持原样，不在本实验中覆盖或改写。
 
 ## 执行边界
 

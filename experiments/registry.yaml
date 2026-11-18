@@ -213,7 +213,7 @@ experiments:
   - id: EXP-DAT-006
     title: 全胞 Fourier K8/K10/K15 B/G 配对数据生产
     task: data
-    status: planned
+    status: active
     mapping_status: complete
     research_question: 在同 lane 的样本身份、材料目标、温度和共享低频系数严格固定时，K8/K10/K15 全胞 B/G 各 10k 数据能否通过 Xingyi 生产审计与 WSL real-MPB 验收？
     spec:
@@ -1188,8 +1188,8 @@ experiments:
     report: []
     related_experiments: [EXP-INV-022, EXP-INV-019]
     decision:
-      state: preflight
-      summary: 远程优先执行入口已建立；正式 GPU/MPB 作业需先完成不可变部署、数据哈希和 Slurm preflight。
+      state: active
+      summary: 不可变部署、数据哈希和 N40 throughput preflight 已通过；prior 远程训练运行中，待几何稳定性门后进入条件训练。
     tags: [inverse, generative, diffusion, mpb, remote, planned]
 
 deferred_history:
