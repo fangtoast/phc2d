@@ -9,7 +9,9 @@ import json
 
 import pytest
 
-from phc2d.inverse.multiband_evaluation import _bounded_solver, freeze_protocol, reconcile_solver_budget, run_evaluation
+from phc2d.inverse.multiband_evaluation import (
+    _bounded_solver, evaluation_status, freeze_protocol, reconcile_solver_budget, run_evaluation,
+)
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="formal MPB execution uses Linux process groups")
@@ -59,3 +61,9 @@ def test_pair_selection_rejects_duplicate_and_out_of_range(tmp_path):
     for pairs in ([1, 1], [0], [4], []):
         with pytest.raises(ValueError, match='unique valid'):
             run_evaluation(tmp_path, tmp_path, targets, tmp_path, tmp_path, tmp_path, pairs=pairs)
+
+
+def test_stopped_solver_cannot_be_labeled_complete():
+    assert evaluation_status([{"status": "cpu_budget_exhausted"}], 1, 0.5) == "cpu_budget_exhausted"
+    assert evaluation_status([{"status": "completed"}], 2, 10) == "cpu_budget_exhausted"
+    assert evaluation_status([{"status": "completed"}], 1, 10) == "evaluation_complete"

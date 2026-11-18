@@ -131,6 +131,14 @@ def reconcile_solver_budget(run_root: Path, ledger: dict) -> dict:
     return ledger
 
 
+def evaluation_status(results: list[dict], expected_pairs: int, remaining: float) -> str:
+    """Do not label a stopped candidate or incomplete selection as complete."""
+    if (remaining <= 0 or len(results) < expected_pairs
+            or any(row.get("status") == "cpu_budget_exhausted" for row in results)):
+        return "cpu_budget_exhausted"
+    return "evaluation_complete"
+
+
 def run_evaluation(samples: Path, data: Path, targets: Path, protocol: Path,
                    ledger_path: Path, output: Path, *, workers: int = 4,
                    pairs: list[int] | None = None) -> dict:
@@ -248,7 +256,7 @@ def run_evaluation(samples: Path, data: Path, targets: Path, protocol: Path,
                "coarse_candidate_calls": sum(r.get("coarse_computed", 0) for r in results),
                "refinement_candidate_calls": sum(len(r.get("refinements", [])) for r in results),
                "cpu_seconds_upper_bound_total": consumed,
-               "status": "cpu_budget_exhausted" if remaining <= 0 else "evaluation_complete"}
+               "status": evaluation_status(results, len(chosen_pairs), remaining)}
     (output / "results.json").write_text(json.dumps(summary, indent=2), encoding="utf8")
     return summary
 
