@@ -24,7 +24,11 @@ if [[ "$mode" == submit && "${PHC2D_REMOTE_SUBMIT:-}" != YES ]]; then
   exit 4
 fi
 
-mkdir -p "$run_dir"
+if [[ "$stage" == prior || "$stage" == conditional ]]; then
+  mkdir -p "$(dirname "$run_dir")"
+else
+  mkdir -p "$run_dir"
+fi
 output="$run_dir"
 if [[ "$stage" == throughput ]]; then
   output="$run_dir/throughput.json"
@@ -38,6 +42,6 @@ if [[ "$mode" == probe ]]; then
 else
   sbatch -p "$partition" --gres=gpu:1 -c "$cpus" -t 08:00:00 \
     --job-name "$job_name" --export="$export_args" \
-    -o "$run_dir/slurm-%j.out" -e "$run_dir/slurm-%j.err" \
+    -o "$run_dir.slurm-%j.out" -e "$run_dir.slurm-%j.err" \
     "$root/jobs/paracloud_inv022_remote_gpu.sh"
 fi
