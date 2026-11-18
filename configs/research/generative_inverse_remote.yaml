@@ -4,6 +4,18 @@ experiment_id: EXP-INV-023
 parent_experiment_id: EXP-INV-022
 status: planned_remote_preflight
 source_checkpoint_sha256: 46b84cc00d1730b18e262281788dbb8f4ffb6e039a363f80c2ce64203c957cf5
+seed: 20261117
+device: cuda:0
+batch_size: 32
+learning_rate: 0.0002
+noise_schedule: cosine
+pretrain_max_epochs: 60
+conditional_max_epochs: 200
+diffusion_steps: 300
+gpu_seconds_total: 50400
+epsilon_air: 1.0
+epsilon_material: 8.9
+target_band_4_5_frequency: 0.57
 gpu:
   preferred_platform: n40
   fallback_platform: n56
