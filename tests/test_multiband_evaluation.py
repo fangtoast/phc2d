@@ -9,7 +9,7 @@ import json
 
 import pytest
 
-from phc2d.inverse.multiband_evaluation import _bounded_solver, freeze_protocol, reconcile_solver_budget
+from phc2d.inverse.multiband_evaluation import _bounded_solver, freeze_protocol, reconcile_solver_budget, run_evaluation
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="formal MPB execution uses Linux process groups")
@@ -51,3 +51,11 @@ def test_completed_mpb_shards_enter_conservative_cpu_budget(tmp_path):
     result = reconcile_solver_budget(tmp_path, ledger)
     assert result["mpb_completed_shard_count"] == 1
     assert result["cpu_reserved_or_used_upper_bound_s"] == 1120
+
+
+def test_pair_selection_rejects_duplicate_and_out_of_range(tmp_path):
+    targets = tmp_path / 'targets.json'
+    targets.write_text(json.dumps({'target_frequencies': [.3, .4, .5]}))
+    for pairs in ([1, 1], [0], [4], []):
+        with pytest.raises(ValueError, match='unique valid'):
+            run_evaluation(tmp_path, tmp_path, targets, tmp_path, tmp_path, tmp_path, pairs=pairs)

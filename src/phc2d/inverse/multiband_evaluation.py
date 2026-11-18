@@ -132,9 +132,14 @@ def reconcile_solver_budget(run_root: Path, ledger: dict) -> dict:
 
 
 def run_evaluation(samples: Path, data: Path, targets: Path, protocol: Path,
-                   ledger_path: Path, output: Path, *, workers: int = 4) -> dict:
+                   ledger_path: Path, output: Path, *, workers: int = 4,
+                   pairs: list[int] | None = None) -> dict:
     """Freeze, coarse replay, and refine candidates under one CPU budget."""
     target_manifest = json.loads(targets.read_text(encoding="utf8"))
+    chosen_pairs = list(range(1, len(target_manifest["target_frequencies"]) + 1)) if pairs is None else pairs
+    if (len(set(chosen_pairs)) != len(chosen_pairs) or not chosen_pairs
+            or any(p < 1 or p > len(target_manifest["target_frequencies"]) for p in chosen_pairs)):
+        raise ValueError("pair selection must contain unique valid lower-band indices")
     sampling = json.loads((samples / "metrics.json").read_text(encoding="utf8"))
     calibration = json.loads(protocol.read_text(encoding="utf8"))
     if sampling["status"] != "sampling_complete" or target_manifest["status"] != "frozen":
@@ -163,7 +168,8 @@ def run_evaluation(samples: Path, data: Path, targets: Path, protocol: Path,
         temporary.write_text(json.dumps(ledger, indent=2), encoding="utf8")
         temporary.replace(ledger_path)
 
-    for pair, frequency in enumerate(target_manifest["target_frequencies"], start=1):
+    for pair in chosen_pairs:
+        frequency = target_manifest["target_frequencies"][pair - 1]
         pair_dir = output / f"b{pair}_b{pair + 1}"
         pair_dir.mkdir()
         source = samples / pair_dir.name / "samples.npz"
@@ -254,6 +260,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--calibrations", type=Path, nargs="+")
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--pairs", type=int, nargs="+")
     args = parser.parse_args()
     if args.calibrations:
         result = freeze_protocol(args.calibrations, args.output)
@@ -261,7 +268,7 @@ def main() -> None:
         if any(x is None for x in (args.samples, args.data, args.targets, args.protocol, args.ledger)):
             parser.error("evaluation requires samples, data, targets, protocol, and ledger")
         result = run_evaluation(args.samples, args.data, args.targets, args.protocol,
-                                args.ledger, args.output, workers=args.workers)
+                                args.ledger, args.output, workers=args.workers, pairs=args.pairs)
     print(json.dumps(result, indent=2))
 
 
