@@ -10,7 +10,8 @@ gpu:
   partition_n40: gpu_4090
   partition_n56: hp_5090
   gpus: 1
-  cpus: 8
+  cpus_n40: 6
+  cpus_n56: 8
   preflight_seconds: 600
   prior_seconds: 14400
   conditional_seconds: 28800

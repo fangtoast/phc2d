@@ -16,6 +16,7 @@ data="${PHC2D_INV023_DATA:?Set PHC2D_INV023_DATA on the remote host}"
 output="${PHC2D_INV023_OUTPUT:?Set PHC2D_INV023_OUTPUT on the remote host}"
 stage_seconds="${PHC2D_INV023_GPU_SECONDS:-600}"
 partition="${PHC2D_INV023_PARTITION:-gpu_4090}"
+cpus="${PHC2D_INV023_CPUS:-6}"
 [[ -f "$config" && -d "$data" ]] || { echo 'config/data missing' >&2; exit 3; }
 
 if [[ "$mode" == submit && "${PHC2D_REMOTE_SUBMIT:-}" != YES ]]; then
@@ -27,11 +28,11 @@ mkdir -p "$output"
 job_name="inv023_${stage}_$(date +%Y%m%d%H%M%S)"
 export_args="ALL,PHC2D_INV023_STAGE=$stage,PHC2D_INV023_CONFIG=$config,PHC2D_INV023_DATA=$data,PHC2D_INV023_OUTPUT=$output,PHC2D_INV023_GPU_SECONDS=$stage_seconds"
 if [[ "$mode" == probe ]]; then
-  sbatch --test-only -p "$partition" --gres=gpu:1 -c 8 -t 00:10:00 \
+  sbatch --test-only -p "$partition" --gres=gpu:1 -c "$cpus" -t 00:10:00 \
     --job-name "$job_name" --export="$export_args" \
     "$root/jobs/paracloud_inv022_remote_gpu.sh"
 else
-  sbatch -p "$partition" --gres=gpu:1 -c 8 -t 08:00:00 \
+  sbatch -p "$partition" --gres=gpu:1 -c "$cpus" -t 08:00:00 \
     --job-name "$job_name" --export="$export_args" \
     -o "$output/slurm-%j.out" -e "$output/slurm-%j.err" \
     "$root/jobs/paracloud_inv022_remote_gpu.sh"
