@@ -13,7 +13,7 @@ case "$stage" in throughput|prior|conditional|sampling) ;; *) echo 'invalid stag
 root="${PHC2D_ROOT:-$HOME/run/phc2d}"
 config="${PHC2D_INV023_CONFIG:-$root/configs/research/generative_inverse_remote.yaml}"
 data="${PHC2D_INV023_DATA:?Set PHC2D_INV023_DATA on the remote host}"
-output="${PHC2D_INV023_OUTPUT:?Set PHC2D_INV023_OUTPUT on the remote host}"
+run_dir="${PHC2D_INV023_OUTPUT:?Set PHC2D_INV023_OUTPUT on the remote host}"
 stage_seconds="${PHC2D_INV023_GPU_SECONDS:-600}"
 partition="${PHC2D_INV023_PARTITION:-gpu_4090}"
 cpus="${PHC2D_INV023_CPUS:-6}"
@@ -24,7 +24,11 @@ if [[ "$mode" == submit && "${PHC2D_REMOTE_SUBMIT:-}" != YES ]]; then
   exit 4
 fi
 
-mkdir -p "$output"
+mkdir -p "$run_dir"
+output="$run_dir"
+if [[ "$stage" == throughput ]]; then
+  output="$run_dir/throughput.json"
+fi
 job_name="inv023_${stage}_$(date +%Y%m%d%H%M%S)"
 export_args="ALL,PHC2D_INV023_STAGE=$stage,PHC2D_INV023_CONFIG=$config,PHC2D_INV023_DATA=$data,PHC2D_INV023_OUTPUT=$output,PHC2D_INV023_GPU_SECONDS=$stage_seconds"
 if [[ "$mode" == probe ]]; then
@@ -34,6 +38,6 @@ if [[ "$mode" == probe ]]; then
 else
   sbatch -p "$partition" --gres=gpu:1 -c "$cpus" -t 08:00:00 \
     --job-name "$job_name" --export="$export_args" \
-    -o "$output/slurm-%j.out" -e "$output/slurm-%j.err" \
+    -o "$run_dir/slurm-%j.out" -e "$run_dir/slurm-%j.err" \
     "$root/jobs/paracloud_inv022_remote_gpu.sh"
 fi
