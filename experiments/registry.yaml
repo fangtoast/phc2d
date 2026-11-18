@@ -1173,6 +1173,25 @@ experiments:
       summary: 单种子DDPM与随机各20个候选MPB粗筛均未覆盖0.57，有限加密复核各两例均未命中；按结果调整下一轮几何采样。
     tags: [inverse, diffusion, mpb, pilot]
 
+  - id: EXP-INV-023
+    title: 远程多带对扩散扩展
+    task: inverse
+    status: planned
+    mapping_status: complete
+    research_question: 将两阶段条件 Diffusion 的训练、候选采样和九个相邻带对的 MPB replay 迁移到远程 GPU/CPU 后，能否在独立资源账本下完成可复现的物理验收？
+    spec: [experiments/research/EXP-INV-023-远程多带对扩展.md]
+    config: [configs/research/generative_inverse_remote.yaml]
+    runs:
+      local: []
+      referenced_not_local: []
+    result: []
+    report: []
+    related_experiments: [EXP-INV-022, EXP-INV-019]
+    decision:
+      state: preflight
+      summary: 远程优先执行入口已建立；正式 GPU/MPB 作业需先完成不可变部署、数据哈希和 Slurm preflight。
+    tags: [inverse, generative, diffusion, mpb, remote, planned]
+
 deferred_history:
   - scope: 2026-05 至 2026-06 初期的 legacy reproduction、FEM/MPB 与 smoke runs
     reason: 历史价值存在，但不属于当前活跃或论文核心实验，暂不批量登记。

@@ -45,6 +45,7 @@ related_results: []
 | 决策如何记录 | [决策日志](决策日志.md) |
 | 正式实验草案 | [EXP-INV-017](../../../experiments/research/EXP-INV-017-生成式逆向物理可行性.md) |
 | 九个相邻带对的两阶段实验 | [EXP-INV-022](../../../experiments/research/EXP-INV-022-两阶段多带对扩散.md) |
+| 远程续作与资源分工 | [远程执行方案](远程执行方案.md) · [EXP-INV-023](../../../experiments/research/EXP-INV-023-远程多带对扩展.md) |
 
 ## 证据边界
 
