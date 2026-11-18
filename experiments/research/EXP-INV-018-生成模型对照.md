@@ -40,3 +40,5 @@ validity_rate、unique_rate、diversity_hamming、morphology_score、best_of_k_s
 ## DiT 与设计变量探索
 
 在二维 TE B4–B5 上，从头训练周期 U-Net、图块 DiT 和晶格相对注意力 DiT，以同一预算生成结构并逐个提交 MPB。另一组在 Q01 孔布局族中比较参数 DiT、均匀提议和基于带边插值的候选筛选。两组分别回答骨干选择和设计变量选择的问题。见[探索配置](../../configs/research/exp_inv_018_dit_layout_pilot.yaml)与[物理回放结果](../../docs/results/inverse/EXP-INV-018-DiT与孔布局.md)。
+
+投影试验固定周期 U-Net 检查连续 Bloch 引导能否传到二值晶胞，并把二值界面翻转和 Q01 物理残差排序作为补充路线。见[投影配置](../../configs/research/exp_inv_018_bloch_projection_pilot.yaml)与[投影结果](../../docs/results/inverse/EXP-INV-018-Bloch投影与残差排序.md)。

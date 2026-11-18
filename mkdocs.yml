@@ -253,6 +253,7 @@ nav:
       - 生成式逆向:
           - INV-GEN-001 入口: planning/生成式逆向/README.md
           - EXP-INV-018 DiT 与孔布局: results/inverse/EXP-INV-018-DiT与孔布局.md
+          - EXP-INV-018 Bloch 投影与残差排序: results/inverse/EXP-INV-018-Bloch投影与残差排序.md
           - EXP-INV-019 扩散生成物理复核: results/inverse/EXP-INV-019-扩散生成物理闭环.md
           - EXP-INV-020 条件扩散物理复核: results/inverse/EXP-INV-020-条件扩散与物理复核.md
           - EXP-INV-022 带边采样校准: results/inverse/EXP-INV-022-带边采样校准.md
