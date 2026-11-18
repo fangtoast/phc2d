@@ -256,6 +256,7 @@ nav:
           - EXP-INV-020 条件扩散物理复核: results/inverse/EXP-INV-020-条件扩散与物理复核.md
           - EXP-INV-022 带边采样校准: results/inverse/EXP-INV-022-带边采样校准.md
           - EXP-INV-022 多带对首轮验证: results/inverse/EXP-INV-022-多带对首轮验证.md
+          - EXP-INV-022 单模型九带对验证: results/inverse/EXP-INV-022-单模型九带对验证.md
           - 研究合同: planning/生成式逆向/研究合同.md
           - 组件接口: planning/生成式逆向/组件接口.md
           - C01 几何文献调研: planning/生成式逆向/几何文献调研.md
