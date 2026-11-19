@@ -19,8 +19,6 @@ from phc2d.models import build_model
 
 
 def _build_model(saved: dict[str, Any], device: Any) -> tuple[Any, str]:
-    import torch
-
     model_cfg = dict(saved["config"]["model"])
     model_name = str(model_cfg.pop("name"))
     if model_name == "parametric_diffusion_dit":
