@@ -50,13 +50,22 @@ from phc2d.inverse.selection import (
     mean_relative_error,
     rank_candidates,
 )
-from phc2d.inverse.runner import (
-    run_inverse_eval,
-    run_inverse_objective_train,
-    run_inverse_rerank,
-    run_inverse_sample,
-    run_inverse_train,
-)
+import os
+
+if os.environ.get("PHC2D_LIGHT_IMPORT") != "1":
+    from phc2d.inverse.runner import (
+        run_inverse_eval,
+        run_inverse_objective_train,
+        run_inverse_rerank,
+        run_inverse_sample,
+        run_inverse_train,
+    )
+else:
+    run_inverse_eval = None
+    run_inverse_objective_train = None
+    run_inverse_rerank = None
+    run_inverse_sample = None
+    run_inverse_train = None
 from phc2d.inverse.diagnostics import run_inverse_design_diagnostic, run_inverse_diagnose
 from phc2d.inverse.benchmark import run_a2_benchmark
 from phc2d.inverse.target_manifest import TargetManifest

@@ -18,11 +18,13 @@ else
   module load "${PHC2D_CUDA_MODULE:-cuda/12.8}"
   export PATH="$PHC2D_RUNTIME_PYTHONPATH/bin:$PATH"
   export PYTHONPATH="$PHC2D_ROOT/src:$PHC2D_RUNTIME_PYTHONPATH"
+  export PHC2D_LIGHT_IMPORT=1
   export PHC2D_CLUSTER_ID="paracloud_n56"
   export PHC2D_DEPLOYED_GIT_COMMIT="$(tr -d '[:space:]' < "$PHC2D_ROOT/DEPLOYED_GIT_COMMIT")"
   cd "$PHC2D_ROOT"
   "$PHC2D_PYTHON" -c "import torch; assert torch.cuda.is_available(); print('CUDA:', torch.__version__, torch.version.cuda, torch.cuda.get_device_name(0))"
 fi
+export PHC2D_LIGHT_IMPORT="${PHC2D_LIGHT_IMPORT:-1}"
 [[ "$PHC2D_DEPLOYED_GIT_COMMIT" == "$PHC2D_EXPECTED_COMMIT" ]] || { echo 'deployment mismatch' >&2; exit 2; }
 
 mkdir -p "$PHC2D_INV_GEN_OUTPUT"
