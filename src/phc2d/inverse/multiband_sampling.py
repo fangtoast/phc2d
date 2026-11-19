@@ -64,7 +64,8 @@ def sample_conditioned_batch(model, scheduler, target: InverseTargetSpec | None,
 def sample_candidates(checkpoint: Path, targets: Path, output: Path, *, device: str,
                       gpu_seconds: float, seed: int = 20261119, count: int = 64,
                       batch_size: int = 8, epsilon_air: float = 1.,
-                      epsilon_material: float = 8.9) -> dict:
+                      epsilon_material: float = 8.9,
+                      pairs: list[int] | None = None) -> dict:
     """Generate the same number of candidates for each frozen band target."""
     import torch
     import matplotlib
@@ -95,13 +96,18 @@ def sample_candidates(checkpoint: Path, targets: Path, output: Path, *, device: 
                 "seed": seed, "count_per_pair": count, "batch_size": batch_size,
                 "epsilon_air": epsilon_air, "epsilon_material": epsilon_material}
     (output / "identity.json").write_text(json.dumps(identity, indent=2), encoding="utf8")
+    pair_indices = list(range(1, len(target_values) + 1)) if pairs is None else list(pairs)
+    if not pair_indices or len(set(pair_indices)) != len(pair_indices) or any(
+            pair < 1 or pair > len(target_values) for pair in pair_indices):
+        raise ValueError("pairs must contain unique valid adjacent-band lower indices")
     completed = []
     status = "running"
-    for pair, frequency in enumerate(target_values):
+    for pair in pair_indices:
+        frequency = target_values[pair - 1]
         generated, frames, steps = [], [], []
-        target = InverseTargetSpec(target_id=f"b{pair + 1}_b{pair + 2}",
+        target = InverseTargetSpec(target_id=f"b{pair}_b{pair + 1}",
                                    objective_type="target_frequency_gap",
-                                   band_indices=(pair + 1, pair + 2), target_frequency=frequency)
+                                   band_indices=(pair, pair + 1), target_frequency=frequency)
         capture = {round(scheduler.num_train_timesteps * i / 6) for i in range(7)}
         def callback(step, value):
             if step in capture:
@@ -121,12 +127,12 @@ def sample_candidates(checkpoint: Path, targets: Path, output: Path, *, device: 
         if status != "running":
             break
         raw = np.concatenate(generated)
-        pair_dir = output / f"b{pair + 1}_b{pair + 2}"
+        pair_dir = output / f"b{pair}_b{pair + 1}"
         pair_dir.mkdir()
         binary = (raw > 0).astype(np.uint8)
         np.savez_compressed(pair_dir / "samples.npz", raw=raw, binary_mask=binary,
             epsilon_grid=epsilon_air + (epsilon_material - epsilon_air) * binary,
-            lower_band=pair + 1,
+            lower_band=pair,
             target_frequency=frequency, seed=seed + pair * 10000)
         np.savez_compressed(pair_dir / "trajectory.npz", frames=np.asarray(frames), timesteps=np.asarray(steps))
         fig, axes = plt.subplots(1, len(frames), figsize=(2 * len(frames), 2.5))
@@ -134,7 +140,7 @@ def sample_candidates(checkpoint: Path, targets: Path, output: Path, *, device: 
             ax.imshow(frame, cmap="gray", vmin=-1, vmax=1)
             ax.set_title(f"t={step}")
             ax.axis("off")
-        fig.suptitle(f"B{pair + 1}–B{pair + 2}, target {frequency:.4f}")
+        fig.suptitle(f"B{pair}–B{pair + 1}, target {frequency:.4f}")
         fig.tight_layout()
         fig.savefig(pair_dir / "trajectory.png", dpi=180)
         plt.close(fig)
@@ -160,6 +166,7 @@ def main() -> None:
     parser.add_argument("--config", type=Path)
     parser.add_argument("--seed", type=int, default=20261119)
     parser.add_argument("--count", type=int, default=64)
+    parser.add_argument("--pairs", type=int, nargs="+")
     args = parser.parse_args()
     if args.prior_progress:
         render_prior_progress(args.prior_progress, args.output)
@@ -182,7 +189,7 @@ def main() -> None:
     print(json.dumps(sample_candidates(args.checkpoint, args.targets, args.output,
         device=args.device, gpu_seconds=args.gpu_seconds,
         epsilon_air=config["epsilon_air"], epsilon_material=config["epsilon_material"],
-        seed=args.seed, count=args.count), indent=2), flush=True)
+        seed=args.seed, count=args.count, pairs=args.pairs), indent=2), flush=True)
 
 
 if __name__ == "__main__":
