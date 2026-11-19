@@ -24,7 +24,7 @@ if [[ "$mode" == submit && "${PHC2D_REMOTE_SUBMIT:-}" != YES ]]; then
   exit 4
 fi
 
-if [[ "$stage" == prior || "$stage" == conditional ]]; then
+if [[ "$stage" == prior || "$stage" == conditional || "$stage" == sampling ]]; then
   mkdir -p "$(dirname "$run_dir")"
 else
   mkdir -p "$run_dir"
