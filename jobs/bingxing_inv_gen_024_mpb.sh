@@ -11,6 +11,7 @@ set -euo pipefail
 
 source "$PHC2D_ROOT/jobs/paracloud_m9_common.sh"
 [[ "$PHC2D_DEPLOYED_GIT_COMMIT" == "$PHC2D_EXPECTED_COMMIT" ]] || { echo 'deployment mismatch' >&2; exit 2; }
+mkdir -p "$PHC2D_OUTPUT"
 workers="${PHC2D_WORKERS:-1}"
 if (( workers < 1 || workers > SLURM_CPUS_PER_TASK )); then
   echo 'PHC2D_WORKERS must be within the allocated CPU count' >&2
