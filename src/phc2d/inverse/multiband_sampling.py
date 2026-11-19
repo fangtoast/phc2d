@@ -107,7 +107,7 @@ def sample_candidates(checkpoint: Path, targets: Path, output: Path, *, device: 
         frequency = target_values[pair - 1]
         generated, frames, steps = [], [], []
         target = InverseTargetSpec(target_id=f"b{pair}_b{pair + 1}",
-                                   objective_type=("bandgap" if pair_only else "target_frequency_gap"),
+                                   objective_type=("maximize_complete_gap" if pair_only else "target_frequency_gap"),
                                    band_indices=(pair, pair + 1),
                                    target_frequency=(None if pair_only else frequency))
         capture = {round(scheduler.num_train_timesteps * i / 6) for i in range(7)}
