@@ -25,7 +25,7 @@ else
     if [[ -d "$runtime_root/nvidia" ]]; then
       while IFS= read -r library_path; do
         runtime_library_paths+=("$library_path")
-      done < <(find "$runtime_root/nvidia" -mindepth 2 -maxdepth 2 -type d -name lib -print)
+      done < <(find "$runtime_root/nvidia" -mindepth 2 -maxdepth 3 -type d -name lib -print)
     fi
   done
   if (( ${#runtime_library_paths[@]} )); then
