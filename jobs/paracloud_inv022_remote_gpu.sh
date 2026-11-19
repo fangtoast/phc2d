@@ -34,7 +34,8 @@ case "$PHC2D_INV023_STAGE" in
       --output "$PHC2D_INV023_OUTPUT" --gpu-seconds "$PHC2D_INV023_GPU_SECONDS" \
       --prior-checkpoint "$PHC2D_INV023_PRIOR_CHECKPOINT" \
       --targets "$PHC2D_INV023_TARGETS" \
-      --target-sampling-probability "${PHC2D_INV023_TARGET_SAMPLING_PROBABILITY:-0.5}"
+      --target-sampling-probability "${PHC2D_INV023_TARGET_SAMPLING_PROBABILITY:-0.5}" \
+      ${PHC2D_INV023_INITIAL_CHECKPOINT:+--initial-conditional-checkpoint "$PHC2D_INV023_INITIAL_CHECKPOINT"}
     ;;
   sampling)
     : "${PHC2D_INV023_CHECKPOINT:?Set the conditional checkpoint}"
