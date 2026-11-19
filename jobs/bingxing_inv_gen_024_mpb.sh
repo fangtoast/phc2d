@@ -24,4 +24,4 @@ fi
 python -m phc2d.inverse.generative_mpb labels --dataset "$PHC2D_DATASET" \
   --output "$PHC2D_OUTPUT" --workers "$workers" --per-family "$PHC2D_PER_FAMILY" \
   --lower-band "${PHC2D_LOWER_BAND:-4}" --frequency "${PHC2D_FREQUENCY:-0.57}" \
-  2>&1 | tee "$PHC2D_OUTPUT/run.log"
+  2>&1 | tee "${PHC2D_LOG_PATH:-${PHC2D_OUTPUT}.log}"
