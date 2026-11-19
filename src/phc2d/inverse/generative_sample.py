@@ -1,0 +1,204 @@
+"""Sample EXP-INV-024 checkpoints with matched noise and optional PWE guidance."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from phc2d.data.full_cell_grid import build_full_bz_grid
+from phc2d.data.parametric_geometry import build_parametric_hole_spec
+from phc2d.inverse.diffusion import DiffusionSampler, NoiseScheduler
+from phc2d.physics.bloch_edges import BlochEdgeOperator
+from phc2d.physics.guided_objective import make_x0_pwe_guidance
+from phc2d.models import build_model
+
+
+def _build_model(saved: dict[str, Any], device: Any) -> tuple[Any, str]:
+    import torch
+
+    model_cfg = dict(saved["config"]["model"])
+    model_name = str(model_cfg.pop("name"))
+    if model_name == "parametric_diffusion_dit":
+        from phc2d.models.diffusion_transformer import ParametricDiffusionDiT
+
+        model = ParametricDiffusionDiT(**model_cfg)
+    else:
+        model = build_model(model_name, **model_cfg)
+    model.load_state_dict(saved["state_dict"])
+    model.to(device).eval()
+    for parameter in model.parameters():
+        parameter.requires_grad_(False)
+    return model, model_name
+
+
+def _condition(pair: int, count: int, *, device: Any) -> Any:
+    import torch
+
+    # The formal weak condition is lower-band index, TE polarization,
+    # maximize-gap objective, and nominal D1 prior.
+    row = torch.tensor([float(pair) / 10.0, 1.0, 0.0, 0.0], dtype=torch.float32, device=device)
+    return row.unsqueeze(0).expand(int(count), -1).clone()
+
+
+def _render_slot_vector(vector: np.ndarray, index: int) -> np.ndarray:
+    values = np.asarray(vector, dtype=np.float32).reshape(2, 7)
+    holes: list[dict[str, Any]] = []
+    for slot in values:
+        decoded = (slot + 1.0) * 0.5
+        if float(decoded[0]) < 0.5:
+            continue
+        shape = "ellipse" if float(decoded[1]) >= 0.5 else "circle"
+        holes.append({
+            "shape": shape,
+            "center_x": float(np.clip(slot[2], -0.20, 0.20)),
+            "center_y": float(np.clip(slot[3], -0.20, 0.20)),
+            "air_fraction": float(np.clip(decoded[4], 0.04, 0.22)),
+            "aspect_ratio": float(np.clip(1.0 + 2.0 * decoded[5], 1.0, 3.0)),
+            "angle_deg": float(np.clip(slot[6] * 45.0, -45.0, 45.0)),
+        })
+    if not holes:
+        holes = [{"shape": "circle", "center_x": 0.0, "center_y": 0.0,
+                  "air_fraction": 0.12, "aspect_ratio": 1.0, "angle_deg": 0.0}]
+    if len(holes) == 1:
+        family = "single_ellipse" if holes[0]["shape"] == "ellipse" else "single_circle"
+    else:
+        family = "ellipse_circle_double" if holes[0]["shape"] == "ellipse" else "double_circle"
+    try:
+        spec = build_parametric_hole_spec(
+            f"generated_{index:05d}", family=family, holes=holes,
+            metadata={"source": "EXP-INV-024", "decoded_from_slot_vector": True},
+        )
+    except ValueError:
+        first = holes[0]
+        fallback = {**first, "shape": "circle", "aspect_ratio": 1.0, "angle_deg": 0.0,
+                    "center_x": float(np.clip(first["center_x"], -0.05, 0.05)),
+                    "center_y": float(np.clip(first["center_y"], -0.05, 0.05))}
+        spec = build_parametric_hole_spec(
+            f"generated_{index:05d}", family="single_circle", holes=[fallback],
+            metadata={"source": "EXP-INV-024", "decoded_from_slot_vector": True,
+                      "fallback_render": True},
+        )
+    return spec.rasterize((64, 64)).astype(np.uint8)
+
+
+def sample_checkpoint(
+    checkpoint: str | Path,
+    output: str | Path,
+    *,
+    pairs: tuple[int, ...] = (2, 3, 4),
+    target_frequencies: tuple[float, ...] = (0.47, 0.52, 0.57),
+    count: int = 16,
+    batch_size: int = 8,
+    seed: int = 20261120,
+    device_name: str = "cuda",
+    guidance: str = "plain",
+    target_gap: float = 0.0,
+    pwe_step_size: float = 0.01,
+) -> dict[str, Any]:
+    import torch
+
+    if len(pairs) != len(target_frequencies) or not pairs:
+        raise ValueError("pairs and target_frequencies must have the same non-zero length")
+    if guidance not in {"plain", "pwe"}:
+        raise ValueError("guidance must be plain or pwe")
+    checkpoint_path = Path(checkpoint)
+    output_path = Path(output)
+    if output_path.exists() and any(output_path.iterdir()):
+        raise FileExistsError(output_path)
+    device = torch.device(device_name)
+    saved = torch.load(checkpoint_path, map_location=device, weights_only=False)
+    model, model_name = _build_model(saved, device)
+    scheduler_cfg = dict(saved["config"]["diffusion"])
+    scheduler = NoiseScheduler(torch=torch, device=device, **scheduler_cfg)
+    sampler = DiffusionSampler(scheduler)
+    output_path.mkdir(parents=True, exist_ok=True)
+    identity = {
+        "schema": "exp_inv_024_generation_v1",
+        "checkpoint_sha256": hashlib.sha256(checkpoint_path.read_bytes()).hexdigest(),
+        "model_name": model_name,
+        "pairs": list(pairs),
+        "target_frequencies": list(target_frequencies),
+        "count_per_pair": int(count),
+        "batch_size": int(batch_size),
+        "seed": int(seed),
+        "guidance": guidance,
+    }
+    (output_path / "identity.json").write_text(json.dumps(identity, indent=2) + "\n", encoding="utf-8")
+    summary: list[dict[str, Any]] = []
+    points, _ = build_full_bz_grid(9)
+    for pair, target in zip(pairs, target_frequencies):
+        generated: list[np.ndarray] = []
+        for start in range(0, int(count), int(batch_size)):
+            size = min(int(batch_size), int(count) - start)
+            condition = _condition(int(pair), size, device=device)
+            callback = None
+            if guidance == "pwe":
+                if model_name != "periodic_conditional_ddpm_grid":
+                    raise ValueError("PWE guidance currently requires an image checkpoint")
+                operator = BlochEdgeOperator((64, 64), points, cutoff=3, lower_band=int(pair))
+                callback = make_x0_pwe_guidance(
+                    operator, target_center=float(target), target_gap=float(target_gap),
+                    step_size=float(pwe_step_size),
+                )
+            samples = sampler.sample(
+                model=model, condition=condition, num_samples=size,
+                seed=int(seed) + int(pair) * 10000 + start,
+                device=device, clip_x0=True, variance_type="posterior",
+                guidance_callback=callback,
+            )
+            raw = samples.detach().cpu().numpy()
+            if model_name == "parametric_diffusion_dit":
+                masks = np.stack([_render_slot_vector(item, start + i) for i, item in enumerate(raw)])
+                generated.append(raw)
+            else:
+                masks = (raw[:, 0] > 0.0).astype(np.uint8)
+            pair_dir = output_path / f"b{pair}_b{pair + 1}"
+            pair_dir.mkdir(exist_ok=True)
+            mask_path = pair_dir / "samples.npz"
+            if start == 0:
+                np.savez_compressed(mask_path, binary_mask=masks, raw=raw,
+                                    lower_band=int(pair), target_frequency=float(target),
+                                    seed=int(seed))
+            else:
+                with np.load(mask_path) as previous:
+                    old_masks, old_raw = previous["binary_mask"], previous["raw"]
+                np.savez_compressed(mask_path, binary_mask=np.concatenate([old_masks, masks]),
+                                    raw=np.concatenate([old_raw, raw]), lower_band=int(pair),
+                                    target_frequency=float(target), seed=int(seed))
+        summary.append({"lower_band": int(pair), "target_frequency": float(target),
+                        "count": int(count), "seed": int(seed), "guidance": guidance})
+    result = {"status": "sampling_complete", **identity, "pairs": summary}
+    (output_path / "metrics.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    return result
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--checkpoint", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--pairs", type=int, nargs="+", default=(2, 3, 4))
+    parser.add_argument("--target-frequencies", type=float, nargs="+", default=(0.47, 0.52, 0.57))
+    parser.add_argument("--count", type=int, default=16)
+    parser.add_argument("--batch-size", type=int, default=8)
+    parser.add_argument("--seed", type=int, default=20261120)
+    parser.add_argument("--device", default="cuda")
+    parser.add_argument("--guidance", choices=("plain", "pwe"), default="plain")
+    parser.add_argument("--target-gap", type=float, default=0.0)
+    parser.add_argument("--pwe-step-size", type=float, default=0.01)
+    args = parser.parse_args()
+    print(json.dumps(sample_checkpoint(
+        args.checkpoint, args.output, pairs=tuple(args.pairs),
+        target_frequencies=tuple(args.target_frequencies), count=args.count,
+        batch_size=args.batch_size, seed=args.seed, device_name=args.device,
+        guidance=args.guidance, target_gap=args.target_gap,
+        pwe_step_size=args.pwe_step_size,
+    ), indent=2))
+
+
+if __name__ == "__main__":
+    main()
