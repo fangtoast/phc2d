@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import argparse
+import csv
+import hashlib
 import json
+import os
 import time
 from pathlib import Path
 from typing import Any, Mapping
@@ -145,8 +148,17 @@ def train_from_config(config: Mapping[str, Any]) -> dict[str, Any]:
     output.mkdir(parents=True, exist_ok=True)
     checkpoint = output / "checkpoint.pt"
     torch.save({"state_dict": model.state_dict(), "config": dict(config), "model_config": model_cfg}, checkpoint)
+    dataset_hash = hashlib.sha256(Path(data_cfg["path"]).read_bytes()).hexdigest()
+    model_name = str(config["model"]["name"])
     metrics = {
         "status": "completed",
+        "experiment_id": str(config.get("experiment_id", "EXP-INV-024")),
+        "arm": str(config.get("arm", model_name)),
+        "model_name": model_name,
+        "dataset_sha256": dataset_hash,
+        "condition_band_pairs": list(band_pairs),
+        "input_kind": input_kind,
+        "seed": int(training_cfg.get("seed", 0)),
         "train_count": int(len(values)),
         "validation_count": int(len(validation_values)),
         "epochs": epochs,
@@ -157,6 +169,28 @@ def train_from_config(config: Mapping[str, Any]) -> dict[str, Any]:
     }
     (output / "history.json").write_text(json.dumps(history, indent=2), encoding="utf-8")
     (output / "metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
+    with (output / "history.csv").open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=("epoch", "train_loss", "validation_loss"))
+        writer.writeheader()
+        writer.writerows(history)
+    (output / "config.resolved.yaml").write_text(
+        yaml.safe_dump(dict(config), sort_keys=False), encoding="utf-8",
+    )
+    (output / "run.meta.json").write_text(json.dumps({
+        "experiment_id": str(config.get("experiment_id", "EXP-INV-024")),
+        "arm": str(config.get("arm", model_name)),
+        "deployed_git_commit": os.environ.get("PHC2D_DEPLOYED_GIT_COMMIT"),
+        "dataset_sha256": dataset_hash,
+        "checkpoint_sha256": hashlib.sha256(checkpoint.read_bytes()).hexdigest(),
+        "runtime": {
+            "torch_version": str(torch.__version__),
+            "torch_cuda_version": str(torch.version.cuda),
+            "device": str(device),
+            "device_name": (torch.cuda.get_device_name(device) if device.type == "cuda" else "cpu"),
+        },
+        "condition_band_pairs": list(band_pairs),
+        "metrics": metrics,
+    }, indent=2) + "\n", encoding="utf-8")
     return {"checkpoint": str(checkpoint), "metrics": metrics}
 
 
