@@ -201,3 +201,26 @@ class BalancedGapPool:
             conditions[i, self.num_bands - 1] = targets[pair]
             conditions[i, self.num_bands] = 1.
         return indices, conditions
+
+    def sample_targets_for_pairs(self, count: int, rng: np.random.Generator,
+                                 targets: list[float], pairs: list[int], *,
+                                 margin: float) -> tuple[np.ndarray, np.ndarray]:
+        """Sample frozen target conditions from a selected subset of band pairs."""
+        if not pairs or any(pair < 1 or pair > len(targets) for pair in pairs):
+            raise ValueError("pairs must be valid one-based target indices")
+        indices = np.empty(count, dtype=np.int64)
+        conditions = np.zeros((count, self.num_bands + 3), dtype=np.float32)
+        for i in range(count):
+            pair = int(rng.choice(pairs))
+            frequency = float(targets[pair - 1])
+            ids = self.indices[(self.lower[self.indices, pair - 1] + margin < frequency)
+                               & (self.upper[self.indices, pair - 1] - margin > frequency)]
+            if not len(ids):
+                raise ValueError(f"target has no positive samples for pair {pair}")
+            names = self.groups[ids]
+            chosen_group = rng.choice(np.unique(names))
+            indices[i] = rng.choice(ids[names == chosen_group])
+            conditions[i, pair - 1] = 1.
+            conditions[i, self.num_bands - 1] = frequency
+            conditions[i, self.num_bands] = 1.
+        return indices, conditions

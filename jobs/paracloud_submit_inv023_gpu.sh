@@ -42,6 +42,12 @@ if [[ "$stage" == conditional ]]; then
   if [[ -n "${PHC2D_INV023_INITIAL_CHECKPOINT:-}" ]]; then
     export_args+=",PHC2D_INV023_INITIAL_CHECKPOINT=$PHC2D_INV023_INITIAL_CHECKPOINT"
   fi
+  if [[ -n "${PHC2D_INV023_FOCUS_PAIRS:-}" ]]; then
+    export_args+=",PHC2D_INV023_FOCUS_PAIRS=$PHC2D_INV023_FOCUS_PAIRS"
+  fi
+  if [[ -n "${PHC2D_INV023_FOCUS_PROBABILITY:-}" ]]; then
+    export_args+=",PHC2D_INV023_FOCUS_PROBABILITY=$PHC2D_INV023_FOCUS_PROBABILITY"
+  fi
 fi
 if [[ "$stage" == sampling ]]; then
   : "${PHC2D_INV023_CHECKPOINT:?Set PHC2D_INV023_CHECKPOINT}"

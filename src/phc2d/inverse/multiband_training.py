@@ -111,7 +111,9 @@ def finetune(data_dir: Path, prior_checkpoint: Path, target_path: Path, output: 
              max_epochs: int = 200, batch_size: int = 32,
              fixed_band4_frequency: float = .57, learning_rate: float = 2e-4,
              initial_conditional_checkpoint: Path | None = None,
-             target_sampling_probability: float = 0.0):
+             target_sampling_probability: float = 0.0,
+             focus_pairs: list[int] | None = None,
+             focus_probability: float = 0.0):
     """Train multi-band conditional DDPM from a gated prior checkpoint."""
     import torch
     from phc2d.inverse.multiband_conditions import BalancedGapPool
@@ -146,6 +148,9 @@ def finetune(data_dir: Path, prior_checkpoint: Path, target_path: Path, output: 
         raise ValueError("B4-B5 target differs from the experiment configuration")
     if not 0 <= target_sampling_probability <= 1:
         raise ValueError("target sampling probability must be between zero and one")
+    focus_pairs = list(focus_pairs or [])
+    if any(pair < 1 or pair > num_pairs for pair in focus_pairs) or not 0 <= focus_probability <= 1:
+        raise ValueError("invalid focus pair configuration")
     prior = torch.load(prior_checkpoint, map_location=device, weights_only=False)
     prior_metrics = json.loads((prior_checkpoint.parent / "metrics.json").read_text(encoding="utf8"))
     if prior_metrics["status"] != "geometry_gate_pass":
@@ -171,6 +176,8 @@ def finetune(data_dir: Path, prior_checkpoint: Path, target_path: Path, output: 
               "initial_conditional_sha256": (hashlib.sha256(initial_conditional_checkpoint.read_bytes()).hexdigest()
                                              if initial_conditional_checkpoint else None),
               "target_sampling_probability": target_sampling_probability,
+              "focus_pairs": focus_pairs,
+              "focus_probability": focus_probability,
               "noise_schedule": prior["config"].get("noise_schedule", "cosine"),
               "augmentation": "periodic_translation_and_D4",
               "model": prior["config"]["model"], "target_support": support}
@@ -208,6 +215,12 @@ def finetune(data_dir: Path, prior_checkpoint: Path, target_path: Path, output: 
                 focus = rng.random(batch_size) < target_sampling_probability
                 focused_indices, focused_conditions = pool.sample_targets(
                     int(focus.sum()), rng, targets, margin=float(target_manifest["edge_margin"]))
+                selected[focus], condition[focus] = focused_indices, focused_conditions
+            if focus_pairs and focus_probability:
+                focus = rng.random(batch_size) < focus_probability
+                focused_indices, focused_conditions = pool.sample_targets_for_pairs(
+                    int(focus.sum()), rng, targets, focus_pairs,
+                    margin=float(target_manifest["edge_margin"]))
                 selected[focus], condition[focus] = focused_indices, focused_conditions
             # Train optional frequency and minimum-gap fields as well as both together.
             lower = (bands[selected, :, :-1].max(axis=1) if bounds is None else bounds[0][selected])
@@ -420,6 +433,8 @@ def main():
     parser.add_argument("--targets", type=Path)
     parser.add_argument("--initial-conditional-checkpoint", type=Path)
     parser.add_argument("--target-sampling-probability", type=float, default=0.)
+    parser.add_argument("--focus-pairs", type=int, nargs="+")
+    parser.add_argument("--focus-probability", type=float, default=0.)
     args = parser.parse_args()
     config = yaml.safe_load(args.config.read_text(encoding="utf8"))
     limit = config["gpu_seconds_total"] if args.gpu_seconds is None else args.gpu_seconds
@@ -453,7 +468,9 @@ def main():
                           fixed_band4_frequency=config["target_band_4_5_frequency"],
                           learning_rate=config["learning_rate"],
                           initial_conditional_checkpoint=args.initial_conditional_checkpoint,
-                          target_sampling_probability=args.target_sampling_probability)
+                          target_sampling_probability=args.target_sampling_probability,
+                          focus_pairs=args.focus_pairs,
+                          focus_probability=args.focus_probability)
     print(json.dumps(result, indent=2))
 
 

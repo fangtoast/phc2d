@@ -35,7 +35,9 @@ case "$PHC2D_INV023_STAGE" in
       --prior-checkpoint "$PHC2D_INV023_PRIOR_CHECKPOINT" \
       --targets "$PHC2D_INV023_TARGETS" \
       --target-sampling-probability "${PHC2D_INV023_TARGET_SAMPLING_PROBABILITY:-0.5}" \
-      ${PHC2D_INV023_INITIAL_CHECKPOINT:+--initial-conditional-checkpoint "$PHC2D_INV023_INITIAL_CHECKPOINT"}
+      ${PHC2D_INV023_INITIAL_CHECKPOINT:+--initial-conditional-checkpoint "$PHC2D_INV023_INITIAL_CHECKPOINT"} \
+      ${PHC2D_INV023_FOCUS_PAIRS:+--focus-pairs ${PHC2D_INV023_FOCUS_PAIRS//:/ }} \
+      ${PHC2D_INV023_FOCUS_PROBABILITY:+--focus-probability "$PHC2D_INV023_FOCUS_PROBABILITY"}
     ;;
   sampling)
     : "${PHC2D_INV023_CHECKPOINT:?Set the conditional checkpoint}"
