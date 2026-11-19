@@ -199,7 +199,7 @@ experiments:
     runs:
       local: []
       referenced_not_local: []
-    result: []
+    result: [docs/results/inverse/EXP-INV-023-远程多带对续作.md]
     report: []
     related_experiments:
       - EXP-DAT-002

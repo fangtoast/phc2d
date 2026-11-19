@@ -46,6 +46,7 @@ related_results: []
 | 正式实验草案 | [EXP-INV-017](../../../experiments/research/EXP-INV-017-生成式逆向物理可行性.md) |
 | 九个相邻带对的两阶段实验 | [EXP-INV-022](../../../experiments/research/EXP-INV-022-两阶段多带对扩散.md) |
 | 远程续作与资源分工 | [远程执行方案](远程执行方案.md) · [EXP-INV-023](../../../experiments/research/EXP-INV-023-远程多带对扩展.md) |
+| EXP-INV-023 当前结果 | [远程多带对续作](../../../docs/results/inverse/EXP-INV-023-远程多带对续作.md) |
 
 ## 证据边界
 
