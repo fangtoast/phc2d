@@ -30,6 +30,8 @@ primary_layer: L3
 | [EXP-INV-018 DiT 与孔布局](EXP-INV-018-DiT与孔布局.md) | 固定预算的像素生成、参数生成与几何检索对照，含 M9 回放和 WSL 精细复算 |
 | [EXP-INV-018 Bloch 投影与残差排序](EXP-INV-018-Bloch投影与残差排序.md) | 连续 Bloch 引导的投影检验、二值界面修正与物理残差排序 pilot |
 | [EXP-INV-019 扩散生成与物理复核](EXP-INV-019-扩散生成物理闭环.md) | 单种子 DDPM 与随机各20例 MPB 粗筛均未覆盖0.57，有限加密结果与候选质量单列 |
+| [EXP-INV-024 远程训练环境预检](EXP-INV-024-远程环境预检.md) | N56 GPU smoke 已通过，5090 分区等待资源 |
+| [EXP-PHY-008 M9 资源与 MPB 预检](EXP-PHY-008-M9资源预检.md) | 40 个参数化结构、4 worker、16 GB 节点内存，MPB 标签全部完成 |
 | [多代理 surrogate rerank](inverse_surrogate_rerank_v2_10000_20260630.md) | 历史代理排序证据 |
 | [10k inverse 重训](inverse_retrain_v2_10000_20260706.md) | 历史 inverse retrain 证据 |
 | [Test625 real-MPB replay](inverse_mpb_replay_mixture_v2_10000_test625_20260706.md) | 625-target 真实求解器回放；保留协议边界 |
