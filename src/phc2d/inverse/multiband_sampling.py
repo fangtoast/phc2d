@@ -65,7 +65,8 @@ def sample_candidates(checkpoint: Path, targets: Path, output: Path, *, device: 
                       gpu_seconds: float, seed: int = 20261119, count: int = 64,
                       batch_size: int = 8, epsilon_air: float = 1.,
                       epsilon_material: float = 8.9,
-                      pairs: list[int] | None = None) -> dict:
+                      pairs: list[int] | None = None,
+                      pair_only: bool = False) -> dict:
     """Generate the same number of candidates for each frozen band target."""
     import torch
     import matplotlib
@@ -106,8 +107,9 @@ def sample_candidates(checkpoint: Path, targets: Path, output: Path, *, device: 
         frequency = target_values[pair - 1]
         generated, frames, steps = [], [], []
         target = InverseTargetSpec(target_id=f"b{pair}_b{pair + 1}",
-                                   objective_type="target_frequency_gap",
-                                   band_indices=(pair, pair + 1), target_frequency=frequency)
+                                   objective_type=("bandgap" if pair_only else "target_frequency_gap"),
+                                   band_indices=(pair, pair + 1),
+                                   target_frequency=(None if pair_only else frequency))
         capture = {round(scheduler.num_train_timesteps * i / 6) for i in range(7)}
         def callback(step, value):
             if step in capture:
@@ -144,7 +146,7 @@ def sample_candidates(checkpoint: Path, targets: Path, output: Path, *, device: 
         fig.tight_layout()
         fig.savefig(pair_dir / "trajectory.png", dpi=180)
         plt.close(fig)
-        completed.append(pair + 1)
+        completed.append(pair)
     if status == "running":
         status = "sampling_complete"
     result = {"status": status, "completed_lower_bands": completed,
@@ -167,6 +169,7 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=20261119)
     parser.add_argument("--count", type=int, default=64)
     parser.add_argument("--pairs", type=int, nargs="+")
+    parser.add_argument("--pair-only", action="store_true")
     args = parser.parse_args()
     if args.prior_progress:
         render_prior_progress(args.prior_progress, args.output)
@@ -189,7 +192,7 @@ def main() -> None:
     print(json.dumps(sample_candidates(args.checkpoint, args.targets, args.output,
         device=args.device, gpu_seconds=args.gpu_seconds,
         epsilon_air=config["epsilon_air"], epsilon_material=config["epsilon_material"],
-        seed=args.seed, count=args.count, pairs=args.pairs), indent=2), flush=True)
+        seed=args.seed, count=args.count, pairs=args.pairs, pair_only=args.pair_only), indent=2), flush=True)
 
 
 if __name__ == "__main__":

@@ -52,6 +52,9 @@ if [[ "$stage" == sampling ]]; then
   if [[ -n "${PHC2D_INV023_PAIRS:-}" ]]; then
     export_args+=",PHC2D_INV023_PAIRS=$PHC2D_INV023_PAIRS"
   fi
+  if [[ -n "${PHC2D_INV023_PAIR_ONLY:-}" ]]; then
+    export_args+=",PHC2D_INV023_PAIR_ONLY=$PHC2D_INV023_PAIR_ONLY"
+  fi
 fi
 if [[ "$mode" == probe ]]; then
   sbatch --test-only -p "$partition" --gres=gpu:1 -c "$cpus" -t 00:10:00 \

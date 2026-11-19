@@ -51,7 +51,8 @@ case "$PHC2D_INV023_STAGE" in
       --gpu-seconds "$PHC2D_INV023_GPU_SECONDS" \
       --seed "${PHC2D_INV023_SEED:-20261119}" \
       --count "${PHC2D_INV023_COUNT:-64}" \
-      ${PHC2D_INV023_PAIRS:+--pairs $sampling_pairs}
+      ${PHC2D_INV023_PAIRS:+--pairs $sampling_pairs} \
+      ${PHC2D_INV023_PAIR_ONLY:+--pair-only}
     ;;
   *) echo "unsupported stage: $PHC2D_INV023_STAGE" >&2; exit 2 ;;
 esac
