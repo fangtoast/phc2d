@@ -43,6 +43,7 @@ def _build_diffusion_unet(
     depth: int,
     time_embedding_dim: int,
     use_attention: bool,
+    use_fourier: bool,
     periodic: bool,
     output_activation: str,
 ) -> Any:
@@ -108,6 +109,24 @@ def _build_diffusion_unet(
             mixed = torch.einsum("bnm,bcm->bcn", weights, v).reshape(batch, channels, height_value, width_value)
             return values + self.projection(mixed)
 
+    class FourierResidualBlock(nn.Module):
+        def __init__(self, channels: int, modes: int = 8):
+            super().__init__()
+            self.modes = int(modes)
+            self.projection = nn.Conv2d(channels, channels, 1)
+            self.gate = nn.Parameter(torch.zeros(()))
+
+        def forward(self, values: Any) -> Any:
+            height_value, width_value = values.shape[-2:]
+            spectrum = torch.fft.rfft2(values, norm="ortho")
+            rows = min(self.modes, height_value)
+            cols = min(self.modes, spectrum.shape[-1])
+            mask = torch.zeros(spectrum.shape[-2:], device=values.device, dtype=values.dtype)
+            mask[:rows, :cols] = 1.0
+            mask[-rows:, :cols] = 1.0
+            filtered = torch.fft.irfft2(spectrum * mask, s=(height_value, width_value), norm="ortho")
+            return values + self.gate * self.projection(filtered)
+
     class Model(nn.Module):
         def __init__(self):
             super().__init__()
@@ -150,6 +169,7 @@ def _build_diffusion_unet(
                 ]
             )
             self.attention = AttentionBlock(current * 2) if use_attention else nn.Identity()
+            self.fourier = FourierResidualBlock(current * 2) if use_fourier else nn.Identity()
             self.decoder = nn.ModuleList()
             self.upsample = nn.ModuleList()
             decoder_current = current * 2
@@ -197,6 +217,7 @@ def _build_diffusion_unet(
             for block in self.bottleneck:
                 hidden = block(hidden, time_embedding, condition_embedding)
             hidden = self.attention(hidden)
+            hidden = self.fourier(hidden)
             for projection, blocks, skip in zip(self.upsample, self.decoder, reversed(skips)):
                 hidden = torch.nn.functional.interpolate(hidden, size=skip.shape[-2:], mode="nearest")
                 hidden = projection(hidden)
@@ -221,6 +242,7 @@ def build_standard_conditional_ddpm_grid(
     depth: int = 3,
     time_embedding_dim: int = 128,
     use_attention: bool = False,
+    use_fourier: bool = False,
     output_activation: str = "identity",
     **_: Any,
 ) -> Any:
@@ -231,6 +253,7 @@ def build_standard_conditional_ddpm_grid(
         depth=depth,
         time_embedding_dim=time_embedding_dim,
         use_attention=use_attention,
+        use_fourier=use_fourier,
         periodic=False,
         output_activation=output_activation,
     )
@@ -244,6 +267,7 @@ def build_periodic_conditional_ddpm_grid(
     depth: int = 3,
     time_embedding_dim: int = 128,
     use_attention: bool = False,
+    use_fourier: bool = False,
     output_activation: str = "identity",
     **_: Any,
 ) -> Any:
@@ -254,6 +278,7 @@ def build_periodic_conditional_ddpm_grid(
         depth=depth,
         time_embedding_dim=time_embedding_dim,
         use_attention=use_attention,
+        use_fourier=use_fourier,
         periodic=True,
         output_activation=output_activation,
     )

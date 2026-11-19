@@ -1,0 +1,35 @@
+schema_version: phc2d.inv_gen_001.parametric_geometry.v1
+experiment_id: EXP-DAT-009
+primary_layer: L3
+families: [single_circle, single_ellipse, double_circle, ellipse_circle_double]
+prior_layers:
+  D1: nominal_parametric_geometry
+  D2: dilation_erosion_and_position_perturbation
+  D3: external_fourier_or_smooth_random_pressure_test
+generation:
+  seed: 20261119
+  bases_per_family: 2000
+  views_per_base: 1
+  perturbations:
+    - [nominal, 0.0]
+    - [dilation, 0.02]
+    - [erosion, 0.02]
+  raster_shape: [64, 64]
+  minimum_wall: 0.046875
+  epsilon_air: 1.0
+  epsilon_material: 8.9
+labels:
+  solver: MPB
+  polarization: TE
+  num_bands: 10
+  band_guard_count: 4
+  k_grid_side: 9
+  resolution: 64
+  full_bz_required: true
+split:
+  grouping_key: base_id
+  forbid_periodic_d4_leakage: true
+  train_fraction: 0.8
+  validation_fraction: 0.1
+  test_fraction: 0.1
+status: config_ready

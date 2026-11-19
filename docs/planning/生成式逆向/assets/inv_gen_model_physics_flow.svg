@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="330" viewBox="0 0 1200 330">
+  <rect width="1200" height="330" fill="#fbfaf7"/>
+  <text x="40" y="42" font-family="Arial" font-size="24" fill="#1f2937">Generation and physics guidance</text>
+  <g font-family="Arial" font-size="16" text-anchor="middle">
+    <rect x="50" y="115" width="180" height="90" rx="14" fill="#dbeafe" stroke="#2563eb"/><text x="140" y="155">weak condition</text><text x="140" y="180">band pair + task</text>
+    <rect x="300" y="115" width="180" height="90" rx="14" fill="#e0e7ff" stroke="#4f46e5"/><text x="390" y="155">DDPM / DiT</text><text x="390" y="180">noise or flow state</text>
+    <rect x="550" y="115" width="180" height="90" rx="14" fill="#dcfce7" stroke="#16a34a"/><text x="640" y="155">parametric</text><text x="640" y="180">hole renderer</text>
+    <rect x="800" y="70" width="180" height="90" rx="14" fill="#fef3c7" stroke="#d97706"/><text x="890" y="110">PWE gradient</text><text x="890" y="135">center + gap loss</text>
+    <rect x="800" y="180" width="180" height="90" rx="14" fill="#fee2e2" stroke="#dc2626"/><text x="890" y="220">binary projection</text><text x="890" y="245">manufacturing checks</text>
+    <rect x="1050" y="115" width="110" height="90" rx="14" fill="#ede9fe" stroke="#7c3aed"/><text x="1105" y="155">MPB</text><text x="1105" y="180">full BZ</text>
+  </g>
+  <g stroke="#374151" stroke-width="3" fill="none" marker-end="url(#arrow)"><path d="M230 160H300"/><path d="M480 160H550"/><path d="M730 160H800"/><path d="M890 160V180"/><path d="M980 225H1050"/></g>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#374151"/></marker></defs>
+</svg>

@@ -21,6 +21,11 @@ from phc2d.physics.torch_eigen_residual import (
     evaluate_te_bloch_eigen_residual_torch,
     pino_te_physics_loss,
 )
+from phc2d.physics.guided_objective import (
+    apply_pwe_guidance,
+    make_x0_pwe_guidance,
+    target_band_objective,
+)
 
 __all__ = [
     "FoldedSquareLatticeFrequencies",
@@ -33,4 +38,7 @@ __all__ = [
     "derive_epsilon_on_field_grid_torch",
     "evaluate_te_bloch_eigen_residual_torch",
     "pino_te_physics_loss",
+    "apply_pwe_guidance",
+    "make_x0_pwe_guidance",
+    "target_band_objective",
 ]

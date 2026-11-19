@@ -173,6 +173,19 @@ class NoiseScheduler:
         sqrt_noise = self._extract(self.sqrt_one_minus_alpha_bars, timestep, tuple(x0.shape), device=x0.device)
         return sqrt_alpha * x0 + sqrt_noise * noise, noise
 
+    def predict_x0(self, predicted_noise: Any, timestep: Any, sample: Any, *, clip: bool = False) -> Any:
+        """Reconstruct the current clean estimate for optional physical guidance."""
+
+        alpha_bar = self._extract(self.alpha_bars, timestep, tuple(sample.shape), device=sample.device)
+        x0 = (sample - self.torch.sqrt(1.0 - alpha_bar) * predicted_noise) / self.torch.sqrt(alpha_bar)
+        return self.torch.clamp(x0, -1.0, 1.0) if clip else x0
+
+    def epsilon_from_x0(self, x0: Any, timestep: Any, sample: Any) -> Any:
+        """Convert a guided clean estimate back to epsilon parameterization."""
+
+        alpha_bar = self._extract(self.alpha_bars, timestep, tuple(sample.shape), device=sample.device)
+        return (sample - self.torch.sqrt(alpha_bar) * x0) / self.torch.sqrt(1.0 - alpha_bar).clamp_min(1.0e-12)
+
     def step(self, predicted_noise: Any, timestep: Any, sample: Any, *, generator: Any | None = None,
              clip_x0: bool = False, variance_type: str = "fixed_large") -> Any:
         if variance_type not in {"fixed_large", "posterior"}:
@@ -188,8 +201,7 @@ class NoiseScheduler:
             self.torch.ones_like(previous_alpha_bar), previous_alpha_bar,
         )
         if clip_x0:
-            x0 = (sample - self.torch.sqrt(1.0 - alpha_bar) * predicted_noise) / self.torch.sqrt(alpha_bar)
-            x0 = self.torch.clamp(x0, -1.0, 1.0)
+            x0 = self.predict_x0(predicted_noise, timestep, sample, clip=True)
             mean = (self.torch.sqrt(previous_alpha_bar) * beta * x0
                     + self.torch.sqrt(alpha) * (1.0 - previous_alpha_bar) * sample) / (1.0 - alpha_bar)
             mean = self.torch.where(
@@ -244,6 +256,7 @@ class DiffusionSampler:
         clip_x0: bool = False,
         variance_type: str = "fixed_large",
         trajectory_callback: Any | None = None,
+        guidance_callback: Any | None = None,
     ) -> Any:
         torch = self.scheduler.torch
         if shape is None:
@@ -252,8 +265,8 @@ class DiffusionSampler:
             if input_shape is None:
                 raise ValueError("shape is required when model has no input_shape metadata")
             shape = (int(condition.shape[0] if num_samples is None else num_samples), *tuple(int(value) for value in input_shape))
-        if len(shape) != 4:
-            raise ValueError("shape must be (batch, channels, height, width)")
+        if len(shape) < 2:
+            raise ValueError("shape must contain a batch dimension and at least one state dimension")
         batch = int(shape[0] if num_samples is None else num_samples)
         if condition.shape[0] == 1 and batch > 1:
             condition = condition.expand(batch, -1)
@@ -282,6 +295,14 @@ class DiffusionSampler:
                     unconditional_prediction,
                     guidance_scale=float(guidance_scale),
                 )
+            if guidance_callback is not None:
+                clean_estimate = self.scheduler.predict_x0(prediction, timestep, sample, clip=clip_x0)
+                guided_estimate = guidance_callback(clean_estimate, timestep)
+                if guided_estimate.shape != clean_estimate.shape:
+                    raise ValueError("guidance callback must preserve the x0 shape")
+                if clip_x0:
+                    guided_estimate = torch.clamp(guided_estimate, -1.0, 1.0)
+                prediction = self.scheduler.epsilon_from_x0(guided_estimate, timestep, sample)
             sample = self.scheduler.step(prediction, timestep, sample, generator=generator,
                                          clip_x0=clip_x0, variance_type=variance_type)
             if trajectory_callback is not None:

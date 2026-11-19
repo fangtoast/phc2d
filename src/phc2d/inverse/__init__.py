@@ -74,6 +74,7 @@ from phc2d.inverse.diffusion import (
     parameter_count,
     vae_loss,
 )
+from phc2d.inverse.flow_matching import euler_sample, flow_matching_loss, linear_probability_path
 
 __all__ = [
     "CandidateBatch",
@@ -133,4 +134,7 @@ __all__ = [
     "mdn_negative_log_likelihood",
     "parameter_count",
     "vae_loss",
+    "euler_sample",
+    "flow_matching_loss",
+    "linear_probability_path",
 ]

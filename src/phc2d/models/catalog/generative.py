@@ -84,6 +84,7 @@ def model_specs() -> tuple[tuple[str, ModelFactory, ModelSpec], ...]:
         "depth": 3,
         "time_embedding_dim": 128,
         "use_attention": False,
+        "use_fourier": False,
         "output_activation": "identity",
     }
     return (

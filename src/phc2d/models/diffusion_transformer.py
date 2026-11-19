@@ -90,3 +90,45 @@ class ConditionalPatchDiT(nn.Module):
         pixels = self.readout(self.norm(tokens) * (1 + scale) + bias)
         p = self.patch_size
         return pixels.reshape(b, rows, cols, -1, p, p).permute(0, 3, 1, 4, 2, 5).reshape_as(x)
+
+
+class ParametricDiffusionDiT(nn.Module):
+    """Token mixer for fixed-width parametric hole-slot diffusion states."""
+
+    def __init__(self, parameter_dim, condition_dim, width=96, depth=4, heads=4):
+        super().__init__()
+        if min(int(parameter_dim), int(condition_dim), int(width), int(depth), int(heads)) < 1:
+            raise ValueError("parametric DiT dimensions must be positive")
+        if int(width) % int(heads) or int(width) % 4:
+            raise ValueError("width must be divisible by heads and four")
+        self.input_shape = (int(parameter_dim),)
+        self.parameter_dim = int(parameter_dim)
+        self.width = int(width)
+        self.embed = nn.Linear(1, self.width)
+        self.positions = nn.Parameter(torch.zeros(1, self.parameter_dim, self.width))
+        nn.init.normal_(self.positions, std=0.02)
+        self.time = nn.Sequential(nn.Linear(self.width, self.width), nn.SiLU(), nn.Linear(self.width, self.width))
+        self.condition = nn.Sequential(nn.Linear(int(condition_dim), self.width), nn.SiLU(), nn.Linear(self.width, self.width))
+        self.blocks = nn.ModuleList(
+            DiffusionAttentionBlock(self.width, int(heads), 0) for _ in range(int(depth))
+        )
+        self.norm = nn.LayerNorm(self.width, elementwise_affine=False)
+        self.final_mod = nn.Sequential(nn.SiLU(), nn.Linear(self.width, 2 * self.width))
+        self.readout = nn.Linear(self.width, 1)
+        nn.init.zeros_(self.readout.weight)
+        nn.init.zeros_(self.readout.bias)
+
+    def forward(self, x, timestep, condition):
+        if x.ndim != 2 or tuple(x.shape[1:]) != self.input_shape:
+            raise ValueError("parametric diffusion input must have shape (batch, parameter_dim)")
+        if condition.ndim != 2 or condition.shape[0] != x.shape[0]:
+            raise ValueError("condition batch must match the parametric diffusion input")
+        tokens = self.embed(x[..., None]) + self.positions.to(dtype=x.dtype)
+        embedding = self.time(timestep_features(timestep, self.width)) + self.condition(condition)
+        for block in self.blocks:
+            tokens = block(tokens, embedding, None)
+        bias, scale = self.final_mod(embedding)[:, None].chunk(2, dim=-1)
+        return self.readout(self.norm(tokens) * (1 + scale) + bias).squeeze(-1)
+
+
+__all__ = ["ConditionalPatchDiT", "ParametricDiffusionDiT", "timestep_features"]

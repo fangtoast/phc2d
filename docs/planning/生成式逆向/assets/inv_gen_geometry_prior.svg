@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360">
+  <rect width="1200" height="360" fill="#fbfaf7"/>
+  <text x="40" y="42" font-family="Arial" font-size="24" fill="#1f2937">INV-GEN-001 geometry prior</text>
+  <g font-family="Arial" font-size="16" text-anchor="middle">
+    <rect x="60" y="100" width="180" height="150" rx="18" fill="#dbeafe" stroke="#2563eb"/>
+    <circle cx="150" cy="170" r="42" fill="#ffffff" stroke="#2563eb" stroke-width="4"/>
+    <text x="150" y="278" fill="#1f2937">single circle</text>
+    <rect x="300" y="100" width="180" height="150" rx="18" fill="#dbeafe" stroke="#2563eb"/>
+    <ellipse cx="390" cy="170" rx="55" ry="32" fill="#ffffff" stroke="#2563eb" stroke-width="4" transform="rotate(-20 390 170)"/>
+    <text x="390" y="278" fill="#1f2937">single ellipse</text>
+    <rect x="540" y="100" width="180" height="150" rx="18" fill="#dcfce7" stroke="#16a34a"/>
+    <circle cx="600" cy="170" r="29" fill="#ffffff" stroke="#16a34a" stroke-width="4"/>
+    <circle cx="680" cy="170" r="23" fill="#ffffff" stroke="#16a34a" stroke-width="4"/>
+    <text x="630" y="278" fill="#1f2937">double circle</text>
+    <rect x="780" y="100" width="180" height="150" rx="18" fill="#dcfce7" stroke="#16a34a"/>
+    <ellipse cx="835" cy="170" rx="50" ry="27" fill="#ffffff" stroke="#16a34a" stroke-width="4" transform="rotate(20 835 170)"/>
+    <circle cx="910" cy="170" r="23" fill="#ffffff" stroke="#16a34a" stroke-width="4"/>
+    <text x="870" y="278" fill="#1f2937">ellipse + circle</text>
+    <rect x="1020" y="100" width="120" height="150" rx="18" fill="#fef3c7" stroke="#d97706"/>
+    <text x="1080" y="150" fill="#1f2937">D2</text>
+    <text x="1080" y="180" fill="#1f2937">dilate</text>
+    <text x="1080" y="205" fill="#1f2937">erode</text>
+    <text x="1080" y="230" fill="#1f2937">shift</text>
+  </g>
+  <text x="60" y="330" font-family="Arial" font-size="15" fill="#4b5563">Parameters include hole count, fill fraction, axes, angle, spacing and process perturbation.</text>
+</svg>
