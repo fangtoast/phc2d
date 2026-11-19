@@ -227,31 +227,53 @@ def perturb_parametric_structure(
         raise ValueError("unsupported perturbation")
     if not np.isfinite(float(magnitude)) or float(magnitude) < 0.0:
         raise ValueError("magnitude must be finite and non-negative")
-    payload = json.loads(json.dumps(structure.parameters))
-    for hole in payload["holes"]:
-        if perturbation in {"dilation", "erosion"}:
-            factor = 1.0 + float(magnitude) if perturbation == "dilation" else 1.0 - float(magnitude)
-            if factor <= 0.0:
-                raise ValueError("erosion removes the hole")
-            hole["air_fraction"] = float(hole["air_fraction"]) * factor * factor
-        else:
-            hole["center_x"] = float(hole.get("center_x", 0.0)) + float(magnitude)
-            hole["center_y"] = float(hole.get("center_y", 0.0)) - float(magnitude)
-    return build_parametric_hole_spec(
-        sample_id or f"{structure.sample_id}_{perturbation}",
-        family=str(structure.metadata["family"]),
-        holes=payload["holes"],
-        prior_layer="D2",
-        metadata={
-            **structure.metadata,
-            "parent_sample_id": structure.sample_id,
-            "perturbation": perturbation,
-            "perturbation_magnitude": float(magnitude),
-        },
-        epsilon_air=structure.epsilon_air,
-        epsilon_material=structure.epsilon_material,
-        minimum_wall=float(payload.get("minimum_wall", 3.0 / 64.0)),
-    )
+    original = json.loads(json.dumps(structure.parameters))
+    minimum_wall = float(original.get("minimum_wall", 3.0 / 64.0))
+
+    def build_at(requested: float) -> FullCellStructureSpec:
+        payload = json.loads(json.dumps(original))
+        for hole in payload["holes"]:
+            if perturbation in {"dilation", "erosion"}:
+                factor = 1.0 + requested if perturbation == "dilation" else 1.0 - requested
+                if factor <= 0.0:
+                    raise ValueError("erosion removes the hole")
+                hole["air_fraction"] = float(hole["air_fraction"]) * factor * factor
+            else:
+                hole["center_x"] = float(hole.get("center_x", 0.0)) + requested
+                hole["center_y"] = float(hole.get("center_y", 0.0)) - requested
+        return build_parametric_hole_spec(
+            sample_id or f"{structure.sample_id}_{perturbation}",
+            family=str(structure.metadata["family"]),
+            holes=payload["holes"],
+            prior_layer="D2",
+            metadata={
+                **structure.metadata,
+                "parent_sample_id": structure.sample_id,
+                "perturbation": perturbation,
+                "perturbation_magnitude": float(requested),
+            },
+            epsilon_air=structure.epsilon_air,
+            epsilon_material=structure.epsilon_material,
+            minimum_wall=minimum_wall,
+        )
+
+    try:
+        return build_at(float(magnitude))
+    except ValueError:
+        if perturbation != "dilation":
+            raise
+        lower, upper = 0.0, float(magnitude)
+        feasible = None
+        for _ in range(24):
+            candidate = 0.5 * (lower + upper)
+            try:
+                feasible = build_at(candidate)
+                lower = candidate
+            except ValueError:
+                upper = candidate
+        if feasible is None or lower <= 1.0e-8:
+            raise
+        return feasible
 
 
 def generate_parametric_dataset(
