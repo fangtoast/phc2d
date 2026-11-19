@@ -82,16 +82,6 @@ from phc2d.data.target_specs import (
     OutputTarget,
     TargetSpec,
 )
-from phc2d.data.parametric_geometry import (
-    GENERATOR_FAMILY as PARAMETRIC_GENERATOR_FAMILY,
-    GENERATOR_VERSION as PARAMETRIC_GENERATOR_VERSION,
-    PARAMETRIC_FAMILIES,
-    build_parametric_hole_spec,
-    generate_parametric_dataset,
-    parametric_slot_vector,
-    perturb_parametric_structure,
-    sample_parametric_structure,
-)
 from phc2d.data.transforms import (
     infer_dataset_schema,
     make_input,
@@ -128,14 +118,6 @@ __all__ = [
     "KPathSpec",
     "OPERATOR_CONTEXT_FIELDS",
     "OutputTarget",
-    "PARAMETRIC_GENERATOR_FAMILY",
-    "PARAMETRIC_GENERATOR_VERSION",
-    "PARAMETRIC_FAMILIES",
-    "build_parametric_hole_spec",
-    "generate_parametric_dataset",
-    "parametric_slot_vector",
-    "perturb_parametric_structure",
-    "sample_parametric_structure",
     "QueryProtocolSpec",
     "SampleMetadata",
     "SYNTHETIC_SMOKE_STATUS",
