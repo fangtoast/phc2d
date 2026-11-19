@@ -18,6 +18,19 @@ else
   module load "${PHC2D_CUDA_MODULE:-cuda/12.8}"
   export PATH="$PHC2D_RUNTIME_PYTHONPATH/bin:$PATH"
   export PYTHONPATH="$PHC2D_ROOT/src:$PHC2D_RUNTIME_PYTHONPATH"
+  runtime_library_paths=()
+  IFS=':' read -r -a runtime_roots <<< "$PHC2D_RUNTIME_PYTHONPATH"
+  for runtime_root in "${runtime_roots[@]}"; do
+    [[ -d "$runtime_root/torch/lib" ]] && runtime_library_paths+=("$runtime_root/torch/lib")
+    if [[ -d "$runtime_root/nvidia" ]]; then
+      while IFS= read -r library_path; do
+        runtime_library_paths+=("$library_path")
+      done < <(find "$runtime_root/nvidia" -mindepth 2 -maxdepth 2 -type d -name lib -print)
+    fi
+  done
+  if (( ${#runtime_library_paths[@]} )); then
+    export LD_LIBRARY_PATH="$(IFS=:; echo "${runtime_library_paths[*]}"):${LD_LIBRARY_PATH:-}"
+  fi
   export PHC2D_LIGHT_IMPORT=1
   export PHC2D_CLUSTER_ID="paracloud_n56"
   export PHC2D_DEPLOYED_GIT_COMMIT="$(tr -d '[:space:]' < "$PHC2D_ROOT/DEPLOYED_GIT_COMMIT")"
