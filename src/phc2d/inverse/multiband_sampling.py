@@ -158,6 +158,8 @@ def main() -> None:
     parser.add_argument("--prior-metrics", type=Path)
     parser.add_argument("--prior-progress", type=Path)
     parser.add_argument("--config", type=Path)
+    parser.add_argument("--seed", type=int, default=20261119)
+    parser.add_argument("--count", type=int, default=64)
     args = parser.parse_args()
     if args.prior_progress:
         render_prior_progress(args.prior_progress, args.output)
@@ -179,7 +181,8 @@ def main() -> None:
         parser.error(f"remaining GPU budget is {remaining:.2f} seconds")
     print(json.dumps(sample_candidates(args.checkpoint, args.targets, args.output,
         device=args.device, gpu_seconds=args.gpu_seconds,
-        epsilon_air=config["epsilon_air"], epsilon_material=config["epsilon_material"]), indent=2), flush=True)
+        epsilon_air=config["epsilon_air"], epsilon_material=config["epsilon_material"],
+        seed=args.seed, count=args.count), indent=2), flush=True)
 
 
 if __name__ == "__main__":
