@@ -15,6 +15,8 @@ primary_layer: L3
 
 N56 负责训练和生成。配置位于 [inv_gen_001_remote_v1.yaml](../../configs/research/generative_inverse/inv_gen_001_remote_v1.yaml)，入口为 [paracloud_inv_gen_024_train.sh](../../jobs/paracloud_inv_gen_024_train.sh)。
 
+正式训练将每个结构按 B2–B3、B3–B4、B4–B5 三个带对复制为平衡弱条件样本。四维条件编码带对索引、TE 偏振、最大带隙任务和 D1/D2 先验层。目标中心频率与目标带隙不写入制造先验，而在采样阶段通过 PWE 指导进入。
+
 ## 指标
 
 - 目标中心频率误差。
