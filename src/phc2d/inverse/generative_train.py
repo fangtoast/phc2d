@@ -24,7 +24,8 @@ def _torch() -> Any:
     return torch, DataLoader, TensorDataset
 
 
-def _load_training_arrays(path: str | Path, *, input_kind: str, split: str) -> tuple[np.ndarray, np.ndarray]:
+def _load_training_arrays(path: str | Path, *, input_kind: str, split: str,
+                          band_pairs: tuple[int, ...] = ()) -> tuple[np.ndarray, np.ndarray]:
     with np.load(path, allow_pickle=False) as data:
         indices = np.asarray(data[f"idx_{split}"], dtype=np.int64)
         if input_kind == "image":
@@ -35,7 +36,26 @@ def _load_training_arrays(path: str | Path, *, input_kind: str, split: str) -> t
             raise ValueError("input_kind must be image or parametric")
         layers = np.asarray(data.get("prior_layer", np.full(len(data["binary_mask"]), "D1")))[indices]
     layer_code = (layers == "D2").astype(np.float32)
-    condition = np.stack([np.zeros_like(layer_code), np.ones_like(layer_code), np.zeros_like(layer_code), layer_code], axis=1)
+    if not band_pairs:
+        condition = np.stack([
+            np.zeros_like(layer_code), np.ones_like(layer_code),
+            np.zeros_like(layer_code), layer_code,
+        ], axis=1)
+        return values, condition
+    if any(int(pair) < 1 for pair in band_pairs):
+        raise ValueError("band_pairs must contain positive lower-band indices")
+    base_layer_code = layer_code
+    values = np.concatenate([values] * len(band_pairs), axis=0)
+    pair_code = np.concatenate([
+        np.full(len(indices), float(pair) / 10.0, dtype=np.float32)
+        for pair in band_pairs
+    ])
+    condition = np.stack([
+        pair_code,
+        np.ones_like(pair_code),
+        np.zeros_like(pair_code),
+        np.concatenate([base_layer_code] * len(band_pairs)),
+    ], axis=1)
     return values, condition
 
 
@@ -44,6 +64,7 @@ def train_from_config(config: Mapping[str, Any]) -> dict[str, Any]:
     data_cfg = dict(config["data"])
     model_cfg = dict(config["model"])
     training_cfg = dict(config["training"])
+    condition_cfg = dict(config.get("condition", {}))
     output_cfg = dict(config["output"])
     device = torch.device(str(training_cfg.get("device", "cuda" if torch.cuda.is_available() else "cpu")))
     if device.type == "cuda" and not torch.cuda.is_available():
@@ -51,8 +72,13 @@ def train_from_config(config: Mapping[str, Any]) -> dict[str, Any]:
     torch.manual_seed(int(training_cfg.get("seed", 0)))
     np.random.seed(int(training_cfg.get("seed", 0)))
     input_kind = str(data_cfg.get("input_kind", "image"))
-    values, condition = _load_training_arrays(data_cfg["path"], input_kind=input_kind, split="train")
-    validation_values, validation_condition = _load_training_arrays(data_cfg["path"], input_kind=input_kind, split="val")
+    band_pairs = tuple(int(pair) for pair in condition_cfg.get("band_pairs", ()))
+    values, condition = _load_training_arrays(
+        data_cfg["path"], input_kind=input_kind, split="train", band_pairs=band_pairs,
+    )
+    validation_values, validation_condition = _load_training_arrays(
+        data_cfg["path"], input_kind=input_kind, split="val", band_pairs=band_pairs,
+    )
     if input_kind == "image":
         values = values * 2.0 - 1.0
         validation_values = validation_values * 2.0 - 1.0

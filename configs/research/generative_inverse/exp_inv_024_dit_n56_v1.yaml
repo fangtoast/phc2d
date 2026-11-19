@@ -13,6 +13,8 @@ model:
 data:
   path: /data/run01/scxl892/inv-gen-001-1474e276/formal_exp_dat_009_parametric.npz
   input_kind: parametric
+condition:
+  band_pairs: [2, 3, 4]
 training:
   device: cuda
   seed: 0
