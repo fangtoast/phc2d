@@ -139,6 +139,9 @@ def main() -> None:
     parser.add_argument("--config", required=True)
     args = parser.parse_args()
     config = yaml.safe_load(Path(args.config).read_text(encoding="utf-8"))
+    output_override = __import__("os").environ.get("PHC2D_INV_GEN_OUTPUT")
+    if output_override:
+        config.setdefault("output", {})["directory"] = output_override
     print(json.dumps(train_from_config(config), indent=2))
 
 
