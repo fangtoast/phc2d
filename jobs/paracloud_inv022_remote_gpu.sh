@@ -41,6 +41,7 @@ case "$PHC2D_INV023_STAGE" in
     : "${PHC2D_INV023_TARGETS:?Set the frozen target manifest}"
     : "${PHC2D_INV023_RESOURCE_LEDGER:?Set the resource ledger}"
     : "${PHC2D_INV023_PRIOR_METRICS:?Set prior metrics}"
+    sampling_pairs="${PHC2D_INV023_PAIRS//:/ }"
     python -m phc2d.inverse.multiband_sampling \
       --checkpoint "$PHC2D_INV023_CHECKPOINT" --targets "$PHC2D_INV023_TARGETS" \
       --output "$PHC2D_INV023_OUTPUT" --config "$PHC2D_INV023_CONFIG" \
@@ -49,7 +50,7 @@ case "$PHC2D_INV023_STAGE" in
       --gpu-seconds "$PHC2D_INV023_GPU_SECONDS" \
       --seed "${PHC2D_INV023_SEED:-20261119}" \
       --count "${PHC2D_INV023_COUNT:-64}" \
-      ${PHC2D_INV023_PAIRS:+--pairs $PHC2D_INV023_PAIRS}
+      ${PHC2D_INV023_PAIRS:+--pairs $sampling_pairs}
     ;;
   *) echo "unsupported stage: $PHC2D_INV023_STAGE" >&2; exit 2 ;;
 esac
