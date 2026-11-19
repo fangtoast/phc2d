@@ -33,6 +33,7 @@ for pair in $pairs; do
   python -m phc2d.inverse.diffusion_selection \
     --source "$source" --training-data "$adapter" --output "$selection" \
     --budget 16 --min-component-pixels 4
+  cp "$selection/selected.npz" "${PHC2D_WORK}/inputs/b${pair}_b$((pair + 1))/selected.npz"
 done
 
 python -u -m phc2d.inverse.multiband_parallel_replay \
