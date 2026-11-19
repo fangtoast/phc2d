@@ -9,6 +9,7 @@ set -euo pipefail
 : "${PHC2D_WORK:?Frozen input and unique output directory are required}"
 : "${PHC2D_DATASET:?Final geometry dataset is required}"
 : "${PHC2D_PAIRS:?Colon-separated lower-band indices are required}"
+: "${PHC2D_REFINE_LIMIT:=2}"
 : "${SLURM_CPUS_PER_TASK:?Allocated CPU count is required}"
 test "$SLURM_CPUS_PER_TASK" -ge 6
 source "$PHC2D_ROOT/jobs/paracloud_m9_common.sh"
@@ -40,4 +41,4 @@ done
 python -u -m phc2d.inverse.multiband_parallel_replay \
   --inputs "$PHC2D_WORK/inputs" --output "$PHC2D_WORK/replay" \
   --targets "$PHC2D_WORK/targets.json" --protocol "$PHC2D_WORK/protocol.json" \
-  --pairs $pairs --workers 6
+  --pairs $pairs --workers 6 --refine-limit "$PHC2D_REFINE_LIMIT"
