@@ -8,7 +8,7 @@ set -euo pipefail
 : "${PHC2D_ROOT:?Frozen deployed checkout is required}"
 : "${PHC2D_WORK:?Frozen input and unique output directory are required}"
 : "${PHC2D_DATASET:?Final geometry dataset is required}"
-: "${PHC2D_PAIRS:?Comma-separated lower-band indices are required}"
+: "${PHC2D_PAIRS:?Colon-separated lower-band indices are required}"
 : "${SLURM_CPUS_PER_TASK:?Allocated CPU count is required}"
 test "$SLURM_CPUS_PER_TASK" -ge 6
 source "$PHC2D_ROOT/jobs/paracloud_m9_common.sh"
@@ -26,7 +26,8 @@ np.savez_compressed(destination, binary_mask=masks,
                     idx_train=np.flatnonzero(split == "train"))
 PY
 
-pairs="${PHC2D_PAIRS//,/ }"
+pairs="${PHC2D_PAIRS//:/ }"
+pairs="${pairs//,/ }"
 for pair in $pairs; do
   source="$PHC2D_WORK/inputs/b${pair}_b$((pair + 1))/samples.npz"
   selection="$PHC2D_WORK/inputs/b${pair}_b$((pair + 1))/selection"
