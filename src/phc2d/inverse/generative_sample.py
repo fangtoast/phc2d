@@ -14,7 +14,7 @@ from phc2d.data.full_cell_grid import build_full_bz_grid
 from phc2d.data.parametric_geometry import build_parametric_hole_spec
 from phc2d.inverse.diffusion import DiffusionSampler, NoiseScheduler
 from phc2d.physics.bloch_edges import BlochEdgeOperator
-from phc2d.physics.guided_objective import make_x0_pwe_guidance
+from phc2d.physics.guided_objective import make_x0_pwe_guidance, target_band_objective
 from phc2d.models import build_model
 
 
@@ -84,6 +84,62 @@ def _render_slot_vector(vector: np.ndarray, index: int) -> np.ndarray:
     return spec.rasterize((64, 64)).astype(np.uint8)
 
 
+def _soft_render_slot_vectors(vector: Any, *, resolution: int = 64) -> Any:
+    """Differentiably rasterize normalized slot vectors to material fractions."""
+
+    import torch
+
+    axis = torch.linspace(-0.5, 0.5, resolution, device=vector.device, dtype=vector.dtype)
+    yy, xx = torch.meshgrid(axis, axis, indexing="ij")
+    material = torch.ones((vector.shape[0], resolution, resolution), device=vector.device, dtype=vector.dtype)
+    for slot_index in range(2):
+        slot = vector[:, slot_index * 7:(slot_index + 1) * 7]
+        present = torch.sigmoid(8.0 * slot[:, 0])[:, None, None]
+        center_x = 0.20 * torch.tanh(slot[:, 2])[:, None, None]
+        center_y = 0.20 * torch.tanh(slot[:, 3])[:, None, None]
+        area = (0.04 + 0.18 * torch.sigmoid(slot[:, 4]))[:, None, None]
+        aspect = (1.0 + 2.0 * torch.sigmoid(slot[:, 5]))[:, None, None]
+        angle = (torch.pi / 4.0 * torch.tanh(slot[:, 6]))[:, None, None]
+        semi_minor = torch.sqrt(area / (torch.pi * aspect))
+        semi_major = semi_minor * aspect
+        dx = xx[None] - center_x
+        dy = yy[None] - center_y
+        cos_angle, sin_angle = angle.cos(), angle.sin()
+        rotated_x = cos_angle * dx + sin_angle * dy
+        rotated_y = -sin_angle * dx + cos_angle * dy
+        level = 1.0 - (rotated_x / semi_major).square() - (rotated_y / semi_minor).square()
+        air = present * torch.sigmoid(30.0 * level)
+        material = material * (1.0 - air)
+    return material
+
+
+def _make_parametric_pwe_guidance(
+    operator: Any,
+    *,
+    target_center: float,
+    target_gap: float,
+    step_size: float,
+    gradient_clip: float = 1.0,
+) -> Any:
+    import torch
+
+    def callback(x0: Any, timestep: Any) -> Any:
+        del timestep
+        variable = x0.detach().clone().requires_grad_(True)
+        fraction = _soft_render_slot_vectors(variable)
+        edges = operator.evaluate(fraction)[0]
+        loss, _ = target_band_objective(
+            edges, target_center=target_center, target_gap=target_gap,
+        )
+        gradient = torch.autograd.grad(loss.sum(), variable)[0]
+        norm = gradient.flatten(1).norm(dim=1, keepdim=True).clamp_min(1.0e-12)
+        scale = torch.clamp(norm, max=float(gradient_clip))
+        normalized = gradient / norm * scale
+        return torch.clamp(variable - float(step_size) * normalized, -1.0, 1.0).detach()
+
+    return callback
+
+
 def sample_checkpoint(
     checkpoint: str | Path,
     output: str | Path,
@@ -140,13 +196,17 @@ def sample_checkpoint(
             condition = _condition(int(pair), size, device=device)
             callback = None
             if guidance == "pwe":
-                if model_name != "periodic_conditional_ddpm_grid":
-                    raise ValueError("PWE guidance currently requires an image checkpoint")
                 operator = BlochEdgeOperator((64, 64), points, cutoff=3, lower_band=int(pair))
-                callback = make_x0_pwe_guidance(
-                    operator, target_center=float(target), target_gap=float(target_gap),
-                    step_size=float(pwe_step_size),
-                )
+                if model_name == "periodic_conditional_ddpm_grid":
+                    callback = make_x0_pwe_guidance(
+                        operator, target_center=float(target), target_gap=float(target_gap),
+                        step_size=float(pwe_step_size),
+                    )
+                else:
+                    callback = _make_parametric_pwe_guidance(
+                        operator, target_center=float(target), target_gap=float(target_gap),
+                        step_size=float(pwe_step_size),
+                    )
             samples = sampler.sample(
                 model=model, condition=condition, num_samples=size,
                 seed=int(seed) + int(pair) * 10000 + start,
