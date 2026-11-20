@@ -37,11 +37,13 @@ export PHC2D_LIGHT_IMPORT="${PHC2D_LIGHT_IMPORT:-1}"
 
 mkdir -p "$PHC2D_INV_GEN_OUTPUT"
 export PHC2D_INV_GEN_OUTPUT
+read -r -a sample_pairs <<< "${PHC2D_SAMPLE_PAIRS:-2 3 4}"
+read -r -a sample_targets <<< "${PHC2D_SAMPLE_TARGET_FREQUENCIES:-0.47 0.52 0.57}"
 "${PHC2D_PYTHON:-python3}" -m phc2d.inverse.generative_sample \
   --checkpoint "$PHC2D_INV_GEN_CHECKPOINT" \
   --output "$PHC2D_INV_GEN_OUTPUT" \
-  --pairs 2 3 4 \
-  --target-frequencies 0.47 0.52 0.57 \
+  --pairs "${sample_pairs[@]}" \
+  --target-frequencies "${sample_targets[@]}" \
   --count "${PHC2D_SAMPLE_COUNT:-8}" \
   --batch-size "${PHC2D_SAMPLE_BATCH_SIZE:-8}" \
   --seed "${PHC2D_SAMPLE_SEED:-20261120}" \
