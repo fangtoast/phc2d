@@ -106,8 +106,12 @@ def sample_checkpoint(
         raise ValueError("guidance must be plain or pwe")
     checkpoint_path = Path(checkpoint)
     output_path = Path(output)
-    if output_path.exists() and any(output_path.iterdir()):
-        raise FileExistsError(output_path)
+    if output_path.exists():
+        existing = {item.name for item in output_path.iterdir()}
+        if existing - {"run.log"}:
+            raise FileExistsError(output_path)
+        if (output_path / "run.log").exists():
+            (output_path / "run.log").unlink()
     device = torch.device(device_name)
     saved = torch.load(checkpoint_path, map_location=device, weights_only=False)
     model, model_name = _build_model(saved, device)
