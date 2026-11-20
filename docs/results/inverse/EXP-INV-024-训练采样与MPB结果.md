@@ -48,6 +48,15 @@ DiT-PWE 的平均 signed width 为 B2–B3 `-0.0777`、B3–B4 `-0.0927`、B4–
 
 M9 每个分片使用 4 个 worker 和 16 GB 节点内存，单个 8–24 候选分片约 0.9–1.7 分钟，MaxRSS 约 8.4 GB。
 
+## 可视化
+
+- [训练收敛与训练速度](assets/exp_inv_024_visuals/training_convergence_and_speed.png)
+- [B4–B5 结构、全布里渊区和 Γ–X–M–Γ 能带](assets/exp_inv_024_visuals/b4_b5_structure_fullbz_path_comparison.png)
+- [U-Net plain 扩散轨迹](assets/exp_inv_024_visuals/b4_b5_unet_diffusion_trajectory.png)
+- [各带对 MPB signed width 汇总](assets/exp_inv_024_visuals/mpb_signed_width_summary.png)
+
+扩散轨迹使用条件正确的 U-Net checkpoint、B4–B5、目标频率 0.570 和 seed `20261120` 在本地 CPU 重建。最终结构和 MPB 频谱来自 N56/M9 正式产物。N56 调度器短暂不可用，因此本轮没有额外提交远端轨迹作业。
+
 ## 证据边界
 
 早先作业 `1838533`–`1838535` 使用了未包含带对条件的旧远端配置，训练成功但不计入条件控制结果。本页只纳入第二轮条件正确的 checkpoint、匹配噪声采样和 M9 MPB 结果。
