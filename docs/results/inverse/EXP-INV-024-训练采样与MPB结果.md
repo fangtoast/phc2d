@@ -1,0 +1,50 @@
+---
+title: EXP-INV-024 训练、采样与 MPB 结果
+summary: 三个带对弱条件模型的同预算训练、匹配噪声采样和 M9 MPB 复核。
+page_type: evidence
+status: draft
+owner: fangxiao
+audience: 逆向设计研究者
+last_reviewed: 2026-11-20
+primary_layer: L3
+experiment_id: EXP-INV-024
+evidence_level: solver_replay
+evidence_status: partial_formal
+---
+
+# EXP-INV-024 训练、采样与 MPB 结果
+
+## 结论
+
+带对条件已正确进入第二轮正式训练。U-Net、Fourier 和参数化 DiT 均完成 200 epoch 训练。相同初始噪声的 plain 采样和 U-Net/Fourier 的 PWE 采样均完成，M9 对 72 个 plain 候选和 48 个 PWE 候选完成 MPB 计算。
+
+当前批次没有候选在 9×9 全布里渊区采样下覆盖目标频率。PWE 的步长为 0.01，二值化后相对 plain 结果只改变 0–2 个像素，说明当前物理引导强度不足以形成有效拓扑修改。该结果不能支持“已完成目标带隙逆向设计”的结论，下一步应先调度强度或连续参数化引导实验。
+
+## N56 条件训练
+
+| 模型 | 作业 | train / val | wall time | 参数量 | peak GPU memory |
+|---|---:|---:|---:|---:|---:|
+| 周期 U-Net | 1839109 | 57,600 / 7,200 | 9,169.42 s | 4,538,977 | 2,570.62 MB |
+| Fourier 分支 | 1839110 | 57,600 / 7,200 | 9,265.65 s | 4,604,770 | 2,618.69 MB |
+| 参数化 DiT | 1839111 | 57,600 / 7,200 | 1,873.18 s | 717,985 | 56.08 MB |
+
+三个 checkpoint 的 dataset SHA-256 均为 `7d0c24ace27225908f6fb8152c3439ee0ed9159ffca69a092ce0a72b8c22a2e0`，`condition_band_pairs` 均为 `[2, 3, 4]`。
+
+## 采样
+
+plain 使用 N56 作业 `1839560`、`1839562`、`1839564`。PWE 按模型和带对拆分为 6 个 5090 作业 `1839653`–`1839658`。每个带对 8 个候选，固定 seed `20261120`。
+
+## M9 MPB
+
+| 采样组 | 候选数 | MPB 完成 | 目标命中 | M9 作业 |
+|---|---:|---:|---:|---|
+| plain | 72 | 72 | 0 | 7525798–7525800 |
+| PWE | 48 | 48 | 0 | 7526147–7526149 |
+
+plain 候选的平均 signed width 分别为 B2–B3 `-0.0695`、B3–B4 `-0.0898`、B4–B5 `-0.0258`。PWE 候选对应为 `-0.0647`、`-0.0878`、`-0.0226`。所有候选的 `sampled_target_hit` 均为 false。
+
+M9 每个分片使用 4 个 worker 和 16 GB 节点内存，单个 16–24 候选分片约 1.2–1.7 分钟，MaxRSS 约 8.4 GB。
+
+## 证据边界
+
+早先作业 `1838533`–`1838535` 使用了未包含带对条件的旧远端配置，训练成功但不计入条件控制结果。本页只纳入第二轮条件正确的 checkpoint、匹配噪声采样和 M9 MPB 结果。
