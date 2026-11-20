@@ -153,6 +153,7 @@ def sample_checkpoint(
     guidance: str = "plain",
     target_gap: float = 0.0,
     pwe_step_size: float = 0.01,
+    save_trajectory: bool = False,
 ) -> dict[str, Any]:
     import torch
 
@@ -185,6 +186,7 @@ def sample_checkpoint(
         "batch_size": int(batch_size),
         "seed": int(seed),
         "guidance": guidance,
+        "save_trajectory": bool(save_trajectory),
     }
     (output_path / "identity.json").write_text(json.dumps(identity, indent=2) + "\n", encoding="utf-8")
     summary: list[dict[str, Any]] = []
@@ -195,6 +197,18 @@ def sample_checkpoint(
             size = min(int(batch_size), int(count) - start)
             condition = _condition(int(pair), size, device=device)
             callback = None
+            trajectory: list[np.ndarray] = []
+            if save_trajectory and start == 0:
+                capture = {int(scheduler.num_train_timesteps * fraction)
+                           for fraction in (1.0, 0.8, 0.6, 0.4, 0.2, 0.0)}
+
+                def capture_callback(step: int, value: Any) -> None:
+                    if int(step) in capture:
+                        trajectory.append(value[0].detach().cpu().numpy().copy())
+
+                trajectory_callback = capture_callback
+            else:
+                trajectory_callback = None
             if guidance == "pwe":
                 operator = BlochEdgeOperator((64, 64), points, cutoff=3, lower_band=int(pair))
                 if model_name == "periodic_conditional_ddpm_grid":
@@ -211,6 +225,7 @@ def sample_checkpoint(
                 model=model, condition=condition, num_samples=size,
                 seed=int(seed) + int(pair) * 10000 + start,
                 device=device, clip_x0=True, variance_type="posterior",
+                trajectory_callback=trajectory_callback,
                 guidance_callback=callback,
             )
             raw = samples.detach().cpu().numpy()
@@ -232,6 +247,10 @@ def sample_checkpoint(
                 np.savez_compressed(mask_path, binary_mask=np.concatenate([old_masks, masks]),
                                     raw=np.concatenate([old_raw, raw]), lower_band=int(pair),
                                     target_frequency=float(target), seed=int(seed))
+            if trajectory:
+                np.savez_compressed(pair_dir / "trajectory.npz",
+                                    frames=np.stack(trajectory), lower_band=int(pair),
+                                    target_frequency=float(target), seed=int(seed))
         summary.append({"lower_band": int(pair), "target_frequency": float(target),
                         "count": int(count), "seed": int(seed), "guidance": guidance})
     result = {"status": "sampling_complete", **identity, "pairs": summary}
@@ -252,13 +271,14 @@ def main() -> None:
     parser.add_argument("--guidance", choices=("plain", "pwe"), default="plain")
     parser.add_argument("--target-gap", type=float, default=0.0)
     parser.add_argument("--pwe-step-size", type=float, default=0.01)
+    parser.add_argument("--save-trajectory", action="store_true")
     args = parser.parse_args()
     print(json.dumps(sample_checkpoint(
         args.checkpoint, args.output, pairs=tuple(args.pairs),
         target_frequencies=tuple(args.target_frequencies), count=args.count,
         batch_size=args.batch_size, seed=args.seed, device_name=args.device,
         guidance=args.guidance, target_gap=args.target_gap,
-        pwe_step_size=args.pwe_step_size,
+        pwe_step_size=args.pwe_step_size, save_trajectory=args.save_trajectory,
     ), indent=2))
 
 
