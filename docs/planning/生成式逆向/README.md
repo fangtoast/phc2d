@@ -48,6 +48,7 @@ related_results: []
 | 远程续作与资源分工 | [远程执行方案](远程执行方案.md) · [EXP-INV-023](../../../experiments/research/EXP-INV-023-远程多带对扩展.md) |
 | EXP-INV-023 当前结果 | [远程多带对续作](../../../docs/results/inverse/EXP-INV-023-远程多带对续作.md) |
 | 物理引导总方案 | [物理引导生成式逆向设计总方案](物理引导生成式逆向总方案.md) |
+| 全谱数据与主动学习路线 | [全谱主动学习与生成式逆向设计路线](全谱主动学习与生成式逆向设计路线.md) |
 | 新数据合同 | [EXP-DAT-009](../../../experiments/research/EXP-DAT-009-参数化孔形与制造扰动.md) |
 | 新模型比较 | [EXP-INV-024](../../../experiments/research/EXP-INV-024-物理引导生成模型比较.md) |
 | Meep 与 MPB 验证 | [EXP-PHY-008](../../../experiments/research/EXP-PHY-008-Meep-MPB验证.md) |
