@@ -39,6 +39,8 @@ mkdir -p "$PHC2D_INV_GEN_OUTPUT"
 export PHC2D_INV_GEN_OUTPUT
 read -r -a sample_pairs <<< "${PHC2D_SAMPLE_PAIRS:-2 3 4}"
 read -r -a sample_targets <<< "${PHC2D_SAMPLE_TARGET_FREQUENCIES:-0.47 0.52 0.57}"
+trajectory_flag=()
+[[ "${PHC2D_SAVE_TRAJECTORY:-0}" == "1" ]] && trajectory_flag+=(--save-trajectory)
 "${PHC2D_PYTHON:-python3}" -m phc2d.inverse.generative_sample \
   --checkpoint "$PHC2D_INV_GEN_CHECKPOINT" \
   --output "$PHC2D_INV_GEN_OUTPUT" \
@@ -51,4 +53,5 @@ read -r -a sample_targets <<< "${PHC2D_SAMPLE_TARGET_FREQUENCIES:-0.47 0.52 0.57
   --guidance "$PHC2D_INV_GEN_GUIDANCE" \
   --target-gap "${PHC2D_TARGET_GAP:-0.0}" \
   --pwe-step-size "${PHC2D_PWE_STEP_SIZE:-0.01}" \
+  "${trajectory_flag[@]}" \
   2>&1 | tee "$PHC2D_INV_GEN_OUTPUT/run.log"
