@@ -96,7 +96,8 @@ def make_x0_pwe_guidance(
 
     def callback(x0: Any, timestep: Any) -> Any:
         del timestep
-        fraction = (x0 + 1.0) * 0.5
+        channel_axis = x0.ndim == 4 and x0.shape[1] == 1
+        fraction = (x0[:, 0] + 1.0) * 0.5 if channel_axis else (x0 + 1.0) * 0.5
         updated, _ = apply_pwe_guidance(
             operator,
             fraction,
@@ -107,7 +108,8 @@ def make_x0_pwe_guidance(
             gap_scale=gap_scale,
             gradient_clip=gradient_clip,
         )
-        return updated * 2.0 - 1.0
+        guided = updated * 2.0 - 1.0
+        return guided[:, None] if channel_axis else guided
 
     return callback
 
