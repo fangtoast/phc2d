@@ -23,9 +23,13 @@ def test_classification_replay_keeps_validation_hidden(tmp_path):
              group=np.array([str(i) for i in range(16)]))
     (tmp_path / 'manifest.json').write_text(json.dumps({'pool_sha256': file_sha256(tmp_path / 'pool.npz'), 'geometry': 'test'}))
     result = run(tmp_path, tmp_path / 'result', strategy='target', seed=4, band=1, frequency=.46,
-                 rounds=2, batch_size=4, epochs=1, device='cpu')
+                 rounds=2, batch_size=4, epochs=1, device='cpu', model_kind='lifted_cnn')
     chosen = sum((x['selected_pool_indices'] for x in result['history']), [])
     assert set(chosen) == set(range(4, 12))
     assert result['history'][0]['coarse_hits'] == 4
     with np.load(tmp_path / 'result/round_01_predictions.npz') as z:
         assert z['probabilities'].shape == (3, 16)
+
+    other = run(tmp_path, tmp_path / 'convnext', strategy='random', seed=4, band=1, frequency=.46,
+                rounds=1, batch_size=4, epochs=1, device='cpu', model_kind='convnext')
+    assert other['model_kind'] == 'convnext'

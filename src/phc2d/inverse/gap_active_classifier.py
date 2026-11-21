@@ -9,6 +9,7 @@ import numpy as np
 
 from phc2d.data.full_cell_mixed import file_sha256
 from phc2d.models.band_cnn import build_lifted_cnn
+from phc2d.models.full_cell_convnext import build_convnext_band_v1
 
 
 def select(probabilities, available, *, strategy, batch_size, rng):
@@ -33,12 +34,14 @@ def select(probabilities, available, *, strategy, batch_size, rng):
 
 def run(data: Path, output: Path, *, strategy: str, seed: int, band: int, frequency: float,
         rounds: int = 3, batch_size: int = 64, epochs: int = 15, positive_weight: float = 10.,
-        device: str = 'cuda') -> dict:
+        device: str = 'cuda', model_kind: str = 'convnext') -> dict:
     import torch
     import torch.nn.functional as functional
 
     if output.exists():
         raise FileExistsError(output)
+    if model_kind not in ('lifted_cnn', 'convnext'):
+        raise ValueError('unsupported predictor model')
     manifest = json.loads((data / 'manifest.json').read_text(encoding='utf8'))
     if file_sha256(data / 'pool.npz') != manifest['pool_sha256']:
         raise ValueError('pool hash mismatch')
@@ -61,10 +64,15 @@ def run(data: Path, output: Path, *, strategy: str, seed: int, band: int, freque
         predictions = []
         for member in range(3):
             torch.manual_seed(seed + member)
-            model = build_lifted_cnn(input_shape=(1, *x.shape[-2:]), output_shape=(1,), channels=32)
-            for layer in model.modules():
-                if isinstance(layer, torch.nn.Conv2d):
-                    layer.padding_mode = 'circular'
+            if model_kind == 'lifted_cnn':
+                model = build_lifted_cnn(input_shape=(1, *x.shape[-2:]), output_shape=(1,), channels=32)
+                for layer in model.modules():
+                    if isinstance(layer, torch.nn.Conv2d):
+                        layer.padding_mode = 'circular'
+            else:
+                model = build_convnext_band_v1(input_shape=(1, *x.shape[-2:]), output_shape=(1,),
+                    stage_dims=(24, 48, 96), stage_depths=(1, 1, 2), stem_stride=2,
+                    drop_path=0., dropout=0.)
             model = model.to(device)
             optimizer = torch.optim.AdamW(model.parameters(), lr=.001, weight_decay=.00001)
             generator = torch.Generator().manual_seed(seed + round_index * 100 + member)
@@ -99,7 +107,7 @@ def run(data: Path, output: Path, *, strategy: str, seed: int, band: int, freque
     result = {'strategy': strategy, 'seed': seed, 'rounds': rounds, 'batch_size': batch_size,
               'epochs': epochs, 'targets': [[band, frequency]], 'positive_weight': positive_weight,
               'pool_sha256': manifest['pool_sha256'], 'history': history,
-              'label_scope': manifest['geometry'], 'classifier': 'lifted_cnn_target_hit'}
+              'label_scope': manifest['geometry'], 'classifier': 'target_hit', 'model_kind': model_kind}
     (output / 'results.json').write_text(json.dumps(result, indent=2), encoding='utf8')
     return result
 
@@ -117,10 +125,11 @@ def main():
     parser.add_argument('--epochs', type=int, default=15)
     parser.add_argument('--positive-weight', type=float, default=10.)
     parser.add_argument('--device', default='cuda')
+    parser.add_argument('--model-kind', choices=('lifted_cnn', 'convnext'), default='convnext')
     args = parser.parse_args()
     run(args.data, args.output, strategy=args.strategy, seed=args.seed, band=args.band,
         frequency=args.frequency, rounds=args.rounds, batch_size=args.batch_size,
-        epochs=args.epochs, positive_weight=args.positive_weight, device=args.device)
+        epochs=args.epochs, positive_weight=args.positive_weight, device=args.device, model_kind=args.model_kind)
 
 
 if __name__ == '__main__':
