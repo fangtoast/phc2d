@@ -8,6 +8,14 @@ updated_on: 2026-11-21
 root_policy: active_compatibility_paths_only
 
 datasets:
+  - path: data/generated/exp_dat_009_parametric_geometry_v1/geometry.npz
+    category: parametric_geometry_unlabelled
+    format: npz
+    sample_count: 24000
+    status: geometry_only
+    manifest: data/generated/exp_dat_009_parametric_geometry_v1/manifest.json
+    experiment: EXP-DAT-009
+
   - path: data/generated/gap_verified_development_v31/positive.h5
     category: positive_sampled_gap_development_merged
     format: hdf5
