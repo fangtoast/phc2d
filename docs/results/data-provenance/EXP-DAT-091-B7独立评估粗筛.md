@@ -1,0 +1,31 @@
+---
+title: EXP-DAT-091 B7 独立评估粗筛
+summary: 新冻结母系的 B7 / 0.57 验证和测试候选完成粗算。
+page_type: evidence
+status: draft
+audience: 数据与泛化评估研究者
+owner: fangxiao
+last_reviewed: 2026-11-22
+reading_time: 2 minutes
+primary_layer: L3
+experiment_id: EXP-DAT-091
+evidence_level: solver_replay
+evidence_date: 2026-11-22
+evidence_scope: 冻结划分后的1020个评估后代的81点 MPB
+dataset_scope: 独立验证和测试母体的 B7 目标引导后代
+validation_backend: mixed
+evidence_status: pilot
+source_artifacts:
+  - runs/20261122/EXP-DAT-091_202611220200
+---
+
+# EXP-DAT-091 B7 独立评估粗筛
+
+物理求解前固定验证和测试各512个独立母体；全部母体通过近重复筛查，后代中4个因与参考或其他后代相近被隔离。剩余验证509个、测试511个完成81点 MPB。[母体筛查](../../../runs/20261122/EXP-DAT-091_202611220200/parent_near_summary.json) · [后代筛查](../../../runs/20261122/EXP-DAT-091_202611220200/child_near_summary.json)
+
+| 划分 | 粗算结构 | B7粗开隙 | 粗覆盖0.57 | 进入密集复核 |
+|---|---:|---:|---:|---:|
+| 验证 | 509 | 261 | 34 | 34 |
+| 测试 | 511 | 246 | 33 | 33 |
+
+67个候选按预先固定规则全部进入密集复核；稳定开隙和可靠覆盖数量待复核后确认。[粗算](../../../runs/20261122/EXP-DAT-091_202611220200/coarse_summary.json) · [冻结复核输入](../../../runs/20261122/EXP-DAT-091_202611220200/refine_inputs/manifest.json) 全部母体及后代均列入后续开发候选排除参考；本批是评估集建设，不是生成器成绩。
