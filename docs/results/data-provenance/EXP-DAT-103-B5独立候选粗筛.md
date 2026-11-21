@@ -11,7 +11,7 @@ primary_layer: L3
 experiment_id: EXP-DAT-103
 evidence_level: solver_replay
 evidence_date: 2026-11-22
-evidence_scope: 三组各64次、并集164个候选的81点 MPB
+evidence_scope: 三组各64次、并集164个候选粗算，13个目标粗覆盖候选密集复核
 dataset_scope: 512个新生成并筛重的 B5 开发候选
 validation_backend: mixed
 evidence_status: pilot
@@ -21,7 +21,7 @@ source_artifacts:
 
 # EXP-DAT-103 B5 独立候选粗筛
 
-在新候选池上，0.64条件组选出7个粗覆盖0.64的结构，随机组为1个；0.66条件组粗覆盖0.66为3个，随机组为2个。0.64条件组也粗覆盖6个0.66，频率切换效果需要结合复核与更多候选池判断。13个不同粗覆盖候选正在密集复核。[逐候选粗算](../../../runs/20261122/EXP-DAT-103_202611220400/coarse_summary.json)
+在新候选池上，每组各选64个结构，密集复核后0.64条件组有5个可靠覆盖0.64、随机组有1个；0.66条件组有3个可靠覆盖0.66、随机组为0。13个不同目标粗覆盖候选中11个稳定开隙；0.64条件组也有6个可靠覆盖0.66，频率切换效果需要更多候选池检验。[密集复核](../../../runs/20261122/EXP-DAT-103_202611220400/dense_comparison.json) · [逐候选粗算](../../../runs/20261122/EXP-DAT-103_202611220400/coarse_summary.json)
 
 | 选样组 | 查询 | B5 粗开隙 | 粗覆盖0.64 | 粗覆盖0.66 |
 |---|---:|---:|---:|---:|
