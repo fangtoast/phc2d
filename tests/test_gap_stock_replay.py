@@ -34,5 +34,12 @@ def test_stock_selection_excludes_validation_and_preserves_identity(tmp_path):
     with pytest.raises(ValueError, match='insufficient'):
         prepare(inventory, pool, tmp_path / 'excluded', targets=[(1, .5)], per_target=1, seed=1,
                 excluded_manifests=[out / result['groups'][0]['directory'] / 'manifest.json'])
+    verified = tmp_path / 'verified.h5'
+    with h5py.File(verified, 'w') as h:
+        h.create_group('sample')['binary_mask'] = np.rot90(masks[1])
+    second = prepare(inventory, pool, tmp_path / 'more', targets=[(1, .5)], per_target=1,
+                     seed=1, excluded_verified=verified)
+    row = json.loads((tmp_path / 'more' / second['groups'][0]['directory'] / 'manifest.json').read_text())['candidates'][0]
+    assert row['source_row'] == 2
     with pytest.raises(ValueError, match='insufficient'):
         prepare(inventory, pool, tmp_path / 'too_many', targets=[(1, .5)], per_target=3, seed=1)

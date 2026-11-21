@@ -13,7 +13,8 @@ from phc2d.data.periodic_geometry import periodic_d4_equivalent, symmetry_signat
 
 
 def prepare(inventory: Path, validation_pool: Path, output: Path, *, targets,
-            per_target: int, seed: int, excluded_manifests: list[Path] | None = None) -> dict:
+            per_target: int, seed: int, excluded_manifests: list[Path] | None = None,
+            excluded_verified: Path | None = None) -> dict:
     """Freeze distinct historical mothers, excluding the predictor validation pool."""
     import h5py
 
@@ -36,6 +37,12 @@ def prepare(inventory: Path, validation_pool: Path, output: Path, *, targets,
         signature = symmetry_signature(mask)
         signatures.setdefault(signature, []).append(len(masks))
         masks.append(mask)
+    if excluded_verified is not None:
+        with h5py.File(excluded_verified, 'r') as h:
+            for group in h.values():
+                mask = group['binary_mask'][:]
+                signatures.setdefault(symmetry_signature(mask), []).append(len(masks))
+                masks.append(mask)
     exclusions = []
     for path in excluded_manifests or []:
         prior = json.loads(path.read_text(encoding="utf8"))
@@ -86,7 +93,9 @@ def prepare(inventory: Path, validation_pool: Path, output: Path, *, targets,
             selections.append((pair, frequency, rows, selected_masks))
     output.mkdir(parents=True)
     summary = {"inventory_sha256": file_sha256(inventory), "validation_pool_sha256": validation["pool_sha256"],
-               "seed": seed, "excluded_manifests": exclusions, "groups": []}
+               "seed": seed, "excluded_manifests": exclusions,
+               "excluded_verified_sha256": file_sha256(excluded_verified) if excluded_verified else None,
+               "groups": []}
     for pair, frequency, rows, selected_masks in selections:
         name = f"b{pair}_{frequency:.3f}".replace(".", "_")
         folder = output / name
@@ -113,10 +122,12 @@ def main():
     parser.add_argument('--per-target', type=int, required=True)
     parser.add_argument('--seed', type=int, required=True)
     parser.add_argument('--exclude-manifest', type=Path, action='append', default=[])
+    parser.add_argument('--exclude-verified', type=Path)
     args = parser.parse_args()
     targets = [(int(item.split(':')[0]), float(item.split(':')[1])) for item in args.target]
     result = prepare(args.inventory, args.validation_pool, args.output, targets=targets,
-                     per_target=args.per_target, seed=args.seed, excluded_manifests=args.exclude_manifest)
+                     per_target=args.per_target, seed=args.seed, excluded_manifests=args.exclude_manifest,
+                     excluded_verified=args.exclude_verified)
     print(json.dumps({'groups': result['groups']}))
 
 
