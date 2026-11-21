@@ -1,0 +1,9 @@
+experiment_id: EXP-DAT-045
+source: EXP-DAT-042
+reference_count: 55391
+query_count: 512
+max_fraction: 0.01
+max_pixels_64x64: 40
+shards: 16
+workers_per_shard: 32
+geometry_only: true
