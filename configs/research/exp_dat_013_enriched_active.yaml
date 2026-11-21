@@ -1,0 +1,16 @@
+experiment_id: EXP-DAT-013
+pool_seed: 20261122
+acquisition_seed: 20261121
+source_pool: EXP-DAT-012
+selection: labelled rare positives added before pool freeze
+targets: [[3, 0.46], [3, 0.49], [4, 0.57]]
+strategies: [random, uncertainty, target]
+ensemble_size: 3
+rounds: 3
+batch_size: 64
+training:
+  model: convnext
+  input: mean_pooled_32
+  epochs: 30
+  learning_rate: 0.001
+  weight_decay: 0.00001

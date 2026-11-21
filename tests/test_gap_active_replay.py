@@ -25,7 +25,7 @@ def test_acquisition_is_disjoint_and_reproducible():
 
 def test_offline_replay_never_selects_initial_or_validation(tmp_path):
     pytest.importorskip("torch")
-    masks = np.random.default_rng(4).integers(0, 2, (16, 8, 8), dtype=np.uint8)
+    masks = np.random.default_rng(4).integers(0, 2, (16, 16, 16), dtype=np.uint8)
     split = np.array(["initial"] * 4 + ["pool"] * 8 + ["validation"] * 4)
     labels = np.full((16, 9), .4, dtype=np.float32)
     np.savez(tmp_path / "pool.npz", binary_mask=masks, lower=labels, upper=labels + .2,
@@ -40,3 +40,6 @@ def test_offline_replay_never_selects_initial_or_validation(tmp_path):
     assert (tmp_path / "result/round_01_member_0.pt").is_file()
     with np.load(tmp_path / "result/round_01_predictions.npz") as predictions:
         np.testing.assert_array_equal(predictions["available"], np.arange(4, 12))
+    other = run(tmp_path, tmp_path / "convnext", strategy="random", seed=4,
+                rounds=1, batch_size=4, epochs=1, device="cpu", model_kind="convnext")
+    assert other["model_kind"] == "convnext"

@@ -9,6 +9,7 @@ import numpy as np
 
 from phc2d.data.full_cell_mixed import file_sha256
 from phc2d.models.band_cnn import build_lifted_cnn
+from phc2d.models.full_cell_convnext import build_convnext_band_v1
 
 
 def select_candidates(predictions, available, *, strategy, batch_size, rng, targets):
@@ -37,12 +38,15 @@ def select_candidates(predictions, available, *, strategy, batch_size, rng, targ
 
 
 def run(data: Path, output: Path, *, strategy: str, seed: int, rounds: int = 3,
-        batch_size: int = 64, epochs: int = 15, device: str = "cuda") -> dict:
+        batch_size: int = 64, epochs: int = 15, device: str = "cuda",
+        model_kind: str = "lifted_cnn") -> dict:
     import torch
     import torch.nn.functional as functional
 
     if output.exists():
         raise FileExistsError(output)
+    if model_kind not in ("lifted_cnn", "convnext"):
+        raise ValueError("unsupported predictor model")
     manifest = json.loads((data / "manifest.json").read_text(encoding="utf8"))
     if file_sha256(data / "pool.npz") != manifest["pool_sha256"]:
         raise ValueError("pool hash mismatch")
@@ -51,6 +55,7 @@ def run(data: Path, output: Path, *, strategy: str, seed: int, rounds: int = 3,
         labels = np.stack([p["lower"], p["upper"]], axis=-1).astype(np.float32)
         split = p["split"]
         source_rows = p["source_row"]
+        sources = p["source"] if "source" in p else np.full(len(split), "F50")
     initial = np.flatnonzero(split == "initial")
     pool = np.flatnonzero(split == "pool")
     validation = np.flatnonzero(split == "validation")
@@ -69,11 +74,17 @@ def run(data: Path, output: Path, *, strategy: str, seed: int, rounds: int = 3,
         predictions = []
         for member in range(3):
             torch.manual_seed(seed + member)
-            model = build_lifted_cnn(input_shape=(1, *x.shape[-2:]),
-                                     output_shape=labels.shape[1:], channels=32).to(device)
-            for layer in model.modules():
-                if isinstance(layer, torch.nn.Conv2d):
-                    layer.padding_mode = "circular"
+            if model_kind == "lifted_cnn":
+                model = build_lifted_cnn(input_shape=(1, *x.shape[-2:]),
+                                         output_shape=labels.shape[1:], channels=32)
+                for layer in model.modules():
+                    if isinstance(layer, torch.nn.Conv2d):
+                        layer.padding_mode = "circular"
+            else:
+                model = build_convnext_band_v1(input_shape=(1, *x.shape[-2:]),
+                    output_shape=labels.shape[1:], stage_dims=(24, 48, 96), stage_depths=(1, 1, 2),
+                    stem_stride=2, drop_path=0., dropout=0.)
+            model = model.to(device)
             optimizer = torch.optim.AdamW(model.parameters(), lr=.001, weight_decay=.00001)
             generator = torch.Generator().manual_seed(seed + round_index * 100 + member)
             loader = torch.utils.data.DataLoader(torch.utils.data.TensorDataset(x[chosen], y[chosen]),
@@ -104,6 +115,7 @@ def run(data: Path, output: Path, *, strategy: str, seed: int, rounds: int = 3,
                 for band, frequency in targets}
         record = {"round": round_index + 1, "training_count_before": len(chosen),
                   "selected_pool_indices": selected.tolist(), "selected_source_rows": source_rows[selected].tolist(),
+                  "selected_sources": sources[selected].tolist(),
                   "target_hits_81_point": hits, "validation_edge_mae": validation_mae.tolist()}
         history.append(record)
         chosen = np.concatenate([chosen, selected])
@@ -111,6 +123,7 @@ def run(data: Path, output: Path, *, strategy: str, seed: int, rounds: int = 3,
         (output / "history.json").write_text(json.dumps(history, indent=2), encoding="utf8")
         print(json.dumps(record), flush=True)
     result = {"strategy": strategy, "seed": seed, "rounds": rounds, "batch_size": batch_size,
+              "model_kind": model_kind,
               "epochs": epochs, "pool_sha256": manifest["pool_sha256"], "history": history,
               "label_scope": manifest["geometry"]}
     (output / "results.json").write_text(json.dumps(result, indent=2), encoding="utf8")
@@ -127,9 +140,10 @@ def main():
     parser.add_argument("--batch-size", type=int, default=64)
     parser.add_argument("--epochs", type=int, default=15)
     parser.add_argument("--device", default="cuda")
+    parser.add_argument("--model-kind", choices=("lifted_cnn", "convnext"), default="lifted_cnn")
     args = parser.parse_args()
     run(args.data, args.output, strategy=args.strategy, seed=args.seed, rounds=args.rounds,
-        batch_size=args.batch_size, epochs=args.epochs, device=args.device)
+        batch_size=args.batch_size, epochs=args.epochs, device=args.device, model_kind=args.model_kind)
 
 
 if __name__ == "__main__":
