@@ -1,0 +1,9 @@
+experiment_id: EXP-DAT-078
+source: gap_verified_development_v66
+lower_band: 6
+frequency: 0.67
+candidate_count: 64
+minimum_sampled_gap: 0.005
+source_frequencies: [0.64, 0.66, 0.68, 0.70]
+split: development
+solver: {grid_sides: [9, 17, 25, 33], base_resolution: 128, resolution_levels: [160, 192], polarization: TE}
