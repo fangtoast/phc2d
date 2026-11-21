@@ -12,6 +12,11 @@ def test_continuous_conditions_stay_in_certified_split_and_interval():
     assert all(x['mask_key'] == 'a' and .418 < x['target_frequency'] < .482 for x in draws)
     assert len({x['target_frequency'] for x in draws}) == 100
     assert draws == sample(rows, split='train', count=100, seed=42)
+    withheld = sample(rows, split='train', count=100, seed=42,
+                      excluded_intervals={2: [(.44, .46)]})
+    assert all(not .44 <= x['target_frequency'] <= .46 for x in withheld)
+    with pytest.raises(ValueError, match='no verified'):
+        sample(rows, split='train', count=1, seed=42, excluded_intervals={2: [(.4, .5)]})
     with pytest.raises(ValueError, match='no verified'):
         sample(rows, split='val', count=1, seed=1)
 
