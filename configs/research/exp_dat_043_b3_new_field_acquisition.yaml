@@ -1,0 +1,18 @@
+experiment_id: EXP-DAT-043
+pool_seed: 20261219
+acquisition_seed: 20261220
+candidate_count: 2048
+split: development
+checkpoint_experiment: EXP-DAT-040
+checkpoint_seed: 20261210
+checkpoint_strategy: target
+checkpoint_round: 3
+batch_size_per_arm: 64
+acquisition: [random, target_probability_uncertainty_exploration]
+target: [3, 0.46]
+shards: 4
+solver:
+  resolution: 64
+  k_grid_side: 9
+  num_bands: 10
+  polarization: TE

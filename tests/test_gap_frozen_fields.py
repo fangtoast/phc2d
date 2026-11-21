@@ -16,3 +16,11 @@ def test_seeded_fields_and_frozen_groups_are_reproducible(tmp_path):
         masks = z['binary_mask']
         assert all(not periodic_d4_equivalent(excluded, m) for m in masks)
         assert all(not periodic_d4_equivalent(masks[i], masks[j]) for i in range(8) for j in range(i))
+
+
+def test_independent_development_pool_without_heldout(tmp_path):
+    np.savez(tmp_path / 'excluded.npz', binary_mask=np.empty((0, 16, 16), dtype=np.uint8))
+    r = prepare(tmp_path / 'excluded.npz', tmp_path / 'pool', seed=8, side=16,
+                development_count=3, validation_count=0, test_count=0)
+    assert len(r['candidates']) == 3
+    assert all(row['split'] == 'development' for row in r['candidates'])

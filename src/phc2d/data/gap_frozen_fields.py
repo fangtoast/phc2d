@@ -14,12 +14,13 @@ from phc2d.data.periodic_geometry import periodic_d4_equivalent, symmetry_signat
 
 
 def prepare(excluded: Path, output: Path, *, seed: int, side: int,
-            validation_count: int, test_count: int) -> dict:
+            validation_count: int, test_count: int, development_count: int = 0) -> dict:
     """Freeze split and exact geometry identity before any physics calculation."""
     if output.exists():
         raise FileExistsError(output)
-    if side < 2 or validation_count < 1 or test_count < 1:
-        raise ValueError('positive split counts and grid side required')
+    if (side < 2 or min(validation_count, test_count, development_count) < 0
+            or validation_count + test_count + development_count < 1):
+        raise ValueError('nonnegative split counts and a positive total are required')
     with np.load(excluded, allow_pickle=False) as data:
         reference = list(data['binary_mask'])
     if any(mask.shape != (side, side) for mask in reference):
@@ -29,7 +30,7 @@ def prepare(excluded: Path, output: Path, *, seed: int, side: int,
         signatures.setdefault(symmetry_signature(mask), []).append(i)
     rng = np.random.default_rng(seed)
     masks, rows, seeds = [], [], set()
-    for split, count in (('validation', validation_count), ('test', test_count)):
+    for split, count in (('development', development_count), ('validation', validation_count), ('test', test_count)):
         accepted, attempts = 0, 0
         while accepted < count and attempts < 100 * count:
             attempts += 1
@@ -57,7 +58,7 @@ def prepare(excluded: Path, output: Path, *, seed: int, side: int,
     np.savez_compressed(output / 'candidates.npz', binary_mask=np.asarray(masks, dtype=np.uint8))
     result = {'schema': 'phc2d.frozen_field_candidates.v1', 'seed': seed, 'side': side,
               'excluded_sha256': file_sha256(excluded), 'candidate_sha256': file_sha256(output / 'candidates.npz'),
-              'validation_count': validation_count, 'test_count': test_count,
+              'development_count': development_count, 'validation_count': validation_count, 'test_count': test_count,
               'near_duplicate_audit': 'required_before_acceptance', 'candidates': rows}
     (output / 'manifest.json').write_text(json.dumps(result, indent=2), encoding='utf8')
     return result
@@ -71,9 +72,10 @@ def main():
     parser.add_argument('--side', type=int, required=True)
     parser.add_argument('--validation-count', type=int, required=True)
     parser.add_argument('--test-count', type=int, required=True)
+    parser.add_argument('--development-count', type=int, default=0)
     args = parser.parse_args()
     result = prepare(args.excluded, args.output, seed=args.seed, side=args.side,
-                     validation_count=args.validation_count, test_count=args.test_count)
+                     validation_count=args.validation_count, test_count=args.test_count, development_count=args.development_count)
     print(json.dumps({'count': len(result['candidates']), 'candidate_sha256': result['candidate_sha256']}))
 
 
