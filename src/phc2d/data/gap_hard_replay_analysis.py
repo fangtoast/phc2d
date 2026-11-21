@@ -57,3 +57,33 @@ def analyze(pool: Path, runs: dict[str, Path], refinements: list[tuple[Path, Pat
             'refinement_results_sha256': [file_sha256(summary) for _, summary in refinements],
             'verified_coarse_positive_candidates': len(required),
             'scope': 'shared development pool; coarse negatives were not all refined', 'runs': summaries}
+
+
+def heldout_diagnostic(pool: Path, predictions: dict[str, Path], *, group: str,
+                       band: int, frequency: float) -> dict:
+    """Assess ensemble edge predictions on one validation mother, not a blind test."""
+    manifest = json.loads((pool / 'manifest.json').read_text(encoding='utf8'))
+    if file_sha256(pool / 'pool.npz') != manifest['pool_sha256']:
+        raise ValueError('pool hash mismatch')
+    with np.load(pool / 'pool.npz') as data:
+        selected = (data['split'] == 'validation') & (data['group'] == group)
+        if not selected.any() or band < 1 or band > data['lower'].shape[1]:
+            raise ValueError('missing validation mother or invalid band')
+        truth = np.stack([data['lower'], data['upper']], axis=-1)[selected, band - 1, :]
+    actual = (truth[:, 0] < frequency) & (frequency < truth[:, 1])
+    results = {}
+    for name, path in predictions.items():
+        with np.load(path) as data:
+            values = data['predictions']
+        if values.ndim != 4 or values.shape[1] != len(selected) or values.shape[2] < band or values.shape[3] != 2:
+            raise ValueError('prediction shape mismatch')
+        predicted = values.mean(axis=0)[selected, band - 1, :]
+        covers = (predicted[:, 0] < frequency) & (frequency < predicted[:, 1])
+        results[name] = {'samples': len(truth), 'actual_hits': int(actual.sum()),
+                         'predicted_hits': int(covers.sum()), 'true_positives': int((actual & covers).sum()),
+                         'mae_lower': float(np.abs(predicted[:, 0] - truth[:, 0]).mean()),
+                         'mae_upper': float(np.abs(predicted[:, 1] - truth[:, 1]).mean()),
+                         'prediction_sha256': file_sha256(path)}
+    return {'pool_sha256': manifest['pool_sha256'], 'group': group, 'band': band,
+            'frequency': frequency, 'scope': 'single development validation mother; sampled k-point labels',
+            'runs': results}

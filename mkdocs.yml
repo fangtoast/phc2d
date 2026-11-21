@@ -172,6 +172,7 @@ nav:
           - 稀缺频率母体复核: results/data-provenance/EXP-DAT-024-稀缺频率母体复核.md
           - 富余带对扩展: results/data-provenance/EXP-DAT-027-富余带对扩展.md
           - 硬掩膜主动选样: results/data-provenance/EXP-DAT-029-硬掩膜主动选样.md
+          - B3目标主动学习: results/data-provenance/EXP-DAT-034-B3目标主动学习.md
           - 数据构建与验收: results/data-provenance/full_cell_dual_lane_pilot_20260803.md
           - MPB 分辨率收敛验证: results/data-provenance/全胞MPB分辨率收敛验证_20260817.md
           - Fourier 64+64 星仪试点: results/data-provenance/全胞Fourier_64加64星仪试点_20260817.md

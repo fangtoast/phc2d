@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from phc2d.data.full_cell_mixed import file_sha256
-from phc2d.data.gap_hard_replay_analysis import analyze
+from phc2d.data.gap_hard_replay_analysis import analyze, heldout_diagnostic
 
 
 def test_analysis_requires_refinement_and_counts_groups(tmp_path):
@@ -45,3 +45,16 @@ def test_analysis_requires_refinement_and_counts_groups(tmp_path):
     shifted = analyze(pool, {'test': run}, [(inputs, summary)], band=1, frequency=.5,
                       index_offset=1, candidate_hash_key='proposal_sha256')
     assert shifted['runs']['test']['refined_hits'] == 1
+
+
+def test_single_mother_diagnostic_counts_prediction_failure(tmp_path):
+    pool = tmp_path / 'pool'
+    pool.mkdir()
+    np.savez(pool / 'pool.npz', lower=np.array([[.4], [.2]]), upper=np.array([[.6], [.3]]),
+             split=np.array(['validation', 'initial']), group=np.array(['a', 'b']))
+    (pool / 'manifest.json').write_text(json.dumps({'pool_sha256': file_sha256(pool / 'pool.npz')}))
+    pred = tmp_path / 'pred.npz'
+    np.savez(pred, predictions=np.array([[[[.6, .7]], [[.2, .3]]]]))
+    result = heldout_diagnostic(pool, {'model': pred}, group='a', band=1, frequency=.5)
+    assert result['runs']['model']['actual_hits'] == 1
+    assert result['runs']['model']['predicted_hits'] == 0
