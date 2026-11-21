@@ -99,6 +99,7 @@ def overlay(source: Path, batch: Path, output: Path, *, origin: Path | None = No
                     or not np.array_equal(mask, original_mask) or not np.array_equal(mask, origin_group['binary_mask'][:])
                     or points.ndim != 2 or points.shape[1] != 2
                     or bands.ndim != 2 or bands.shape[0] != len(points) or not 1 <= band < bands.shape[1]
+                    or bands.shape[1] != src[f'sample_{position:06d}/bands'].shape[1]
                     or not np.isfinite(points).all() or not np.isfinite(bands).all()):
                 raise ValueError('batch geometry or spectrum invalid')
             lower, upper, uncertainty = certified_interval(row, band)

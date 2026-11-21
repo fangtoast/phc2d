@@ -27,17 +27,17 @@ def _fixture(tmp_path, *, bad=None):
                       'lower':.1, 'upper':.3, 'uncertainty':.01, 'refinement_sha256':'primary', 'source_batch':'base'}
             g = h.create_group(f'sample_{i:06d}')
             g['binary_mask'] = mask; g['k_points'] = np.zeros((2, 2))
-            g['bands'] = np.tile([.1, .3, .6], (2, 1))
+            g['bands'] = np.tile([.1, .3, .6, .8], (2, 1))
             g.attrs['record_json'] = json.dumps(record)
             records.append(record)
     (source/'manifest.json').write_text(json.dumps({'structures':2, 'records':records,
-        'positive_by_band':[2, 0], 'positive_h5_sha256':file_sha256(source/'positive.h5')}))
+        'positive_by_band':[2, 0, 0], 'positive_h5_sha256':file_sha256(source/'positive.h5')}))
     extra = {'index':0, 'sample_id':'s0', 'mask_key':records[0]['mask_key'], 'group':'g0',
              'split':'development', 'valid_pairs':[2], 'lower_band':2, 'lower':.4, 'upper':.5,
              'uncertainty':.01, 'refinement_sha256':'secondary', 'numerical_gate':True, 'target_hit':True}
     if bad == 'lineage': extra['group'] = 'different'
     if bad == 'duplicate': extra.update(lower_band=1, valid_pairs=[1])
-    spectrum = np.tile([.1, .4, .5 if bad != 'spectrum' else .51], (2, 1))
+    spectrum = np.tile([.1, .4, .5 if bad != 'spectrum' else .51, .8], (2, 1))
     with h5py.File(batch/'positive.h5', 'w') as h:
         g=h.create_group('candidate_0000'); g['binary_mask']=masks[1] if bad == 'mask' else masks[0]
         g['k_points']=np.zeros((2, 2)); g['bands']=spectrum
@@ -52,7 +52,7 @@ def test_overlay_assignment_and_materialization_keep_pair_specific_spectra(tmp_p
     source, batch = _fixture(tmp_path)
     merged = tmp_path/'overlay'
     report = overlay(source, batch, merged)
-    assert report['structures'] == 2 and report['positive_by_band'] == [2, 1]
+    assert report['structures'] == 2 and report['positive_by_band'] == [2, 1, 0]
     assert report['records'][0]['valid_pairs'] == [1, 2]
     assert coverage(merged/'manifest.json', [(1, .2), (2, .47), (2, .55)])['targets'][1]['reliable_frequency_structures'] == 1
     assert coverage(merged/'manifest.json', [(2, .55)])['targets'][0]['reliable_frequency_structures'] == 0
@@ -136,12 +136,35 @@ def test_overlay_can_follow_an_expanded_source_when_origin_is_verified(tmp_path)
             'lower':.1,'upper':.3,'uncertainty':.01,'refinement_sha256':'primary','source_batch':'new'}
     with h5py.File(newer/'positive.h5','a') as h:
         g=h.create_group('sample_000002');g['binary_mask']=mask;g['k_points']=np.zeros((2,2))
-        g['bands']=np.tile([.1,.3,.6],(2,1));g.attrs['record_json']=json.dumps(record)
-    manifest['records'].append(record);manifest['structures']=3;manifest['positive_by_band']=[3,0]
+        g['bands']=np.tile([.1,.3,.6,.8],(2,1));g.attrs['record_json']=json.dumps(record)
+    manifest['records'].append(record);manifest['structures']=3;manifest['positive_by_band']=[3,0,0]
     manifest['positive_h5_sha256']=file_sha256(newer/'positive.h5')
     (newer/'manifest.json').write_text(json.dumps(manifest))
     with pytest.raises(ValueError,match='source manifest'):
         overlay(newer,batch,tmp_path/'wrong')
     result=overlay(newer,batch,tmp_path/'rebased',origin=source)
-    assert result['structures']==3 and result['positive_by_band']==[3,1]
+    assert result['structures']==3 and result['positive_by_band']==[3,1,0]
     assert result['origin_manifest_sha256']==file_sha256(source/'manifest.json')
+
+
+def test_multiple_overlays_keep_independent_certified_spectra(tmp_path):
+    source,batch=_fixture(tmp_path)
+    first=tmp_path/'first';overlay(source,batch,first)
+    second_batch=tmp_path/'second_batch';second_batch.mkdir()
+    original=json.loads((source/'manifest.json').read_text())['records'][0]
+    record={'index':0,'sample_id':'s0','mask_key':original['mask_key'],'group':'g0','split':'development',
+            'valid_pairs':[3],'lower_band':3,'lower':.6,'upper':.8,'uncertainty':.01,
+            'refinement_sha256':'third','numerical_gate':True,'target_hit':True}
+    with h5py.File(source/'positive.h5') as base, h5py.File(second_batch/'positive.h5','w') as h:
+        g=h.create_group('candidate_0000');g['binary_mask']=base['sample_000000/binary_mask'][:]
+        g['k_points']=np.zeros((2,2));g['bands']=np.tile([.1,.2,.6,.8],(2,1))
+        g.attrs['record_json']=json.dumps(record)
+    (second_batch/'manifest.json').write_text(json.dumps({'candidates':[record],
+        'source_manifest_sha256':file_sha256(source/'manifest.json'),
+        'positive_h5_sha256':file_sha256(second_batch/'positive.h5')}))
+    result=overlay(first,second_batch,tmp_path/'second',origin=source)
+    assert result['structures']==2 and result['positive_by_band']==[2,1,1]
+    assert result['records'][0]['valid_pairs']==[1,2,3]
+    with h5py.File(tmp_path/'second/positive.h5') as h:
+        assert np.allclose(h['sample_000000/certified_pairs/2/bands'][:,1:3],[.4,.5])
+        assert np.allclose(h['sample_000000/certified_pairs/3/bands'][:,2:4],[.6,.8])
