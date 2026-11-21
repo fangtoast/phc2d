@@ -15,6 +15,7 @@ import numpy as np
 from phc2d.data.full_cell_mixed import file_sha256
 from phc2d.inverse.gap_active_replay import select_candidates
 from phc2d.models.band_cnn import build_lifted_cnn
+from phc2d.models.full_cell_convnext import build_convnext_band_v1
 
 
 def prepare(pool: Path, training_data: Path, model_run: Path, output: Path, *,
@@ -35,7 +36,7 @@ def prepare(pool: Path, training_data: Path, model_run: Path, output: Path, *,
     run = json.loads((model_run / 'results.json').read_text(encoding='utf8'))
     if (file_sha256(pool / 'candidates.npz') != source['candidate_sha256']
             or file_sha256(training_data / 'pool.npz') != train['pool_sha256']
-            or run['pool_sha256'] != train['pool_sha256'] or run['model_kind'] != 'lifted_cnn'
+            or run['pool_sha256'] != train['pool_sha256'] or run['model_kind'] not in ('lifted_cnn', 'convnext')
             or round_index > run['rounds']):
         raise ValueError('pool, training data, or model identity mismatch')
     with np.load(pool / 'candidates.npz') as z:
@@ -51,10 +52,14 @@ def prepare(pool: Path, training_data: Path, model_run: Path, output: Path, *,
     checkpoints = [model_run / f'round_{round_index:02d}_member_{i}.pt' for i in range(3)]
     predictions = []
     for checkpoint in checkpoints:
-        model = build_lifted_cnn(input_shape=(1, *x.shape[-2:]), output_shape=(band_count, 2), channels=32)
-        for layer in model.modules():
-            if isinstance(layer, torch.nn.Conv2d):
-                layer.padding_mode = 'circular'
+        if run['model_kind'] == 'lifted_cnn':
+            model = build_lifted_cnn(input_shape=(1, *x.shape[-2:]), output_shape=(band_count, 2), channels=32)
+            for layer in model.modules():
+                if isinstance(layer, torch.nn.Conv2d):
+                    layer.padding_mode = 'circular'
+        else:
+            model = build_convnext_band_v1(input_shape=(1, *x.shape[-2:]), output_shape=(band_count, 2),
+                stage_dims=(24, 48, 96), stage_depths=(1, 1, 2), stem_stride=2, drop_path=0., dropout=0.)
         model.load_state_dict(torch.load(checkpoint, map_location='cpu', weights_only=True))
         model = model.to(device).eval()
         with torch.no_grad():
@@ -76,6 +81,7 @@ def prepare(pool: Path, training_data: Path, model_run: Path, output: Path, *,
               'pool_manifest_sha256': file_sha256(pool / 'manifest.json'),
               'training_pool_sha256': train['pool_sha256'], 'model_results_sha256': file_sha256(model_run / 'results.json'),
               'checkpoint_sha256': [file_sha256(p) for p in checkpoints], 'round_index': round_index,
+              'model_kind': run['model_kind'],
               'seed': seed, 'batch_size_per_arm': batch_size, 'band': band, 'frequencies': list(frequencies),
               'arms': {name: indices.tolist() for name, indices in arms.items()},
               'union_pool_indices': union.tolist(), 'selected_sha256': file_sha256(output / 'selected.npz'),
