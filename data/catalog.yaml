@@ -8,6 +8,123 @@ updated_on: 2026-11-21
 root_policy: active_compatibility_paths_only
 
 datasets:
+  - path: data/generated/exp_dat_053_test_b01_verified_v1/positive.h5
+    category: positive_sampled_gap_frozen_evaluation
+    format: hdf5
+    sample_count: 10
+    status: m9_mpb_refined_frozen_test
+    manifest: data/generated/exp_dat_053_test_b01_verified_v1/manifest.json
+    experiment: EXP-DAT-053
+    evidence: runs/20261121/EXP-DAT-053_202611211900/test_b01_results.json
+
+  - path: data/generated/exp_dat_053_test_b02_verified_v1/positive.h5
+    category: positive_sampled_gap_frozen_evaluation
+    format: hdf5
+    sample_count: 15
+    status: m9_mpb_refined_frozen_test
+    manifest: data/generated/exp_dat_053_test_b02_verified_v1/manifest.json
+    experiment: EXP-DAT-053
+    evidence: runs/20261121/EXP-DAT-053_202611211900/test_b02_results.json
+
+  - path: data/generated/exp_dat_053_test_b04_verified_v1/positive.h5
+    category: positive_sampled_gap_frozen_evaluation
+    format: hdf5
+    sample_count: 14
+    status: m9_mpb_refined_frozen_test
+    manifest: data/generated/exp_dat_053_test_b04_verified_v1/manifest.json
+    experiment: EXP-DAT-053
+    evidence: runs/20261121/EXP-DAT-053_202611211900/test_b04_results.json
+
+  - path: data/generated/exp_dat_053_test_b05_verified_v1/positive.h5
+    category: positive_sampled_gap_frozen_evaluation
+    format: hdf5
+    sample_count: 7
+    status: m9_mpb_refined_frozen_test
+    manifest: data/generated/exp_dat_053_test_b05_verified_v1/manifest.json
+    experiment: EXP-DAT-053
+    evidence: runs/20261121/EXP-DAT-053_202611211900/test_b05_results.json
+
+  - path: data/generated/exp_dat_053_test_b06_verified_v1/positive.h5
+    category: positive_sampled_gap_frozen_evaluation
+    format: hdf5
+    sample_count: 9
+    status: m9_mpb_refined_frozen_test
+    manifest: data/generated/exp_dat_053_test_b06_verified_v1/manifest.json
+    experiment: EXP-DAT-053
+    evidence: runs/20261121/EXP-DAT-053_202611211900/test_b06_results.json
+
+  - path: data/generated/exp_dat_053_test_b07_verified_v1/positive.h5
+    category: positive_sampled_gap_frozen_evaluation
+    format: hdf5
+    sample_count: 10
+    status: m9_mpb_refined_frozen_test
+    manifest: data/generated/exp_dat_053_test_b07_verified_v1/manifest.json
+    experiment: EXP-DAT-053
+    evidence: runs/20261121/EXP-DAT-053_202611211900/test_b07_results.json
+
+  - path: data/generated/exp_dat_053_test_b08_verified_v1/positive.h5
+    category: positive_sampled_gap_frozen_evaluation
+    format: hdf5
+    sample_count: 8
+    status: m9_mpb_refined_frozen_test
+    manifest: data/generated/exp_dat_053_test_b08_verified_v1/manifest.json
+    experiment: EXP-DAT-053
+    evidence: runs/20261121/EXP-DAT-053_202611211900/test_b08_results.json
+
+  - path: data/generated/exp_dat_053_test_b09_verified_v1/positive.h5
+    category: positive_sampled_gap_frozen_evaluation
+    format: hdf5
+    sample_count: 7
+    status: m9_mpb_refined_frozen_test
+    manifest: data/generated/exp_dat_053_test_b09_verified_v1/manifest.json
+    experiment: EXP-DAT-053
+    evidence: runs/20261121/EXP-DAT-053_202611211900/test_b09_results.json
+
+  - path: data/generated/exp_dat_053_validation_b01_verified_v1/positive.h5
+    category: positive_sampled_gap_frozen_evaluation
+    format: hdf5
+    sample_count: 5
+    status: m9_mpb_refined_frozen_validation
+    manifest: data/generated/exp_dat_053_validation_b01_verified_v1/manifest.json
+    experiment: EXP-DAT-053
+    evidence: runs/20261121/EXP-DAT-053_202611211900/validation_b01_results.json
+
+  - path: data/generated/exp_dat_053_validation_b03_verified_v1/positive.h5
+    category: positive_sampled_gap_frozen_evaluation
+    format: hdf5
+    sample_count: 0
+    status: m9_mpb_refined_frozen_validation
+    manifest: data/generated/exp_dat_053_validation_b03_verified_v1/manifest.json
+    experiment: EXP-DAT-053
+    evidence: runs/20261121/EXP-DAT-053_202611211900/validation_b03_results.json
+
+  - path: data/generated/exp_dat_053_validation_b05_verified_v1/positive.h5
+    category: positive_sampled_gap_frozen_evaluation
+    format: hdf5
+    sample_count: 7
+    status: m9_mpb_refined_frozen_validation
+    manifest: data/generated/exp_dat_053_validation_b05_verified_v1/manifest.json
+    experiment: EXP-DAT-053
+    evidence: runs/20261121/EXP-DAT-053_202611211900/validation_b05_results.json
+
+  - path: data/generated/exp_dat_053_validation_b06_verified_v1/positive.h5
+    category: positive_sampled_gap_frozen_evaluation
+    format: hdf5
+    sample_count: 13
+    status: m9_mpb_refined_frozen_validation
+    manifest: data/generated/exp_dat_053_validation_b06_verified_v1/manifest.json
+    experiment: EXP-DAT-053
+    evidence: runs/20261121/EXP-DAT-053_202611211900/validation_b06_results.json
+
+  - path: data/generated/gap_verified_mixed_candidate_v3/positive.h5
+    category: positive_sampled_gap_mixed_candidate
+    format: hdf5
+    sample_count: 1288
+    status: m9_mpb_refined_incomplete_validation_quotas
+    manifest: data/generated/gap_verified_mixed_candidate_v3/manifest.json
+    experiments: [EXP-DAT-042, EXP-DAT-052, EXP-DAT-053]
+    evidence: runs/20261121/EXP-DAT-053_202611211900/mixed_v3_assignment.json
+
   - path: data/generated/gap_verified_development_v44/positive.h5
     category: positive_sampled_gap_development_merged
     format: hdf5
