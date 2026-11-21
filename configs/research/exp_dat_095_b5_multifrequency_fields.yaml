@@ -1,0 +1,11 @@
+experiment_id: EXP-DAT-095
+parent_seed: 20261340
+development_parents: 1024
+shards: 32
+lower_band: 5
+proposal_targets: [0.62, 0.64, 0.66, 0.68]
+parents_per_target: 256
+pwe: {target_gap: 0.015, steps: 120, learning_rate: 0.08, binary_penalty: 0.05, tv_penalty: 0.002, cutoff: 2, k_grid_side: 5}
+near_duplicate_max_fraction: 0.01
+coarse_solver: {resolution: 64, k_grid_side: 9, num_bands: 10, polarization: TE}
+dense_solver: {grid_sides: [9, 17, 25, 33], base_resolution: 128, resolution_levels: [160, 192], polarization: TE}
