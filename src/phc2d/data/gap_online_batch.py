@@ -75,7 +75,7 @@ def collect(inputs: Path, selection: Path, pool: Path, results: Path, output: Pa
                                 "solve_time_s": row["solve_time_s"]}
     summary = {"experiment_id": "EXP-DAT-015", "physical_unique": len(evaluated),
                "computed": sum(row["status"] == "computed" for row in evaluated.values()), "arms": {}}
-    for arm in ("random", "target"):
+    for arm in (() if selected.get("query_only") else ("random", "target")):
         chosen = selected[arm]
         hits = {}
         for frequency in (.46, .49):
@@ -102,12 +102,13 @@ def main():
     shard = sub.add_parser("prepare")
     shard.add_argument("--selection", type=Path, required=True)
     shard.add_argument("--output", type=Path, required=True)
+    shard.add_argument("--shards", type=int, default=4)
     gather = sub.add_parser("collect")
     for name in ("inputs", "selection", "pool", "results", "output"):
         gather.add_argument(f"--{name}", type=Path, required=True)
     args = parser.parse_args()
     if args.command == "prepare":
-        result = prepare(args.selection, args.output)
+        result = prepare(args.selection, args.output, shards=args.shards)
         print(json.dumps({"shards": len(result["shards"])}))
     else:
         result = collect(args.inputs, args.selection, args.pool, args.results, args.output)

@@ -1,6 +1,8 @@
 import json
+import hashlib
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
 from phc2d.inverse.gap_refine_pack import run
@@ -9,8 +11,12 @@ from phc2d.inverse.gap_refine_pack import run
 def test_pack_executes_every_candidate_and_reports_failure(tmp_path, monkeypatch):
     inputs = tmp_path / "inputs"
     inputs.mkdir()
+    mask = np.array([[0, 1], [1, 0]], dtype=np.uint8)
+    digest = hashlib.sha256(mask.tobytes()).hexdigest()
+    for i in range(5):
+        np.save(inputs / f"candidate_{i:04d}.npy", mask)
     (inputs / "manifest.json").write_text(json.dumps({"lower_band": 7,
-                                                      "candidates": [{"index": i} for i in range(5)]}))
+        "candidates": [{"index": i, "mask_sha256": digest} for i in range(5)]}))
     commands = []
 
     def fake(command, **kwargs):

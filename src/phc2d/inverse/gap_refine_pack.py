@@ -3,10 +3,13 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures
+import hashlib
 import json
 import subprocess
 import sys
 from pathlib import Path
+
+import numpy as np
 
 
 def run(inputs: Path, output: Path, *, start: int, stop: int, workers: int,
@@ -17,6 +20,12 @@ def run(inputs: Path, output: Path, *, start: int, stop: int, workers: int,
         raise ValueError("invalid candidate range or worker count")
     if manifest["lower_band"] != lower_band:
         raise ValueError("candidate band differs from refinement")
+    for index in range(start, stop):
+        mask = np.load(inputs / f"candidate_{index:04d}.npy", allow_pickle=False)
+        if (rows[index]["index"] != index or mask.dtype != np.uint8 or mask.ndim != 2
+                or not np.isin(mask, (0, 1)).all()
+                or hashlib.sha256(np.ascontiguousarray(mask).tobytes()).hexdigest() != rows[index]["mask_sha256"]):
+            raise ValueError(f"candidate {index} mask identity mismatch")
     output.mkdir(parents=True, exist_ok=True)
 
     def run_candidate(index):

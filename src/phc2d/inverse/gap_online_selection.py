@@ -51,7 +51,8 @@ def select(predictions, rows, *, seed: int = 20261124, parent_cap: int = 4) -> d
             "predicted_margin_std": {str(f): deviations[f].tolist() for f in deviations}}
 
 
-def run(pool: Path, model_dir: Path, output: Path, *, device: str = "cuda") -> dict:
+def run(pool: Path, model_dir: Path, output: Path, *, device: str = "cuda",
+        seed: int = 20261124) -> dict:
     import torch
     import torch.nn.functional as functional
 
@@ -79,11 +80,12 @@ def run(pool: Path, model_dir: Path, output: Path, *, device: str = "cuda") -> d
         with torch.no_grad():
             prediction.append(np.concatenate([model(batch.to(device)).cpu().numpy() for batch in x.split(128)]))
         checkpoints.append(file_sha256(checkpoint))
-    selection = select(np.stack(prediction), manifest["candidates"])
+    selection = select(np.stack(prediction), manifest["candidates"], seed=seed)
     union = sorted(set(selection["random"]) | set(selection["target"]))
     output.mkdir(parents=True)
     np.savez_compressed(output / "selected.npz", binary_mask=masks[union], pool_index=np.asarray(union))
     selection.update(pool_sha256=manifest["candidate_sha256"], model_pool_sha256=model_result["pool_sha256"],
+                     selection_seed=seed,
                      checkpoint_sha256=checkpoints, selected_sha256=file_sha256(output / "selected.npz"),
                      union_pool_indices=union)
     (output / "selection.json").write_text(json.dumps(selection, indent=2), encoding="utf8")
@@ -96,8 +98,9 @@ def main():
     parser.add_argument("--model-dir", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--device", default="cuda")
+    parser.add_argument("--seed", type=int, default=20261124)
     args = parser.parse_args()
-    result = run(args.pool, args.model_dir, args.output, device=args.device)
+    result = run(args.pool, args.model_dir, args.output, device=args.device, seed=args.seed)
     print(json.dumps({"random": len(result["random"]), "target": len(result["target"]),
                       "physical_union": len(result["union_pool_indices"])}))
 
