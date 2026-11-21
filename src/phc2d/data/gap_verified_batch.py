@@ -13,13 +13,19 @@ from phc2d.data.full_cell_mixed import file_sha256
 
 
 def extract(inputs: Path, results: Path, output: Path, *, frequency: float,
-            parent_manifest: Path | None = None, num_bands: int | None = None) -> dict:
+            parent_manifest: Path | None = None, num_bands: int | None = None,
+            frozen_manifest: Path | None = None) -> dict:
     import h5py
 
     if output.exists():
         raise FileExistsError(output)
     manifest = json.loads((inputs / "manifest.json").read_text(encoding="utf8"))
     band = int(manifest["lower_band"])
+    frozen_rows = None
+    if frozen_manifest is not None:
+        if parent_manifest is not None or file_sha256(frozen_manifest) != manifest.get("frozen_manifest_sha256"):
+            raise ValueError("frozen manifest identity mismatch")
+        frozen_rows = json.loads(frozen_manifest.read_text(encoding="utf8"))["candidates"]
     parent_rows = None
     if parent_manifest is not None:
         parent_rows = json.loads(parent_manifest.read_text(encoding="utf8"))["candidates"]
@@ -73,8 +79,20 @@ def extract(inputs: Path, results: Path, output: Path, *, frequency: float,
             group = f"field:{parent['seed']}"
         else:
             raise ValueError("candidate lineage unavailable")
+        split = "development"
+        if frozen_rows is not None:
+            source_index = row.get("coarse_index")
+            if not isinstance(source_index, int) or not 0 <= source_index < len(frozen_rows):
+                raise ValueError("invalid frozen source index")
+            frozen = frozen_rows[source_index]
+            if (frozen["index"] != source_index or frozen["sample_id"] != row["sample_id"]
+                    or frozen["mask_key"] != hash_raster_content(mask, material_kind="binary")
+                    or frozen["group"] != row.get("group") or frozen["split"] != row.get("split")
+                    or frozen["split"] not in ("validation", "test")):
+                raise ValueError("frozen geometry, split, or group mismatch")
+            group, split = frozen["group"], frozen["split"]
         record = {"index": index, "sample_id": row["sample_id"], "mask_key": hash_raster_content(
-                      mask, material_kind="binary"), "group": group, "split": "development",
+                      mask, material_kind="binary"), "group": group, "split": split,
                   "lower_band": band, "lower": lower, "upper": upper, "uncertainty": uncertainty,
                   "numerical_gate": bool(result["numerical_gate"]), "target_hit": bool(result["target_hit"]),
                   "valid_pairs": [band] if valid else [], "refinement_sha256": file_sha256(folder / "refinement.json")}
@@ -108,9 +126,10 @@ def main():
     parser.add_argument("--frequency", type=float, required=True)
     parser.add_argument("--parent-manifest", type=Path)
     parser.add_argument("--num-bands", type=int, help="required spectrum band count for this dataset")
+    parser.add_argument("--frozen-manifest", type=Path, help="verify and retain a pre-solver validation or test split")
     args = parser.parse_args()
     result = extract(args.inputs, args.results, args.output, frequency=args.frequency,
-                     parent_manifest=args.parent_manifest, num_bands=args.num_bands)
+                     parent_manifest=args.parent_manifest, num_bands=args.num_bands, frozen_manifest=args.frozen_manifest)
     print(json.dumps({k: v for k, v in result.items() if k != "candidates"}))
 
 

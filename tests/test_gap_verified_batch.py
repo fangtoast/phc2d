@@ -42,3 +42,34 @@ def test_extract_checks_spectrum_and_keeps_only_robust_positive(tmp_path):
     (results / "candidate_0000/refinement.json").write_text(json.dumps(row))
     with pytest.raises(ValueError, match="spectrum and recorded band edge differ"):
         extract(inputs, results, tmp_path / "bad", frequency=.57)
+
+
+def test_extract_requires_original_frozen_split_and_group(tmp_path):
+    from phc2d.data.full_cell_hashing import hash_raster_content
+    from phc2d.data.full_cell_mixed import file_sha256
+    inputs, results = tmp_path / 'inputs', tmp_path / 'results'
+    inputs.mkdir(); folder = results / 'candidate_0000'; folder.mkdir(parents=True)
+    mask = np.array([[0, 1], [0, 0]], dtype=np.uint8)
+    np.save(inputs / 'candidate_0000.npy', mask); digest = hashlib.sha256(mask.tobytes()).hexdigest()
+    frozen = tmp_path / 'frozen.json'
+    item = {'index': 0, 'sample_id': 'x', 'seed': 11, 'group': 'field:11', 'split': 'test',
+            'mask_key': hash_raster_content(mask, material_kind='binary')}
+    frozen.write_text(json.dumps({'candidates': [item]}))
+    row = {**item, 'coarse_index': 0, 'mask_sha256': digest}
+    (inputs / 'manifest.json').write_text(json.dumps({'lower_band': 1, 'candidates': [row],
+                                                    'frozen_manifest_sha256': file_sha256(frozen)}))
+    (folder / 'identity.json').write_text(json.dumps({'mask_sha256': digest, 'lower_band': 1,
+        'frequency': .5, 'grid_sides': [9, 17, 25, 33], 'base_resolution': 128,
+        'resolution_levels': [160, 192], 'fine_sampling_gate': True}))
+    bands = np.array([[.4, .6], [.4, .6]], dtype=np.float32)
+    np.savez(folder / 'refined_spectrum.npz', k_points=np.zeros((2, 2)), bands=bands)
+    (folder / 'refinement.json').write_text(json.dumps({'numerical_gate': True, 'target_hit': True,
+        'sampling_error': .0001, 'resolution_error': .0001,
+        'sampled_grids_and_refinement': [{'lower_edge_frequency': float(bands[0, 0]), 'upper_edge_frequency': float(bands[0, 1])}]}))
+    report = extract(inputs, results, tmp_path / 'out', frequency=.5, frozen_manifest=frozen)
+    assert report['candidates'][0]['split'] == 'test'
+    row['split'] = 'validation'
+    (inputs / 'manifest.json').write_text(json.dumps({'lower_band': 1, 'candidates': [row],
+                                                    'frozen_manifest_sha256': file_sha256(frozen)}))
+    with pytest.raises(ValueError, match='frozen geometry, split, or group'):
+        extract(inputs, results, tmp_path / 'bad', frequency=.5, frozen_manifest=frozen)
