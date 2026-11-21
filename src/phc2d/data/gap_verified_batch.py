@@ -13,7 +13,7 @@ from phc2d.data.full_cell_mixed import file_sha256
 
 
 def extract(inputs: Path, results: Path, output: Path, *, frequency: float,
-            parent_manifest: Path | None = None) -> dict:
+            parent_manifest: Path | None = None, num_bands: int | None = None) -> dict:
     import h5py
 
     if output.exists():
@@ -42,7 +42,9 @@ def extract(inputs: Path, results: Path, output: Path, *, frequency: float,
             raise ValueError(f"refinement identity mismatch at candidate {index}")
         with np.load(folder / "refined_spectrum.npz") as data:
             points, bands = data["k_points"], data["bands"]
-        if (points.ndim != 2 or points.shape[1] != 2 or bands.shape != (len(points), 10)
+        if (points.ndim != 2 or points.shape[1] != 2 or bands.ndim != 2
+                or bands.shape[0] != len(points) or band < 1 or bands.shape[1] <= band
+                or (num_bands is not None and bands.shape[1] != num_bands)
                 or not np.isfinite(points).all() or not np.isfinite(bands).all()):
             raise ValueError(f"invalid refined spectrum at candidate {index}")
         lower, upper = float(bands[:, band - 1].max()), float(bands[:, band].min())
@@ -105,9 +107,10 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--frequency", type=float, required=True)
     parser.add_argument("--parent-manifest", type=Path)
+    parser.add_argument("--num-bands", type=int, help="required spectrum band count for this dataset")
     args = parser.parse_args()
     result = extract(args.inputs, args.results, args.output, frequency=args.frequency,
-                     parent_manifest=args.parent_manifest)
+                     parent_manifest=args.parent_manifest, num_bands=args.num_bands)
     print(json.dumps({k: v for k, v in result.items() if k != "candidates"}))
 
 

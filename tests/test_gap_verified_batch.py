@@ -35,6 +35,8 @@ def test_extract_checks_spectrum_and_keeps_only_robust_positive(tmp_path):
     assert (report["expected"], report["positive"], report["target_hits"]) == (2, 1, 1)
     with h5py.File(tmp_path / "output/positive.h5") as h:
         assert list(h) == ["candidate_0000"]
+    with pytest.raises(ValueError, match="invalid refined spectrum"):
+        extract(inputs, results, tmp_path / "wrong_band_count", frequency=.57, num_bands=11)
     row = json.loads((results / "candidate_0000/refinement.json").read_text())
     row["sampled_grids_and_refinement"][0]["lower_edge_frequency"] = .4
     (results / "candidate_0000/refinement.json").write_text(json.dumps(row))
