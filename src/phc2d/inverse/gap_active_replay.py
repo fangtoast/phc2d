@@ -12,6 +12,23 @@ from phc2d.models.band_cnn import build_lifted_cnn
 from phc2d.models.full_cell_convnext import build_convnext_band_v1
 
 
+def weighted_edge_loss(prediction, labels, *, targets, positive_weight: float = 1.,
+                       target_band_weight: float = 1.):
+    """Weight observed target hits and target-band errors without hidden labels."""
+    import torch
+
+    if positive_weight < 1 or target_band_weight < 1:
+        raise ValueError('loss weights must be at least one')
+    weights = torch.ones_like(labels[..., :1])
+    for band in sorted({band for band, _ in targets}):
+        hits = torch.zeros(labels.shape[0], dtype=torch.bool, device=labels.device)
+        for _, frequency in (target for target in targets if target[0] == band):
+            hits |= (labels[:, band - 1, 0] < frequency) & (frequency < labels[:, band - 1, 1])
+        weights[:, band - 1, 0] = target_band_weight * torch.where(
+            hits, positive_weight, 1.)
+    return (((prediction - labels) ** 2) * weights).sum() / (weights.sum() * labels.shape[-1])
+
+
 def select_candidates(predictions, available, *, strategy, batch_size, rng, targets):
     """Choose candidates using predictions and RNG, never hidden labels."""
     predictions = np.asarray(predictions)
@@ -39,7 +56,8 @@ def select_candidates(predictions, available, *, strategy, batch_size, rng, targ
 
 def run(data: Path, output: Path, *, strategy: str, seed: int, rounds: int = 3,
         batch_size: int = 64, epochs: int = 15, device: str = "cuda",
-        model_kind: str = "lifted_cnn", targets: list[tuple[int, float]] | None = None) -> dict:
+        model_kind: str = "lifted_cnn", targets: list[tuple[int, float]] | None = None,
+        positive_weight: float = 1., target_band_weight: float = 1.) -> dict:
     import torch
     import torch.nn.functional as functional
 
@@ -96,7 +114,9 @@ def run(data: Path, output: Path, *, strategy: str, seed: int, rounds: int = 3,
             for _ in range(epochs):
                 for images, edges in loader:
                     optimizer.zero_grad(set_to_none=True)
-                    loss = functional.mse_loss(model(images.to(device)), edges.to(device))
+                    predicted, truth = model(images.to(device)), edges.to(device)
+                    loss = weighted_edge_loss(predicted, truth, targets=targets,
+                                              positive_weight=positive_weight, target_band_weight=target_band_weight)
                     loss.backward()
                     optimizer.step()
             model.eval()
@@ -127,7 +147,8 @@ def run(data: Path, output: Path, *, strategy: str, seed: int, rounds: int = 3,
         print(json.dumps(record), flush=True)
     result = {"strategy": strategy, "seed": seed, "rounds": rounds, "batch_size": batch_size,
               "model_kind": model_kind,
-              "epochs": epochs, "targets": targets, "pool_sha256": manifest["pool_sha256"], "history": history,
+              "epochs": epochs, "targets": targets, "positive_weight": positive_weight,
+              "target_band_weight": target_band_weight, "pool_sha256": manifest["pool_sha256"], "history": history,
               "label_scope": manifest["geometry"]}
     (output / "results.json").write_text(json.dumps(result, indent=2), encoding="utf8")
     return result
@@ -145,11 +166,13 @@ def main():
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--model-kind", choices=("lifted_cnn", "convnext"), default="lifted_cnn")
     parser.add_argument("--target", action="append", help="one-based pair:frequency; repeat for multiple targets")
+    parser.add_argument("--positive-weight", type=float, default=1.)
+    parser.add_argument("--target-band-weight", type=float, default=1.)
     args = parser.parse_args()
     targets = [(int(item.split(':')[0]), float(item.split(':')[1])) for item in args.target] if args.target else None
     run(args.data, args.output, strategy=args.strategy, seed=args.seed, rounds=args.rounds,
         batch_size=args.batch_size, epochs=args.epochs, device=args.device, model_kind=args.model_kind,
-        targets=targets)
+        targets=targets, positive_weight=args.positive_weight, target_band_weight=args.target_band_weight)
 
 
 if __name__ == "__main__":

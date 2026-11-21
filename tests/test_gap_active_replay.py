@@ -43,3 +43,15 @@ def test_offline_replay_never_selects_initial_or_validation(tmp_path):
     other = run(tmp_path, tmp_path / "convnext", strategy="random", seed=4,
                 rounds=1, batch_size=4, epochs=1, device="cpu", model_kind="convnext")
     assert other["model_kind"] == "convnext"
+def test_weighted_edge_loss_preserves_default_and_emphasizes_target_hits():
+    import torch
+    from phc2d.inverse.gap_active_replay import weighted_edge_loss
+
+    labels = torch.tensor([[[.4, .5], [.1, .2]], [[.2, .3], [.1, .2]]])
+    prediction = labels.clone()
+    prediction[0, 0] += .1
+    ordinary = weighted_edge_loss(prediction, labels, targets=[(1, .45)])
+    weighted = weighted_edge_loss(prediction, labels, targets=[(1, .45), (1, .48)],
+                                  positive_weight=10, target_band_weight=4)
+    assert torch.allclose(ordinary, torch.nn.functional.mse_loss(prediction, labels))
+    assert weighted > ordinary

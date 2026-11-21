@@ -1,0 +1,13 @@
+experiment_id: EXP-DAT-035
+baseline: EXP-DAT-034
+model_seeds: [20261209, 20261210, 20261211]
+strategies: [random, uncertainty, target]
+target: [3, 0.46]
+positive_weight: 10
+target_band_weight: 4
+rounds: 3
+batch_size: 64
+epochs: 30
+ensemble_size: 3
+model: convnext
+split: development_held_out_mother
