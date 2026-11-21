@@ -70,7 +70,7 @@ def run(data: Path, output: Path, *, strategy: str, seed: int, band: int, freque
                     if isinstance(layer, torch.nn.Conv2d):
                         layer.padding_mode = 'circular'
             else:
-                model = build_convnext_band_v1(input_shape=(1, *x.shape[-2:]), output_shape=(1,),
+                model = build_convnext_band_v1(input_shape=(1, *x.shape[-2:]), output_shape=(1, 1),
                     stage_dims=(24, 48, 96), stage_depths=(1, 1, 2), stem_stride=2,
                     drop_path=0., dropout=0.)
             model = model.to(device)
@@ -82,7 +82,7 @@ def run(data: Path, output: Path, *, strategy: str, seed: int, band: int, freque
             for _ in range(epochs):
                 for images, target in loader:
                     optimizer.zero_grad(set_to_none=True)
-                    logits = model(images.to(device))
+                    logits = model(images.to(device)).reshape(-1, 1)
                     loss = functional.binary_cross_entropy_with_logits(logits, target.to(device),
                         pos_weight=torch.tensor(positive_weight, device=device))
                     loss.backward(); optimizer.step()
