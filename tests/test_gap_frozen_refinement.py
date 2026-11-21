@@ -14,7 +14,9 @@ def test_frozen_selection_avoids_cross_band_reuse_and_preserves_splits(tmp_path)
              'mask_key': hash_raster_content(m, material_kind='binary')} for i, m in enumerate(masks)]
     (pool / 'manifest.json').write_text(json.dumps({'candidate_sha256': file_sha256(pool / 'candidates.npz'), 'candidates': rows}))
     coarse = tmp_path / 'coarse.json'
-    coarse.write_text(json.dumps({'computed': 4, 'physical_unique': 4, 'candidate_results': {
+    coarse.write_text(json.dumps({'computed': 4, 'physical_unique': 4,
+        'candidate_pool_sha256': file_sha256(pool / 'candidates.npz'),
+        'pool_manifest_sha256': file_sha256(pool / 'manifest.json'), 'candidate_results': {
         str(i): {'status': 'computed', 'lower': [.2, .4], 'upper': [.3, .5]} for i in range(4)}}))
     r = prepare(pool, coarse, tmp_path / 'out', frequencies=(.25, .45), quota=1)
     assert r['splits']['validation']['counts'] == [1, 1]

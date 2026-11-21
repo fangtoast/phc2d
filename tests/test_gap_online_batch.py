@@ -14,10 +14,12 @@ def test_shards_preserve_shared_candidates_and_arm_counts(tmp_path):
     pool.mkdir()
     masks = np.array([[[0, 1], [1, 0]], [[0, 0], [1, 0]], [[0, 1], [1, 1]]], dtype=np.uint8)
     np.savez(selection / "selected.npz", binary_mask=masks, pool_index=[0, 1, 2])
-    config = {"selected_sha256": file_sha256(selection / "selected.npz"), "pool_sha256": "poolhash",
+    np.savez(pool / "candidates.npz", binary_mask=masks)
+    poolhash = file_sha256(pool / "candidates.npz")
+    config = {"selected_sha256": file_sha256(selection / "selected.npz"), "pool_sha256": poolhash,
               "union_pool_indices": [0, 1, 2], "random": [0, 2], "target": [1, 2]}
     (selection / "selection.json").write_text(json.dumps(config))
-    (pool / "manifest.json").write_text(json.dumps({"candidate_sha256": "poolhash",
+    (pool / "manifest.json").write_text(json.dumps({"candidate_sha256": poolhash,
         "candidates": [{"proposal": "independent_periodic_field", "seed": i} for i in range(3)]}))
     inputs = tmp_path / "inputs"
     manifest = prepare(selection, inputs, shards=2)

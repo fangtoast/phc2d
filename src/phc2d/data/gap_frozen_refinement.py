@@ -24,6 +24,9 @@ def prepare(pool: Path, coarse: Path, output: Path, *, frequencies: tuple[float,
         raise ValueError('frozen geometry hash mismatch')
     result = json.loads(coarse.read_text(encoding='utf8'))
     original = frozen['candidates']
+    if (result.get('candidate_pool_sha256') != frozen['candidate_sha256']
+            or result.get('pool_manifest_sha256') != file_sha256(manifest_path)):
+        raise ValueError('coarse results do not match frozen candidate pool')
     if result['computed'] != len(original) or result['physical_unique'] != len(original):
         raise ValueError('coarse evaluation incomplete')
     rows = []

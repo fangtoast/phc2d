@@ -43,6 +43,14 @@ def collect(inputs: Path, selection: Path, pool: Path, results: Path, output: Pa
     if (file_sha256(selection / "selection.json") != manifest["selection_sha256"]
             or selected["pool_sha256"] != source["candidate_sha256"]):
         raise ValueError("frozen comparison identity mismatch")
+    if file_sha256(pool / "candidates.npz") != source["candidate_sha256"]:
+        raise ValueError("candidate pool hash mismatch")
+    with np.load(selection / "selected.npz") as chosen, np.load(pool / "candidates.npz") as original:
+        indices = chosen["pool_index"]
+        if (indices.tolist() != selected["union_pool_indices"] or np.any(indices < 0)
+                or np.any(indices >= len(original["binary_mask"]))
+                or not np.array_equal(chosen["binary_mask"], original["binary_mask"][indices])):
+            raise ValueError("selected masks do not match candidate pool")
     points, _ = build_full_bz_grid(9)
     evaluated = {}
     for shard in manifest["shards"]:
@@ -74,7 +82,9 @@ def collect(inputs: Path, selection: Path, pool: Path, results: Path, output: Pa
             lo, hi = bands[:, :-1].max(0), bands[:, 1:].min(0)
             evaluated[index] = {"status": "computed", "lower": lo.tolist(), "upper": hi.tolist(),
                                 "solve_time_s": row["solve_time_s"]}
-    summary = {"experiment_id": experiment_id, "physical_unique": len(evaluated),
+    summary = {"experiment_id": experiment_id, "candidate_pool_sha256": source["candidate_sha256"],
+               "pool_manifest_sha256": file_sha256(pool / "manifest.json"),
+               "selection_sha256": file_sha256(selection / "selection.json"), "physical_unique": len(evaluated),
                "computed": sum(row["status"] == "computed" for row in evaluated.values()), "arms": {}}
     for arm in (() if selected.get("query_only") else ("random", "target")):
         chosen = selected[arm]
