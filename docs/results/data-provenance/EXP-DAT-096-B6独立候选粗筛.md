@@ -11,7 +11,7 @@ primary_layer: L3
 experiment_id: EXP-DAT-096
 evidence_level: solver_replay
 evidence_date: 2026-11-22
-evidence_scope: 三组各64次、并集165个候选的81点 MPB
+evidence_scope: 三组各64次、并集165个候选的81点 MPB及11个粗覆盖候选密集复核
 dataset_scope: 512个新生成并筛重的 B6 开发候选
 validation_backend: mixed
 evidence_status: pilot
@@ -21,7 +21,7 @@ source_artifacts:
 
 # EXP-DAT-096 B6 独立候选粗筛
 
-在新候选池上，固定 ConvNeXt 的0.65条件组粗覆盖7/64，随机组为0/64；0.67条件组为0/64，随机组为1/64。不同频率上的表现并不一致。11个不同粗覆盖候选正在密集复核；表中为81点粗采样结果。[逐候选结果](../../../runs/20261122/EXP-DAT-096_202611220250/coarse_summary.json)
+在新候选池上，经粗筛和密集复核，固定 ConvNeXt 的0.65条件组可靠覆盖5/64，随机组为0/64；0.67条件组和随机组均为0/64。不同频率上的表现并不一致。11个不同粗覆盖候选均稳定开隙；其余粗筛未覆盖候选未做密集复核。[密集复核](../../../runs/20261122/EXP-DAT-096_202611220250/dense_comparison.json) 下表为81点粗采样结果。[逐候选结果](../../../runs/20261122/EXP-DAT-096_202611220250/coarse_summary.json)
 
 | 选样组 | 查询 | B6 粗开隙 | 粗覆盖 0.65 | 粗覆盖 0.67 |
 |---|---:|---:|---:|---:|
