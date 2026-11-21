@@ -12,7 +12,7 @@ from phc2d.data.full_cell_mixed import file_sha256
 from phc2d.data.periodic_geometry import periodic_d4_equivalent, symmetry_signature
 
 
-def merge(batches: list[Path], output: Path) -> dict:
+def merge(batches: list[Path], output: Path, *, allow_frozen: bool = False) -> dict:
     import h5py
 
     if output.exists():
@@ -20,7 +20,7 @@ def merge(batches: list[Path], output: Path) -> dict:
     if not batches or len(set(batches)) != len(batches):
         raise ValueError("distinct input batches required")
     records, masks, spectra, signatures, group_parent = [], [], [], {}, {}
-    input_hashes, aliases = [], []
+    input_hashes, aliases, group_splits = [], [], {}
     spectrum_band_count = None
 
     def root(group):
@@ -54,13 +54,24 @@ def merge(batches: list[Path], output: Path) -> dict:
                     spectrum_band_count = bands.shape[1]
                 elif spectrum_band_count != bands.shape[1]:
                     raise ValueError("verified spectra have different band counts")
-                if (record["valid_pairs"] != [band] or record["split"] != "development"
+                split = record["split"]
+                if split not in ("development", "validation", "test") or (split != "development" and
+                        (not allow_frozen or not manifest.get("frozen_manifest_sha256"))):
+                    raise ValueError("unverified or unauthorized frozen split")
+                previous_split = group_splits.setdefault(record["group"], split)
+                if previous_split != split:
+                    raise ValueError("lineage group crosses dataset splits")
+                if (record["valid_pairs"] != [band]
                         or not np.isclose(bands[:, band - 1].max(), record["lower"], atol=1e-7, rtol=0)
                         or not np.isclose(bands[:, band].min(), record["upper"], atol=1e-7, rtol=0)):
                     raise ValueError("verified band label differs from spectrum")
                 signature = symmetry_signature(mask)
                 equivalent = next((j for j in signatures.get(signature, []) if periodic_d4_equivalent(mask, masks[j])), None)
                 if equivalent is not None:
+                    if records[equivalent]["split"] != split:
+                        raise ValueError("periodic equivalent geometry crosses dataset splits")
+                    if records[equivalent]["lower_band"] != band:
+                        raise ValueError("equivalent geometry carries another verified band; retain both spectra before merging")
                     left, right = root(records[equivalent]["group"]), root(record["group"])
                     if left != right:
                         group_parent[right] = left
@@ -74,7 +85,7 @@ def merge(batches: list[Path], output: Path) -> dict:
                 root(record["group"])
     output.mkdir(parents=True)
     with h5py.File(output / "positive.h5", "w") as h:
-        h.attrs["schema"] = "phc2d.verified_gap_development.v1"
+        h.attrs["schema"] = "phc2d.verified_gap_dataset.v1" if allow_frozen else "phc2d.verified_gap_development.v1"
         h.attrs["frequency_unit"] = "a/lambda"
         for i, (record, mask, (points, bands)) in enumerate(zip(records, masks, spectra)):
             record["group"] = root(record["group"])
@@ -85,7 +96,7 @@ def merge(batches: list[Path], output: Path) -> dict:
             group.attrs["record_json"] = json.dumps(record)
     counts = [sum(pair in row["valid_pairs"] for row in records)
               for pair in range(1, spectrum_band_count or 1)]
-    result = {"schema": "phc2d.verified_gap_development.v1", "input_batches": input_hashes,
+    result = {"schema": "phc2d.verified_gap_dataset.v1" if allow_frozen else "phc2d.verified_gap_development.v1", "input_batches": input_hashes,
               "structures": len(records), "positive_by_band": counts, "aliases": aliases,
               "records": records, "positive_h5_sha256": file_sha256(output / "positive.h5")}
     (output / "manifest.json").write_text(json.dumps(result, indent=2), encoding="utf8")
@@ -96,8 +107,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--batches", type=Path, nargs="+", required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--allow-frozen", action="store_true")
     args = parser.parse_args()
-    result = merge(args.batches, args.output)
+    result = merge(args.batches, args.output, allow_frozen=args.allow_frozen)
     print(json.dumps({"structures": result["structures"], "positive_by_band": result["positive_by_band"],
                       "aliases": len(result["aliases"])}))
 

@@ -113,6 +113,7 @@ def extract(inputs: Path, results: Path, output: Path, *, frequency: float,
     summary = {"expected": len(evaluated), "positive": len(positives),
                "target_hits": sum(r["target_hit"] for r in evaluated),
                "input_manifest_sha256": file_sha256(inputs / "manifest.json"),
+               "frozen_manifest_sha256": file_sha256(frozen_manifest) if frozen_manifest is not None else None,
                "positive_h5_sha256": file_sha256(output / "positive.h5"), "candidates": evaluated}
     (output / "manifest.json").write_text(json.dumps(summary, indent=2), encoding="utf8")
     return summary
