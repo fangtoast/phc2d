@@ -1,0 +1,9 @@
+experiment_id: EXP-DAT-088
+source: EXP-DAT-064
+lower_band: 7
+reference_frequency: 0.57
+minimum_coarse_gap: 0.005
+maximum_candidates: 256
+selection: evenly_spaced_gap_midpoints
+near_duplicate_max_fraction: 0.01
+dense_solver: {grid_sides: [9, 17, 25, 33], base_resolution: 128, resolution_levels: [160, 192], polarization: TE}
