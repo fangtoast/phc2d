@@ -1,0 +1,15 @@
+experiment_id: EXP-DAT-069
+source_dataset: data/generated/gap_verified_development_v56
+targets:
+  - {lower_band: 5, frequency: 0.64}
+  - {lower_band: 5, frequency: 0.66}
+  - {lower_band: 6, frequency: 0.67}
+  - {lower_band: 6, frequency: 0.70}
+parents_per_target: 16
+covering_parents_per_target: 8
+near_miss_parents_per_target: 8
+near_miss_max_distance: 0.03
+seed: 20261252
+pwe: {target_gap: 0.015, steps: 120, learning_rate: 0.08, binary_penalty: 0.05, tv_penalty: 0.002, cutoff: 2, k_grid_side: 5}
+near_duplicate_max_fraction: 0.01
+solver: {resolution: 64, k_grid_side: 9, num_bands: 10, polarization: TE}
