@@ -50,7 +50,7 @@ def analyze(pool: Path, runs: dict[str, Path], refinements: list[tuple[Path, Pat
         hits = [i for i in selected_positive if refined[i]]
         summaries[name] = {'queries': len(selected), 'coarse_hits': len(selected_positive),
                            'refined_hits': len(hits), 'refined_hit_groups': len(set(groups[hits])),
-                           'validation_edge_mae': data['history'][-1]['validation_edge_mae'],
+                           'validation_edge_mae': data['history'][-1].get('validation_edge_mae'),
                            'results_sha256': file_sha256(path)}
     return {'pool_sha256': manifest['pool_sha256'], 'band': band, 'frequency': frequency,
             'refinement_inputs_sha256': [file_sha256(inputs) for inputs, _ in refinements],

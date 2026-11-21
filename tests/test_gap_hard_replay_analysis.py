@@ -28,6 +28,11 @@ def test_analysis_requires_refinement_and_counts_groups(tmp_path):
     result = analyze(pool, {'test': run}, [(inputs, summary)], band=1, frequency=.5)
     assert result['runs']['test']['refined_hits'] == 2
     assert result['runs']['test']['refined_hit_groups'] == 1
+    run.write_text(json.dumps({'pool_sha256': digest, 'rounds': 1, 'batch_size': 2,
+        'history': [{'selected_pool_indices': [0, 1]}]}))
+    classified = analyze(pool, {'test': run}, [(inputs, summary)], band=1, frequency=.5)
+    assert classified['runs']['test']['refined_hits'] == 2
+    assert classified['runs']['test']['validation_edge_mae'] is None
     with pytest.raises(ValueError, match='lack refinement'):
         analyze(pool, {'test': run}, [], band=1, frequency=.5)
     inputs.write_text(json.dumps({'parent_candidate_sha256': 'source', 'candidates': [
