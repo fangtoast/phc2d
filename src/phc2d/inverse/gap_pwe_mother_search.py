@@ -16,12 +16,19 @@ from phc2d.physics.guided_objective import target_band_objective
 
 def optimize(masks: np.ndarray, *, lower_band: int, target_frequency: float, target_gap: float,
              cutoff: int, k_grid_side: int, steps: int, learning_rate: float,
-             binary_penalty: float, tv_penalty: float, device: str) -> tuple[np.ndarray, dict]:
+             binary_penalty: float, tv_penalty: float, device: str,
+             projection_mode: str = 'soft') -> tuple[np.ndarray, dict]:
+    """Optimize soft fractions or binary forward values with a surrogate gradient.
+
+    Straight-through gradients are approximations, not derivatives through the
+    binary threshold. Both modes return the final thresholded raster.
+    """
     import torch
 
     masks = np.asarray(masks)
     if (masks.ndim != 3 or masks.shape[1] != masks.shape[2] or not np.isin(masks, (0, 1)).all()
-            or steps < 1 or learning_rate <= 0 or binary_penalty < 0 or tv_penalty < 0):
+            or steps < 1 or learning_rate <= 0 or binary_penalty < 0 or tv_penalty < 0
+            or projection_mode not in ('soft', 'straight_through')):
         raise ValueError('invalid binary masks or optimization settings')
     points, _ = build_full_bz_grid(k_grid_side)
     operator = BlochEdgeOperator(masks.shape[1:], points, cutoff=cutoff, lower_band=lower_band)
@@ -33,7 +40,11 @@ def optimize(masks: np.ndarray, *, lower_band: int, target_frequency: float, tar
     for _ in range(steps):
         optimizer.zero_grad(set_to_none=True)
         fraction = torch.sigmoid(logits)
-        edges = operator.evaluate(fraction)[0]
+        projected = fraction
+        if projection_mode == 'straight_through':
+            hard = (fraction >= .5).to(fraction.dtype)
+            projected = fraction + (hard - fraction).detach()
+        edges = operator.evaluate(projected)[0]
         objective, _ = target_band_objective(edges, target_center=target_frequency, target_gap=target_gap)
         binary = (fraction * (1 - fraction)).mean(dim=(1, 2))
         tv = (fraction - fraction.roll(1, 1)).abs().mean(dim=(1, 2))
@@ -58,7 +69,7 @@ def optimize(masks: np.ndarray, *, lower_band: int, target_frequency: float, tar
 def generate(pool: Path, parents: Path, output: Path, *, lower_band: int, target_frequency: float,
              target_gap: float, cutoff: int, k_grid_side: int, steps: int, learning_rate: float,
              binary_penalty: float, tv_penalty: float, device: str,
-             preserve_frozen_split: bool = False) -> dict:
+             preserve_frozen_split: bool = False, projection_mode: str = 'soft') -> dict:
     if output.exists():
         raise FileExistsError(output)
     source = json.loads((pool / 'manifest.json').read_text(encoding='utf8'))
@@ -82,7 +93,8 @@ def generate(pool: Path, parents: Path, output: Path, *, lower_band: int, target
         raise ValueError('development proposals require development parents')
     hard, metrics = optimize(masks, lower_band=lower_band, target_frequency=target_frequency,
         target_gap=target_gap, cutoff=cutoff, k_grid_side=k_grid_side, steps=steps,
-        learning_rate=learning_rate, binary_penalty=binary_penalty, tv_penalty=tv_penalty, device=device)
+        learning_rate=learning_rate, binary_penalty=binary_penalty, tv_penalty=tv_penalty, device=device,
+        projection_mode=projection_mode)
     rows = []
     for i, index in enumerate(ids):
         parent = source['candidates'][int(index)]
@@ -108,7 +120,8 @@ def generate(pool: Path, parents: Path, output: Path, *, lower_band: int, target
               'candidate_sha256': file_sha256(output / 'candidates.npz'), 'settings': {'lower_band': lower_band,
               'target_frequency': target_frequency, 'target_gap': target_gap, 'cutoff': cutoff,
               'k_grid_side': k_grid_side, 'steps': steps, 'learning_rate': learning_rate,
-              'binary_penalty': binary_penalty, 'tv_penalty': tv_penalty}, 'proxy_edges': metrics, 'candidates': rows}
+              'binary_penalty': binary_penalty, 'tv_penalty': tv_penalty, 'projection_mode': projection_mode},
+              'proxy_edges': metrics, 'candidates': rows}
     (output / 'manifest.json').write_text(json.dumps(result, indent=2), encoding='utf8')
     return result
 
@@ -123,10 +136,11 @@ def main():
     p.add_argument('--learning-rate', type=float, required=True); p.add_argument('--binary-penalty', type=float, required=True)
     p.add_argument('--tv-penalty', type=float, required=True); p.add_argument('--device', default='cuda')
     p.add_argument('--preserve-frozen-split', action='store_true')
+    p.add_argument('--projection-mode', choices=('soft', 'straight_through'), default='soft')
     a = p.parse_args(); r = generate(a.pool, a.parents, a.output, lower_band=a.lower_band,
         target_frequency=a.target_frequency, target_gap=a.target_gap, cutoff=a.cutoff, k_grid_side=a.k_grid_side,
         steps=a.steps, learning_rate=a.learning_rate, binary_penalty=a.binary_penalty, tv_penalty=a.tv_penalty, device=a.device,
-        preserve_frozen_split=a.preserve_frozen_split)
+        preserve_frozen_split=a.preserve_frozen_split, projection_mode=a.projection_mode)
     print(json.dumps({'count': len(r['candidates']), 'candidate_sha256': r['candidate_sha256']}))
 
 

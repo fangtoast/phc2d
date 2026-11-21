@@ -12,6 +12,36 @@ def test_pwe_search_returns_finite_binary_proposals():
     assert np.isfinite(metrics['initial_edges']).all() and np.isfinite(metrics['binary_edges']).all()
 
 
+def test_straight_through_uses_binary_forward_and_updates_logits(monkeypatch):
+    torch = pytest.importorskip('torch')
+    from phc2d.inverse import gap_pwe_mother_search as search
+
+    active = []
+    class ToyOperator:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def evaluate(self, fraction):
+            if torch.is_grad_enabled():
+                active.append(fraction.detach().clone())
+            mean = fraction.mean(dim=(1, 2))
+            return (torch.stack((mean, mean + .1), dim=1),)
+
+    monkeypatch.setattr(search, 'BlochEdgeOperator', ToyOperator)
+    masks = np.zeros((1, 8, 8), dtype=np.uint8)
+    kwargs = dict(lower_band=1, target_frequency=.9, target_gap=.01, cutoff=1,
+                  k_grid_side=3, steps=1, learning_rate=3., binary_penalty=0.,
+                  tv_penalty=0., device='cpu')
+    out, _ = search.optimize(masks, projection_mode='straight_through', **kwargs)
+    assert len(active) == 1 and torch.all((active[0] == 0) | (active[0] == 1))
+    assert np.all(out == 1)
+    active.clear()
+    search.optimize(masks, **kwargs)
+    assert torch.all((active[0] > 0) & (active[0] < 1))
+    with pytest.raises(ValueError, match='invalid binary masks'):
+        search.optimize(masks, projection_mode='unknown', **kwargs)
+
+
 def test_frozen_parent_split_is_retained_and_not_inferred(tmp_path):
     import json
     import torch
@@ -64,7 +94,9 @@ def test_archived_parent_lineage_is_retained_and_test_split_is_rejected(tmp_path
     kwargs = dict(lower_band=5, target_frequency=.64, target_gap=.01, cutoff=1,
                   k_grid_side=3, steps=1, learning_rate=.05, binary_penalty=.05,
                   tv_penalty=.002, device='cpu')
-    row = search.generate(pool, parents, tmp_path / 'out', **kwargs)['candidates'][0]
+    result = search.generate(pool, parents, tmp_path / 'out', projection_mode='straight_through', **kwargs)
+    row = result['candidates'][0]
+    assert result['settings']['projection_mode'] == 'straight_through'
     assert (row['source'], row['source_row'], row['group'], row['split']) == ('F50', 42, 'F50:42', 'development')
     parent['split'] = 'test'
     (pool / 'manifest.json').write_text(json.dumps(manifest))
