@@ -31,7 +31,7 @@ def materialize(source: Path, allocation: Path, output: Path) -> dict:
     lookup = {row["mask_key"]: (i, row) for i, row in enumerate(records)}
     if len(lookup) != len(records):
         raise ValueError("source contains duplicate mask keys")
-    chosen, counts, reservations, groups, seen = [], Counter(), Counter(), {}, set()
+    chosen, counts, reservations, reservation_groups, groups, seen = [], Counter(), Counter(), Counter(), {}, set()
     for item in selection["assignment"]:
         key = item["mask_key"]
         if key in seen or key not in lookup:
@@ -51,10 +51,15 @@ def materialize(source: Path, allocation: Path, output: Path) -> dict:
             raise ValueError("reserved frequency is not reliably covered")
         if frequency is not None:
             reservations[split, band, frequency] += 1
+            reservation_groups[split, band, frequency, group] += 1
         groups[group] = split
         seen.add(key)
         counts[split, band] += 1
         chosen.append((index, row, item))
+    cap = selection.get("target_group_cap")
+    if cap is not None and (not isinstance(cap, int) or cap < 1
+                            or any(count > cap for count in reservation_groups.values())):
+        raise ValueError("target reservation exceeds lineage cap")
     for split, summary in selection["splits"].items():
         quota = summary["quota_per_pair"]
         if (not summary["complete"] or any(count != quota for count in summary["counts"])
@@ -82,6 +87,7 @@ def materialize(source: Path, allocation: Path, output: Path) -> dict:
     result = {"schema": "phc2d.balanced_verified_gap_dataset.v1",
               "structures": len(chosen), "splits": selection["splits"],
               "records": [row for _, row, _ in chosen],
+              "target_group_cap": cap,
               "source_manifest_sha256": file_sha256(manifest_path),
               "source_positive_h5_sha256": manifest["positive_h5_sha256"],
               "allocation_sha256": file_sha256(allocation),

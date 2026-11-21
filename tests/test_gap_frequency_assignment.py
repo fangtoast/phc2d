@@ -29,3 +29,17 @@ def test_reports_unavailable_target_and_rejects_cross_split_lineage():
     assert result['splits']['validation']['targets'][0]['deficit'] == 1
     assert result['splits']['validation']['counts'] == [1]
     assert not result['complete']
+
+
+def test_target_reservations_limit_each_lineage():
+    records = [cell(f'a{i}', .1, .5, group='a') for i in range(4)]
+    records += [cell(f'b{i}', .1, .5, group='b') for i in range(4)]
+    result = assign_frequency_balanced(records, {'validation': 4},
+        {'validation': [(1, .3, 4)]}, band_pairs=1, target_group_cap=2)
+    reserved = [row for row in result['assignment'] if row['reserved_frequency'] is not None]
+    assert result['complete']
+    assert sorted(row['group'] for row in reserved) == ['a', 'a', 'b', 'b']
+    result = assign_frequency_balanced(records[:4], {'validation': 4},
+        {'validation': [(1, .3, 4)]}, band_pairs=1, target_group_cap=2)
+    assert result['splits']['validation']['targets'][0]['deficit'] == 2
+    assert not result['complete']

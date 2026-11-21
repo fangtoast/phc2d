@@ -10,9 +10,13 @@ from scipy.sparse.csgraph import maximum_flow
 from phc2d.data.gap_balanced_assignment import assign
 
 
-def _flow(cells: list[dict], slots: list[tuple[int, float | None, int]]) -> tuple[list[tuple[int, int]], list[int]]:
+def _flow(cells: list[dict], slots: list[tuple[int, float | None, int]], *,
+          group_cap: int | None = None) -> tuple[list[tuple[int, int]], list[int]]:
     """Allocate each cell at most once among band or frequency slots."""
-    offset = len(cells) + 1
+    group_nodes = ({(j, row['group']) for j in range(len(slots)) for row in cells}
+                   if group_cap is not None else set())
+    group_index = {key: len(cells) + 1 + i for i, key in enumerate(sorted(group_nodes))}
+    offset = len(cells) + len(group_index) + 1
     sink = offset + len(slots)
     capacity = lil_matrix((sink + 1, sink + 1), dtype=np.int32)
     for i, row in enumerate(cells):
@@ -23,25 +27,32 @@ def _flow(cells: list[dict], slots: list[tuple[int, float | None, int]]) -> tupl
             if frequency is not None and not (row['lower_band'] == band and
                     row['lower'] + row['uncertainty'] < frequency < row['upper'] - row['uncertainty']):
                 continue
-            capacity[i + 1, offset + j] = 1
+            destination = offset + j if group_cap is None else group_index[j, row['group']]
+            capacity[i + 1, destination] = 1
+    for (j, _), node in group_index.items():
+        capacity[node, offset + j] = group_cap
     for j, (_, _, quota) in enumerate(slots):
         capacity[offset + j, sink] = quota
     result = maximum_flow(capacity.tocsr(), 0, sink).flow.tocsr()
-    allocations = [(i, j) for i in range(len(cells)) for j in range(len(slots))
-                   if result[i + 1, offset + j] == 1]
+    allocations = [(i, j) for i, row in enumerate(cells) for j in range(len(slots))
+                   if result[i + 1, offset + j if group_cap is None
+                             else group_index[j, row['group']]] == 1]
     return allocations, [int(result[offset + j, sink]) for j in range(len(slots))]
 
 
 def assign_frequency_balanced(records: list[dict], quotas: dict[str, int],
                               targets: dict[str, list[tuple[int, float, int]]], *,
-                              band_pairs: int = 9) -> dict:
+                              band_pairs: int = 9, target_group_cap: int | None = None) -> dict:
     """Reserve target slots, then fill each band's remaining unique slots.
 
     Target coverage uses uncertainty-contracted edges. Target requests must fit
     within each band's quota. An insufficient target remains an explicit deficit.
+    The optional cap limits each lineage's reserved slots for each target.
     The two stages maximize target slots first, then the remaining band slots;
     they do not optimize morphology diversity or bandwidth.
     """
+    if target_group_cap is not None and (not isinstance(target_group_cap, int) or target_group_cap < 1):
+        raise ValueError('target group cap must be a positive integer')
     assign(records, quotas, band_pairs=band_pairs)  # Validate identities and lineage splits.
     if set(targets) - set(quotas):
         raise ValueError('target split is absent from quotas')
@@ -60,7 +71,7 @@ def assign_frequency_balanced(records: list[dict], quotas: dict[str, int],
         if any(sum(n for b, _, n in requests if b == band) > quota for band in range(1, band_pairs + 1)):
             raise ValueError('target minima exceed the per-band quota')
         cells = [row for row in records if row['split'] == split]
-        reserved, counts = _flow(cells, requests)
+        reserved, counts = _flow(cells, requests, group_cap=target_group_cap)
         used = {i for i, _ in reserved}
         used_by_band = [0] * band_pairs
         for i, j in reserved:
@@ -85,5 +96,5 @@ def assign_frequency_balanced(records: list[dict], quotas: dict[str, int],
                             'targets': target_summary,
                             'complete': all(count == quota for count in band_counts)
                                         and all(item['deficit'] == 0 for item in target_summary)}
-    return {'assignment': assignment, 'splits': summaries,
+    return {'assignment': assignment, 'splits': summaries, 'target_group_cap': target_group_cap,
             'complete': all(item['complete'] for item in summaries.values())}
