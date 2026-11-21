@@ -8,6 +8,51 @@ updated_on: 2026-11-21
 root_policy: active_compatibility_paths_only
 
 datasets:
+  - path: data/generated/exp_dat_053_validation_b02_verified_v1/positive.h5
+    category: positive_sampled_gap_frozen_evaluation
+    format: hdf5
+    sample_count: 19
+    status: m9_mpb_refined_frozen_validation
+    manifest: data/generated/exp_dat_053_validation_b02_verified_v1/manifest.json
+    experiment: EXP-DAT-053
+    evidence: runs/20261121/EXP-DAT-053_202611211900/validation_b02_results.json
+
+  - path: data/generated/exp_dat_053_validation_b04_verified_v1/positive.h5
+    category: positive_sampled_gap_frozen_evaluation
+    format: hdf5
+    sample_count: 13
+    status: m9_mpb_refined_frozen_validation
+    manifest: data/generated/exp_dat_053_validation_b04_verified_v1/manifest.json
+    experiment: EXP-DAT-053
+    evidence: runs/20261121/EXP-DAT-053_202611211900/validation_b04_results.json
+
+  - path: data/generated/exp_dat_053_validation_b07_verified_v1/positive.h5
+    category: positive_sampled_gap_frozen_evaluation
+    format: hdf5
+    sample_count: 5
+    status: m9_mpb_refined_frozen_validation
+    manifest: data/generated/exp_dat_053_validation_b07_verified_v1/manifest.json
+    experiment: EXP-DAT-053
+    evidence: runs/20261121/EXP-DAT-053_202611211900/validation_b07_results.json
+
+  - path: data/generated/exp_dat_053_validation_b08_verified_v1/positive.h5
+    category: positive_sampled_gap_frozen_evaluation
+    format: hdf5
+    sample_count: 6
+    status: m9_mpb_refined_frozen_validation
+    manifest: data/generated/exp_dat_053_validation_b08_verified_v1/manifest.json
+    experiment: EXP-DAT-053
+    evidence: runs/20261121/EXP-DAT-053_202611211900/validation_b08_results.json
+
+  - path: data/generated/gap_verified_mixed_candidate_v4/positive.h5
+    category: positive_sampled_gap_mixed_candidate
+    format: hdf5
+    sample_count: 1338
+    status: m9_mpb_refined_incomplete_validation_quotas
+    manifest: data/generated/gap_verified_mixed_candidate_v4/manifest.json
+    experiments: [EXP-DAT-042, EXP-DAT-052, EXP-DAT-053]
+    evidence: runs/20261121/EXP-DAT-053_202611211900/mixed_v4_assignment.json
+
   - path: data/generated/gap_verified_development_v45/positive.h5
     category: positive_sampled_gap_development_merged
     format: hdf5
