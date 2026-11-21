@@ -8,6 +8,131 @@ updated_on: 2026-11-21
 root_policy: active_compatibility_paths_only
 
 datasets:
+  - path: data/generated/gap_verified_development_v30/positive.h5
+    category: positive_sampled_gap_development_merged
+    format: hdf5
+    sample_count: 568
+    status: m9_mpb_refined_development
+    manifest: data/generated/gap_verified_development_v30/manifest.json
+    experiments: [EXP-DAT-010, EXP-DAT-011, EXP-DAT-014, EXP-DAT-015, EXP-DAT-016, EXP-DAT-017, EXP-DAT-018, EXP-DAT-019, EXP-DAT-021, EXP-DAT-022, EXP-DAT-023, EXP-DAT-024, EXP-DAT-026, EXP-DAT-027, EXP-DAT-028, EXP-DAT-030, EXP-DAT-031, EXP-DAT-032]
+
+  - path: data/generated/exp_dat_030_b2_0_400_verified_v1/positive.h5
+    category: positive_sampled_gap_development
+    format: hdf5
+    sample_count: 12
+    status: m9_mpb_refined_development
+    manifest: data/generated/exp_dat_030_b2_0_400_verified_v1/manifest.json
+    experiment: EXP-DAT-030
+    evidence: runs/20261121/EXP-DAT-030_202611212030/b2_0_400/refinement_results.json
+
+  - path: data/generated/exp_dat_030_b2_0_420_verified_v1/positive.h5
+    category: positive_sampled_gap_development
+    format: hdf5
+    sample_count: 9
+    status: m9_mpb_refined_development
+    manifest: data/generated/exp_dat_030_b2_0_420_verified_v1/manifest.json
+    experiment: EXP-DAT-030
+    evidence: runs/20261121/EXP-DAT-030_202611212030/b2_0_420/refinement_results.json
+
+  - path: data/generated/exp_dat_030_b5_0_640_verified_v1/positive.h5
+    category: positive_sampled_gap_development
+    format: hdf5
+    sample_count: 5
+    status: m9_mpb_refined_development
+    manifest: data/generated/exp_dat_030_b5_0_640_verified_v1/manifest.json
+    experiment: EXP-DAT-030
+    evidence: runs/20261121/EXP-DAT-030_202611212030/b5_0_640/refinement_results.json
+
+  - path: data/generated/exp_dat_030_b5_0_660_verified_v1/positive.h5
+    category: positive_sampled_gap_development
+    format: hdf5
+    sample_count: 7
+    status: m9_mpb_refined_development
+    manifest: data/generated/exp_dat_030_b5_0_660_verified_v1/manifest.json
+    experiment: EXP-DAT-030
+    evidence: runs/20261121/EXP-DAT-030_202611212030/b5_0_660/refinement_results.json
+
+  - path: data/generated/exp_dat_030_b6_0_670_verified_v1/positive.h5
+    category: positive_sampled_gap_development
+    format: hdf5
+    sample_count: 11
+    status: m9_mpb_refined_development
+    manifest: data/generated/exp_dat_030_b6_0_670_verified_v1/manifest.json
+    experiment: EXP-DAT-030
+    evidence: runs/20261121/EXP-DAT-030_202611212030/b6_0_670/refinement_results.json
+
+  - path: data/generated/exp_dat_030_b6_0_700_verified_v1/positive.h5
+    category: positive_sampled_gap_development
+    format: hdf5
+    sample_count: 3
+    status: m9_mpb_refined_development
+    manifest: data/generated/exp_dat_030_b6_0_700_verified_v1/manifest.json
+    experiment: EXP-DAT-030
+    evidence: runs/20261121/EXP-DAT-030_202611212030/b6_0_700/refinement_results.json
+
+  - path: data/generated/exp_dat_031_b2_0_400_verified_v1/positive.h5
+    category: positive_sampled_gap_development
+    format: hdf5
+    sample_count: 7
+    status: m9_mpb_refined_development
+    manifest: data/generated/exp_dat_031_b2_0_400_verified_v1/manifest.json
+    experiment: EXP-DAT-031
+    evidence: runs/20261121/EXP-DAT-031_202611212050/b2_0_400_results.json
+
+  - path: data/generated/exp_dat_031_b2_0_420_verified_v1/positive.h5
+    category: positive_sampled_gap_development
+    format: hdf5
+    sample_count: 6
+    status: m9_mpb_refined_development
+    manifest: data/generated/exp_dat_031_b2_0_420_verified_v1/manifest.json
+    experiment: EXP-DAT-031
+    evidence: runs/20261121/EXP-DAT-031_202611212050/b2_0_420_results.json
+
+  - path: data/generated/exp_dat_031_b5_0_640_verified_v1/positive.h5
+    category: positive_sampled_gap_development
+    format: hdf5
+    sample_count: 6
+    status: m9_mpb_refined_development
+    manifest: data/generated/exp_dat_031_b5_0_640_verified_v1/manifest.json
+    experiment: EXP-DAT-031
+    evidence: runs/20261121/EXP-DAT-031_202611212050/b5_0_640_results.json
+
+  - path: data/generated/exp_dat_031_b5_0_660_verified_v1/positive.h5
+    category: positive_sampled_gap_development
+    format: hdf5
+    sample_count: 4
+    status: m9_mpb_refined_development
+    manifest: data/generated/exp_dat_031_b5_0_660_verified_v1/manifest.json
+    experiment: EXP-DAT-031
+    evidence: runs/20261121/EXP-DAT-031_202611212050/b5_0_660_results.json
+
+  - path: data/generated/exp_dat_031_b6_0_670_verified_v1/positive.h5
+    category: positive_sampled_gap_development
+    format: hdf5
+    sample_count: 8
+    status: m9_mpb_refined_development
+    manifest: data/generated/exp_dat_031_b6_0_670_verified_v1/manifest.json
+    experiment: EXP-DAT-031
+    evidence: runs/20261121/EXP-DAT-031_202611212050/b6_0_670_results.json
+
+  - path: data/generated/exp_dat_031_b6_0_700_verified_v1/positive.h5
+    category: positive_sampled_gap_development
+    format: hdf5
+    sample_count: 6
+    status: m9_mpb_refined_development
+    manifest: data/generated/exp_dat_031_b6_0_700_verified_v1/manifest.json
+    experiment: EXP-DAT-031
+    evidence: runs/20261121/EXP-DAT-031_202611212050/b6_0_700_results.json
+
+  - path: data/generated/exp_dat_032_b7_057_verified_v1/positive.h5
+    category: positive_sampled_gap_development
+    format: hdf5
+    sample_count: 20
+    status: m9_mpb_refined_development
+    manifest: data/generated/exp_dat_032_b7_057_verified_v1/manifest.json
+    experiment: EXP-DAT-032
+    evidence: runs/20261121/EXP-DAT-032_202611212100/results.json
+
   - path: data/generated/gap_verified_development_v29/positive.h5
     category: positive_sampled_gap_development_merged
     format: hdf5
