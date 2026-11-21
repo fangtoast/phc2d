@@ -8,10 +8,10 @@ owner: fangxiao
 last_reviewed: 2026-11-22
 reading_time: 2 minutes
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-22
 superseded_by: null
-related_results: [EXP-DAT-078]
+related_results: [EXP-DAT-078, EXP-DAT-080]
 ---
 
 # EXP-DAT-080 B7 跨带对复核
@@ -21,3 +21,5 @@ related_results: [EXP-DAT-078]
 每条母系保留采样带隙最大的一个候选，再沿采样带隙中点排序均匀选择64个，对 B7 独立执行密集全 BZ 和分辨率复核；0.72仅为参考频率，可靠覆盖以各自认证带边为准。[配置](../../configs/research/exp_dat_080_cross_band_b7_replay.yaml)
 
 原谱误差针对其他主带对，候选不能直接视为已验证。通过者仅增加已有几何的 B7 认证，不增加独立晶胞数；须保留每带对独立频谱与误差，并防止同一几何或母系跨划分。
+
+复核与合并结果见 [EXP-DAT-080 B7跨带对复核结果](../../docs/results/data-provenance/EXP-DAT-080-B7跨带对复核结果.md)。
