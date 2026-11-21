@@ -11,7 +11,7 @@ primary_layer: L3
 experiment_id: EXP-DAT-107
 evidence_level: solver_replay
 evidence_date: 2026-11-22
-evidence_scope: 375个候选的81点 MPB粗筛，粗开隙候选密集复核进行中
+evidence_scope: 375个候选的81点 MPB粗筛，150个粗开隙候选密集复核
 dataset_scope: EXP-DAT-105未被选样的B7开发候选
 validation_backend: mixed
 evidence_status: pilot
@@ -21,7 +21,7 @@ source_artifacts:
 
 # EXP-DAT-107 B7 剩余候选粗筛
 
-对 EXP-DAT-105 三组均未选中的375个候选执行81点 MPB，150个在 B7–B8 粗开隙；它们正在进行更密的波矢与分辨率复核，尚不能计入密集认证的开发集。[逐候选结果](../../../runs/20261122/EXP-DAT-107_202611220440/coarse_summary.json)
+对 EXP-DAT-105 三组均未选中的375个候选执行81点 MPB，150个在 B7–B8 粗开隙；密集复核后56个稳定开隙。其中0.56引导组62个粗开隙候选中12个稳定开隙、2个可靠覆盖0.56；0.57引导组88个中44个稳定开隙、7个可靠覆盖0.57。[密集复核](../../../runs/20261122/EXP-DAT-107_202611220440/dense_comparison.json) · [逐候选粗算](../../../runs/20261122/EXP-DAT-107_202611220440/coarse_summary.json)
 
 | 原物理引导频率 | 候选数 | 粗开隙 | 粗带隙覆盖该频率 |
 |---|---:|---:|---:|
