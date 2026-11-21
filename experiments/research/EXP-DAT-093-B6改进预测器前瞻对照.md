@@ -8,10 +8,10 @@ owner: fangxiao
 last_reviewed: 2026-11-22
 reading_time: 3 minutes
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-22
 superseded_by: null
-related_results: [EXP-DAT-090, EXP-DAT-092]
+related_results: [EXP-DAT-090, EXP-DAT-092, EXP-DAT-093]
 ---
 
 # EXP-DAT-093 B6 改进预测器前瞻对照
@@ -23,3 +23,5 @@ EXP-DAT-090 的简单 CNN 频率选样在新池中未超过随机，EXP-DAT-092 
 该池在之前的前瞻试验后按未选中条件形成，分布受旧选样规则影响；虽然本批晶胞的 MPB 标签在固定选样前未知，结论仅限该剩余池。模型和策略是在看到前述回放及前瞻结果后选定，不能与从未接触过的全新盲测等同，也不构成生成器筛选前命中率。
 
 另对 EXP-DAT-090 已查询的163个晶胞做事后共同样本诊断，比较两个模型对相同粗物理带边的误差；该诊断使用已观察标签，不能当作新前瞻对照。
+
+复核结果见 [EXP-DAT-093 结果](../../docs/results/data-provenance/EXP-DAT-093-B6改进预测器前瞻粗筛.md)。
