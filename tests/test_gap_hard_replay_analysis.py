@@ -14,9 +14,9 @@ def test_analysis_requires_refinement_and_counts_groups(tmp_path):
              upper=np.array([[.6], [.6], [.7]]), split=np.array(['pool', 'pool', 'validation']),
              group=np.array(['mother', 'mother', 'heldout']))
     digest = file_sha256(pool / 'pool.npz')
-    (pool / 'manifest.json').write_text(json.dumps({'pool_sha256': digest}))
+    (pool / 'manifest.json').write_text(json.dumps({'pool_sha256': digest, 'candidate_pool_sha256': 'source'}))
     inputs = tmp_path / 'inputs.json'
-    inputs.write_text(json.dumps({'candidates': [{'index': i, 'coarse_index': i, 'sample_id': str(i)}
+    inputs.write_text(json.dumps({'parent_candidate_sha256': 'source', 'candidates': [{'index': i, 'coarse_index': i, 'sample_id': str(i)}
                                                    for i in range(2)]}))
     summary = tmp_path / 'summary.json'
     summary.write_text(json.dumps({'input_manifest_sha256': file_sha256(inputs), 'frequency': .5,

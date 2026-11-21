@@ -24,6 +24,7 @@ def analyze(pool: Path, runs: dict[str, Path], refinements: list[tuple[Path, Pat
         source = json.loads(inputs.read_text(encoding='utf8'))
         result = json.loads(summary.read_text(encoding='utf8'))
         if (file_sha256(inputs) != result['input_manifest_sha256'] or result['frequency'] != frequency
+                or source['parent_candidate_sha256'] != manifest['candidate_pool_sha256']
                 or result['completed'] != result['expected'] or len(source['candidates']) != result['expected']):
             raise ValueError('refinement summary identity or completeness mismatch')
         for row, assessed in zip(source['candidates'], result['candidates']):
@@ -51,5 +52,7 @@ def analyze(pool: Path, runs: dict[str, Path], refinements: list[tuple[Path, Pat
                            'validation_edge_mae': data['history'][-1]['validation_edge_mae'],
                            'results_sha256': file_sha256(path)}
     return {'pool_sha256': manifest['pool_sha256'], 'band': band, 'frequency': frequency,
+            'refinement_inputs_sha256': [file_sha256(inputs) for inputs, _ in refinements],
+            'refinement_results_sha256': [file_sha256(summary) for _, summary in refinements],
             'verified_coarse_positive_candidates': len(required),
             'scope': 'shared development pool; coarse negatives were not all refined', 'runs': summaries}
