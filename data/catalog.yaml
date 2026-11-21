@@ -8,6 +8,14 @@ updated_on: 2026-11-21
 root_policy: active_compatibility_paths_only
 
 datasets:
+  - path: data/generated/exp_dat_043_independent_fields_v1/candidates.npz
+    category: independent_field_development_candidates
+    format: npz
+    sample_count: 2048
+    status: geometry_frozen_before_mpb
+    manifest: data/generated/exp_dat_043_independent_fields_v1/manifest.json
+    experiment: EXP-DAT-043
+
   - path: data/generated/gap_verified_development_v32/positive.h5
     category: positive_sampled_gap_development_merged
     format: hdf5
