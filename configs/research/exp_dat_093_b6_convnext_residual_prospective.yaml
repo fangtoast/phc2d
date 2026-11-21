@@ -1,0 +1,13 @@
+experiment_id: EXP-DAT-093
+candidate_source: EXP-DAT-090
+model_source: EXP-DAT-092
+model_variant: convnext_plain
+model_seed: 20261311
+model_round: 1
+lower_band: 6
+selection_frequencies: [0.65, 0.67]
+selection_seed: 20261331
+queries_per_arm: 64
+arms: [target_0, target_1, random]
+coarse_solver: {resolution: 64, k_grid_side: 9, num_bands: 10, polarization: TE}
+dense_solver: {grid_sides: [9, 17, 25, 33], base_resolution: 128, resolution_levels: [160, 192], polarization: TE}
