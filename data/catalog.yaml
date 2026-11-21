@@ -8,6 +8,14 @@ updated_on: 2026-11-21
 root_policy: active_compatibility_paths_only
 
 datasets:
+  - path: data/generated/exp_dat_091_frozen_parents_v1/candidates.npz
+    category: frozen_target_evaluation_parent_geometry
+    format: npz
+    sample_count: 1024
+    status: parent_splits_frozen_before_guidance_and_mpb
+    manifest: data/generated/exp_dat_091_frozen_parents_v1/manifest.json
+    evidence: runs/20261122/EXP-DAT-091_202611220200/run.meta.json
+
   - path: data/generated/gap_verified_multiband_development_v13/positive.h5
     category: positive_sampled_gap_development_merged
     format: hdf5
