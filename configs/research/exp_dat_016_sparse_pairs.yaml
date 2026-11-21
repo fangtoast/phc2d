@@ -1,0 +1,13 @@
+experiment_id: EXP-DAT-016
+seed: 20261125
+per_target: 16
+targets: [[2, 0.40], [2, 0.42], [5, 0.64], [5, 0.66], [6, 0.67], [6, 0.70]]
+solver:
+  resolution: 64
+  k_grid_side: 9
+  num_bands: 10
+  polarization: TE
+resources:
+  partition: amd_m9_768
+  cpus_per_task: 32
+  memory_gb_per_task: 96
