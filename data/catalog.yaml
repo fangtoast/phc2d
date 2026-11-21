@@ -8,6 +8,59 @@ updated_on: 2026-11-21
 root_policy: active_compatibility_paths_only
 
 datasets:
+  - path: data/generated/gap_verified_development_v31/positive.h5
+    category: positive_sampled_gap_development_merged
+    format: hdf5
+    sample_count: 695
+    status: m9_mpb_refined_development
+    manifest: data/generated/gap_verified_development_v31/manifest.json
+    experiments: [EXP-DAT-010, EXP-DAT-011, EXP-DAT-014, EXP-DAT-015, EXP-DAT-016, EXP-DAT-017, EXP-DAT-018, EXP-DAT-019, EXP-DAT-021, EXP-DAT-022, EXP-DAT-023, EXP-DAT-024, EXP-DAT-026, EXP-DAT-027, EXP-DAT-028, EXP-DAT-030, EXP-DAT-031, EXP-DAT-032, EXP-DAT-033]
+
+  - path: data/generated/exp_dat_033_b1_0_290_verified_v1/positive.h5
+    category: positive_sampled_gap_development
+    format: hdf5
+    sample_count: 22
+    status: m9_mpb_refined_development
+    manifest: data/generated/exp_dat_033_b1_0_290_verified_v1/manifest.json
+    experiment: EXP-DAT-033
+    evidence: runs/20261121/EXP-DAT-033_202611212110/b1_0_290_results.json
+
+  - path: data/generated/exp_dat_033_b1_0_310_verified_v1/positive.h5
+    category: positive_sampled_gap_development
+    format: hdf5
+    sample_count: 21
+    status: m9_mpb_refined_development
+    manifest: data/generated/exp_dat_033_b1_0_310_verified_v1/manifest.json
+    experiment: EXP-DAT-033
+    evidence: runs/20261121/EXP-DAT-033_202611212110/b1_0_310_results.json
+
+  - path: data/generated/exp_dat_033_b4_0_560_verified_v1/positive.h5
+    category: positive_sampled_gap_development
+    format: hdf5
+    sample_count: 30
+    status: m9_mpb_refined_development
+    manifest: data/generated/exp_dat_033_b4_0_560_verified_v1/manifest.json
+    experiment: EXP-DAT-033
+    evidence: runs/20261121/EXP-DAT-033_202611212110/b4_0_560_results.json
+
+  - path: data/generated/exp_dat_033_b4_0_580_verified_v1/positive.h5
+    category: positive_sampled_gap_development
+    format: hdf5
+    sample_count: 30
+    status: m9_mpb_refined_development
+    manifest: data/generated/exp_dat_033_b4_0_580_verified_v1/manifest.json
+    experiment: EXP-DAT-033
+    evidence: runs/20261121/EXP-DAT-033_202611212110/b4_0_580_results.json
+
+  - path: data/generated/exp_dat_033_b8_0_770_verified_v1/positive.h5
+    category: positive_sampled_gap_development
+    format: hdf5
+    sample_count: 24
+    status: m9_mpb_refined_development
+    manifest: data/generated/exp_dat_033_b8_0_770_verified_v1/manifest.json
+    experiment: EXP-DAT-033
+    evidence: runs/20261121/EXP-DAT-033_202611212110/b8_0_770_results.json
+
   - path: data/generated/gap_verified_development_v30/positive.h5
     category: positive_sampled_gap_development_merged
     format: hdf5
