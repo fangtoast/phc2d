@@ -21,6 +21,7 @@ def merge(batches: list[Path], output: Path) -> dict:
         raise ValueError("distinct input batches required")
     records, masks, spectra, signatures, group_parent = [], [], [], {}, {}
     input_hashes, aliases = [], []
+    spectrum_band_count = None
 
     def root(group):
         group_parent.setdefault(group, group)
@@ -44,10 +45,15 @@ def merge(batches: list[Path], output: Path) -> dict:
                 group = h[f"candidate_{index:04d}"]
                 stored = json.loads(group.attrs["record_json"])
                 mask, points, bands = group["binary_mask"][:], group["k_points"][:], group["bands"][:]
-                if (record != stored or hash_raster_content(mask, material_kind="binary") != record["mask_key"]
-                        or bands.shape != (len(points), 10) or points.ndim != 2 or points.shape[1] != 2):
-                    raise ValueError("verified geometry or spectrum differs from manifest")
                 band = record["lower_band"]
+                if (record != stored or hash_raster_content(mask, material_kind="binary") != record["mask_key"]
+                        or points.ndim != 2 or points.shape[1] != 2 or bands.ndim != 2
+                        or bands.shape[0] != len(points) or band < 1 or bands.shape[1] <= band):
+                    raise ValueError("verified geometry or spectrum differs from manifest")
+                if spectrum_band_count is None:
+                    spectrum_band_count = bands.shape[1]
+                elif spectrum_band_count != bands.shape[1]:
+                    raise ValueError("verified spectra have different band counts")
                 if (record["valid_pairs"] != [band] or record["split"] != "development"
                         or not np.isclose(bands[:, band - 1].max(), record["lower"], atol=1e-7, rtol=0)
                         or not np.isclose(bands[:, band].min(), record["upper"], atol=1e-7, rtol=0)):
@@ -77,7 +83,8 @@ def merge(batches: list[Path], output: Path) -> dict:
             group["k_points"] = points
             group["bands"] = bands
             group.attrs["record_json"] = json.dumps(record)
-    counts = [sum(pair in row["valid_pairs"] for row in records) for pair in range(1, 10)]
+    counts = [sum(pair in row["valid_pairs"] for row in records)
+              for pair in range(1, spectrum_band_count or 1)]
     result = {"schema": "phc2d.verified_gap_development.v1", "input_batches": input_hashes,
               "structures": len(records), "positive_by_band": counts, "aliases": aliases,
               "records": records, "positive_h5_sha256": file_sha256(output / "positive.h5")}
