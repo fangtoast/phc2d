@@ -36,7 +36,10 @@ def prepare(selection: Path, output: Path, *, shards: int = 4) -> dict:
 
 
 def collect(inputs: Path, selection: Path, pool: Path, results: Path, output: Path, *,
-            experiment_id: str = "EXP-DAT-015") -> dict:
+            experiment_id: str = "EXP-DAT-015", lower_band: int = 3,
+            frequencies: tuple[float, ...] = (.46, .49)) -> dict:
+    if lower_band < 1 or not frequencies or not np.isfinite(frequencies).all():
+        raise ValueError("invalid band or target frequencies")
     manifest = json.loads((inputs / "manifest.json").read_text(encoding="utf8"))
     selected = json.loads((selection / "selection.json").read_text(encoding="utf8"))
     source = json.loads((pool / "manifest.json").read_text(encoding="utf8"))
@@ -86,12 +89,14 @@ def collect(inputs: Path, selection: Path, pool: Path, results: Path, output: Pa
                "pool_manifest_sha256": file_sha256(pool / "manifest.json"),
                "selection_sha256": file_sha256(selection / "selection.json"), "physical_unique": len(evaluated),
                "computed": sum(row["status"] == "computed" for row in evaluated.values()), "arms": {}}
+    if any(lower_band > len(row["lower"]) for row in evaluated.values() if row["status"] == "computed"):
+        raise ValueError("lower band absent from computed spectrum")
     for arm in (() if selected.get("query_only") else ("random", "target")):
         chosen = selected[arm]
         hits = {}
-        for frequency in (.46, .49):
+        for frequency in frequencies:
             good = [i for i in chosen if evaluated[i]["status"] == "computed"
-                    and evaluated[i]["lower"][2] < frequency < evaluated[i]["upper"][2]]
+                    and evaluated[i]["lower"][lower_band - 1] < frequency < evaluated[i]["upper"][lower_band - 1]]
             groups = set()
             for i in good:
                 row = source["candidates"][i]
@@ -100,6 +105,10 @@ def collect(inputs: Path, selection: Path, pool: Path, results: Path, output: Pa
             hits[str(frequency)] = {"count": len(good), "independent_parents": len(groups),
                                     "pool_indices": good}
         summary["arms"][arm] = {"queries": len(chosen), "hits": hits,
+                                "lower_band": lower_band,
+                                "coarse_open_gap": sum(evaluated[i]["status"] == "computed"
+                                    and evaluated[i]["lower"][lower_band - 1] < evaluated[i]["upper"][lower_band - 1]
+                                    for i in chosen),
                                 "status": dict(Counter(evaluated[i]["status"] for i in chosen)),
                                 "worker_solve_time_s": sum(evaluated[i].get("solve_time_s", 0) for i in chosen)}
     summary["candidate_results"] = evaluated
@@ -118,13 +127,16 @@ def main():
     for name in ("inputs", "selection", "pool", "results", "output"):
         gather.add_argument(f"--{name}", type=Path, required=True)
     gather.add_argument("--experiment-id", default="EXP-DAT-015")
+    gather.add_argument("--lower-band", type=int, default=3)
+    gather.add_argument("--frequency", type=float, action="append")
     args = parser.parse_args()
     if args.command == "prepare":
         result = prepare(args.selection, args.output, shards=args.shards)
         print(json.dumps({"shards": len(result["shards"])}))
     else:
         result = collect(args.inputs, args.selection, args.pool, args.results, args.output,
-                         experiment_id=args.experiment_id)
+                         experiment_id=args.experiment_id, lower_band=args.lower_band,
+                         frequencies=tuple(args.frequency) if args.frequency else (.46, .49))
         print(json.dumps({k: v for k, v in result.items() if k != "candidate_results"}))
 
 

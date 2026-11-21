@@ -43,3 +43,8 @@ def test_shards_preserve_shared_candidates_and_arm_counts(tmp_path):
     assert summary["physical_unique"] == 3
     assert summary["arms"]["random"]["queries"] == 2
     assert summary["arms"]["target"]["queries"] == 2
+    alternate = collect(inputs, selection, pool, tmp_path / "results", tmp_path / "b6.json",
+                        experiment_id="EXP-DAT-076", lower_band=6, frequencies=(.55,))
+    assert alternate["arms"]["target"]["hits"]["0.55"]["count"] == 2
+    assert alternate["arms"]["random"]["coarse_open_gap"] == 2
+    assert alternate["arms"]["random"]["lower_band"] == 6
