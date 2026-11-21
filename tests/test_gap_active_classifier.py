@@ -33,3 +33,30 @@ def test_classification_replay_keeps_validation_hidden(tmp_path):
     other = run(tmp_path, tmp_path / 'convnext', strategy='random', seed=4, band=1, frequency=.46,
                 rounds=1, batch_size=4, epochs=1, device='cpu', model_kind='convnext')
     assert other['model_kind'] == 'convnext'
+
+
+def test_positive_gap_mode_and_group_isolation(tmp_path):
+    pytest.importorskip('torch')
+    rng = np.random.default_rng(11)
+    masks = rng.integers(0, 2, (12, 16, 16), dtype=np.uint8)
+    split = np.array(['initial'] * 4 + ['pool'] * 4 + ['validation'] * 4)
+    lower, upper = np.full((12, 1), .6), np.full((12, 1), .7)
+    groups = np.array([str(i) for i in range(12)])
+    np.savez(tmp_path / 'pool.npz', binary_mask=masks, lower=lower, upper=upper,
+             split=split, group=groups)
+    manifest = {'pool_sha256': file_sha256(tmp_path / 'pool.npz'), 'geometry': 'test'}
+    (tmp_path / 'manifest.json').write_text(json.dumps(manifest))
+    result = run(tmp_path, tmp_path / 'gap', strategy='random', seed=5, band=1, frequency=None,
+                 rounds=1, batch_size=4, epochs=1, device='cpu', model_kind='lifted_cnn',
+                 target_mode='positive_gap')
+    assert result['classifier'] == 'positive_gap'
+    assert result['history'][0]['coarse_hits'] == 4
+    groups[4] = groups[0]
+    np.savez(tmp_path / 'pool.npz', binary_mask=masks, lower=lower, upper=upper,
+             split=split, group=groups)
+    manifest['pool_sha256'] = file_sha256(tmp_path / 'pool.npz')
+    (tmp_path / 'manifest.json').write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match='lineage group crosses'):
+        run(tmp_path, tmp_path / 'leak', strategy='random', seed=5, band=1, frequency=None,
+            rounds=1, batch_size=4, epochs=1, device='cpu', model_kind='lifted_cnn',
+            target_mode='positive_gap')
