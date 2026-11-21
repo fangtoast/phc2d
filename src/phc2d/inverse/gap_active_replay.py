@@ -91,7 +91,10 @@ def run(data: Path, output: Path, *, strategy: str, seed: int, rounds: int = 3,
                 for images in x.split(128):
                     chunks.append(model(images.to(device)).cpu().numpy())
             predictions.append(np.concatenate(chunks))
+            torch.save(model.state_dict(), output / f"round_{round_index + 1:02d}_member_{member}.pt")
         predictions = np.stack(predictions)
+        np.savez_compressed(output / f"round_{round_index + 1:02d}_predictions.npz",
+                            predictions=predictions, available=available)
         selected = select_candidates(predictions, available, strategy=strategy,
                                      batch_size=batch_size, rng=rng, targets=targets)
         validation_mae = np.abs(predictions.mean(axis=0)[validation] - labels[validation]).mean(axis=0)

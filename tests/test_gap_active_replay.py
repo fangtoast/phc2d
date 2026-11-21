@@ -37,3 +37,6 @@ def test_offline_replay_never_selects_initial_or_validation(tmp_path):
     selected = sum((item["selected_pool_indices"] for item in result["history"]), [])
     assert set(selected) == set(range(4, 12))
     assert result["history"][0]["target_hits_81_point"]["b3_0.46"] == 4
+    assert (tmp_path / "result/round_01_member_0.pt").is_file()
+    with np.load(tmp_path / "result/round_01_predictions.npz") as predictions:
+        np.testing.assert_array_equal(predictions["available"], np.arange(4, 12))
