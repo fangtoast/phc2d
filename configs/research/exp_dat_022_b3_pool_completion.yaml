@@ -1,0 +1,12 @@
+experiment_id: EXP-DAT-022
+candidate_pool: EXP-DAT-015
+exclude_previously_solved: [EXP-DAT-015, EXP-DAT-018]
+new_candidates: 273
+shards: 4
+target_frequencies: [0.46, 0.49]
+lower_band: 3
+split: development
+solver:
+  resolution: 64
+  k_grid_side: 9
+  polarization: TE
