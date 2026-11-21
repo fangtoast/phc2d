@@ -1,0 +1,14 @@
+experiment_id: EXP-DAT-037
+seed: 20261214
+lower_band: 7
+frequency: 0.57
+parent_experiment: EXP-DAT-032
+parent_indices: [22, 30, 37, 43]
+variants_per_parent: 16
+candidate_count: 64
+shards: 4
+split: development
+solver:
+  resolution: 64
+  k_grid_side: 9
+  polarization: TE
