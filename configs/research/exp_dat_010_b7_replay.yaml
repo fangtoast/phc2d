@@ -1,0 +1,16 @@
+experiment_id: EXP-DAT-010
+purpose: Independently refine 24 frozen historical B7-B8 masks at frequency 0.57.
+lower_band: 7
+frequency: 0.57
+candidate_count: 24
+solver:
+  base_resolution: 128
+  resolution_levels: [160, 192]
+  grid_sides: [9, 17, 25, 33]
+  fine_sampling_gate: true
+  tolerance: 0.0005
+resources:
+  partition: amd_m9_768
+  cpus_per_task: 1
+  memory_gb_per_task: 16
+  array_concurrency: 24

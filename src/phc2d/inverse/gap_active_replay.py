@@ -1,0 +1,133 @@
+"""Compare active search and random acquisition on frozen hidden MPB labels."""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+
+from phc2d.data.full_cell_mixed import file_sha256
+from phc2d.models.band_cnn import build_lifted_cnn
+
+
+def select_candidates(predictions, available, *, strategy, batch_size, rng, targets):
+    """Choose candidates using predictions and RNG, never hidden labels."""
+    predictions = np.asarray(predictions)
+    available = np.asarray(available, dtype=np.int64)
+    if predictions.ndim != 4 or predictions.shape[-1] != 2 or len(available) < batch_size:
+        raise ValueError("invalid ensemble predictions or candidate pool")
+    if strategy == "random":
+        return rng.choice(available, size=batch_size, replace=False)
+    margins = np.stack([np.minimum(frequency - predictions[:, :, band - 1, 0],
+                                   predictions[:, :, band - 1, 1] - frequency)
+                        for band, frequency in targets], axis=-1)
+    mean = margins.mean(axis=0).max(axis=-1)
+    uncertainty = margins.std(axis=0).max(axis=-1)
+    if strategy == "uncertainty":
+        return available[np.argsort(-uncertainty[available], kind="stable")[:batch_size]]
+    if strategy != "target" or batch_size % 4:
+        raise ValueError("target strategy requires a batch size divisible by four")
+    promising = available[np.argsort(-mean[available], kind="stable")[:batch_size // 2]]
+    remaining = available[~np.isin(available, promising)]
+    uncertain = remaining[np.argsort(-uncertainty[remaining], kind="stable")[:batch_size // 4]]
+    remaining = remaining[~np.isin(remaining, uncertain)]
+    exploration = rng.choice(remaining, size=batch_size // 4, replace=False)
+    return np.concatenate([promising, uncertain, exploration])
+
+
+def run(data: Path, output: Path, *, strategy: str, seed: int, rounds: int = 3,
+        batch_size: int = 64, epochs: int = 15, device: str = "cuda") -> dict:
+    import torch
+    import torch.nn.functional as functional
+
+    if output.exists():
+        raise FileExistsError(output)
+    manifest = json.loads((data / "manifest.json").read_text(encoding="utf8"))
+    if file_sha256(data / "pool.npz") != manifest["pool_sha256"]:
+        raise ValueError("pool hash mismatch")
+    with np.load(data / "pool.npz") as p:
+        masks = p["binary_mask"]
+        labels = np.stack([p["lower"], p["upper"]], axis=-1).astype(np.float32)
+        split = p["split"]
+        source_rows = p["source_row"]
+    initial = np.flatnonzero(split == "initial")
+    pool = np.flatnonzero(split == "pool")
+    validation = np.flatnonzero(split == "validation")
+    if len(pool) < rounds * batch_size or not len(initial) or not len(validation):
+        raise ValueError("insufficient disjoint pool")
+    rng = np.random.default_rng(seed)
+    targets = [(3, .46), (3, .49), (4, .57)]
+    x = torch.from_numpy(masks.astype(np.float32)).unsqueeze(1)
+    x = functional.avg_pool2d(x, 2)
+    y = torch.from_numpy(labels)
+    chosen = initial.copy()
+    available = pool.copy()
+    output.mkdir(parents=True)
+    history = []
+    for round_index in range(rounds):
+        predictions = []
+        for member in range(3):
+            torch.manual_seed(seed + member)
+            model = build_lifted_cnn(input_shape=(1, *x.shape[-2:]),
+                                     output_shape=labels.shape[1:], channels=32).to(device)
+            for layer in model.modules():
+                if isinstance(layer, torch.nn.Conv2d):
+                    layer.padding_mode = "circular"
+            optimizer = torch.optim.AdamW(model.parameters(), lr=.001, weight_decay=.00001)
+            generator = torch.Generator().manual_seed(seed + round_index * 100 + member)
+            loader = torch.utils.data.DataLoader(torch.utils.data.TensorDataset(x[chosen], y[chosen]),
+                                                batch_size=64, shuffle=True, generator=generator)
+            model.train()
+            for _ in range(epochs):
+                for images, edges in loader:
+                    optimizer.zero_grad(set_to_none=True)
+                    loss = functional.mse_loss(model(images.to(device)), edges.to(device))
+                    loss.backward()
+                    optimizer.step()
+            model.eval()
+            chunks = []
+            with torch.no_grad():
+                for images in x.split(128):
+                    chunks.append(model(images.to(device)).cpu().numpy())
+            predictions.append(np.concatenate(chunks))
+        predictions = np.stack(predictions)
+        selected = select_candidates(predictions, available, strategy=strategy,
+                                     batch_size=batch_size, rng=rng, targets=targets)
+        validation_mae = np.abs(predictions.mean(axis=0)[validation] - labels[validation]).mean(axis=0)
+        hits = {f"b{band}_{frequency:.2f}": int(np.sum(
+                    (labels[selected, band - 1, 0] < frequency)
+                    & (frequency < labels[selected, band - 1, 1])))
+                for band, frequency in targets}
+        record = {"round": round_index + 1, "training_count_before": len(chosen),
+                  "selected_pool_indices": selected.tolist(), "selected_source_rows": source_rows[selected].tolist(),
+                  "target_hits_81_point": hits, "validation_edge_mae": validation_mae.tolist()}
+        history.append(record)
+        chosen = np.concatenate([chosen, selected])
+        available = available[~np.isin(available, selected)]
+        (output / "history.json").write_text(json.dumps(history, indent=2), encoding="utf8")
+        print(json.dumps(record), flush=True)
+    result = {"strategy": strategy, "seed": seed, "rounds": rounds, "batch_size": batch_size,
+              "epochs": epochs, "pool_sha256": manifest["pool_sha256"], "history": history,
+              "label_scope": manifest["geometry"]}
+    (output / "results.json").write_text(json.dumps(result, indent=2), encoding="utf8")
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--strategy", choices=("random", "uncertainty", "target"), required=True)
+    parser.add_argument("--seed", type=int, default=20261121)
+    parser.add_argument("--rounds", type=int, default=3)
+    parser.add_argument("--batch-size", type=int, default=64)
+    parser.add_argument("--epochs", type=int, default=15)
+    parser.add_argument("--device", default="cuda")
+    args = parser.parse_args()
+    run(args.data, args.output, strategy=args.strategy, seed=args.seed, rounds=args.rounds,
+        batch_size=args.batch_size, epochs=args.epochs, device=args.device)
+
+
+if __name__ == "__main__":
+    main()
