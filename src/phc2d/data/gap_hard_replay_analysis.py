@@ -10,13 +10,14 @@ from phc2d.data.full_cell_mixed import file_sha256
 
 
 def analyze(pool: Path, runs: dict[str, Path], refinements: list[tuple[Path, Path]], *,
-            band: int, frequency: float) -> dict:
+            band: int, frequency: float, index_offset: int = 0,
+            candidate_hash_key: str = 'candidate_pool_sha256') -> dict:
     manifest = json.loads((pool / 'manifest.json').read_text(encoding='utf8'))
     if file_sha256(pool / 'pool.npz') != manifest['pool_sha256']:
         raise ValueError('pool hash mismatch')
     with np.load(pool / 'pool.npz') as data:
         lower, upper, split, groups = data['lower'], data['upper'], data['split'], data['group']
-    if band < 1 or band > lower.shape[1]:
+    if band < 1 or band > lower.shape[1] or index_offset < 0:
         raise ValueError('invalid band')
     coarse = (lower[:, band - 1] < frequency) & (frequency < upper[:, band - 1])
     refined = {}
@@ -24,11 +25,11 @@ def analyze(pool: Path, runs: dict[str, Path], refinements: list[tuple[Path, Pat
         source = json.loads(inputs.read_text(encoding='utf8'))
         result = json.loads(summary.read_text(encoding='utf8'))
         if (file_sha256(inputs) != result['input_manifest_sha256'] or result['frequency'] != frequency
-                or source['parent_candidate_sha256'] != manifest['candidate_pool_sha256']
+                or source['parent_candidate_sha256'] != manifest[candidate_hash_key]
                 or result['completed'] != result['expected'] or len(source['candidates']) != result['expected']):
             raise ValueError('refinement summary identity or completeness mismatch')
         for row, assessed in zip(source['candidates'], result['candidates']):
-            index = int(row['coarse_index'])
+            index = int(row['coarse_index']) + index_offset
             if (row['index'] != assessed['index'] or row['sample_id'] != assessed['sample_id']
                     or index in refined or not 0 <= index < len(coarse) or not coarse[index]):
                 raise ValueError('refinement candidate identity mismatch')
