@@ -1,0 +1,7 @@
+experiment_id: EXP-DAT-107
+candidate_source: EXP-DAT-105
+excluded_selection: EXP-DAT-105
+lower_band: 7
+reference_frequency: 0.57
+coarse_solver: {resolution: 64, k_grid_side: 9, num_bands: 10, polarization: TE}
+dense_solver: {grid_sides: [9, 17, 25, 33], base_resolution: 128, resolution_levels: [160, 192], polarization: TE}
