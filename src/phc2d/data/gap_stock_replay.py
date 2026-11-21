@@ -26,10 +26,16 @@ def prepare(inventory: Path, validation_pool: Path, output: Path, *, targets,
     if file_sha256(validation_pool / "pool.npz") != validation["pool_sha256"]:
         raise ValueError("validation pool identity mismatch")
     with np.load(validation_pool / "pool.npz") as data:
-        held_out = set(zip(data["source"][data["split"] == "validation"].astype(str),
-                           data["source_row"][data["split"] == "validation"].astype(int)))
+        validation_index = data["split"] == "validation"
+        held_out = set(zip(data["source"][validation_index].astype(str),
+                           data["source_row"][validation_index].astype(int)))
+        validation_masks = data["binary_mask"][validation_index]
     rng = np.random.default_rng(seed)
     used, masks, signatures, selections = set(), [], {}, []
+    for mask in validation_masks:
+        signature = symmetry_signature(mask)
+        signatures.setdefault(signature, []).append(len(masks))
+        masks.append(mask)
     with h5py.File(inventory, "r") as h:
         for pair, frequency in targets:
             candidates = []

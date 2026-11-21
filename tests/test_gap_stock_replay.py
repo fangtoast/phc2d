@@ -23,8 +23,8 @@ def test_stock_selection_excludes_validation_and_preserves_identity(tmp_path):
         g['material_grid'] = masks
     pool = tmp_path / 'pool'
     pool.mkdir()
-    np.savez(pool / 'pool.npz', source=np.array(['F50']), source_row=np.array([0]),
-             split=np.array(['validation']))
+    np.savez(pool / 'pool.npz', source=np.array(['other']), source_row=np.array([99]),
+             split=np.array(['validation']), binary_mask=np.array([np.rot90(masks[0])]))
     (pool / 'manifest.json').write_text(json.dumps({'pool_sha256': file_sha256(pool / 'pool.npz')}))
     out = tmp_path / 'out'
     result = prepare(inventory, pool, out, targets=[(1, .5)], per_target=2, seed=1)
