@@ -8,6 +8,15 @@ updated_on: 2026-11-21
 root_policy: active_compatibility_paths_only
 
 datasets:
+  - path: data/generated/exp_dat_042_frozen_fields_v1/candidates.npz
+    category: frozen_validation_test_geometry_candidates
+    format: npz
+    sample_count: 512
+    status: geometry_frozen_before_mpb_near_duplicate_audit_pending
+    manifest: data/generated/exp_dat_042_frozen_fields_v1/manifest.json
+    experiment: EXP-DAT-042
+    evidence: runs/20261121/EXP-DAT-042_202611212300/exclusion_sources.json
+
   - path: data/generated/exp_dat_009_parametric_geometry_v1/geometry.npz
     category: parametric_geometry_unlabelled
     format: npz
