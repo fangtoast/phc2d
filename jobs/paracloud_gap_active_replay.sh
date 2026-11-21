@@ -5,8 +5,12 @@ set -euo pipefail
 : "${PHC2D_OUTPUT:?}"
 : "${PHC2D_STRATEGY:?}"
 : "${PHC2D_EXPECTED_COMMIT:?}"
+: "${PHC2D_RUNTIME_SITE:?}"
 export PHC2D_GPU_PLATFORM=n56
+export PHC2D_DEFER_CUDA_CHECK_TO_RUNNER=1
 source "$PHC2D_ROOT/jobs/paracloud_gpu_common.sh"
 [[ "$PHC2D_DEPLOYED_GIT_COMMIT" == "$PHC2D_EXPECTED_COMMIT" ]]
+export PYTHONPATH="$PHC2D_ROOT/src:$PHC2D_RUNTIME_SITE"
+python -c "import torch; assert torch.cuda.is_available(); print(torch.__version__, torch.cuda.get_device_name(0))"
 python -u -m phc2d.inverse.gap_active_replay --data "$PHC2D_DATA" \
   --output "$PHC2D_OUTPUT" --strategy "$PHC2D_STRATEGY" --device cuda
