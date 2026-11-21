@@ -8,6 +8,14 @@ updated_on: 2026-11-21
 root_policy: active_compatibility_paths_only
 
 datasets:
+  - path: data/generated/gap_verified_multiband_development_v3/positive.h5
+    category: positive_sampled_gap_development_merged
+    format: hdf5
+    sample_count: 2914
+    status: m9_mpb_refined_development
+    manifest: data/generated/gap_verified_multiband_development_v3/manifest.json
+    evidence: runs/20261121/EXP-DAT-079_202611220000/b5_overlay_validation.json
+
   - path: data/generated/gap_verified_multiband_development_v2/positive.h5
     category: positive_sampled_gap_development_merged
     format: hdf5
