@@ -1,0 +1,10 @@
+experiment_id: EXP-DAT-032
+seed: 20261207
+target: [7, 0.57]
+candidate_count: 48
+split: development
+solver:
+  grid_sides: [9, 17, 25, 33]
+  base_resolution: 128
+  resolution_levels: [160, 192]
+  polarization: TE
