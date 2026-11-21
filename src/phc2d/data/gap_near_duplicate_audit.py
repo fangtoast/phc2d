@@ -13,9 +13,10 @@ from phc2d.data.full_cell_mixed import file_sha256
 
 
 def reference_index(masks: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    masks = np.asarray(masks, dtype=np.uint8)
+    masks = np.asarray(masks)
     if masks.ndim != 3 or masks.shape[1] != masks.shape[2] or not np.isin(masks, (0, 1)).all():
         raise ValueError('reference masks must be square binary grids')
+    masks = masks.astype(np.uint8, copy=False)
     counts = masks.sum(axis=(1, 2), dtype=np.int64)
     transformed = fft.rfft2(masks.astype(np.float32), axes=(-2, -1), workers=1)
     return counts, transformed
@@ -24,11 +25,12 @@ def reference_index(masks: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 def match_mask(mask: np.ndarray, counts: np.ndarray, transformed: np.ndarray, *,
                max_pixels: int, exclude_index: int | None = None, chunk: int = 128) -> list[dict]:
     """Find every reference within the pixel threshold under translations and D4."""
-    mask = np.asarray(mask, dtype=np.uint8)
+    mask = np.asarray(mask)
     if mask.ndim != 2 or mask.shape[0] != mask.shape[1] or max_pixels < 0 or chunk < 1:
         raise ValueError('invalid mask or threshold')
     if not np.isin(mask, (0, 1)).all() or len(counts) != len(transformed):
         raise ValueError('invalid reference index')
+    mask = mask.astype(np.uint8, copy=False)
     side, total = mask.shape[0], int(mask.sum())
     eligible = np.flatnonzero(np.abs(counts - total) <= max_pixels)
     if exclude_index is not None:
