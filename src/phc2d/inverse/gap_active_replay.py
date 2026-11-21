@@ -39,7 +39,7 @@ def select_candidates(predictions, available, *, strategy, batch_size, rng, targ
 
 def run(data: Path, output: Path, *, strategy: str, seed: int, rounds: int = 3,
         batch_size: int = 64, epochs: int = 15, device: str = "cuda",
-        model_kind: str = "lifted_cnn") -> dict:
+        model_kind: str = "lifted_cnn", targets: list[tuple[int, float]] | None = None) -> dict:
     import torch
     import torch.nn.functional as functional
 
@@ -62,7 +62,10 @@ def run(data: Path, output: Path, *, strategy: str, seed: int, rounds: int = 3,
     if len(pool) < rounds * batch_size or not len(initial) or not len(validation):
         raise ValueError("insufficient disjoint pool")
     rng = np.random.default_rng(seed)
-    targets = [(3, .46), (3, .49), (4, .57)]
+    targets = targets if targets is not None else [(3, .46), (3, .49), (4, .57)]
+    if not targets or any(band < 1 or band > labels.shape[1] or not np.isfinite(freq)
+                          for band, freq in targets):
+        raise ValueError("invalid acquisition targets")
     x = torch.from_numpy(masks.astype(np.float32)).unsqueeze(1)
     x = functional.avg_pool2d(x, 2)
     y = torch.from_numpy(labels)
@@ -124,7 +127,7 @@ def run(data: Path, output: Path, *, strategy: str, seed: int, rounds: int = 3,
         print(json.dumps(record), flush=True)
     result = {"strategy": strategy, "seed": seed, "rounds": rounds, "batch_size": batch_size,
               "model_kind": model_kind,
-              "epochs": epochs, "pool_sha256": manifest["pool_sha256"], "history": history,
+              "epochs": epochs, "targets": targets, "pool_sha256": manifest["pool_sha256"], "history": history,
               "label_scope": manifest["geometry"]}
     (output / "results.json").write_text(json.dumps(result, indent=2), encoding="utf8")
     return result
@@ -141,9 +144,12 @@ def main():
     parser.add_argument("--epochs", type=int, default=15)
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--model-kind", choices=("lifted_cnn", "convnext"), default="lifted_cnn")
+    parser.add_argument("--target", action="append", help="one-based pair:frequency; repeat for multiple targets")
     args = parser.parse_args()
+    targets = [(int(item.split(':')[0]), float(item.split(':')[1])) for item in args.target] if args.target else None
     run(args.data, args.output, strategy=args.strategy, seed=args.seed, rounds=args.rounds,
-        batch_size=args.batch_size, epochs=args.epochs, device=args.device, model_kind=args.model_kind)
+        batch_size=args.batch_size, epochs=args.epochs, device=args.device, model_kind=args.model_kind,
+        targets=targets)
 
 
 if __name__ == "__main__":
