@@ -1,0 +1,10 @@
+experiment_id: EXP-DAT-106
+candidate_source: EXP-DAT-091
+splits: [validation, test]
+lower_band: 7
+reference_frequency: 0.57
+minimum_coarse_gap: 0.005
+per_split_candidates: 96
+selection_seed: 20261450
+near_duplicate_max_fraction: 0.01
+dense_solver: {grid_sides: [9, 17, 25, 33], base_resolution: 128, resolution_levels: [160, 192], polarization: TE}
