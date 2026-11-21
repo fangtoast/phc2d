@@ -1,0 +1,28 @@
+---
+title: EXP-DAT-085 B6 第二池粗筛
+summary: 第二个独立候选池上模型与随机选样的81点 MPB 粗算对照。
+page_type: evidence
+status: draft
+audience: 主动学习与数据研究者
+owner: fangxiao
+last_reviewed: 2026-11-22
+reading_time: 2 minutes
+primary_layer: L3
+experiment_id: EXP-DAT-085
+evidence_level: solver_replay
+evidence_date: 2026-11-22
+evidence_scope: 第二个候选池上两组各64次查询的81点 MPB
+dataset_scope: 256个新开发母体的 PWE 引导后代
+validation_backend: mixed
+evidence_status: pilot
+source_artifacts:
+  - runs/20261122/EXP-DAT-085_202611220100
+---
+
+# EXP-DAT-085 B6 第二池粗筛
+
+固定模型与查询预算后，第二个新母体候选池上模型组64次查询有22个 B6–B7 粗开隙，随机组64次查询有16个；两组分别有1个粗覆盖0.67。两组重叠17个结构，查询并集111个均计算成功。[粗筛结果](../../../runs/20261122/EXP-DAT-085_202611220100/coarse_summary.json) · [固定选样](../../../runs/20261122/EXP-DAT-085_202611220100/selection/selection.json)
+
+首池两组各有16个粗开隙，第二池模型组高出随机组6个；两个池仍不足以认定稳定优势。256个母体和其后代完成40像素周期对齐近重复筛查，后代11个与各自母体相近，未发现需隔离的匹配。[母体筛查](../../../runs/20261122/EXP-DAT-085_202611220100/parent_near_summary.json) · [后代筛查](../../../runs/20261122/EXP-DAT-085_202611220100/child_near_summary.json)
+
+30个不同粗开隙候选正在密集复核；粗开隙不是稳定开隙。模型训练目标是 B6 是否开隙，0.67覆盖只是附加观察，不证明模型学会指定频率。[首池对照](EXP-DAT-076-B6前瞻粗筛.md)
