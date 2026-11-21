@@ -8,6 +8,15 @@ updated_on: 2026-11-21
 root_policy: active_compatibility_paths_only
 
 datasets:
+  - path: data/generated/exp_dat_052_frozen_parents_v1/candidates.npz
+    category: frozen_target_evaluation_parent_geometry
+    format: npz
+    sample_count: 512
+    status: parent_splits_frozen_before_guidance_and_mpb
+    manifest: data/generated/exp_dat_052_frozen_parents_v1/manifest.json
+    experiment: EXP-DAT-052
+    evidence: runs/20261121/EXP-DAT-052_202611211830/parent_assignment.json
+
   - path: data/generated/gap_verified_mixed_candidate_v1/positive.h5
     category: verified_multisplit_candidate
     format: hdf5
