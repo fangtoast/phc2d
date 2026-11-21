@@ -29,7 +29,7 @@ datasets:
     category: frozen_evaluation_candidate_geometry
     format: npz
     sample_count: 1024
-    status: splits_frozen_before_mpb_near_audit_pending
+    status: splits_frozen_near_audited_coarse_mpb_complete
     manifest: data/generated/exp_dat_053_frozen_fields_v1/manifest.json
     experiment: EXP-DAT-053
     evidence: runs/20261121/EXP-DAT-053_202611211900/exclusion_sources.json
