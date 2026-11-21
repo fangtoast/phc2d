@@ -41,3 +41,32 @@ def test_frozen_parent_split_is_retained_and_not_inferred(tmp_path):
         generate(pool, parents, tmp_path / 'bad', lower_band=1, target_frequency=.3,
             target_gap=.01, cutoff=1, k_grid_side=3, steps=1, learning_rate=.05,
             binary_penalty=.05, tv_penalty=.002, device='cpu', preserve_frozen_split=True)
+
+
+def test_archived_parent_lineage_is_retained_and_test_split_is_rejected(tmp_path, monkeypatch):
+    import json
+    from phc2d.data.full_cell_hashing import hash_raster_content
+    from phc2d.data.full_cell_mixed import file_sha256
+    from phc2d.inverse import gap_pwe_mother_search as search
+
+    pool, parents = tmp_path / 'pool', tmp_path / 'parents'
+    pool.mkdir(); parents.mkdir()
+    masks = np.random.default_rng(9).integers(0, 2, (1, 8, 8), dtype=np.uint8)
+    np.savez(pool / 'candidates.npz', binary_mask=masks)
+    parent = {'source': 'F50', 'source_row': 42, 'split': 'development',
+              'mask_key': hash_raster_content(masks[0], material_kind='binary')}
+    manifest = {'candidate_sha256': file_sha256(pool / 'candidates.npz'), 'candidates': [parent]}
+    (pool / 'manifest.json').write_text(json.dumps(manifest))
+    np.savez(parents / 'parents.npz', binary_mask=masks, pool_index=[0])
+    (parents / 'selection.json').write_text(json.dumps({'pool_sha256': manifest['candidate_sha256'],
+        'parents_sha256': file_sha256(parents / 'parents.npz'), 'pool_indices': [0]}))
+    monkeypatch.setattr(search, 'optimize', lambda masks, **kwargs: (masks, {}))
+    kwargs = dict(lower_band=5, target_frequency=.64, target_gap=.01, cutoff=1,
+                  k_grid_side=3, steps=1, learning_rate=.05, binary_penalty=.05,
+                  tv_penalty=.002, device='cpu')
+    row = search.generate(pool, parents, tmp_path / 'out', **kwargs)['candidates'][0]
+    assert (row['source'], row['source_row'], row['group'], row['split']) == ('F50', 42, 'F50:42', 'development')
+    parent['split'] = 'test'
+    (pool / 'manifest.json').write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match='development parents'):
+        search.generate(pool, parents, tmp_path / 'bad', **kwargs)

@@ -78,6 +78,8 @@ def generate(pool: Path, parents: Path, output: Path, *, lower_band: int, target
     if preserve_frozen_split and any(source['candidates'][int(i)]['split'] not in ('validation', 'test')
             or not source['candidates'][int(i)].get('group') for i in ids):
         raise ValueError('invalid frozen parent split or group')
+    if not preserve_frozen_split and any(source['candidates'][int(i)]['split'] != 'development' for i in ids):
+        raise ValueError('development proposals require development parents')
     hard, metrics = optimize(masks, lower_band=lower_band, target_frequency=target_frequency,
         target_gap=target_gap, cutoff=cutoff, k_grid_side=k_grid_side, steps=steps,
         learning_rate=learning_rate, binary_penalty=binary_penalty, tv_penalty=tv_penalty, device=device)
@@ -87,9 +89,17 @@ def generate(pool: Path, parents: Path, output: Path, *, lower_band: int, target
         split = parent['split'] if preserve_frozen_split else 'development'
         if preserve_frozen_split and (split not in ('validation', 'test') or not parent.get('group')):
             raise ValueError('invalid frozen parent split or group')
+        if 'source' in parent and 'source_row' in parent:
+            lineage = {'source': str(parent['source']), 'source_row': int(parent['source_row'])}
+            group = f"{lineage['source']}:{lineage['source_row']}"
+        elif 'seed' in parent:
+            lineage = {'seed': int(parent['seed'])}
+            group = f"field:{lineage['seed']}"
+        else:
+            raise ValueError('parent requires a source row or field seed')
         rows.append({'index': i, 'sample_id': f'pwe_{int(index):04d}', 'proposal': 'pwe_optimized_field',
-                     'source_pool_index': int(index), 'seed': int(parent['seed']), 'split': split,
-                     'group': parent['group'] if preserve_frozen_split else f"field:{parent['seed']}",
+                     'source_pool_index': int(index), **lineage, 'split': split,
+                     'group': parent['group'] if preserve_frozen_split else group,
                      'parent_mask_key': parent['mask_key'], 'mask_key': hash_raster_content(hard[i], material_kind='binary')})
     output.mkdir(parents=True)
     np.savez_compressed(output / 'candidates.npz', binary_mask=hard)
