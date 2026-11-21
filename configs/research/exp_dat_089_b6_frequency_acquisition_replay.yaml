@@ -1,0 +1,15 @@
+experiment_id: EXP-DAT-089
+sources: [EXP-DAT-075, EXP-DAT-076, EXP-DAT-085, EXP-DAT-086]
+lower_band: 6
+frequencies: [0.65, 0.67]
+split_seed: 20261314
+split_fractions: {initial: 0.50, pool: 0.35, validation: 0.15}
+seeds: [20261311, 20261312, 20261313]
+strategies: [target, random]
+model: lifted_cnn
+rounds: 3
+batch_size: 64
+epochs: 15
+positive_weight: 1.0
+target_band_weight: 1.0
+label_scope: 81_point_mpb
