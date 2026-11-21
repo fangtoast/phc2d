@@ -13,7 +13,7 @@ from phc2d.data.periodic_geometry import periodic_d4_equivalent, symmetry_signat
 
 
 def prepare(inventory: Path, validation_pool: Path, output: Path, *, targets,
-            per_target: int, seed: int) -> dict:
+            per_target: int, seed: int, excluded_manifests: list[Path] | None = None) -> dict:
     """Freeze distinct historical mothers, excluding the predictor validation pool."""
     import h5py
 
@@ -36,6 +36,19 @@ def prepare(inventory: Path, validation_pool: Path, output: Path, *, targets,
         signature = symmetry_signature(mask)
         signatures.setdefault(signature, []).append(len(masks))
         masks.append(mask)
+    exclusions = []
+    for path in excluded_manifests or []:
+        prior = json.loads(path.read_text(encoding="utf8"))
+        exclusions.append({"path": path.as_posix(), "sha256": file_sha256(path)})
+        for row in prior['candidates']:
+            if 'source' in row and 'source_row' in row:
+                used.add((row['source'], int(row['source_row'])))
+            mask_path = path.parent / f"candidate_{int(row['index']):04d}.npy"
+            mask = np.load(mask_path, allow_pickle=False)
+            if hashlib.sha256(np.ascontiguousarray(mask).tobytes()).hexdigest() != row['mask_sha256']:
+                raise ValueError('excluded candidate identity mismatch')
+            signatures.setdefault(symmetry_signature(mask), []).append(len(masks))
+            masks.append(mask)
     with h5py.File(inventory, "r") as h:
         for pair, frequency in targets:
             candidates = []
@@ -73,7 +86,7 @@ def prepare(inventory: Path, validation_pool: Path, output: Path, *, targets,
             selections.append((pair, frequency, rows, selected_masks))
     output.mkdir(parents=True)
     summary = {"inventory_sha256": file_sha256(inventory), "validation_pool_sha256": validation["pool_sha256"],
-               "seed": seed, "groups": []}
+               "seed": seed, "excluded_manifests": exclusions, "groups": []}
     for pair, frequency, rows, selected_masks in selections:
         name = f"b{pair}_{frequency:.3f}".replace(".", "_")
         folder = output / name
@@ -99,10 +112,11 @@ def main():
     parser.add_argument('--target', action='append', required=True, help='one-based pair:frequency')
     parser.add_argument('--per-target', type=int, required=True)
     parser.add_argument('--seed', type=int, required=True)
+    parser.add_argument('--exclude-manifest', type=Path, action='append', default=[])
     args = parser.parse_args()
     targets = [(int(item.split(':')[0]), float(item.split(':')[1])) for item in args.target]
     result = prepare(args.inventory, args.validation_pool, args.output, targets=targets,
-                     per_target=args.per_target, seed=args.seed)
+                     per_target=args.per_target, seed=args.seed, excluded_manifests=args.exclude_manifest)
     print(json.dumps({'groups': result['groups']}))
 
 

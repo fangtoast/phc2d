@@ -32,4 +32,7 @@ def test_stock_selection_excludes_validation_and_preserves_identity(tmp_path):
     assert {x['source_row'] for x in records} == {1, 2}
     assert all(x['split'] == 'development' for x in records)
     with pytest.raises(ValueError, match='insufficient'):
+        prepare(inventory, pool, tmp_path / 'excluded', targets=[(1, .5)], per_target=1, seed=1,
+                excluded_manifests=[out / result['groups'][0]['directory'] / 'manifest.json'])
+    with pytest.raises(ValueError, match='insufficient'):
         prepare(inventory, pool, tmp_path / 'too_many', targets=[(1, .5)], per_target=3, seed=1)
