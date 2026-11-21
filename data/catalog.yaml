@@ -8,6 +8,23 @@ updated_on: 2026-11-21
 root_policy: active_compatibility_paths_only
 
 datasets:
+  - path: data/generated/gap_verified_development_v60/positive.h5
+    category: positive_sampled_gap_development_merged
+    format: hdf5
+    sample_count: 2411
+    status: m9_mpb_refined_development
+    manifest: data/generated/gap_verified_development_v60/manifest.json
+    evidence: runs/20261121/EXP-DAT-058_202611211950/development_v60_coverage.json
+
+  - path: data/generated/exp_dat_065_b4_0_580_verified_v1/positive.h5
+    category: positive_sampled_gap_development
+    format: hdf5
+    sample_count: 58
+    status: m9_mpb_refined_development
+    manifest: data/generated/exp_dat_065_b4_0_580_verified_v1/manifest.json
+    experiment: EXP-DAT-065
+    evidence: runs/20261121/EXP-DAT-065_202611212100/b4_0_580_results.json
+
   - path: data/generated/gap_verified_development_v59/positive.h5
     category: positive_sampled_gap_development_merged
     format: hdf5
