@@ -1,0 +1,12 @@
+experiment_id: EXP-DAT-019
+seed: 20261127
+candidate_count: 32
+parent_indices: [3, 2, 19, 20]
+excluded_campaign: EXP-DAT-017
+lower_band: 7
+frequency: 0.57
+solver:
+  resolution: 64
+  k_grid_side: 9
+  num_bands: 10
+  polarization: TE

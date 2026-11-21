@@ -1,0 +1,14 @@
+experiment_id: EXP-DAT-020
+pool: EXP-DAT-013
+previous_seed: 20261121
+new_seeds: [20261221, 20270121]
+strategies: [random, uncertainty, target]
+ensemble_size: 3
+rounds: 3
+batch_size: 64
+training:
+  model: convnext
+  input: mean_pooled_32
+  epochs: 30
+  learning_rate: 0.001
+  weight_decay: 0.00001

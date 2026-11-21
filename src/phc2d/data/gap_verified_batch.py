@@ -53,6 +53,11 @@ def extract(inputs: Path, results: Path, output: Path, *, frequency: float,
         uncertainty = float(result["sampling_error"] + result["resolution_error"])
         if not np.isfinite(uncertainty) or uncertainty < 0:
             raise ValueError(f"invalid numerical uncertainty at candidate {index}")
+        tolerance = float(identity.get("tolerance", .0005))
+        numerical_gate = result["sampling_error"] <= tolerance and result["resolution_error"] <= tolerance
+        target_hit = numerical_gate and min(frequency - lower, upper - frequency) > uncertainty
+        if result["numerical_gate"] != numerical_gate or result["target_hit"] != target_hit:
+            raise ValueError(f"recorded refinement gate differs at candidate {index}")
         valid = bool(result["numerical_gate"] and upper - lower > 2 * uncertainty)
         if row.get("parent_index") is not None:
             if parent_rows is None:

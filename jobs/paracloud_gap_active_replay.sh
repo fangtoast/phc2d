@@ -14,4 +14,5 @@ export PYTHONPATH="$PHC2D_ROOT/src:$PHC2D_RUNTIME_SITE"
 python -c "import torch; assert torch.cuda.is_available(); print(torch.__version__, torch.cuda.get_device_name(0))"
 python -u -m phc2d.inverse.gap_active_replay --data "$PHC2D_DATA" \
   --output "$PHC2D_OUTPUT" --strategy "$PHC2D_STRATEGY" --device cuda \
-  --model-kind "${PHC2D_MODEL_KIND:-lifted_cnn}" --epochs "${PHC2D_EPOCHS:-15}"
+  --model-kind "${PHC2D_MODEL_KIND:-lifted_cnn}" --epochs "${PHC2D_EPOCHS:-15}" \
+  --seed "${PHC2D_SEED:-20261121}"

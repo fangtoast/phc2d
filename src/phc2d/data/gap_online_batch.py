@@ -35,7 +35,8 @@ def prepare(selection: Path, output: Path, *, shards: int = 4) -> dict:
     return result
 
 
-def collect(inputs: Path, selection: Path, pool: Path, results: Path, output: Path) -> dict:
+def collect(inputs: Path, selection: Path, pool: Path, results: Path, output: Path, *,
+            experiment_id: str = "EXP-DAT-015") -> dict:
     manifest = json.loads((inputs / "manifest.json").read_text(encoding="utf8"))
     selected = json.loads((selection / "selection.json").read_text(encoding="utf8"))
     source = json.loads((pool / "manifest.json").read_text(encoding="utf8"))
@@ -73,7 +74,7 @@ def collect(inputs: Path, selection: Path, pool: Path, results: Path, output: Pa
             lo, hi = bands[:, :-1].max(0), bands[:, 1:].min(0)
             evaluated[index] = {"status": "computed", "lower": lo.tolist(), "upper": hi.tolist(),
                                 "solve_time_s": row["solve_time_s"]}
-    summary = {"experiment_id": "EXP-DAT-015", "physical_unique": len(evaluated),
+    summary = {"experiment_id": experiment_id, "physical_unique": len(evaluated),
                "computed": sum(row["status"] == "computed" for row in evaluated.values()), "arms": {}}
     for arm in (() if selected.get("query_only") else ("random", "target")):
         chosen = selected[arm]
@@ -106,12 +107,14 @@ def main():
     gather = sub.add_parser("collect")
     for name in ("inputs", "selection", "pool", "results", "output"):
         gather.add_argument(f"--{name}", type=Path, required=True)
+    gather.add_argument("--experiment-id", default="EXP-DAT-015")
     args = parser.parse_args()
     if args.command == "prepare":
         result = prepare(args.selection, args.output, shards=args.shards)
         print(json.dumps({"shards": len(result["shards"])}))
     else:
-        result = collect(args.inputs, args.selection, args.pool, args.results, args.output)
+        result = collect(args.inputs, args.selection, args.pool, args.results, args.output,
+                         experiment_id=args.experiment_id)
         print(json.dumps({k: v for k, v in result.items() if k != "candidate_results"}))
 
 

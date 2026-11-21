@@ -26,3 +26,6 @@ def test_refined_parent_identity_and_unique_variants(tmp_path):
     assert len(result["candidates"]) == 32
     assert len({r["mask_key"] for r in result["candidates"]}) == 32
     assert {r["parent_index"] for r in result["candidates"]} == {9, 10, 15, 20}
+    later = build(replay, tmp_path / "later", exclude=tmp_path / "out/candidates.npz")
+    assert len(later["candidates"]) == 32
+    assert not ({r["mask_key"] for r in later["candidates"]} & {r["mask_key"] for r in result["candidates"]})
