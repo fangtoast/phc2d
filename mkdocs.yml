@@ -94,6 +94,7 @@ not_in_nav: |
   results/forward/README.md
   results/forward/灵敏度分析.md
   results/inverse/README.md
+  results/data-provenance/EXP-DAT-*.md
   reports/assets/*/figure_index.md
 
 nav:
