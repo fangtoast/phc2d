@@ -1,0 +1,15 @@
+experiment_id: EXP-DAT-092
+data_source: EXP-DAT-089
+lower_band: 6
+frequencies: [0.65, 0.67]
+seeds: [20261311, 20261312, 20261313]
+strategy: target
+rounds: 3
+batch_size: 64
+epochs: 15
+variants:
+  convnext_plain: {model: convnext, positive_weight: 1.0, target_band_weight: 1.0}
+  convnext_band: {model: convnext, positive_weight: 1.0, target_band_weight: 4.0}
+  convnext_target: {model: convnext, positive_weight: 5.0, target_band_weight: 4.0}
+baselines: [EXP-DAT-089_lifted_cnn, EXP-DAT-089_random]
+label_scope: 81_point_mpb
