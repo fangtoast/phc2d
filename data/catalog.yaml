@@ -4,10 +4,24 @@
 # Copyright (c) 2026 fangtoast. All rights reserved.
 
 schema_version: phc2d.data_catalog.v1
-updated_on: 2026-08-06
+updated_on: 2026-11-21
 root_policy: active_compatibility_paths_only
 
 datasets:
+  - path: data/generated/positive_gap_inventory_v1/positive_gaps.h5
+    category: positive_sampled_gap_inventory
+    format: hdf5
+    source_library_records_scanned: 146064
+    source_library_positive_records: 28918
+    source_library_distinct_thresholded_masks: 24204
+    hard_pixel_supplement_positive_records: 750
+    status: derived_from_archived_mpb_labels
+    manifest: data/generated/positive_gap_inventory_v1/inventory.json
+    intervals: data/generated/positive_gap_inventory_v1/positive_intervals.csv
+    source_coverage: data/generated/positive_gap_inventory_v1/coverage.csv
+    supplement_coverage: data/generated/positive_gap_inventory_v1/replay_coverage.csv
+    config: configs/research/positive_gap_inventory.yaml
+
   - path: data/full_cell_binary_bz9_10000_xingyi_v1.h5
     category: formal_full_cell
     lane: binary_air_holes
