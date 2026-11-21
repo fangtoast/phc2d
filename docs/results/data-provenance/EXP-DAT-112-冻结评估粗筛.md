@@ -30,4 +30,4 @@ source_artifacts:
 
 这里的 Bn 表示 Bn–B(n+1)。分配受独立周期场生成分布和粗网格选择影响，不代表任意晶胞或生成器的命中率；B3 候选尤其稀少。测试结构只用于冻结的评估流程，不参与训练或模型选参。[实验方案](../../../experiments/research/EXP-DAT-112-冻结周期场评估续建.md)
 
-B3 验证侧4个粗开隙候选已完成密集复核，1个保持稳定开隙，且没有可靠覆盖参考频率0.46。其他组仍在计算。[验证 B3 复核](../../../runs/20261122/EXP-DAT-112_202611220530/validation_b03_refinement_results.json)
+B3 验证侧4个粗开隙候选经密集复核后1个稳定开隙，测试侧5个中1个稳定开隙，两侧均没有可靠覆盖参考频率0.46；测试侧 B7 的50个候选中24个稳定开隙、没有可靠覆盖0.57。其他组仍在计算。[验证 B3](../../../runs/20261122/EXP-DAT-112_202611220530/validation_b03_refinement_results.json) · [测试 B3](../../../runs/20261122/EXP-DAT-112_202611220530/test_b03_refinement_results.json) · [测试 B7](../../../runs/20261122/EXP-DAT-112_202611220530/test_b07_refinement_results.json)
