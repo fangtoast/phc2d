@@ -1,0 +1,11 @@
+experiment_id: EXP-DAT-057
+candidate_source: EXP-DAT-055
+target: {lower_band: 3, frequency: 0.46}
+candidate_count: 512
+checkpoint_source: EXP-DAT-054_random_round_02_member_0
+checkpoint_seeds: [20261229, 20261230, 20261231]
+acquisition_seed: 20261234
+queries_per_arm: 64
+selection_before_mpb: true
+strategies: [random, target_probability_disagreement_exploration]
+solver: {resolution: 64, k_grid_side: 9, num_bands: 10, polarization: TE}
