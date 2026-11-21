@@ -7,6 +7,7 @@ import math
 from pathlib import Path
 
 from phc2d.data.full_cell_mixed import file_sha256
+from phc2d.data.gap_certified_intervals import certified_interval
 
 
 def coverage(manifest: Path, targets: list[tuple[int, float]]) -> dict:
@@ -19,8 +20,11 @@ def coverage(manifest: Path, targets: list[tuple[int, float]]) -> dict:
     result = []
     for pair, frequency in targets:
         positive = [row for row in rows if pair in row['valid_pairs']]
-        selected = [row for row in positive if row['lower'] + row['uncertainty'] < frequency
-                    < row['upper'] - row['uncertainty']]
+        selected = []
+        for row in positive:
+            lower, upper, uncertainty = certified_interval(row, pair)
+            if lower + uncertainty < frequency < upper - uncertainty:
+                selected.append(row)
         result.append({'lower_band': pair, 'target_frequency': frequency,
                        'verified_positive_structures': len(positive),
                        'reliable_frequency_structures': len(selected),

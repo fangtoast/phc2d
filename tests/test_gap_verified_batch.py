@@ -30,9 +30,11 @@ def test_extract_checks_spectrum_and_keeps_only_robust_positive(tmp_path):
         edge = {"lower_edge_frequency": float(bands[0, 6]), "upper_edge_frequency": float(bands[0, 7])}
         (folder / "refinement.json").write_text(json.dumps({"numerical_gate": True, "target_hit": i == 0,
             "sampling_error": .0001, "resolution_error": .0001, "sampled_grids_and_refinement": [edge]}))
-    (inputs / "manifest.json").write_text(json.dumps({"lower_band": 7, "candidates": rows}))
+    (inputs / "manifest.json").write_text(json.dumps({"lower_band": 7, "candidates": rows,
+                                                      "source_manifest_sha256": "source-id"}))
     report = extract(inputs, results, tmp_path / "output", frequency=.57)
     assert (report["expected"], report["positive"], report["target_hits"]) == (2, 1, 1)
+    assert report['source_manifest_sha256'] == 'source-id'
     with h5py.File(tmp_path / "output/positive.h5") as h:
         assert list(h) == ["candidate_0000"]
     with pytest.raises(ValueError, match="invalid refined spectrum"):

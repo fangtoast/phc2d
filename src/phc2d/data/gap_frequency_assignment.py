@@ -8,6 +8,7 @@ from scipy.sparse import lil_matrix
 from scipy.sparse.csgraph import maximum_flow
 
 from phc2d.data.gap_balanced_assignment import assign
+from phc2d.data.gap_certified_intervals import certified_interval
 
 
 def _flow(cells: list[dict], slots: list[tuple[int, float | None, int]], *,
@@ -24,9 +25,10 @@ def _flow(cells: list[dict], slots: list[tuple[int, float | None, int]], *,
         for j, (band, frequency, _) in enumerate(slots):
             if band not in row['valid_pairs']:
                 continue
-            if frequency is not None and not (row['lower_band'] == band and
-                    row['lower'] + row['uncertainty'] < frequency < row['upper'] - row['uncertainty']):
-                continue
+            if frequency is not None:
+                lower, upper, uncertainty = certified_interval(row, band)
+                if not lower + uncertainty < frequency < upper - uncertainty:
+                    continue
             destination = offset + j if group_cap is None else group_index[j, row['group']]
             capacity[i + 1, destination] = 1
     for (j, _), node in group_index.items():
@@ -61,6 +63,8 @@ def assign_frequency_balanced(records: list[dict], quotas: dict[str, int],
                 or not all(math.isfinite(float(row[k])) for k in ('lower', 'upper', 'uncertainty'))
                 or row['uncertainty'] < 0):
             raise ValueError('invalid certified band interval')
+        for band in row['valid_pairs']:
+            certified_interval(row, band)
     assignment, summaries = [], {}
     for split, quota in quotas.items():
         requests = targets.get(split, [])

@@ -5,6 +5,8 @@ import math
 
 import numpy as np
 
+from phc2d.data.gap_certified_intervals import certified_interval
+
 
 def sample(records: list[dict], *, split: str, count: int, seed: int,
            margin_fraction: float = .1,
@@ -25,20 +27,22 @@ def sample(records: list[dict], *, split: str, count: int, seed: int,
     for index, row in enumerate(records):
         if row['split'] != split:
             continue
-        band, group, valid = row['lower_band'], row['group'], row['valid_pairs']
-        lower, upper, uncertainty = float(row['lower']), float(row['upper']), float(row['uncertainty'])
-        if (not isinstance(band, int) or band < 1 or not group or valid != [band]
-                or not all(math.isfinite(x) for x in (lower, upper, uncertainty))
-                or uncertainty < 0 or lower + uncertainty >= upper - uncertainty):
+        group, valid = row['group'], row['valid_pairs']
+        if (not group or not valid or row['lower_band'] not in valid or len(valid) != len(set(valid))
+                or any(not isinstance(band, int) or band < 1 for band in valid)):
             raise ValueError('invalid verified interval or lineage')
-        low, high = lower + uncertainty, upper - uncertainty
-        width = high - low
-        segments = [(low + margin_fraction * width, high - margin_fraction * width)]
-        for left, right in sorted(exclusions.get(band, [])):
-            segments = [(a, min(b, left)) for a, b in segments if a < min(b, left)] + [
-                (max(a, right), b) for a, b in segments if max(a, right) < b]
-        if segments:
-            pairs.setdefault(band, {}).setdefault(group, []).append((index, segments))
+        for band in valid:
+            lower, upper, uncertainty = certified_interval(row, band)
+            if lower + uncertainty >= upper - uncertainty:
+                raise ValueError('invalid verified interval or lineage')
+            low, high = lower + uncertainty, upper - uncertainty
+            width = high - low
+            segments = [(low + margin_fraction * width, high - margin_fraction * width)]
+            for left, right in sorted(exclusions.get(band, [])):
+                segments = [(a, min(b, left)) for a, b in segments if a < min(b, left)] + [
+                    (max(a, right), b) for a, b in segments if max(a, right) < b]
+            if segments:
+                pairs.setdefault(band, {}).setdefault(group, []).append((index, segments))
     if not pairs and count:
         raise ValueError('split contains no verified intervals')
     rng = np.random.default_rng(seed)

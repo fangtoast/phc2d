@@ -28,3 +28,13 @@ def test_groups_are_sampled_before_their_structures():
     rows.append(dict(base, group='small', mask_key='small'))
     draws = sample(rows, split='train', count=1000, seed=4)
     assert 400 < sum(x['group'] == 'small' for x in draws) < 600
+
+
+def test_multiband_condition_uses_the_certified_pair_interval():
+    rows=[{'split':'train','lower_band':1,'valid_pairs':[1,2], 'group':'g', 'mask_key':'x',
+           'lower':.1,'upper':.3,'uncertainty':.01,
+           'pair_labels':{'2':{'lower':.4,'upper':.5,'uncertainty':.01}}}]
+    draws=sample(rows,split='train',count=100,seed=3,margin_fraction=0)
+    assert {x['lower_band'] for x in draws} == {1,2}
+    assert all((.11 < x['target_frequency'] < .29) if x['lower_band']==1
+               else (.41 < x['target_frequency'] < .49) for x in draws)
