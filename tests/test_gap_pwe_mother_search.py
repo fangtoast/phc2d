@@ -10,3 +10,34 @@ def test_pwe_search_returns_finite_binary_proposals():
         cutoff=1, k_grid_side=3, steps=2, learning_rate=.05, binary_penalty=.05, tv_penalty=.002, device='cpu')
     assert out.shape == masks.shape and np.isin(out, (0, 1)).all()
     assert np.isfinite(metrics['initial_edges']).all() and np.isfinite(metrics['binary_edges']).all()
+
+
+def test_frozen_parent_split_is_retained_and_not_inferred(tmp_path):
+    import json
+    import torch
+    from phc2d.data.full_cell_hashing import hash_raster_content
+    from phc2d.data.full_cell_mixed import file_sha256
+    from phc2d.inverse.gap_pwe_mother_search import generate
+    pool, parents = tmp_path / 'pool', tmp_path / 'parents'; pool.mkdir(); parents.mkdir()
+    masks = np.random.default_rng(7).integers(0, 2, (1, 16, 16), dtype=np.uint8)
+    np.savez(pool / 'candidates.npz', binary_mask=masks)
+    row = {'seed': 17, 'group': 'field_seed:17', 'split': 'test',
+           'mask_key': hash_raster_content(masks[0], material_kind='binary')}
+    (pool / 'manifest.json').write_text(json.dumps({'schema': 'phc2d.frozen_field_candidates.v1',
+        'candidate_sha256': file_sha256(pool / 'candidates.npz'), 'candidates': [row]}))
+    np.savez(parents / 'parents.npz', binary_mask=masks, pool_index=[0])
+    (parents / 'selection.json').write_text(json.dumps({'pool_sha256': file_sha256(pool / 'candidates.npz'),
+        'parents_sha256': file_sha256(parents / 'parents.npz'), 'pool_indices': [0],
+        'pool_manifest_sha256': file_sha256(pool / 'manifest.json')}))
+    r = generate(pool, parents, tmp_path / 'out', lower_band=1, target_frequency=.3,
+        target_gap=.01, cutoff=1, k_grid_side=3, steps=1, learning_rate=.05,
+        binary_penalty=.05, tv_penalty=.002, device='cpu', preserve_frozen_split=True)
+    assert r['candidates'][0]['split'] == 'test'
+    assert r['candidates'][0]['group'] == 'field_seed:17'
+    assert r['parent_manifest_sha256'] == file_sha256(pool / 'manifest.json')
+
+    (pool / 'manifest.json').write_text((pool / 'manifest.json').read_text() + ' ')
+    with pytest.raises(ValueError, match='frozen source manifest identity'):
+        generate(pool, parents, tmp_path / 'bad', lower_band=1, target_frequency=.3,
+            target_gap=.01, cutoff=1, k_grid_side=3, steps=1, learning_rate=.05,
+            binary_penalty=.05, tv_penalty=.002, device='cpu', preserve_frozen_split=True)

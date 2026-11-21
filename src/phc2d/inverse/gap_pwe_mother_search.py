@@ -57,7 +57,8 @@ def optimize(masks: np.ndarray, *, lower_band: int, target_frequency: float, tar
 
 def generate(pool: Path, parents: Path, output: Path, *, lower_band: int, target_frequency: float,
              target_gap: float, cutoff: int, k_grid_side: int, steps: int, learning_rate: float,
-             binary_penalty: float, tv_penalty: float, device: str) -> dict:
+             binary_penalty: float, tv_penalty: float, device: str,
+             preserve_frozen_split: bool = False) -> dict:
     if output.exists():
         raise FileExistsError(output)
     source = json.loads((pool / 'manifest.json').read_text(encoding='utf8'))
@@ -71,18 +72,29 @@ def generate(pool: Path, parents: Path, output: Path, *, lower_band: int, target
     with np.load(pool / 'candidates.npz') as z:
         if ids.tolist() != chosen['pool_indices'] or not np.array_equal(masks, z['binary_mask'][ids]):
             raise ValueError('parent mapping differs from source')
+    if preserve_frozen_split and (source.get('schema') != 'phc2d.frozen_field_candidates.v1'
+            or chosen.get('pool_manifest_sha256') != file_sha256(pool / 'manifest.json')):
+        raise ValueError('frozen source manifest identity mismatch')
+    if preserve_frozen_split and any(source['candidates'][int(i)]['split'] not in ('validation', 'test')
+            or not source['candidates'][int(i)].get('group') for i in ids):
+        raise ValueError('invalid frozen parent split or group')
     hard, metrics = optimize(masks, lower_band=lower_band, target_frequency=target_frequency,
         target_gap=target_gap, cutoff=cutoff, k_grid_side=k_grid_side, steps=steps,
         learning_rate=learning_rate, binary_penalty=binary_penalty, tv_penalty=tv_penalty, device=device)
     rows = []
     for i, index in enumerate(ids):
         parent = source['candidates'][int(index)]
+        split = parent['split'] if preserve_frozen_split else 'development'
+        if preserve_frozen_split and (split not in ('validation', 'test') or not parent.get('group')):
+            raise ValueError('invalid frozen parent split or group')
         rows.append({'index': i, 'sample_id': f'pwe_{int(index):04d}', 'proposal': 'pwe_optimized_field',
-                     'source_pool_index': int(index), 'seed': int(parent['seed']), 'split': 'development',
+                     'source_pool_index': int(index), 'seed': int(parent['seed']), 'split': split,
+                     'group': parent['group'] if preserve_frozen_split else f"field:{parent['seed']}",
                      'parent_mask_key': parent['mask_key'], 'mask_key': hash_raster_content(hard[i], material_kind='binary')})
     output.mkdir(parents=True)
     np.savez_compressed(output / 'candidates.npz', binary_mask=hard)
-    result = {'parent_pool_sha256': source['candidate_sha256'], 'parent_selection_sha256': file_sha256(parents / 'selection.json'),
+    result = {'parent_pool_sha256': source['candidate_sha256'], 'parent_manifest_sha256': file_sha256(pool / 'manifest.json'),
+              'preserve_frozen_split': preserve_frozen_split, 'parent_selection_sha256': file_sha256(parents / 'selection.json'),
               'candidate_sha256': file_sha256(output / 'candidates.npz'), 'settings': {'lower_band': lower_band,
               'target_frequency': target_frequency, 'target_gap': target_gap, 'cutoff': cutoff,
               'k_grid_side': k_grid_side, 'steps': steps, 'learning_rate': learning_rate,
@@ -100,9 +112,11 @@ def main():
     p.add_argument('--k-grid-side', type=int, required=True); p.add_argument('--steps', type=int, required=True)
     p.add_argument('--learning-rate', type=float, required=True); p.add_argument('--binary-penalty', type=float, required=True)
     p.add_argument('--tv-penalty', type=float, required=True); p.add_argument('--device', default='cuda')
+    p.add_argument('--preserve-frozen-split', action='store_true')
     a = p.parse_args(); r = generate(a.pool, a.parents, a.output, lower_band=a.lower_band,
         target_frequency=a.target_frequency, target_gap=a.target_gap, cutoff=a.cutoff, k_grid_side=a.k_grid_side,
-        steps=a.steps, learning_rate=a.learning_rate, binary_penalty=a.binary_penalty, tv_penalty=a.tv_penalty, device=a.device)
+        steps=a.steps, learning_rate=a.learning_rate, binary_penalty=a.binary_penalty, tv_penalty=a.tv_penalty, device=a.device,
+        preserve_frozen_split=a.preserve_frozen_split)
     print(json.dumps({'count': len(r['candidates']), 'candidate_sha256': r['candidate_sha256']}))
 
 
