@@ -1,0 +1,26 @@
+---
+title: EXP-DAT-059 B7 冻结目标粗筛
+summary: 预先冻结的B7目标候选在验证和测试侧各选出12个粗覆盖候选。
+page_type: evidence
+status: draft
+audience: 数据与泛化评估研究者
+owner: fangxiao
+last_reviewed: 2026-11-21
+reading_time: 2 minutes
+primary_layer: L3
+experiment_id: EXP-DAT-059
+evidence_level: solver_replay
+evidence_date: 2026-11-21
+evidence_scope: 511个冻结后代的81点MPB粗筛
+dataset_scope: 固定母系的验证和测试B7目标候选
+validation_backend: mixed
+evidence_status: pilot
+source_artifacts:
+  - runs/20261121/EXP-DAT-059_202611212000
+---
+
+# EXP-DAT-059 B7 冻结目标粗筛
+
+验证和测试母体各256个，先于物理计算固定划分；后代近重复筛查隔离1个测试候选，其余511个均完成81点全 BZ MPB。验证组 **20/256**、测试组 **21/255** 在粗采样上覆盖 B7–B8 / 0.57；依预先固定顺序，两组各取12个密集复核。[固定复核选择](../../../runs/20261121/EXP-DAT-059_202611212000/refine_inputs/manifest.json) · [几何筛查](../../../runs/20261121/EXP-DAT-059_202611212000/child_near_summary.json)
+
+母体近重复筛查未发现匹配。粗覆盖仅是待验证的候选，不是可靠目标覆盖或生成器命中率；被隔离的测试结构及其原划分保留在冻结清单中，不进入复核。
