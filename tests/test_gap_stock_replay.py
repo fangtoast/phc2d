@@ -43,3 +43,24 @@ def test_stock_selection_excludes_validation_and_preserves_identity(tmp_path):
     assert row['source_row'] == 2
     with pytest.raises(ValueError, match='insufficient'):
         prepare(inventory, pool, tmp_path / 'too_many', targets=[(1, .5)], per_target=3, seed=1)
+
+
+def test_near_target_tolerance_includes_open_gap_but_not_closed(tmp_path):
+    inventory = tmp_path / 'inventory.h5'
+    masks = np.zeros((2, 8, 8), dtype=np.uint8)
+    masks[0, 0, :2] = 1; masks[1, 0, :3] = 1
+    with h5py.File(inventory, 'w') as h:
+        g = h.create_group('sources/F50')
+        g['lower'] = np.array([[.51], [.5]])
+        g['upper'] = np.array([[.52], [.5]])
+        g['source_row'] = [0, 1]
+        g['sample_id'] = np.array(['near', 'closed'], dtype=h5py.string_dtype())
+        g['material_grid'] = masks
+    pool = tmp_path / 'pool'; pool.mkdir()
+    np.savez(pool / 'pool.npz', source=['other'], source_row=[99], split=['pool'], binary_mask=masks[[1]])
+    (pool / 'manifest.json').write_text(json.dumps({'pool_sha256': file_sha256(pool / 'pool.npz')}))
+    result = prepare(inventory, pool, tmp_path / 'out', targets=[(1, .5)], per_target=1, seed=1, tolerance=.02)
+    row = json.loads((tmp_path / 'out' / result['groups'][0]['directory'] / 'manifest.json').read_text())['candidates'][0]
+    assert row['sample_id'] == 'near' and result['frequency_tolerance'] == .02
+    with pytest.raises(ValueError, match='insufficient'):
+        prepare(inventory, pool, tmp_path / 'strict', targets=[(1, .5)], per_target=1, seed=1)

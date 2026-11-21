@@ -14,12 +14,14 @@ from phc2d.data.periodic_geometry import periodic_d4_equivalent, symmetry_signat
 
 def prepare(inventory: Path, validation_pool: Path, output: Path, *, targets,
             per_target: int, seed: int, excluded_manifests: list[Path] | None = None,
-            excluded_verified: Path | None = None) -> dict:
+            excluded_verified: Path | None = None, tolerance: float = 0.) -> dict:
     """Freeze distinct historical mothers, excluding the predictor validation pool."""
     import h5py
 
     if output.exists():
         raise FileExistsError(output)
+    if not np.isfinite(tolerance) or tolerance < 0:
+        raise ValueError("tolerance must be finite and nonnegative")
     if per_target < 1 or not targets or any(pair < 1 or not np.isfinite(frequency)
                                              for pair, frequency in targets):
         raise ValueError("positive per-target count and targets are required")
@@ -63,7 +65,8 @@ def prepare(inventory: Path, validation_pool: Path, output: Path, *, targets,
                 if pair >= group["lower"].shape[1] + 1:
                     raise ValueError("target band is absent from inventory")
                 lower, upper = group["lower"][:, pair - 1], group["upper"][:, pair - 1]
-                for index in np.flatnonzero((lower < frequency) & (frequency < upper)):
+                margin = np.minimum(frequency - lower, upper - frequency)
+                for index in np.flatnonzero((lower < upper) & (margin > -tolerance)):
                     source_row = int(group["source_row"][index])
                     if (source, source_row) not in held_out:
                         candidates.append((source, int(index), source_row))
@@ -93,7 +96,7 @@ def prepare(inventory: Path, validation_pool: Path, output: Path, *, targets,
             selections.append((pair, frequency, rows, selected_masks))
     output.mkdir(parents=True)
     summary = {"inventory_sha256": file_sha256(inventory), "validation_pool_sha256": validation["pool_sha256"],
-               "seed": seed, "excluded_manifests": exclusions,
+               "seed": seed, "frequency_tolerance": tolerance, "excluded_manifests": exclusions,
                "excluded_verified_sha256": file_sha256(excluded_verified) if excluded_verified else None,
                "groups": []}
     for pair, frequency, rows, selected_masks in selections:
@@ -123,11 +126,12 @@ def main():
     parser.add_argument('--seed', type=int, required=True)
     parser.add_argument('--exclude-manifest', type=Path, action='append', default=[])
     parser.add_argument('--exclude-verified', type=Path)
+    parser.add_argument('--tolerance', type=float, default=0.)
     args = parser.parse_args()
     targets = [(int(item.split(':')[0]), float(item.split(':')[1])) for item in args.target]
     result = prepare(args.inventory, args.validation_pool, args.output, targets=targets,
                      per_target=args.per_target, seed=args.seed, excluded_manifests=args.exclude_manifest,
-                     excluded_verified=args.exclude_verified)
+                     excluded_verified=args.exclude_verified, tolerance=args.tolerance)
     print(json.dumps({'groups': result['groups']}))
 
 
