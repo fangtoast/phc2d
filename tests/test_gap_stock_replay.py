@@ -1,0 +1,35 @@
+import json
+
+import h5py
+import numpy as np
+import pytest
+
+from phc2d.data.full_cell_mixed import file_sha256
+from phc2d.data.gap_stock_replay import prepare
+
+
+def test_stock_selection_excludes_validation_and_preserves_identity(tmp_path):
+    inventory = tmp_path / 'inventory.h5'
+    masks = np.zeros((3, 4, 4), dtype=np.uint8)
+    masks[0, 0, 0] = 1
+    masks[1, 0, :2] = 1
+    masks[2, 0, :3] = 1
+    with h5py.File(inventory, 'w') as h:
+        g = h.create_group('sources/F50')
+        g['lower'] = np.zeros((3, 2))
+        g['upper'] = np.ones((3, 2))
+        g['source_row'] = [0, 1, 2]
+        g['sample_id'] = np.array(['a', 'b', 'c'], dtype=h5py.string_dtype())
+        g['material_grid'] = masks
+    pool = tmp_path / 'pool'
+    pool.mkdir()
+    np.savez(pool / 'pool.npz', source=np.array(['F50']), source_row=np.array([0]),
+             split=np.array(['validation']))
+    (pool / 'manifest.json').write_text(json.dumps({'pool_sha256': file_sha256(pool / 'pool.npz')}))
+    out = tmp_path / 'out'
+    result = prepare(inventory, pool, out, targets=[(1, .5)], per_target=2, seed=1)
+    records = json.loads((out / result['groups'][0]['directory'] / 'manifest.json').read_text())['candidates']
+    assert {x['source_row'] for x in records} == {1, 2}
+    assert all(x['split'] == 'development' for x in records)
+    with pytest.raises(ValueError, match='insufficient'):
+        prepare(inventory, pool, tmp_path / 'too_many', targets=[(1, .5)], per_target=3, seed=1)
