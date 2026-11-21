@@ -1,0 +1,13 @@
+experiment_id: EXP-DAT-039
+seed: 20261216
+source: EXP-DAT-009
+families: [single_circle, single_ellipse, double_circle, ellipse_circle_double]
+nominal_per_family: 32
+candidate_count: 128
+shards: 4
+split: development
+solver:
+  resolution: 64
+  k_grid_side: 9
+  num_bands: 10
+  polarization: TE
