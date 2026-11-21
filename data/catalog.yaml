@@ -8,6 +8,15 @@ updated_on: 2026-11-21
 root_policy: active_compatibility_paths_only
 
 datasets:
+  - path: data/generated/exp_dat_053_frozen_fields_v1/candidates.npz
+    category: frozen_evaluation_candidate_geometry
+    format: npz
+    sample_count: 1024
+    status: splits_frozen_before_mpb_near_audit_pending
+    manifest: data/generated/exp_dat_053_frozen_fields_v1/manifest.json
+    experiment: EXP-DAT-053
+    evidence: runs/20261121/EXP-DAT-053_202611211900/exclusion_sources.json
+
   - path: data/generated/gap_verified_development_v40/positive.h5
     category: positive_sampled_gap_development_merged
     format: hdf5

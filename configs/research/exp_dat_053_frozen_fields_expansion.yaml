@@ -1,0 +1,20 @@
+experiment_id: EXP-DAT-053
+seed: 20261227
+side: 64
+validation_candidates: 512
+test_candidates: 512
+shards: 32
+geometry: independent_periodic_field
+split_lock: before_solver
+near_duplicate_max_fraction: 0.01
+solver:
+  resolution: 64
+  k_grid_side: 9
+  num_bands: 10
+  polarization: TE
+refinement_selection:
+  method: max_flow_on_81_point_positive_gaps
+  ordering: frozen_manifest
+  quota_per_band_per_split: 20
+  reuse_mask_across_bands: false
+  target_frequencies: [0.29, 0.40, 0.46, 0.57, 0.64, 0.67, 0.57, 0.77, 0.82]
