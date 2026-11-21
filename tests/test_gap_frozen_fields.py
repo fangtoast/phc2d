@@ -1,0 +1,18 @@
+import numpy as np
+from phc2d.data.gap_frozen_fields import prepare
+from phc2d.data.gap_search_pool import independent_periodic_field
+from phc2d.data.periodic_geometry import periodic_d4_equivalent
+
+
+def test_seeded_fields_and_frozen_groups_are_reproducible(tmp_path):
+    excluded, _ = independent_periodic_field(12, 16)
+    np.savez(tmp_path / 'excluded.npz', binary_mask=np.array([excluded], dtype=np.uint8))
+    a = prepare(tmp_path / 'excluded.npz', tmp_path / 'a', seed=4, side=16, validation_count=4, test_count=4)
+    b = prepare(tmp_path / 'excluded.npz', tmp_path / 'b', seed=4, side=16, validation_count=4, test_count=4)
+    assert a['candidates'] == b['candidates']
+    assert [r['split'] for r in a['candidates']] == ['validation'] * 4 + ['test'] * 4
+    assert len({r['group'] for r in a['candidates']}) == 8
+    with np.load(tmp_path / 'a/candidates.npz') as z:
+        masks = z['binary_mask']
+        assert all(not periodic_d4_equivalent(excluded, m) for m in masks)
+        assert all(not periodic_d4_equivalent(masks[i], masks[j]) for i in range(8) for j in range(i))

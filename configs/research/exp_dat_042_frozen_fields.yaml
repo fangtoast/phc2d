@@ -1,0 +1,13 @@
+experiment_id: EXP-DAT-042
+seed: 20261218
+side: 64
+validation_candidates: 256
+test_candidates: 256
+shards: 16
+geometry: independent_periodic_field
+split_lock: before_solver
+solver:
+  resolution: 64
+  k_grid_side: 9
+  num_bands: 10
+  polarization: TE

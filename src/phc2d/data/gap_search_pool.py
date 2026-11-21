@@ -13,6 +13,26 @@ from phc2d.data.full_cell_mixed import file_sha256
 from phc2d.data.periodic_geometry import periodic_d4_equivalent, symmetry_signature
 
 
+def independent_periodic_field(sample_seed: int, side: int) -> tuple[np.ndarray, dict]:
+    """Generate one traceable periodic Fourier field from an independent seed."""
+    if side < 2:
+        raise ValueError("grid side must be at least two")
+    yy, xx = (np.indices((side, side)) + .5) / side
+    random = np.random.default_rng(sample_seed)
+    cutoff = int(random.integers(2, 6))
+    field = np.zeros((side, side))
+    for mx in range(cutoff + 1):
+        for my in range(-cutoff, cutoff + 1):
+            if (mx == 0 and my <= 0) or mx * mx + my * my > cutoff * cutoff:
+                continue
+            a, b = random.normal(size=2)
+            phase = 2 * np.pi * (mx * xx + my * yy)
+            field += (a * np.cos(phase) + b * np.sin(phase)) / np.hypot(mx, my)
+    fraction = float(random.uniform(.3, .8))
+    return field >= np.quantile(field, 1 - fraction), {"seed": sample_seed,
+            "cutoff": cutoff, "material_fraction": fraction}
+
+
 def build(previous: Path, validation_pool: Path, output: Path, *, seed: int = 20261124,
           variants_per_parent: int = 16, total: int = 512) -> dict:
     if output.exists():
@@ -75,23 +95,10 @@ def build(previous: Path, validation_pool: Path, output: Path, *, seed: int = 20
             raise ValueError("insufficient unique periodic deformations")
 
     side = initial_masks.shape[1]
-    yy, xx = (np.indices((side, side)) + .5) / side
     while len(masks) < total:
         sample_seed = int(rng.integers(0, 2**32))
-        random = np.random.default_rng(sample_seed)
-        cutoff = int(random.integers(2, 6))
-        field = np.zeros((side, side))
-        for mx in range(cutoff + 1):
-            for my in range(-cutoff, cutoff + 1):
-                if (mx == 0 and my <= 0) or mx * mx + my * my > cutoff * cutoff:
-                    continue
-                a, b = random.normal(size=2)
-                phase = 2 * np.pi * (mx * xx + my * yy)
-                field += (a * np.cos(phase) + b * np.sin(phase)) / np.hypot(mx, my)
-        fraction = float(random.uniform(.3, .8))
-        candidate = field >= np.quantile(field, 1 - fraction)
-        add(candidate, {"proposal": "independent_periodic_field", "seed": sample_seed,
-                        "cutoff": cutoff, "material_fraction": fraction})
+        candidate, metadata = independent_periodic_field(sample_seed, side)
+        add(candidate, {"proposal": "independent_periodic_field", **metadata})
     output.mkdir(parents=True)
     np.savez_compressed(output / "candidates.npz", binary_mask=np.asarray(masks))
     result = {"previous_manifest_sha256": file_sha256(previous / "inputs/manifest.json"),
