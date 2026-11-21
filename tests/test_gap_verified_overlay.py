@@ -1,4 +1,5 @@
 import json
+import shutil
 
 import h5py
 import numpy as np
@@ -123,3 +124,24 @@ def test_overlay_requires_exact_source_manifest(tmp_path):
     (batch/'manifest.json').write_text(json.dumps(manifest))
     with pytest.raises(ValueError,match='source manifest'):
         overlay(source,batch,tmp_path/'out')
+
+
+def test_overlay_can_follow_an_expanded_source_when_origin_is_verified(tmp_path):
+    source,batch=_fixture(tmp_path)
+    newer=tmp_path/'newer';shutil.copytree(source,newer)
+    manifest=json.loads((newer/'manifest.json').read_text())
+    mask=np.array([[1,1],[1,0]],dtype=np.uint8)
+    record={'index':2,'sample_id':'s2','mask_key':hash_raster_content(mask,material_kind='binary'),
+            'group':'g2','split':'development','valid_pairs':[1],'lower_band':1,
+            'lower':.1,'upper':.3,'uncertainty':.01,'refinement_sha256':'primary','source_batch':'new'}
+    with h5py.File(newer/'positive.h5','a') as h:
+        g=h.create_group('sample_000002');g['binary_mask']=mask;g['k_points']=np.zeros((2,2))
+        g['bands']=np.tile([.1,.3,.6],(2,1));g.attrs['record_json']=json.dumps(record)
+    manifest['records'].append(record);manifest['structures']=3;manifest['positive_by_band']=[3,0]
+    manifest['positive_h5_sha256']=file_sha256(newer/'positive.h5')
+    (newer/'manifest.json').write_text(json.dumps(manifest))
+    with pytest.raises(ValueError,match='source manifest'):
+        overlay(newer,batch,tmp_path/'wrong')
+    result=overlay(newer,batch,tmp_path/'rebased',origin=source)
+    assert result['structures']==3 and result['positive_by_band']==[3,1]
+    assert result['origin_manifest_sha256']==file_sha256(source/'manifest.json')

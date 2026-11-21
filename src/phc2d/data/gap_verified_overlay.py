@@ -18,18 +18,21 @@ from phc2d.data.full_cell_mixed import file_sha256
 from phc2d.data.gap_certified_intervals import certified_interval, validate_secondary_spectrum
 
 
-def overlay(source: Path, batch: Path, output: Path) -> dict:
-    """Preserve one cell per geometry and retain every added pair's spectrum."""
+def overlay(source: Path, batch: Path, output: Path, *, origin: Path | None = None) -> dict:
+    """Attach certified pairs, optionally verifying their older source snapshot."""
     import h5py
 
     if output.exists():
         raise FileExistsError(output)
     base = json.loads((source / 'manifest.json').read_text(encoding='utf8'))
     added = json.loads((batch / 'manifest.json').read_text(encoding='utf8'))
+    origin = source if origin is None else origin
+    old = json.loads((origin / 'manifest.json').read_text(encoding='utf8'))
     if (file_sha256(source / 'positive.h5') != base['positive_h5_sha256']
-            or file_sha256(batch / 'positive.h5') != added['positive_h5_sha256']):
+            or file_sha256(batch / 'positive.h5') != added['positive_h5_sha256']
+            or file_sha256(origin / 'positive.h5') != old['positive_h5_sha256']):
         raise ValueError('dataset or batch hash mismatch')
-    if added.get('source_manifest_sha256') != file_sha256(source / 'manifest.json'):
+    if added.get('source_manifest_sha256') != file_sha256(origin / 'manifest.json'):
         raise ValueError('batch does not identify the source manifest')
     records = deepcopy(base['records'])
     if len(records) != base['structures']:
@@ -37,6 +40,9 @@ def overlay(source: Path, batch: Path, output: Path) -> dict:
     lookup = {row['mask_key']: i for i, row in enumerate(records)}
     if len(lookup) != len(records):
         raise ValueError('source contains duplicate geometry keys')
+    origin_lookup = {row['mask_key']: i for i, row in enumerate(old['records'])}
+    if len(origin_lookup) != len(old['records']) or len(origin_lookup) != old['structures']:
+        raise ValueError('origin contains duplicated or missing structures')
     positive = [row for row in added['candidates'] if row['valid_pairs']]
     expected = {row['index']: row for row in positive}
     if len(expected) != len(positive):
@@ -44,8 +50,9 @@ def overlay(source: Path, batch: Path, output: Path) -> dict:
     pending = {}
     band_count = len(base['positive_by_band'])
     batch_manifest_sha256 = file_sha256(batch / 'manifest.json')
-    with h5py.File(source / 'positive.h5', 'r') as src, h5py.File(batch / 'positive.h5', 'r') as incoming:
-        if len(src) != len(records) or len(incoming) != len(expected):
+    with h5py.File(source / 'positive.h5', 'r') as src, h5py.File(batch / 'positive.h5', 'r') as incoming, \
+            h5py.File(origin / 'positive.h5', 'r') as previous:
+        if len(src) != len(records) or len(previous) != len(old['records']) or len(incoming) != len(expected):
             raise ValueError('source or batch item count mismatch')
         lineage_splits = {}
         for i, row in enumerate(records):
@@ -70,12 +77,18 @@ def overlay(source: Path, batch: Path, output: Path) -> dict:
             if json.loads(group.attrs['record_json']) != row:
                 raise ValueError('batch record differs from manifest')
             key, band = row['mask_key'], row['lower_band']
-            if key not in lookup or row['valid_pairs'] != [band] or not row.get('numerical_gate'):
+            if key not in lookup or key not in origin_lookup or row['valid_pairs'] != [band] or not row.get('numerical_gate'):
                 raise ValueError('batch geometry or certified pair invalid')
             if band > band_count:
                 raise ValueError('band exceeds source spectrum metadata')
             position = lookup[key]
             original = records[position]
+            origin_index = origin_lookup[key]
+            origin_record = old['records'][origin_index]
+            origin_group = previous[f'sample_{origin_index:06d}']
+            if (json.loads(origin_group.attrs['record_json']) != origin_record
+                    or origin_record['group'] != row['group'] or origin_record['split'] != row['split']):
+                raise ValueError('batch lineage or split differs from origin')
             if row['split'] != original['split'] or row['group'] != original['group']:
                 raise ValueError('batch lineage or split differs from source')
             if band in original['valid_pairs'] or (position, band) in pending:
@@ -83,7 +96,8 @@ def overlay(source: Path, batch: Path, output: Path) -> dict:
             mask, points, bands = group['binary_mask'][:], group['k_points'][:], group['bands'][:]
             original_mask = src[f'sample_{position:06d}/binary_mask'][:]
             if (hash_raster_content(mask, material_kind='binary') != key
-                    or not np.array_equal(mask, original_mask) or points.ndim != 2 or points.shape[1] != 2
+                    or not np.array_equal(mask, original_mask) or not np.array_equal(mask, origin_group['binary_mask'][:])
+                    or points.ndim != 2 or points.shape[1] != 2
                     or bands.ndim != 2 or bands.shape[0] != len(points) or not 1 <= band < bands.shape[1]
                     or not np.isfinite(points).all() or not np.isfinite(bands).all()):
                 raise ValueError('batch geometry or spectrum invalid')
@@ -121,6 +135,7 @@ def overlay(source: Path, batch: Path, output: Path) -> dict:
               'positive_by_band': [sum(b in row['valid_pairs'] for row in records) for b in range(1, band_count + 1)],
               'records': records, 'source_manifest_sha256': file_sha256(source / 'manifest.json'),
               'source_positive_h5_sha256': base['positive_h5_sha256'],
+              'origin_manifest_sha256': file_sha256(origin / 'manifest.json'),
               'overlay_manifest_sha256': batch_manifest_sha256,
               'added_certified_pairs': len(pending), 'positive_h5_sha256': file_sha256(output / 'positive.h5')}
     (output / 'manifest.json').write_text(json.dumps(result, indent=2), encoding='utf8')
@@ -132,8 +147,9 @@ def main() -> None:
     parser.add_argument('--source', type=Path, required=True)
     parser.add_argument('--batch', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--origin', type=Path, help='original source snapshot if the current dataset grew')
     args = parser.parse_args()
-    result = overlay(args.source, args.batch, args.output)
+    result = overlay(args.source, args.batch, args.output, origin=args.origin)
     print(json.dumps({k: v for k, v in result.items() if k != 'records'}))
 
 
