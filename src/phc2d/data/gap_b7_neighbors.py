@@ -1,4 +1,4 @@
-"""Propose local periodic variants of numerically refined B7 development cells."""
+"""Propose local periodic variants of numerically refined development cells."""
 from __future__ import annotations
 
 import argparse
@@ -16,13 +16,15 @@ from phc2d.data.periodic_geometry import periodic_binary_offset, periodic_d4_equ
 
 def build(replay: Path, output: Path, *, seed: int = 20261126,
           parent_indices: tuple[int, ...] = (9, 10, 15, 20),
-          refinement_results: Path | None = None, exclude: Path | None = None) -> dict:
+          refinement_results: Path | None = None, exclude: Path | None = None,
+          lower_band: int = 7, frequency: float = .57, variants_per_parent: int = 8,
+          require_target_hit: bool = False) -> dict:
     if output.exists():
         raise FileExistsError(output)
     source = json.loads((replay / "inputs/manifest.json").read_text(encoding="utf8"))
     rng = np.random.default_rng(seed)
     originals, parents = [], []
-    if not parent_indices or len(set(parent_indices)) != len(parent_indices):
+    if not parent_indices or len(set(parent_indices)) != len(parent_indices) or variants_per_parent < 1:
         raise ValueError("parent indices must be unique and nonempty")
     result_root = refinement_results or replay / "early/results"
     for index in parent_indices:
@@ -31,12 +33,12 @@ def build(replay: Path, output: Path, *, seed: int = 20261126,
         identity = json.loads((folder / "identity.json").read_text(encoding="utf8"))
         result = json.loads((folder / "refinement.json").read_text(encoding="utf8"))
         if (hashlib.sha256(mask.tobytes()).hexdigest() != identity["mask_sha256"]
-                or identity["lower_band"] != 7 or identity["frequency"] != .57
-                or not result["numerical_gate"]):
+                or identity["lower_band"] != lower_band or identity["frequency"] != frequency
+                or not result["numerical_gate"] or (require_target_hit and not result.get("target_hit"))):
             raise ValueError("parent refinement identity or numerical gate invalid")
         originals.append(mask)
         parents.append({"candidate": index, "sample_id": source["candidates"][index]["sample_id"],
-                        "family": source["candidates"][index]["family"],
+                        "family": source["candidates"][index].get("family", source["candidates"][index].get("source", "unknown")),
                         "refinement_sha256": file_sha256(folder / "refinement.json"),
                         "lower": result["sampled_grids_and_refinement"][-1]["lower_edge_frequency"],
                         "upper": result["sampled_grids_and_refinement"][-1]["upper_edge_frequency"]})
@@ -50,7 +52,7 @@ def build(replay: Path, output: Path, *, seed: int = 20261126,
     for mask, parent in zip(originals, parents):
         side = mask.shape[0]
         y, x = np.indices(mask.shape)
-        for variant in range(8):
+        for variant in range(variants_per_parent):
             for attempt in range(100):
                 if variant < 2 and attempt == 0:
                     offset = (-1, 1)[variant]
@@ -84,7 +86,8 @@ def build(replay: Path, output: Path, *, seed: int = 20261126,
     result = {"input_manifest_sha256": file_sha256(replay / "inputs/manifest.json"),
               "candidate_sha256": file_sha256(output / "candidates.npz"), "seed": seed,
               "excluded_pool_sha256": file_sha256(exclude) if exclude else None,
-              "parents": parents, "candidates": rows}
+              "lower_band": lower_band, "frequency": frequency,
+              "variants_per_parent": variants_per_parent, "parents": parents, "candidates": rows}
     (output / "manifest.json").write_text(json.dumps(result, indent=2), encoding="utf8")
     return result
 
@@ -97,9 +100,15 @@ def main():
     parser.add_argument("--refinement-results", type=Path)
     parser.add_argument("--seed", type=int, default=20261126)
     parser.add_argument("--exclude", type=Path)
+    parser.add_argument("--lower-band", type=int, default=7)
+    parser.add_argument("--frequency", type=float, default=.57)
+    parser.add_argument("--variants-per-parent", type=int, default=8)
+    parser.add_argument("--require-target-hit", action="store_true")
     args = parser.parse_args()
     result = build(args.replay, args.output, seed=args.seed, parent_indices=tuple(args.parent_indices),
-                   refinement_results=args.refinement_results, exclude=args.exclude)
+                   refinement_results=args.refinement_results, exclude=args.exclude,
+                   lower_band=args.lower_band, frequency=args.frequency,
+                   variants_per_parent=args.variants_per_parent, require_target_hit=args.require_target_hit)
     print(json.dumps({"count": len(result["candidates"])}))
 
 
