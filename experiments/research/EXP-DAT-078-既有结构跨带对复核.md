@@ -8,7 +8,7 @@ owner: fangxiao
 last_reviewed: 2026-11-21
 reading_time: 2 minutes
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-21
 superseded_by: null
 related_results: [EXP-DAT-073, EXP-DAT-076]
@@ -20,4 +20,4 @@ related_results: [EXP-DAT-073, EXP-DAT-076]
 
 按已有频谱的多个目标频率与开隙大小选择64个不同记录母系的开发晶胞，对 B6 再执行密集全 BZ 和空间分辨率 MPB，保留原晶胞标识、来源、谱系及两个独立求解证据。[配置](../../configs/research/exp_dat_078_cross_band_b6_replay.yaml)
 
-本实验新增的是既有几何的带对标签，不能增加不同结构总数。多带对覆盖格式保留每个新带对独立的频谱、误差及来源；分配和数据整理使用所选带对自己的带边，并保持单晶胞只分配一次。若基础开发集在求解期间扩充，覆盖时同时核验原始快照与新版本中的几何、谱系和划分。相关代码已通过合成数据检查，真实结果须在复核完成后重新核验，再纳入数据集。[覆盖程序](../../src/phc2d/data/gap_verified_overlay.py) · [端到端测试](../../tests/test_gap_verified_overlay.py)
+本实验新增的是既有几何的带对标签，不能增加不同结构总数。多带对覆盖格式保留每个新带对独立的频谱、误差及来源；分配和数据整理使用所选带对自己的带边，并保持单晶胞只分配一次。基础开发集在求解期间扩充后，覆盖时核验了原始快照与新版本中的几何、谱系和划分。[覆盖程序](../../src/phc2d/data/gap_verified_overlay.py) · [端到端测试](../../tests/test_gap_verified_overlay.py) · [真实复核与合并结果](../../docs/results/data-provenance/EXP-DAT-078-B6跨带对复核结果.md)
