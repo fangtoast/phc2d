@@ -1,0 +1,12 @@
+experiment_id: EXP-DAT-074
+source: EXP-DAT-071
+targets: [5, 6]
+target_mode: positive_gap
+strategy: target
+model_kind: lifted_cnn
+seeds: [20261254, 20261255, 20261256]
+rounds: 3
+queries_per_round: 64
+epochs: 20
+positive_weight: 2.0
+baseline: EXP-DAT-071 random and convnext target
