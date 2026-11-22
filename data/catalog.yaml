@@ -8,6 +8,20 @@ updated_on: 2026-11-21
 root_policy: active_compatibility_paths_only
 
 datasets:
+  - path: data/generated/gap_verified_multiband_development_v45/positive.h5
+    category: positive_sampled_gap_development_merged
+    format: hdf5
+    sample_count: 6420
+    status: m9_mpb_refined_development
+    manifest: data/generated/gap_verified_multiband_development_v45/manifest.json
+    evidence: runs/20261122/EXP-DAT-147_202611221150/overlay_validation.json
+  - path: data/generated/gap_verified_multiband_development_v44/positive.h5
+    category: positive_sampled_gap_development_merged
+    format: hdf5
+    sample_count: 6308
+    status: m9_mpb_refined_development
+    manifest: data/generated/gap_verified_multiband_development_v44/manifest.json
+    evidence: runs/20261122/EXP-DAT-146_202611221140/overlay_validation.json
   - path: data/generated/gap_verified_multiband_development_v43/positive.h5
     category: positive_sampled_gap_development_merged
     format: hdf5
@@ -120,6 +134,20 @@ datasets:
     status: m9_mpb_refined_development
     manifest: data/generated/gap_verified_multiband_development_v28/manifest.json
     evidence: runs/20261122/EXP-DAT-114_202611220550/overlay_validation.json
+  - path: data/generated/gap_verified_mixed_candidate_v28/positive.h5
+    category: positive_sampled_gap_mixed_candidate
+    format: hdf5
+    sample_count: 8340
+    status: m9_mpb_refined_pilot_candidate
+    manifest: data/generated/gap_verified_mixed_candidate_v28/manifest.json
+    evidence: runs/20261122/EXP-DAT-147_202611221150/mixed_v28_full_audit.json
+  - path: data/generated/gap_verified_mixed_candidate_v27/positive.h5
+    category: positive_sampled_gap_mixed_candidate
+    format: hdf5
+    sample_count: 8228
+    status: m9_mpb_refined_pilot_candidate
+    manifest: data/generated/gap_verified_mixed_candidate_v27/manifest.json
+    evidence: runs/20261122/EXP-DAT-146_202611221140/mixed_v27_full_audit.json
   - path: data/generated/gap_verified_mixed_candidate_v26/positive.h5
     category: positive_sampled_gap_mixed_candidate
     format: hdf5
