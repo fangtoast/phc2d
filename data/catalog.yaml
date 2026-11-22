@@ -169,6 +169,13 @@ datasets:
     status: m9_mpb_refined_development
     manifest: data/generated/gap_verified_multiband_development_v28/manifest.json
     evidence: runs/20261122/EXP-DAT-114_202611220550/overlay_validation.json
+  - path: data/generated/gap_verified_mixed_candidate_v34/positive.h5
+    category: positive_sampled_gap_mixed_candidate
+    format: hdf5
+    sample_count: 8904
+    status: m9_mpb_refined_pilot_candidate
+    manifest: data/generated/gap_verified_mixed_candidate_v34/manifest.json
+    evidence: runs/20261122/EXP-DAT-156_202611221320/mixed_v34_full_audit.json
   - path: data/generated/gap_verified_mixed_candidate_v33/positive.h5
     category: positive_sampled_gap_mixed_candidate
     format: hdf5

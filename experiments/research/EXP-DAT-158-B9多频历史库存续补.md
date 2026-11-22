@@ -8,7 +8,7 @@ owner: fangxiao
 last_reviewed: 2026-11-22
 reading_time: 2 minutes
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-22
 related_results: [EXP-DAT-129, EXP-DAT-154, EXP-DAT-155, EXP-DAT-156, EXP-DAT-157]
 ---
@@ -21,4 +21,6 @@ B9–B10 在每带对800个开发晶胞的当前唯一分配中缺177个。复�
 
 频率和上限是本批选样设置，不是物理可行域或最终配额；利用历史标签筛选的结果不代表随机结构或生成器命中率。证据保存于 `runs/20261122/EXP-DAT-158_202611221340/`。
 
-当前已选79个候选；其源池哈希与原始粗带边均已核对，且候选和参照的周期对称近重复筛查未发现冲突，密集复核进行中。[选样与源证据](../../runs/20261122/EXP-DAT-158_202611221340/source_evidence.json) · [近重复筛查](../../runs/20261122/EXP-DAT-158_202611221340/near_summary.json)
+当前已选79个候选；其源池哈希与原始粗带边均已核对，且候选和参照的周期对称近重复筛查未发现冲突，密集复核已完成，其中61个保留稳定开隙。[选样与源证据](../../runs/20261122/EXP-DAT-158_202611221340/source_evidence.json) · [近重复筛查](../../runs/20261122/EXP-DAT-158_202611221340/near_summary.json)
+
+[密集复核结果](../../docs/results/data-provenance/EXP-DAT-158-B9多频历史库存续补.md)
