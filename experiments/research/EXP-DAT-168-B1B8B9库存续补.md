@@ -21,4 +21,4 @@ related_results: [EXP-DAT-161, EXP-DAT-162, EXP-DAT-163, EXP-DAT-165, EXP-DAT-16
 
 中心频率只用于分布选样，并非最终可行频域。候选根据已有粗标签预选，复核比例不能解释为随机结构或生成器筛选前命中率；最终配额以完整合并审计为准。证据保存在 `runs/20261123/EXP-DAT-168_202611230100/`。
 
-160个通过筛重的候选密集复核后，B1、B8、B9 分别有27、48、40个稳定开隙；并库审计进行中。[复核结果](../../docs/results/data-provenance/EXP-DAT-168-B1B8B9库存复核.md)
+160个通过筛重的候选密集复核后，B1、B8、B9 分别有27、48、40个稳定开隙；已纳入混合集 v40。[复核结果](../../docs/results/data-provenance/EXP-DAT-168-B1B8B9库存复核.md) · [并库审计](../../docs/results/data-provenance/EXP-DAT-162-混合集v40审计.md)
