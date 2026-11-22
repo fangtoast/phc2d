@@ -74,6 +74,21 @@ def test_overlay_assignment_and_materialization_keep_pair_specific_spectra(tmp_p
                 assert record['pair_labels']['1']['lower']==.1
 
 
+def test_overlay_preserves_unaffected_samples_and_source_file(tmp_path):
+    source, batch = _fixture(tmp_path)
+    source_hash = file_sha256(source/'positive.h5')
+    merged = tmp_path/'overlay'
+    overlay(source, batch, merged)
+    assert file_sha256(source/'positive.h5') == source_hash
+    with h5py.File(source/'positive.h5') as before, h5py.File(merged/'positive.h5') as after:
+        unchanged_before = before['sample_000001']
+        unchanged_after = after['sample_000001']
+        assert json.loads(unchanged_before.attrs['record_json']) == json.loads(unchanged_after.attrs['record_json'])
+        for name in ('binary_mask', 'k_points', 'bands'):
+            np.testing.assert_array_equal(unchanged_before[name][:], unchanged_after[name][:])
+        assert 'certified_pairs' not in unchanged_after
+
+
 @pytest.mark.parametrize('bad', ['lineage','duplicate','spectrum','mask'])
 def test_overlay_rejects_unverified_or_mismatched_pair(tmp_path, bad):
     source,batch=_fixture(tmp_path,bad=bad)

@@ -10,6 +10,7 @@ import argparse
 from copy import deepcopy
 import json
 from pathlib import Path
+import shutil
 
 import numpy as np
 
@@ -118,15 +119,18 @@ def overlay(source: Path, batch: Path, output: Path, *, origin: Path | None = No
                 'batch_manifest_sha256': batch_manifest_sha256}
             by_position.setdefault(position, []).append((band, row, points, bands))
         output.mkdir(parents=True)
-        with h5py.File(output / 'positive.h5', 'w') as dst:
+        # Copy the verified file once, then edit only the affected geometries.
+        # Recreating every HDF5 group is costly for large accumulated datasets.
+        shutil.copyfile(source / 'positive.h5', output / 'positive.h5')
+        with h5py.File(output / 'positive.h5', 'r+') as dst:
+            for name in list(dst.attrs):
+                del dst.attrs[name]
             dst.attrs['schema'] = 'phc2d.verified_gap_multiband.v1'
             dst.attrs['frequency_unit'] = 'a/lambda'
-            for i, row in enumerate(records):
-                name = f'sample_{i:06d}'
-                src.copy(name, dst)
-                group = dst[name]
-                group.attrs['record_json'] = json.dumps(row)
-                for band, extra, points, bands in by_position.get(i, []):
+            for i, additions in by_position.items():
+                group = dst[f'sample_{i:06d}']
+                group.attrs['record_json'] = json.dumps(records[i])
+                for band, extra, points, bands in additions:
                     target = group.require_group('certified_pairs').create_group(str(band))
                     target['k_points'] = points
                     target['bands'] = bands
