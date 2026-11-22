@@ -8,7 +8,7 @@ owner: fangxiao
 last_reviewed: 2026-11-22
 reading_time: 2 minutes
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-22
 related_results: [EXP-DAT-130]
 ---
@@ -22,3 +22,5 @@ related_results: [EXP-DAT-130]
 同样的候选顺序只是一个基准样本；测得结果不预设适用于所有候选或负载。该试验重算历史结构，仅评估执行效率，不新增物理数据。运行证据保存于 `runs/20261122/EXP-DAT-136_202611221000/`。
 
 本批64个候选恰好等于每组64个并发槽位，全部可同时领取，不能充分检验跨候选动态补位；它主要检验并发认领与物理结果一致性。采用更多候选、相同槽位的效率对照见 [EXP-DAT-137](EXP-DAT-137-MPB动态补位效率对照.md)。
+
+64个候选全部完成，物理结果在原容差内一致；本批不用于宣称补位提速。[一致性结果](../../docs/results/data-provenance/EXP-DAT-136-MPB动态队列一致性.md)
