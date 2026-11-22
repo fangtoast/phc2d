@@ -1,0 +1,12 @@
+experiment_id: EXP-DAT-121
+source_experiment: EXP-DAT-120
+parent_shards: [16, 24]
+lower_band: 9
+target_frequencies: [0.78, 0.88]
+baseline: {cutoff: 2, projection_mode: soft}
+comparisons:
+  - {cutoff: 3, projection_mode: soft}
+  - {cutoff: 3, projection_mode: straight_through}
+parents_per_frequency: 32
+steps: 120
+coarse_grid_side: 9
