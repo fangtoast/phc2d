@@ -1,0 +1,11 @@
+experiment_id: EXP-DAT-171
+candidate_parent_seed: 20262020
+candidate_count: 512
+guided_frequencies: [0.57, 0.59]
+selection_seed: 20262021
+models: [EXP-DAT-159/expanded_sequential, EXP-DAT-169/expanded_incremental]
+training_seeds: [20261811, 20261812, 20261813]
+queries_per_arm: 64
+near_duplicate_max_fraction: 0.01
+coarse: {grid_side: 9, lower_band: 3}
+refinement: {grid_sides: [9, 17, 25, 33], base_resolution: 128, resolution_levels: [160, 192], polarization: TE}
