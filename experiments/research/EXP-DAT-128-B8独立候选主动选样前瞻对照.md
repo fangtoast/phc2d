@@ -8,7 +8,7 @@ owner: fangxiao
 last_reviewed: 2026-11-22
 reading_time: 2 minutes
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-22
 related_results: [EXP-DAT-122, EXP-DAT-127]
 ---
@@ -21,4 +21,4 @@ EXP-DAT-127 在已有标签的回放中，B8–B9 的 0.80、0.84 目标选样�
 
 母体、引导和选样保持冻结评估集以外；结果只适用于本次候选分布与固定模型，粗筛阴性不代表物理上不可能。该实验检验候选选择效率，不是生成器筛选前命中率。原始证据保存于 `runs/20261122/EXP-DAT-128_202611220840/`。
 
-新候选池已完成81点前瞻对照，7个粗覆盖结构正在密集复核。[粗筛结果](../../docs/results/data-provenance/EXP-DAT-128-B8前瞻对照粗筛.md)
+新候选池已完成前瞻对照和7个粗覆盖结构的密集复核，两个条件组各确认1个目标命中，随机组均为0；小样本结果仍需新池复验。[对照结果](../../docs/results/data-provenance/EXP-DAT-128-B8前瞻对照粗筛.md)
