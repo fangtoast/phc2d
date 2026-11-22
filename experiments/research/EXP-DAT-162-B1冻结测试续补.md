@@ -8,7 +8,7 @@ owner: fangxiao
 last_reviewed: 2026-11-22
 reading_time: 2 minutes
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-22
 related_results: [EXP-DAT-156, EXP-DAT-157, EXP-DAT-158, EXP-DAT-160, EXP-DAT-161]
 ---
@@ -22,3 +22,5 @@ related_results: [EXP-DAT-156, EXP-DAT-157, EXP-DAT-158, EXP-DAT-160, EXP-DAT-16
 预算和频率用于本批补样，不定义可行频域；固定物理引导与粗开隙预选不能代表随机或生成器筛选前命中率。证据保存于 `runs/20261122/EXP-DAT-162_202611221420/`。
 
 1006个通过近重复筛查的候选完成粗算，135个粗开隙对象进入密集复核。[粗筛结果](../../docs/results/data-provenance/EXP-DAT-162-B1冻结测试粗筛.md)
+
+135个粗开隙对象密集复核后，56个保留稳定开隙，完成与既有数据的掩膜和母系隔离检查。[复核结果](../../docs/results/data-provenance/EXP-DAT-162-B1冻结测试粗筛.md)
