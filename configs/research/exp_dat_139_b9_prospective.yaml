@@ -1,0 +1,13 @@
+experiment_id: EXP-DAT-139
+parent_seed: 20261720
+parent_count: 512
+lower_band: 9
+proposal_frequencies: [0.86, 0.90]
+model_experiment: EXP-DAT-127
+model_run: f080_target_20261601
+model_round: 1
+selection_seed: 20261721
+selection_frequencies: [0.86, 0.90]
+queries_per_arm: 64
+random_arms: 1
+coarse_grid_side: 9
