@@ -8,7 +8,7 @@ owner: fangxiao
 last_reviewed: 2026-11-23
 reading_time: 2 minutes
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-23
 related_results: [EXP-DAT-175, EXP-DAT-179]
 ---
@@ -28,4 +28,4 @@ EXP-DAT-175 的 B3 / 0.59 冻结验证和测试分别确认1个和0个可靠目�
 
 本批只构建新的独立评估候选，不用于模型训练、选参或生成器命中率声明。证据保存在 `runs/20261123/EXP-DAT-180_202611230700/`。
 
-512个候选已完成粗筛，验证和测试分别有3、9个粗覆盖0.59，正在密集复核。[粗筛结果](../../docs/results/data-provenance/EXP-DAT-180-B3高频评估续补粗筛.md)
+512个候选完成粗筛，验证和测试分别有3、9个粗覆盖0.59；密集复核后分别有0、1个可靠目标覆盖。[粗筛结果](../../docs/results/data-provenance/EXP-DAT-180-B3高频评估续补粗筛.md)
