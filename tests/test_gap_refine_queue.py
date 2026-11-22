@@ -1,4 +1,9 @@
-"""Exercise concurrent claims and failure isolation for shared refinements."""
+"""Exercise concurrent claims and failure isolation for shared refinements.
+
+Author: fangtoast
+Email: fangtoast@foxmail.com
+Copyright (c) 2026 fangtoast. All rights reserved.
+"""
 import concurrent.futures
 import json
 import multiprocessing
