@@ -8,7 +8,7 @@ owner: fangxiao
 last_reviewed: 2026-11-22
 reading_time: 2 minutes
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-22
 related_results: [EXP-DAT-141, EXP-DAT-161, EXP-DAT-162, EXP-DAT-163, EXP-DAT-164, EXP-DAT-165]
 ---
@@ -21,4 +21,4 @@ related_results: [EXP-DAT-141, EXP-DAT-161, EXP-DAT-162, EXP-DAT-163, EXP-DAT-16
 
 0.60在前一批未得到目标覆盖，保留为预定探索组；零命中不构成不可行证明。固定物理引导和粗筛后的结果不代表生成器筛选前命中率。证据保存于 `runs/20261122/EXP-DAT-166_202611221500/`。
 
-1024个后代粗算完成，225个粗开隙候选进入密集复核。[粗筛结果](../../docs/results/data-provenance/EXP-DAT-166-B5多频独立场粗筛.md)
+1024个后代粗算完成；225个粗开隙候选密集复核后144个保持稳定开隙，尚待合并审计。[复核结果](../../docs/results/data-provenance/EXP-DAT-166-B5多频独立场粗筛.md)
