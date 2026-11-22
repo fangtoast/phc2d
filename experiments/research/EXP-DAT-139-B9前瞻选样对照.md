@@ -8,7 +8,7 @@ owner: fangxiao
 last_reviewed: 2026-11-22
 reading_time: 2 minutes
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-22
 related_results: [EXP-DAT-127, EXP-DAT-133, EXP-DAT-135, EXP-DAT-138]
 ---
@@ -21,4 +21,4 @@ related_results: [EXP-DAT-127, EXP-DAT-133, EXP-DAT-135, EXP-DAT-138]
 
 单池及稀疏命中不足以证明一般化，也不代表生成器筛选前命中率。证据保存于 `runs/20261122/EXP-DAT-139_202611221030/`。
 
-两个目标组各有1个粗覆盖候选，随机组两个频率均为0；两个候选进入密集复核。[粗筛结果](../../docs/results/data-provenance/EXP-DAT-139-B9前瞻选样粗筛.md)
+两个目标组各有1个粗覆盖候选，随机组两个频率均为0；密集复核确认0.86条件组的1个命中，0.90候选未通过。[对照结果](../../docs/results/data-provenance/EXP-DAT-139-B9前瞻选样粗筛.md)
