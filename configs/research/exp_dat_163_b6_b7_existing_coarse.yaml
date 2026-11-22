@@ -1,0 +1,9 @@
+experiment_id: EXP-DAT-163
+source_scope: existing_development_coarse_spectra
+targets:
+  - {lower_band: 6, frequencies: [0.62, 0.64, 0.66, 0.68, 0.70, 0.72, 0.74, 0.76, 0.78, 0.80, 0.82]}
+  - {lower_band: 7, frequencies: [0.55, 0.59, 0.63, 0.67, 0.71, 0.75, 0.79, 0.83]}
+per_target_max: 12
+minimum_coarse_gap: 0.005
+near_duplicate_max_fraction: 0.01
+solver: {grid_sides: [9, 17, 25, 33], base_resolution: 128, resolution_levels: [160, 192], polarization: TE}
