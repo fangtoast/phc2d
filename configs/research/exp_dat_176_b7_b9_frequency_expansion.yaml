@@ -1,0 +1,11 @@
+experiment_id: EXP-DAT-176
+parent_seed: 20262051
+development_parents: 512
+targets:
+  - {lower_band: 7, frequency: 0.59, parents: 256}
+  - {lower_band: 9, frequency: 0.95, parents: 256}
+selection_before_physics: true
+pwe: {target_gap: 0.015, cutoff: 2, k_grid_side: 5, steps: 120, learning_rate: 0.08, binary_penalty: 0.05, tv_penalty: 0.002}
+near_duplicate_max_fraction: 0.01
+coarse: {grid_side: 9, resolution: 64, num_bands: 10, polarization: TE}
+refinement: {grid_sides: [9, 17, 25, 33], base_resolution: 128, resolution_levels: [160, 192], polarization: TE}
