@@ -8,6 +8,13 @@ updated_on: 2026-11-21
 root_policy: active_compatibility_paths_only
 
 datasets:
+  - path: data/generated/gap_verified_multiband_development_v52/positive.h5
+    category: positive_sampled_gap_development_merged
+    format: hdf5
+    sample_count: 6854
+    status: m9_mpb_refined_development
+    manifest: data/generated/gap_verified_multiband_development_v52/manifest.json
+    evidence: runs/20261122/EXP-DAT-160_202611221400/overlay_validation.json
   - path: data/generated/gap_verified_multiband_development_v51/positive.h5
     category: positive_sampled_gap_development_merged
     format: hdf5
@@ -176,6 +183,13 @@ datasets:
     status: m9_mpb_refined_development
     manifest: data/generated/gap_verified_multiband_development_v28/manifest.json
     evidence: runs/20261122/EXP-DAT-114_202611220550/overlay_validation.json
+  - path: data/generated/gap_verified_mixed_candidate_v36/positive.h5
+    category: positive_sampled_gap_mixed_candidate
+    format: hdf5
+    sample_count: 8985
+    status: m9_mpb_refined_pilot_candidate
+    manifest: data/generated/gap_verified_mixed_candidate_v36/manifest.json
+    evidence: runs/20261122/EXP-DAT-160_202611221400/mixed_v36_full_audit.json
   - path: data/generated/gap_verified_mixed_candidate_v35/positive.h5
     category: positive_sampled_gap_mixed_candidate
     format: hdf5
