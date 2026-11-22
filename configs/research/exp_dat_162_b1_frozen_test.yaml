@@ -1,0 +1,9 @@
+experiment_id: EXP-DAT-162
+parent_seed: 20261930
+test_parent_count: 1024
+lower_band: 1
+proposal_frequencies: [0.27, 0.29, 0.31, 0.33]
+parents_per_frequency: 256
+coarse_grid_side: 9
+max_refined_per_frequency: 64
+solver: {grid_sides: [9, 17, 25, 33], base_resolution: 128, resolution_levels: [160, 192], polarization: TE}
