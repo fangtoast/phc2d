@@ -8,7 +8,7 @@ owner: fangxiao
 last_reviewed: 2026-11-22
 reading_time: 3 minutes
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-22
 related_results: [EXP-DAT-112, EXP-DAT-117, EXP-DAT-120]
 ---
@@ -19,4 +19,4 @@ related_results: [EXP-DAT-112, EXP-DAT-117, EXP-DAT-120]
 
 通过筛查的后代统一做81点十带 MPB，每个带对和划分按预先固定顺序最多取64个该带对粗开隙候选做密集波矢与分辨率复核，并记录各目标频率的粗覆盖与可靠覆盖。母体划分和候选顺序必须在本批物理标签产生前固定，测试数据不参与训练和参数选择；此后开发候选需排除本批全部母体与后代。
 
-固定引导与粗筛影响分布；B9 的现有引导效果弱，不能预设可行或一定有目标命中。结果服务于评估数据补齐，不是生成器筛选前命中率，也不是最终满足频率覆盖约束的划分。预期证据保存在 `runs/20261122/EXP-DAT-124_202611220800/`。
+固定引导与粗筛影响分布。344个粗开隙候选经密集复核确认184个保持开隙，B8和B9测试组没有确认对应目标频率的覆盖。结果服务于评估数据补齐，不是生成器筛选前命中率，也不是最终满足频率覆盖约束的划分。[复核结果](../../docs/results/data-provenance/EXP-DAT-124-稀缺带对冻结评估粗筛.md) · [分组与划分检查](../../runs/20261122/EXP-DAT-124_202611220800/evaluation_split_validation.json)
