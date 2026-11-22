@@ -8,7 +8,7 @@ owner: fangxiao
 last_reviewed: 2026-11-22
 reading_time: 2 minutes
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-22
 related_results: [EXP-DAT-127, EXP-DAT-139, EXP-DAT-142, EXP-DAT-144]
 ---
@@ -21,4 +21,4 @@ EXP-DAT-142 在 B3–B4 / 0.57 和0.59找到稀疏可靠命中。本实验在全
 
 单池和稀疏命中不足以证明一般化，也不代表生成器筛选前命中率。证据保存于 `runs/20261122/EXP-DAT-146_202611221140/`。
 
-81点粗算中，两个目标条件组的对应频率命中均未超过共用随机组；12个不同粗覆盖候选的密集复核进行中。[粗筛结果](../../docs/results/data-provenance/EXP-DAT-146-B3前瞻选样粗筛.md)
+密集复核后0.57条件组确认0个、随机组2个可靠命中，0.59条件组及随机组均未确认命中；12个不同目标粗覆盖候选中7个保持开隙。[选样结果](../../docs/results/data-provenance/EXP-DAT-146-B3前瞻选样粗筛.md)
