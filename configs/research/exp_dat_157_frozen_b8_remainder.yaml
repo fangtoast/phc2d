@@ -1,0 +1,6 @@
+experiment_id: EXP-DAT-157
+source_experiment: EXP-DAT-156
+lower_band: 8
+target_frequency: 0.80
+selection: all_unreplayed_coarse_open
+solver: {grid_sides: [9, 17, 25, 33], base_resolution: 128, resolution_levels: [160, 192], polarization: TE}
