@@ -8,7 +8,7 @@ owner: fangxiao
 last_reviewed: 2026-11-22
 reading_time: 2 minutes
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-22
 related_results: [EXP-DAT-150, EXP-DAT-155, EXP-DAT-159, EXP-DAT-160]
 ---
@@ -22,3 +22,5 @@ EXP-DAT-160 的0.57条件下回灌模型、原模型与随机分别有3、2、1�
 这是同一候选池的配对多种子复验，结果不能视作多个独立候选池或生成器筛选前命中率；仅复核粗覆盖者可能遗漏粗阴性。证据保存于 `runs/20261122/EXP-DAT-164_202611221440/`。
 
 九组各64次查询已在粗算前冻结，去重后的245个候选完成粗算，31个粗覆盖对象进入密集复核。[粗筛结果](../../docs/results/data-provenance/EXP-DAT-164-B3多种子前瞻粗筛.md)
+
+精细复核后0.57回灌模型两种子各5/64，原模型为3/64和4/64，随机为0/64；0.59均为0/64。[复核结果](../../docs/results/data-provenance/EXP-DAT-164-B3多种子前瞻粗筛.md)
