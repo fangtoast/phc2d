@@ -8,7 +8,7 @@ owner: fangxiao
 last_reviewed: 2026-11-22
 reading_time: 2 minutes
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-22
 related_results: [EXP-DAT-131, EXP-DAT-140, EXP-DAT-143, EXP-DAT-152]
 ---
@@ -21,4 +21,4 @@ related_results: [EXP-DAT-131, EXP-DAT-140, EXP-DAT-143, EXP-DAT-152]
 
 固定引导和预筛选结果不代表随机结构或生成器筛选前命中率。评估侧独立性和频率覆盖仍须以实际审计验证。证据保存于 `runs/20261122/EXP-DAT-153_202611221250/`。
 
-1024个候选均完成粗算，其中192个粗开隙候选正在密集复核。[粗筛结果](../../docs/results/data-provenance/EXP-DAT-153-B1B5B6冻结评估粗筛.md)
+1024个候选完成粗算，192个粗开隙候选密集复核后111个保持开隙，并完成当时的精确划分隔离核验。[复核结果](../../docs/results/data-provenance/EXP-DAT-153-B1B5B6冻结评估粗筛.md)
