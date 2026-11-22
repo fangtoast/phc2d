@@ -1,0 +1,8 @@
+experiment_id: EXP-DAT-114
+candidate_source: EXP-DAT-093
+excluded_selection: EXP-DAT-093
+lower_band: 6
+reference_frequencies: [0.65, 0.67]
+near_duplicate_max_fraction: 0.01
+coarse_solver: {resolution: 64, k_grid_side: 9, num_bands: 10, polarization: TE}
+dense_solver: {grid_sides: [9, 17, 25, 33], base_resolution: 128, resolution_levels: [160, 192], polarization: TE}
