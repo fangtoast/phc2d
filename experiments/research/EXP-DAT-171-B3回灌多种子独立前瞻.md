@@ -8,7 +8,7 @@ owner: fangxiao
 last_reviewed: 2026-11-23
 reading_time: 3 minutes
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-23
 related_results: [EXP-DAT-159, EXP-DAT-164, EXP-DAT-167, EXP-DAT-169, EXP-DAT-170]
 ---
@@ -21,4 +21,4 @@ EXP-DAT-169 的事后诊断不能证明回灌提升选样。本实验先产生51
 
 本实验比较预先生成候选上的主动选样，不是生成器筛选前命中率。仅粗覆盖候选进行密集复核可能遗漏粗阴性；三个种子共用候选池与随机组，不是三个独立候选池。证据保存在 `runs/20261123/EXP-DAT-171_202611230400/`。
 
-13组去重后268个候选完成81点粗算，24个不同目标粗覆盖结构进入密集复核。[粗筛结果](../../docs/results/data-provenance/EXP-DAT-171-B3回灌多种子前瞻粗筛.md)
+13组去重后268个候选完成81点粗算，24个不同目标粗覆盖结构经密集复核，17个保持稳定开隙；粗阴性抽查另行实施。[对照结果](../../docs/results/data-provenance/EXP-DAT-171-B3回灌多种子前瞻粗筛.md)
