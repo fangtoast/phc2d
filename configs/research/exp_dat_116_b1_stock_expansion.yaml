@@ -1,0 +1,8 @@
+experiment_id: EXP-DAT-116
+seed: 20261510
+per_target: 64
+frequency_tolerance: 0.0
+targets: [[1, 0.28], [1, 0.30], [1, 0.32]]
+split: development
+near_duplicate_max_fraction: 0.01
+solver: {grid_sides: [9, 17, 25, 33], base_resolution: 128, resolution_levels: [160, 192], polarization: TE}
