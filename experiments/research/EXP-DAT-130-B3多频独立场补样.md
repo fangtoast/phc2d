@@ -8,7 +8,7 @@ owner: fangxiao
 last_reviewed: 2026-11-22
 reading_time: 2 minutes
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-22
 related_results: [EXP-DAT-123, EXP-DAT-125, EXP-DAT-129]
 ---
@@ -21,4 +21,4 @@ B3–B4 开发侧有效结构仍不足均衡配额。生成512个独立周期场
 
 运行证据保存在 `runs/20261122/EXP-DAT-130_202611220900/`。
 
-四组候选共277个粗开隙，已进入密集复核。[粗筛结果](../../docs/results/data-provenance/EXP-DAT-130-B3多频独立场粗筛.md)
+四组277个粗开隙候选经密集复核，211个保持开隙，已完成开发集合并审计。[复核结果](../../docs/results/data-provenance/EXP-DAT-130-B3多频独立场粗筛.md) · [合并审计](../../runs/20261122/EXP-DAT-130_202611220900/overlay_validation.json)

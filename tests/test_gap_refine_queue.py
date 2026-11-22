@@ -1,6 +1,7 @@
 """Exercise concurrent claims and failure isolation for shared refinements."""
 import concurrent.futures
 import json
+import multiprocessing
 import threading
 import time
 
@@ -52,3 +53,29 @@ def test_interrupted_claim_is_not_retried_and_identity_is_frozen(tmp_path, monke
     (inputs / "manifest.json").write_text('{}')
     with pytest.raises(ValueError, match="identity mismatch"):
         queue.status(inputs, shared)
+
+
+@pytest.mark.skipif("fork" not in multiprocessing.get_all_start_methods(), reason="requires fork")
+def test_separate_processes_share_atomic_claims(tmp_path, monkeypatch):
+    inputs = inputs_at(tmp_path / "inputs", count=24)
+    shared = tmp_path / "queue"
+    queue.initialize(inputs, shared, lower_band=3, frequency=.46)
+    context = multiprocessing.get_context("fork")
+    calls = context.Queue()
+
+    def fake_run(_inputs, _output, *, start, **_kwargs):
+        calls.put(start)
+        time.sleep(.003)
+        return {"candidates": [{"index": start, "status": "completed", "exit_code": 0}]}
+
+    monkeypatch.setattr(queue, "run_pack", fake_run)
+    processes = [context.Process(target=queue.work, args=(inputs, shared), kwargs={"workers": 2})
+                 for _ in range(3)]
+    for process in processes:
+        process.start()
+    seen = [calls.get(timeout=15) for _ in range(24)]
+    for process in processes:
+        process.join(timeout=15)
+        assert process.exitcode == 0
+    assert sorted(seen) == list(range(24))
+    assert queue.status(inputs, shared)["completed"] == 24

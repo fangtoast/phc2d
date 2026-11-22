@@ -8,7 +8,7 @@ owner: fangxiao
 last_reviewed: 2026-11-22
 reading_time: 2 minutes
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-22
 related_results: [EXP-DAT-127, EXP-DAT-128, EXP-DAT-132]
 ---
@@ -21,4 +21,4 @@ EXP-DAT-128 在首个新候选池中，两个 B8 频率条件组各查询64个�
 
 两池仍不能证明全部几何分布或连续频率泛化；粗筛未覆盖的结构不全部密集复核，不能据此断言物理不可行。该实验评估选样，不是生成器筛选前命中率。证据保存于 `runs/20261122/EXP-DAT-133_202611220930/`。
 
-第二池粗算已经完成，7个粗覆盖结构进入密集复核。[粗筛结果](../../docs/results/data-provenance/EXP-DAT-133-B8第二池前瞻粗筛.md)
+第二池粗覆盖的7个结构已完成密集复核，0.80条件组确认2个目标命中、随机1个；0.84条件组确认2个、随机0个。[对照结果](../../docs/results/data-provenance/EXP-DAT-133-B8第二池前瞻粗筛.md)

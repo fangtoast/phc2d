@@ -1,0 +1,12 @@
+experiment_id: EXP-DAT-136
+source_experiment: EXP-DAT-130
+source_pool: runs/20261122/EXP-DAT-130_202611220900/refine_inputs
+seed: 20261700
+candidate_count: 64
+lower_band: 3
+frequency: 0.46
+arms: [fixed_shards, shared_queue]
+allocations_per_arm: 2
+cpus_per_allocation: 36
+workers_per_allocation: 32
+solver: {grid_sides: [9, 17, 25, 33], base_resolution: 128, resolution_levels: [160, 192], polarization: TE}
