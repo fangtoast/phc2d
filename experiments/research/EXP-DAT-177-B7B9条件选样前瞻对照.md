@@ -8,7 +8,7 @@ owner: fangxiao
 last_reviewed: 2026-11-23
 reading_time: 2 minutes
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-23
 related_results: [EXP-DAT-169, EXP-DAT-171, EXP-DAT-176]
 ---
@@ -28,4 +28,4 @@ related_results: [EXP-DAT-169, EXP-DAT-171, EXP-DAT-176]
 
 证据保存在 `runs/20261123/EXP-DAT-177_202611230500/`。
 
-同预算粗筛中，B7模型三个种子分别粗覆盖18、24、19个，随机组7个；B9分别为2、2、2个和0个。密集复核仍在进行。[粗筛对照](../../docs/results/data-provenance/EXP-DAT-177-B7B9选样粗筛.md)
+同预算密集复核中，B7模型三个种子已确认可靠命中10、14、11个，随机组3个；B9各模型包含同一个可靠结构，随机组0个。粗阴性未全部密集复核。[对照结果](../../docs/results/data-provenance/EXP-DAT-177-B7B9选样粗筛.md)

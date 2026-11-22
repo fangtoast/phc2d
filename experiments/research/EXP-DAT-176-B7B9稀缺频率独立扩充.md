@@ -8,7 +8,7 @@ owner: fangxiao
 last_reviewed: 2026-11-23
 reading_time: 2 minutes
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-23
 related_results: [EXP-DAT-073, EXP-DAT-163, EXP-DAT-162, EXP-DAT-175]
 ---
@@ -28,4 +28,4 @@ related_results: [EXP-DAT-073, EXP-DAT-163, EXP-DAT-162, EXP-DAT-175]
 
 本批用于开发数据扩充，不参与验证或测试划分，也不是生成器筛选前命中率。证据保存在 `runs/20261123/EXP-DAT-176_202611230440/`。
 
-512个候选完成粗筛，B7 / 0.59、B9 / 0.95 分别有44、2个粗覆盖，均进入密集复核。[粗筛结果](../../docs/results/data-provenance/EXP-DAT-176-B7B9稀缺频率粗筛.md)
+512个候选完成粗筛及目标粗覆盖者密集复核，B7 / 0.59、B9 / 0.95 分别有24、1个可靠覆盖。[复核结果](../../docs/results/data-provenance/EXP-DAT-176-B7B9稀缺频率粗筛.md)

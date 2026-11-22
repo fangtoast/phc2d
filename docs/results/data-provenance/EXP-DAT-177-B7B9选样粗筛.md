@@ -1,6 +1,6 @@
 ---
 title: EXP-DAT-177 B7B9选样粗筛
-summary: 同候选池和64次预算下，B7模型组粗覆盖高于随机，B9命中较少且组间重叠。
+summary: 同候选池和64次预算下，B7模型已确认可靠命中10至14个、随机3个。
 page_type: evidence
 status: draft
 audience: 数据与主动学习研究者
@@ -11,7 +11,7 @@ primary_layer: L3
 experiment_id: EXP-DAT-177
 evidence_level: solver_replay
 evidence_date: 2026-11-23
-evidence_scope: 两个独立目标子池、三种子固定模型与随机组各64次查询的81点MPB对照
+evidence_scope: 两个目标子池中固定模型与随机组各64次查询的粗算及目标粗覆盖候选密集复核
 dataset_scope: EXP-DAT-176开发候选
 validation_backend: mixed
 evidence_status: pilot
@@ -35,4 +35,11 @@ source_artifacts:
 | B7 / 0.59 | 18、24、19 | 7 |
 | B9 / 0.95 | 2、2、2 | 0 |
 
-组间结构和候选池重叠，三个种子不是独立候选池，B9模型组命中来自同一批稀少候选。粗覆盖尚需密集复核，不代表最终可靠命中；粗阴性未全部密集复核。结果衡量物理求解前的候选选样，而非生成器筛选前命中率。[实验方案](../../../experiments/research/EXP-DAT-177-B7B9条件选样前瞻对照.md) · [候选粗筛](EXP-DAT-176-B7B9稀缺频率粗筛.md)
+目标粗覆盖候选密集复核后，各组已确认可靠覆盖如下：
+
+| 目标 | 模型三个种子已确认可靠命中 / 64 | 随机已确认 / 64 |
+|---|---|---:|
+| B7 / 0.59 | 10、14、11 | 3 |
+| B9 / 0.95 | 1、1、1 | 0 |
+
+组间结构和候选池重叠，三个种子不是独立候选池；三个 B9 模型组包含同一个可靠结构。粗阴性未全部密集复核，上表为已确认命中下限。结果衡量物理求解前的候选选样，而非生成器筛选前命中率。[密集对照](../../../runs/20261123/EXP-DAT-177_202611230500/dense_comparison.json) · [实验方案](../../../experiments/research/EXP-DAT-177-B7B9条件选样前瞻对照.md) · [候选结果](EXP-DAT-176-B7B9稀缺频率粗筛.md)
