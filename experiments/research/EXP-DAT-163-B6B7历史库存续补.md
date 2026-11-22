@@ -8,7 +8,7 @@ owner: fangxiao
 last_reviewed: 2026-11-22
 reading_time: 2 minutes
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-22
 related_results: [EXP-DAT-080, EXP-DAT-154, EXP-DAT-158, EXP-DAT-161, EXP-DAT-162]
 ---
@@ -21,4 +21,6 @@ related_results: [EXP-DAT-080, EXP-DAT-154, EXP-DAT-158, EXP-DAT-161, EXP-DAT-16
 
 频率与上限是本批设置，不定义物理可行域或最终配额。利用历史粗标签筛选不能代表随机或生成器筛选前命中率。证据保存于 `runs/20261122/EXP-DAT-163_202611221431/`。
 
-199个候选已核验原始频谱与来源哈希并通过近重复筛查，其中 B6 为130个、B7 为69个，已进入密集复核。[来源证据](../../runs/20261122/EXP-DAT-163_202611221431/source_evidence.json) · [近重复筛查](../../runs/20261122/EXP-DAT-163_202611221431/near_summary.json)
+199个候选已核验原始频谱与来源哈希并通过近重复筛查，其中 B6 为130个、B7 为69个，密集复核后分别保留120个和46个稳定开隙。[来源证据](../../runs/20261122/EXP-DAT-163_202611221431/source_evidence.json) · [近重复筛查](../../runs/20261122/EXP-DAT-163_202611221431/near_summary.json)
+
+[密集复核结果](../../docs/results/data-provenance/EXP-DAT-163-B6B7历史库存续补.md)
