@@ -8,7 +8,7 @@ owner: fangxiao
 last_reviewed: 2026-11-22
 reading_time: 2 minutes
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-22
 related_results: [EXP-DAT-127, EXP-DAT-133, EXP-DAT-144]
 ---
@@ -21,4 +21,4 @@ related_results: [EXP-DAT-127, EXP-DAT-133, EXP-DAT-144]
 
 单池结果不证明普遍泛化，也不是生成器筛选前命中率。证据保存于 `runs/20261122/EXP-DAT-145_202611221130/`。
 
-粗筛中0.78条件组命中3个、随机组2个，0.84条件组和随机组均为0；密集复核正在进行。[粗筛对照](../../docs/results/data-provenance/EXP-DAT-145-B8全池选样粗筛.md)
+密集复核后0.78条件组确认0个、随机组1个可靠命中；0.84条件组和随机组均为0。[选样对照](../../docs/results/data-provenance/EXP-DAT-145-B8全池选样粗筛.md)
