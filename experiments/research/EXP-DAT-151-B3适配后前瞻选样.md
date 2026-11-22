@@ -8,7 +8,7 @@ owner: fangxiao
 last_reviewed: 2026-11-22
 reading_time: 2 minutes
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-22
 related_results: [EXP-DAT-146, EXP-DAT-149, EXP-DAT-150]
 ---
@@ -21,4 +21,4 @@ EXP-DAT-150 延长训练后带边误差及已知命中排序改善，但不能�
 
 模型根据既有开发诊断选定，评估池必须保持独立；单池结果不证明九带对普遍泛化，也不代表生成器筛选前命中率。证据保存于 `runs/20261122/EXP-DAT-151_202611221230/`。
 
-81点粗筛的两个条件组分别比随机组找到更多对应目标覆盖；22个不同粗覆盖候选的密集复核进行中。[粗筛结果](../../docs/results/data-provenance/EXP-DAT-151-B3适配后前瞻粗筛.md)
+22个不同粗覆盖候选的密集复核后，0.57条件组确认3个、随机组2个可靠命中；0.59条件组确认2个、随机组0个。[选样结果](../../docs/results/data-provenance/EXP-DAT-151-B3适配后前瞻粗筛.md)
