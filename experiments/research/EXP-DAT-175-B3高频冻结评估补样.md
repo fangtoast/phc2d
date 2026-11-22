@@ -8,7 +8,7 @@ owner: fangxiao
 last_reviewed: 2026-11-23
 reading_time: 2 minutes
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-23
 related_results: [EXP-DAT-052, EXP-DAT-162, EXP-DAT-171]
 ---
@@ -28,4 +28,4 @@ related_results: [EXP-DAT-052, EXP-DAT-162, EXP-DAT-171]
 
 仅开发侧的既有实验用于确定固定策略；本批测试母系不用于训练、选参或调整策略。数据用于补充独立评估条件，不视为生成器命中率。证据保存在 `runs/20261123/EXP-DAT-175_202611230420/`。
 
-512个候选均完成粗筛，验证侧在0.57、0.59分别有8、5个粗覆盖，测试侧分别有6、6个；25个对象进入密集复核。[粗筛结果](../../docs/results/data-provenance/EXP-DAT-175-B3高频冻结粗筛.md)
+512个候选均完成粗筛，25个目标粗覆盖对象完成密集复核；验证侧在0.57、0.59分别有1、1个可靠覆盖，测试侧分别有2、0个。[复核结果](../../docs/results/data-provenance/EXP-DAT-175-B3高频冻结粗筛.md)

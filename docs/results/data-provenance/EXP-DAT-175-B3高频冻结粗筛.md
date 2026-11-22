@@ -1,6 +1,6 @@
 ---
 title: EXP-DAT-175 B3高频冻结粗筛
-summary: 512个冻结评估候选完成粗筛，25个目标粗覆盖结构进入密集复核。
+summary: 512个冻结评估候选完成粗筛，25个目标粗覆盖结构密集复核后确认4个可靠目标覆盖。
 page_type: evidence
 status: draft
 audience: 数据与泛化评估研究者
@@ -11,7 +11,7 @@ primary_layer: L3
 experiment_id: EXP-DAT-175
 evidence_level: solver_replay
 evidence_date: 2026-11-23
-evidence_scope: 512个预先冻结的高频引导候选之81点十带MPB粗筛
+evidence_scope: 512个冻结候选之81点十带MPB粗筛及25个目标粗覆盖候选的密集复核
 dataset_scope: B3验证及测试侧独立周期场候选
 validation_backend: mixed
 evidence_status: pilot
@@ -35,6 +35,6 @@ source_artifacts:
 | 验证 | 8 | 5 |
 | 测试 | 6 | 6 |
 
-25个粗覆盖对象进行密集波矢和分辨率复核。测试侧0.59的6个已完成，其中2个稳定开隙、**0个可靠覆盖0.59**；其他三组仍在复核。[测试0.59复核](../../../runs/20261123/EXP-DAT-175_202611230420/test_0_590_refinement_results.json)
+25个粗覆盖对象完成密集波矢和分辨率复核。验证侧0.57、0.59分别有 **1、1个**可靠目标覆盖；测试侧分别有 **2、0个**。四组稳定开隙分别为8、3、5、2个，共18个晶胞。[逐组密集复核](../../../runs/20261123/EXP-DAT-175_202611230420/dense_comparison.json)
 
 16个粗筛分片最多8个并发、各32 CPU，从首分片开始到末分片结束约118秒，约260个候选/分钟；不含排队、查重、传输及密集复核。该批用于构建冻结评估数据，不能解释为条件生成器的命中率。[逐候选粗算](../../../runs/20261123/EXP-DAT-175_202611230420/results.json) · [实验方案](../../../experiments/research/EXP-DAT-175-B3高频冻结评估补样.md)
