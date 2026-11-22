@@ -1,0 +1,10 @@
+experiment_id: EXP-DAT-156
+parent_seed: 20261910
+validation_count: 512
+test_count: 512
+groups:
+  - {lower_band: 1, target_frequency: 0.29, count_per_split: 256}
+  - {lower_band: 8, target_frequency: 0.80, count_per_split: 256}
+proposal: {cutoff: 2, k_grid_side: 5, steps: 120, learning_rate: 0.08, target_gap: 0.015}
+coarse_grid_side: 9
+refinement_quota_per_group: 64
