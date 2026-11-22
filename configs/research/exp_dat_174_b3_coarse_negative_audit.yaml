@@ -1,0 +1,8 @@
+experiment_id: EXP-DAT-174
+source_experiment: EXP-DAT-171
+target_frequencies: [0.57, 0.59]
+coarse_negative_definition: neither_target_covered
+sampling: uniform_without_replacement
+sample_count: 32
+seed: 20262031
+refinement: {grid_sides: [9, 17, 25, 33], base_resolution: 128, resolution_levels: [160, 192], polarization: TE}
