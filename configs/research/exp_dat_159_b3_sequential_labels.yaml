@@ -1,0 +1,12 @@
+experiment_id: EXP-DAT-159
+baseline_data: EXP-DAT-149/expanded
+added_development_labels: [EXP-DAT-151, EXP-DAT-155]
+comparison_model: EXP-DAT-150/long_unweighted_positive
+training_seeds: [20261811, 20261812, 20261813]
+model: convnext
+target_band_weight: 4
+positive_weight: 1
+targets: ['3:0.57', '3:0.59']
+rounds: 1
+batch_size: 64
+epochs: 60
