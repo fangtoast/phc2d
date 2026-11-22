@@ -34,4 +34,8 @@ source_artifacts:
 
 已生成并下载9,000晶胞均衡数据实体，5项数据和目录文件哈希均与 M9 一致。开发侧 B3 / 0.46、0.49 各预留30个，B7 / 0.57 预留40个；验证和测试侧每个目标各预留5个，每个目标每条母系最多占一个预留名额。开发侧1万次连续条件抽样通过带隙校验，抽样本身不验证生成器效果。[数据清单](../../../data/generated/gap_balanced_9000_v43/dataset_manifest.json) · [实体审计](../../../runs/20261122/EXP-DAT-162_202611221420/remote_v43/balanced_v43_audit.json) · [频率分配](../../../runs/20261122/EXP-DAT-162_202611221420/remote_v43/balanced_v43_allocation.json)
 
-v43 的10,108条带对复核记录已逐条核验掩膜、求解设置、数值门与带边，未发现不一致。跨划分近重复、其余频率覆盖及正式 WSL 物理验收仍需核验。[复核身份检查](../../../runs/20261122/EXP-DAT-162_202611221420/remote_v43/refinement_identity_summary.json) · [来源查找](../../../runs/20261122/EXP-DAT-162_202611221420/remote_v43/refinement_provenance_summary.json) · [前版结果](EXP-DAT-162-混合集v41审计.md) · [建设计划](../../planning/生成式逆向/九带对正带隙数据集建设计划.md)
+对实际9,000晶胞，以周期平移、正方晶格旋转和镜像下不超过1%像素差异为阈值，1,800个验证及测试晶胞与其他划分比较，未发现跨划分近重复。[检查结果](../../../runs/20261122/EXP-DAT-162_202611221420/remote_v43/release_cross_split_near_audit.json)
+
+首版分配有一项重要频率缺口：候选库开发侧有34个 B3 / 0.57 可靠覆盖晶胞，首版9,000晶胞数据实体没有纳入这些样本；B3 / 0.59 同样为零。已在 M9 生成频率修正版本，在维持各带对数量及原试点预留的同时，额外预留开发侧 B3 / 0.57 的30个和 B3 / 0.59 的5个，实体及跨划分检查尚在完成。验证和测试侧仍需补充这些目标频率。[首版逐频率覆盖](../../../data/generated/gap_balanced_9000_v43/frequency_coverage.csv) · [首版频率摘要](../../../runs/20261122/EXP-DAT-162_202611221420/remote_v43/release_frequency_summary.json) · [修正分配审计](../../../runs/20261122/EXP-DAT-162_202611221420/remote_v43/balanced_v43_frequency_audit.json) · [修正分配](../../../runs/20261122/EXP-DAT-162_202611221420/remote_v43/balanced_v43_frequency_allocation.json)
+
+v43 的10,108条带对复核记录已逐条核验掩膜、求解设置、数值门与带边，未发现不一致。其余频率覆盖及正式 WSL 物理验收仍需核验。[复核身份检查](../../../runs/20261122/EXP-DAT-162_202611221420/remote_v43/refinement_identity_summary.json) · [来源查找](../../../runs/20261122/EXP-DAT-162_202611221420/remote_v43/refinement_provenance_summary.json) · [前版结果](EXP-DAT-162-混合集v41审计.md) · [建设计划](../../planning/生成式逆向/九带对正带隙数据集建设计划.md)
