@@ -8,7 +8,7 @@ owner: fangxiao
 last_reviewed: 2026-11-23
 reading_time: 2 minutes
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-23
 related_results: [EXP-DAT-151, EXP-DAT-155, EXP-DAT-160, EXP-DAT-164]
 ---
@@ -20,3 +20,5 @@ related_results: [EXP-DAT-151, EXP-DAT-155, EXP-DAT-160, EXP-DAT-164]
 先生成512个独立开发母体并统一引导至0.59，母体和后代筛查既有开发、冻结评估与并行候选的周期对称近重复。全部组及模型哈希、固定修正值和名单在本池 MPB 前冻结；并集做81点 MPB，对粗覆盖0.59候选做密集波矢与分辨率复核。以各组原始64次查询为分母报告可靠命中、重叠及不利结果。
 
 修正值来自既有数据，需由本独立池检验；不能把粗筛或单池结果当作生成器筛选前命中率。仅复核粗覆盖者可能遗漏粗阴性。证据保存于 `runs/20261123/EXP-DAT-167_202611230010/`。
+
+本池三组各64次查询的密集复核可靠命中均为同一个晶胞；固定修正没有显示优势。[复核结果](../../docs/results/data-provenance/EXP-DAT-167-B3带边修正前瞻对照.md)
