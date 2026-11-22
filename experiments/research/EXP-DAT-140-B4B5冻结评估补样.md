@@ -8,7 +8,7 @@ owner: fangxiao
 last_reviewed: 2026-11-22
 reading_time: 2 minutes
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-22
 related_results: [EXP-DAT-131, EXP-DAT-134, EXP-DAT-135, EXP-DAT-139]
 ---
@@ -19,4 +19,4 @@ related_results: [EXP-DAT-131, EXP-DAT-134, EXP-DAT-135, EXP-DAT-139]
 
 用固定 PWE 参数生成后代，对母体与后代筛查历史、并行开发以及全部冻结评估候选的近重复；对通过者做81点十带 MPB，每个带对与划分按预定顺序最多选择64个粗开隙候选，密集复核全布里渊区和分辨率。后续开发批次须排除本批全部母体与后代；固定引导和预筛选的结果不代表生成器筛选前命中率。证据保存于 `runs/20261122/EXP-DAT-140_202611221040/`。
 
-粗筛已完成，220个候选进入密集复核。[粗筛结果](../../docs/results/data-provenance/EXP-DAT-140-B4B5冻结评估粗筛.md)
+220个候选完成密集复核，158个保持开隙。[筛选结果](../../docs/results/data-provenance/EXP-DAT-140-B4B5冻结评估粗筛.md)
