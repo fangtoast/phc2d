@@ -8,7 +8,7 @@ owner: fangxiao
 last_reviewed: 2026-11-23
 reading_time: 2 minutes
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-23
 related_results: [EXP-DAT-098, EXP-DAT-162, EXP-DAT-168, EXP-DAT-170, EXP-DAT-171, EXP-DAT-172]
 ---
@@ -21,4 +21,4 @@ related_results: [EXP-DAT-098, EXP-DAT-162, EXP-DAT-168, EXP-DAT-170, EXP-DAT-17
 
 证据保存在 `runs/20261123/EXP-DAT-173_202611230600/`。
 
-1,024个候选完成粗筛，165个 B1 粗开隙对象进入密集复核。[粗筛结果](../../docs/results/data-provenance/EXP-DAT-173-B1独立场粗筛.md)
+1,024个候选完成粗筛，165个 B1 粗开隙对象经密集复核后64个保持稳定开隙；最终并库数量由划分审计确定。[筛选结果](../../docs/results/data-provenance/EXP-DAT-173-B1独立场粗筛.md)
