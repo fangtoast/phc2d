@@ -8,7 +8,7 @@ owner: fangxiao
 last_reviewed: 2026-11-23
 reading_time: 2 minutes
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-23
 related_results: [EXP-DAT-176, EXP-DAT-177, EXP-DAT-178]
 ---
@@ -28,4 +28,4 @@ EXP-DAT-178 的回灌前后模型在原留出集上表现随带对及种子变�
 
 证据保存在 `runs/20261123/EXP-DAT-179_202611230600/`。
 
-新候选池粗筛中，B7 / 0.59 回灌前模型三种子为10、11、19 / 64，回灌后为24、25、23 / 64，随机为12 / 64；41个目标粗覆盖对象正在密集复核。[粗筛对照](../../docs/results/data-provenance/EXP-DAT-179-多带对回灌前瞻粗筛.md)
+新候选池密集复核后，B7 / 0.59 回灌前模型三种子已确认7、6、14 / 64，回灌后16、17、14 / 64，随机7 / 64；B9 / 0.95各组均无已确认可靠命中。粗阴性未全部密集复核。[前瞻对照](../../docs/results/data-provenance/EXP-DAT-179-多带对回灌前瞻粗筛.md)
