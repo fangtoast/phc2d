@@ -8,6 +8,14 @@ updated_on: 2026-11-21
 root_policy: active_compatibility_paths_only
 
 datasets:
+  - path: data/generated/exp_dat_189_b7_0_590_verified_v1/positive.h5
+    category: positive_sampled_gap_development
+    format: hdf5
+    sample_count: 44
+    status: m9_mpb_refined_development
+    manifest: data/generated/exp_dat_189_b7_0_590_verified_v1/manifest.json
+    experiment: EXP-DAT-189
+    evidence: runs/20261123/EXP-DAT-189_202611231500/dense_comparison.json
   - path: data/generated/exp_dat_187_b9_cross_frequency_verified_v1/positive.h5
     category: positive_sampled_gap_development
     format: hdf5
