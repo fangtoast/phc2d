@@ -8,7 +8,7 @@ owner: fangxiao
 last_reviewed: 2026-11-23
 reading_time: 2 minutes
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-23
 related_results: [EXP-DAT-162, EXP-DAT-185, EXP-DAT-187, EXP-DAT-189]
 ---
@@ -29,3 +29,5 @@ related_results: [EXP-DAT-162, EXP-DAT-185, EXP-DAT-187, EXP-DAT-189]
 交付候选库、均衡实体、源身份索引和逐频率前后比较；验证实际配额、频率约束、冻结划分、跨划分近重复与求解身份后，才把新版本作为可用数据候选。0.01网格不能证明连续频率全覆盖，也不能替代生成器筛选前命中率与正式物理验收。
 
 运行证据保存在 `runs/20261123/EXP-DAT-191_202611231700/`。
+
+候选库和均衡实体已构建，完成配额、逐网格覆盖、冻结划分、近重复检查链、求解身份追溯与条件抽样核验。[v50审计](../../docs/results/data-provenance/EXP-DAT-191-均衡集v50审计.md)
