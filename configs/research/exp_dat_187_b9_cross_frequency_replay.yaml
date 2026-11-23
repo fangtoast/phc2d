@@ -1,0 +1,8 @@
+experiment_id: EXP-DAT-187
+source_experiment: EXP-DAT-186
+selection: b9_coarse_open_gap_max_width_per_mother
+split: development
+lower_band: 9
+reference_frequency: 0.90
+coarse: {grid_side: 9, resolution: 64, num_bands: 10, polarization: TE}
+refinement: {grid_sides: [9, 17, 25, 33], base_resolution: 128, resolution_levels: [160, 192], polarization: TE}

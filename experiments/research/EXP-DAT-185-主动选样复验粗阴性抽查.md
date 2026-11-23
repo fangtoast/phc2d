@@ -8,7 +8,7 @@ owner: fangxiao
 last_reviewed: 2026-11-23
 reading_time: 2 minutes
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-23
 related_results: [EXP-DAT-181, EXP-DAT-183]
 ---
@@ -27,3 +27,5 @@ EXP-DAT-183 仅对各自目标粗覆盖者密集复核，可靠目标命中可�
 本批抽样是在粗阳性密集复核结果已知后提出，抽样名单在本批粗阴性密集求解前固定。分别报告抽样量、稳定开隙、可靠目标覆盖及对应原选样组；未抽查粗阴性仍未知。组间候选有重叠，不把抽样结果称为各组独立漏判率或全空间估计。
 
 证据保存在 `runs/20261123/EXP-DAT-185_202611231100/`。
+
+两个目标各32个粗阴性均完成密集复核，均未发现可靠目标漏判。[抽查结果](../../docs/results/data-provenance/EXP-DAT-185-主动选样复验粗阴性抽查.md)
