@@ -8,7 +8,7 @@ owner: fangxiao
 last_reviewed: 2026-11-23
 reading_time: 2 minutes
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-23
 related_results: [EXP-DAT-186, EXP-DAT-162]
 ---
@@ -29,3 +29,5 @@ EXP-DAT-186 未在各自目标0.82和0.95上取得粗覆盖，但其中61个唯�
 并行检查 EXP-DAT-183 和185 的49个已验证开发晶胞与 v49 验证、测试集的1%周期对称近重复，以及它们彼此之间的近重复；保持各来源清晰，不把新增开发数据当作冻结测试。检查通过后才评估训练采样或下一版数据集的纳入方式。
 
 运行证据保存在 `runs/20261123/EXP-DAT-187_202611231300/`。
+
+59个候选全部完成密集复核，21个保留稳定正带隙，并完成既定近重复和抽样固定带边交叉检查。[复核结果](../../docs/results/data-provenance/EXP-DAT-187-B9跨频库存复核.md)
