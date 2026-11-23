@@ -7,7 +7,7 @@ import yaml
 from phc2d.data.full_cell_grid import build_full_bz_grid
 from phc2d.data.full_cell_mixed import file_sha256
 from phc2d.data.gap_online_batch import collect
-from phc2d.inverse.verified_diffusion_replay import freeze, prepare_dense, summarize
+from phc2d.inverse.verified_diffusion_replay import freeze, prepare_dense, summarize, summarize_verified
 from phc2d.solvers.mpb_parallel import hash_array
 
 
@@ -68,6 +68,24 @@ def test_frozen_outputs_keep_occurrences_and_solver_failures(tmp_path):
         assert dense_manifest["candidates"][0]["pool_index"] == 0
         assert np.array_equal(np.load(folder / "candidate_0000.npy"), a)
         assert group["manifest_sha256"] == file_sha256(folder / "manifest.json")
+    verified_root = root / "verified"
+    for group in dense["groups"]:
+        folder = verified_root / group["directory"]
+        folder.mkdir(parents=True)
+        (folder / "positive.h5").write_bytes(b"synthetic verified payload")
+        input_manifest = root / "dense" / group["directory"] / "manifest.json"
+        source = json.loads(input_manifest.read_text())["candidates"][0]
+        verified = {"input_manifest_sha256": file_sha256(input_manifest), "expected": 1,
+                    "positive_h5_sha256": file_sha256(folder / "positive.h5"),
+                    "candidates": [{"index": 0, "sample_id": source["sample_id"], "target_hit": True}]}
+        (folder / "manifest.json").write_text(json.dumps(verified))
+    final = summarize_verified(root / "pool", coarse, root / "dense", verified_root, root / "final.json")
+    assert [(r["generated"], r["confirmed_hit"], r["solver_unresolved"],
+             r["confirmed_hit_fraction_of_all_generated"]) for r in final["matrix"]] == [
+                 (2, 1, 1, .5), (2, 2, 0, 1.), (2, 1, 1, .5), (2, 2, 0, 1.)]
+    (verified_root / "target_00" / "positive.h5").write_bytes(b"tampered")
+    with pytest.raises(ValueError, match="verified results identity"):
+        summarize_verified(root / "pool", coarse, root / "dense", verified_root, root / "bad-final.json")
     (samples / "condition_00.npz").write_bytes(b"tampered")
     with pytest.raises(ValueError, match="condition identity"):
         freeze(samples, checkpoint, config_path, tmp_path / "bad", shards=1)

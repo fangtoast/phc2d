@@ -156,6 +156,81 @@ def prepare_dense(pool: Path, coarse_summary: Path, output: Path) -> dict:
     return result
 
 
+def summarize_verified(pool: Path, coarse_summary: Path, dense_inputs: Path, verified: Path, output: Path) -> dict:
+    """Count dense-confirmed hits against every original, unfiltered occurrence."""
+    meta = json.loads((pool / "manifest.json").read_text(encoding="utf8"))
+    coarse = json.loads(coarse_summary.read_text(encoding="utf8"))
+    dense = json.loads((dense_inputs / "manifest.json").read_text(encoding="utf8"))
+    pool_digest, coarse_digest = file_sha256(pool / "manifest.json"), file_sha256(coarse_summary)
+    if (file_sha256(pool / "candidates.npz") != meta["candidate_sha256"]
+            or coarse["candidate_pool_sha256"] != meta["candidate_sha256"]
+            or coarse["pool_manifest_sha256"] != pool_digest
+            or dense["pool_manifest_sha256"] != pool_digest or dense["coarse_summary_sha256"] != coarse_digest
+            or len(dense["groups"]) != len(meta["conditions"])):
+        raise ValueError("replay provenance mismatch")
+    results = coarse["candidate_results"]
+    if set(results) != {str(i) for i in range(len(meta["candidates"]))}:
+        raise ValueError("coarse results do not cover the frozen pool")
+    matrix = []
+    for target_index, target in enumerate(meta["conditions"]):
+        group = dense["groups"][target_index]
+        input_path = dense_inputs / group["directory"] / "manifest.json"
+        if group["target_index"] != target_index or file_sha256(input_path) != group["manifest_sha256"]:
+            raise ValueError("dense input identity mismatch")
+        inputs = json.loads(input_path.read_text(encoding="utf8"))
+        band, frequency = int(target["lower_band"]), float(target["frequency"])
+        if (inputs["target_index"] != target_index or inputs["lower_band"] != band
+                or inputs["frequency"] != frequency or inputs["pool_manifest_sha256"] != pool_digest
+                or inputs["coarse_summary_sha256"] != coarse_digest):
+            raise ValueError("dense target identity mismatch")
+        expected = {int(i) for i, r in results.items() if r["status"] == "computed"
+                    and r["lower"][band - 1] < frequency < r["upper"][band - 1]}
+        candidates = inputs["candidates"]
+        if (len(candidates) != group["selected"] or len(candidates) != len(expected)
+                or {r["pool_index"] for r in candidates} != expected
+                or [r["index"] for r in candidates] != list(range(len(candidates)))):
+            raise ValueError("dense candidates do not cover all coarse hits")
+        extracted_path = verified / group["directory"] / "manifest.json"
+        evaluated = {}
+        if candidates and extracted_path.exists():
+            extracted = json.loads(extracted_path.read_text(encoding="utf8"))
+            if (extracted["input_manifest_sha256"] != file_sha256(input_path)
+                    or extracted["expected"] != len(candidates)
+                    or file_sha256(extracted_path.parent / "positive.h5") != extracted["positive_h5_sha256"]
+                    or len(extracted["candidates"]) != len(candidates)):
+                raise ValueError("verified results identity mismatch")
+            for candidate, row in zip(candidates, extracted["candidates"]):
+                if row["index"] != candidate["index"] or row["sample_id"] != candidate["sample_id"]:
+                    raise ValueError("verified candidate mapping mismatch")
+                evaluated[candidate["pool_index"]] = row
+        for source_index in range(len(meta["conditions"])):
+            occurrences = [r for r in meta["occurrences"] if r["condition_index"] == source_index]
+            counts = {"confirmed_hit": 0, "coarse_negative": 0, "solver_unresolved": 0,
+                      "dense_pending": 0, "dense_not_confirmed": 0}
+            for occurrence in occurrences:
+                index = occurrence["pool_index"]
+                if results[str(index)]["status"] != "computed":
+                    key = "solver_unresolved"
+                elif index not in expected:
+                    key = "coarse_negative"
+                elif index not in evaluated:
+                    key = "dense_pending"
+                elif evaluated[index]["target_hit"]:
+                    key = "confirmed_hit"
+                else:
+                    key = "dense_not_confirmed"
+                counts[key] += 1
+            count = len(occurrences)
+            matrix.append({"source_condition": source_index, "target_condition": target_index,
+                           "generated": count, **counts,
+                           "confirmed_hit_fraction_of_all_generated": counts["confirmed_hit"] / count if count else None,
+                           "complete_dense_replay": counts["dense_pending"] == 0 and counts["solver_unresolved"] == 0})
+    result = {"pool_manifest_sha256": pool_digest, "coarse_summary_sha256": coarse_digest,
+              "dense_manifest_sha256": file_sha256(dense_inputs / "manifest.json"), "matrix": matrix}
+    output.write_text(json.dumps(result, indent=2), encoding="utf8")
+    return result
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -169,13 +244,18 @@ def main() -> None:
     dense = sub.add_parser("prepare-dense")
     for name in ("pool", "coarse-summary", "output"):
         dense.add_argument(f"--{name}", type=Path, required=True)
+    verified = sub.add_parser("summarize-verified")
+    for name in ("pool", "coarse-summary", "dense-inputs", "verified", "output"):
+        verified.add_argument(f"--{name}", type=Path, required=True)
     args = parser.parse_args()
     if args.command == "freeze":
         result = freeze(args.samples, args.checkpoint, args.config, args.output, shards=args.shards)
     elif args.command == "summarize":
         result = summarize(args.pool, args.coarse_summary, args.output)
-    else:
+    elif args.command == "prepare-dense":
         result = prepare_dense(args.pool, args.coarse_summary, args.output)
+    else:
+        result = summarize_verified(args.pool, args.coarse_summary, args.dense_inputs, args.verified, args.output)
     print(json.dumps(result))
 
 
