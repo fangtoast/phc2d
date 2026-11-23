@@ -1,0 +1,19 @@
+experiment_id: EXP-DAT-194
+training_data: EXP-DAT-188/data
+evaluation_data: EXP-DAT-189/b9_pool
+evaluation_role: retrospective_development_diagnostic
+model: convnext
+lower_band: 9
+variants:
+  - target_mode: positive_gap
+    positive_weight: 3
+  - target_mode: frequency
+    frequency: 0.95
+    positive_weight: 10
+seeds: [20261811, 20261812, 20261813]
+ensemble_members: 3
+rounds: 1
+epochs: 60
+batch_size: 64
+physical_validation: existing_81_point_labels_only
+prospective_acceptance: pending_new_frozen_candidate_pool
