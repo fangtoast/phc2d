@@ -195,13 +195,13 @@ def train(data: Path, config_path: Path, output: Path, *, seed: int, device: str
                       'cuda_rng_state': torch.cuda.get_rng_state_all() if torch_device.type == 'cuda' else None,
                       'augmentation_rng_state': rng.bit_generator.state, 'history': history,
                       'best_validation_loss': best}
-        temporary = output / 'checkpoint_last.tmp'
-        torch.save(checkpoint, temporary)
-        temporary.replace(output / 'checkpoint_last.pt')
         if improved:
             temporary = output / 'checkpoint_best.tmp'
             torch.save(checkpoint, temporary)
             temporary.replace(output / 'checkpoint_best.pt')
+        temporary = output / 'checkpoint_last.tmp'
+        torch.save(checkpoint, temporary)
+        temporary.replace(output / 'checkpoint_last.pt')
         (output / 'history.json').write_text(json.dumps(history, indent=2), encoding='utf8')
         print(json.dumps(row), flush=True)
     result = {'steps': steps, 'best_validation_loss': best, 'elapsed_s': previous_elapsed + time.monotonic() - started,

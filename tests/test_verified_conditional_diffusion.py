@@ -105,3 +105,38 @@ def test_geometry_identity_cannot_be_silently_changed(tmp_path):
     data, _ = _dataset(tmp_path)
     with pytest.raises(ValueError, match='identity mismatch'):
         load_geometry(data, source_manifest_sha256='wrong')
+
+
+def test_interrupted_training_resumes_from_last_complete_checkpoint(tmp_path, monkeypatch):
+    torch = pytest.importorskip('torch')
+    torch.set_num_threads(1)
+    data, _ = _dataset(tmp_path)
+    config = {'experiment_id': 'smoke', 'dataset_manifest_sha256': file_sha256(data / 'certified_manifest.json'),
+              'excluded_frequency_intervals': {1: [[.15, .16]]},
+              'model': {'input_shape': [1, 8, 8], 'condition_dim': 5, 'base_channels': 4,
+                        'depth': 1, 'time_embedding_dim': 16, 'use_attention': False},
+              'diffusion': {'num_train_timesteps': 4, 'schedule': 'cosine'},
+              'training': {'num_pairs': 1, 'steps': 2, 'batch_size': 2,
+                           'validation_interval': 1, 'validation_count': 2, 'learning_rate': .0002}}
+    path = tmp_path / 'config.yaml'
+    path.write_text(yaml.safe_dump(config))
+    train(data, path, tmp_path / 'uninterrupted', seed=9, device='cpu')
+    original_save, last_writes = torch.save, []
+
+    def interrupt_second_last_checkpoint(value, destination, *args, **kwargs):
+        if str(destination).endswith('checkpoint_last.tmp'):
+            last_writes.append(str(destination))
+            if len(last_writes) == 2:
+                raise RuntimeError('simulated interruption')
+        return original_save(value, destination, *args, **kwargs)
+
+    monkeypatch.setattr(torch, 'save', interrupt_second_last_checkpoint)
+    with pytest.raises(RuntimeError, match='simulated interruption'):
+        train(data, path, tmp_path / 'interrupted', seed=9, device='cpu')
+    monkeypatch.setattr(torch, 'save', original_save)
+    train(data, path, tmp_path / 'interrupted', seed=9, device='cpu', resume=True)
+    expected = torch.load(tmp_path / 'uninterrupted/checkpoint_last.pt', weights_only=False)
+    actual = torch.load(tmp_path / 'interrupted/checkpoint_last.pt', weights_only=False)
+    assert expected['step'] == actual['step'] == 2
+    for key in expected['state_dict']:
+        torch.testing.assert_close(expected['state_dict'][key], actual['state_dict'][key], rtol=0, atol=0)
