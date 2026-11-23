@@ -1,0 +1,8 @@
+experiment_id: EXP-DAT-198
+target: {lower_band: 4, frequency: 0.57}
+candidate_generation: {independent_parents: 256, seed: 20262411, side: 64, shard_size: 32}
+pwe: {target_gap: 0.015, cutoff: 2, k_grid_side: 5, steps: 120, learning_rate: 0.08, binary_penalty: 0.05, tv_penalty: 0.002}
+near_duplicate_max_fraction: 0.01
+acquisition: {models: [EXP-DAT-178-expanded, EXP-DAT-188-expanded], training_seeds: [20261811, 20261812, 20261813], query_budget_per_arm: 64, random_seed: 20262412}
+coarse: {grid_side: 9, resolution: 64, num_bands: 10, polarization: TE}
+refinement: {grid_sides: [9, 17, 25, 33], base_resolution: 128, resolution_levels: [160, 192], polarization: TE}
