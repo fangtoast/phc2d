@@ -1,0 +1,16 @@
+experiment_id: EXP-DAT-196
+target_lower_band: 1
+target_frequency: 0.23
+inventory: positive_gap_inventory_v1
+mother_count: 32
+mother_order: ascending_existing_b1_lower_edge
+offset_pixels: [-2, -1, 0, 1, 2, 3, 4, 5]
+grid_side: 64
+candidate_split: development
+near_duplicate_max_fraction: 0.01
+coarse_solver: mpb_te_81_kpoints_10_bands
+dense_replay:
+  all_coarse_target_hits: true
+  closest_coarse_negatives: 16
+  selection_timing: before_dense_replay
+existing_evaluation_protected: true
