@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="380" viewBox="0 0 900 380" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">从补充晶胞数据到按工作频率生成设计</title>
+  <desc id="desc">上半部分用主动选样决定下一批计算哪些晶胞，并把频谱回填训练库。下半部分用带标签的晶胞训练模型；设计者在采样时指定带对和工作频率。每一个生成的二值晶胞都要独立复算能带。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#476574"/>
+    </marker>
+    <style>
+      text {font-family: "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", sans-serif; fill: #163744}
+      .heading {font-size: 20px; font-weight: bold}
+      .label {font-size: 18px; font-weight: bold; text-anchor: middle}
+      .detail {font-size: 15px; text-anchor: middle}
+      .note {font-size: 14px; text-anchor: middle; fill: #315763}
+      .link {fill: none; stroke: #476574; stroke-width: 2; marker-end: url(#arrow)}
+      .node {fill: #fff; stroke: #809aa6; stroke-width: 1.4}
+    </style>
+  </defs>
+  <rect width="900" height="380" fill="white"/>
+  <rect x="9" y="10" width="882" height="160" rx="10" fill="#f0f5f7"/>
+  <rect x="9" y="226" width="882" height="144" rx="10" fill="#edf7f4"/>
+  <text x="28" y="41" class="heading">第一阶段　补充目标频段的训练实例</text>
+  <g class="node">
+    <rect x="28" y="57" width="242" height="66" rx="7"/>
+    <rect x="325" y="57" width="242" height="66" rx="7"/>
+    <rect x="622" y="57" width="246" height="66" rx="7"/>
+  </g>
+  <text x="149" y="84" class="label">已有晶胞与频谱</text>
+  <text x="149" y="108" class="detail">按带对和频率查找缺口</text>
+  <text x="446" y="84" class="label">提出形状并选样</text>
+  <text x="446" y="108" class="detail">从候选池挑选下一批晶胞</text>
+  <text x="745" y="84" class="label">用 MPB 计算能带</text>
+  <text x="745" y="108" class="detail">将材料图、带边和来源入库</text>
+  <path d="M271 90h48" class="link"/><path d="M568 90h48" class="link"/>
+  <path d="M688 124v27H446v-23" class="link"/>
+  <rect x="488" y="140" width="165" height="20" fill="#f0f5f7"/>
+  <text x="571" y="155" class="note">已有标签指导下一轮</text>
+  <path d="M796 124v75H408v80" class="link"/>
+  <rect x="473" y="187" width="189" height="23" fill="#fff"/>
+  <text x="568" y="204" class="note">用晶胞与频谱训练模型</text>
+  <text x="28" y="258" class="heading">第二阶段　按新要求生成并检验晶胞</text>
+  <g class="node">
+    <rect x="28" y="284" width="183" height="66" rx="7"/>
+    <rect x="241" y="284" width="190" height="66" rx="7"/>
+    <rect x="461" y="284" width="166" height="66" rx="7"/>
+    <rect x="657" y="284" width="211" height="66" rx="7"/>
+  </g>
+  <text x="119" y="311" class="label">设计者给定条件</text>
+  <text x="119" y="335" class="detail">相邻带对和工作频率</text>
+  <text x="336" y="311" class="label">已训练的生成模型</text>
+  <text x="336" y="335" class="detail">从不同噪声分别采样</text>
+  <text x="544" y="311" class="label">多种候选晶胞</text>
+  <text x="544" y="335" class="detail">得到二值材料图</text>
+  <text x="762" y="311" class="label">独立复算整批能带</text>
+  <text x="762" y="335" class="detail">逐个判断是否覆盖目标</text>
+  <path d="M212 317h23" class="link"/><path d="M432 317h23" class="link"/><path d="M628 317h23" class="link"/>
+</svg>

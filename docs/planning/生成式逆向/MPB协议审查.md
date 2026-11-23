@@ -1,17 +1,17 @@
 ---
 title: INV-GEN-001 C03 MPB 协议审查
-summary: 审查现有 31 点 legacy 路径与 81 点 full-BZ 数据，冻结生成式逆向的 MPB 标签候选协议。
+summary: 解释路径频谱、全布里渊区初筛与加密复核各能支持什么判断，并规定带对和频率覆盖的判读方式。
 page_type: plan
 status: draft
 audience: 物理求解器维护者、数据工程者与实验执行者
 owner: fangtoast
-last_reviewed: 2026-11-17
+last_reviewed: 2026-11-23
 reading_time: 8 minutes
 primary_layer: L2
 plan_state: active
 effective_date: 2026-11-17
 superseded_by: null
-related_results: []
+related_results: [EXP-PHY-006, EXP-INV-022, EXP-INV-025]
 ---
 
 <!--
@@ -23,16 +23,16 @@ related_results: []
 
 # INV-GEN-001 C03 MPB 协议审查
 
-## 结论
+## 带隙判定需要哪些波矢
 
-当前仓库存在两套不能直接合并的频谱协议。
+设计者关心的是给定频率能否落在整个晶体的带隙中。沿高对称路径画出的两条能带即使处处隔开，路径以外仍可能有模式进入该频段。要判断一个晶胞合格，需要在二维布里渊区（BZ）采样，并在决定上下带边的位置附近加密。项目保留两种频谱，各自回答的问题如下。
 
 | 协议 | 数据与来源 | k 点 | 物理角色 |
 |---|---|---|---|
 | Legacy path | `query_dataset_v2_pilot_*.npz`、`paper_like_*.npz` | `Wh=[N,31,10]`；Γ–X–M–Γ 高对称路径；sidecar `paper_like_square_gxm_kpath_v1` 标记为 candidate_unverified | 历史 forward/inverse 兼容和路径任务 |
 | Full BZ | `full_cell_binary_bz9_10000_xingyi_v1.h5`、graded 对应数据 | `Wh=[N,81,10]`；9×9 centered unique square BZ；reduced coordinates | 当前 full-cell 全 BZ 数据和后续生成式 Pilot 候选 |
 
-生成式逆向不跨协议拼接标签。81 点全 BZ 是当前首选候选接口，但对新几何族仍需完成 9×9、17×17、25×25 采样和分辨率收敛 Pilot 后才能冻结。
+9×9 全 BZ 网格给出 81 点粗标签，适合筛选。一个 B3–B4 开发晶胞在该网格上覆盖 0.471，加密后上带边低于 0.471；另一个 B4–B5 开发晶胞在加密后仍覆盖 0.57。这说明最终判定需要把粗标签与采样、分辨率复核关联起来。[带边校准](../../results/inverse/EXP-INV-022-带边采样校准.md)
 
 ## 现有实现审计
 
@@ -45,18 +45,18 @@ related_results: []
 
 ## 标签定义
 
-对一组按 k 点排列的频率矩阵 `Wh[k, band]`，给定一基带 `p` 和上带 `p+1`：
+设频率矩阵为 `Wh[k, band]`，物理带号为 `p` 和 `p+1`。下面按从零开始的数组索引取列。
 
 ```text
-f_L = max_k Wh[k, p]
-f_U = min_k Wh[k, p + 1]
+f_L = max_k Wh[k, p - 1]
+f_U = min_k Wh[k, p]
 gap_width = f_U - f_L
 gap_center = (f_L + f_U) / 2
 gap_ratio = 2 * gap_width / (f_L + f_U)
 status = complete_gap if gap_width > 0 else pseudo_gap
 ```
 
-带索引在 manifest 中使用从 1 开始的物理编号。数组切片使用 `p-1` 和 `p`。完整 BZ 评价保存下带最大值和上带最小值对应的 k 索引。目标频率判定要求 `f_L <= target_frequency <= f_U` 且 `status=complete_gap`。
+保存下带最大值和上带最小值所在的波矢。代码中的 `complete_gap` 描述给定采样点上的正带宽。指定频率任务要求目标严格落在两条带边之间，即 `f_L < target_frequency < f_U`。目标恰好等于带边时记为未覆盖。采用数值误差裕量 $u$ 的认证批次还需通过收敛检查，并满足 $f_L+u<f^\star<f_U-u$。报告中保留实际使用的协议、误差和通过状态。[批量复核实现](../../../src/phc2d/data/gap_verified_batch.py) · [整批候选评价](实验矩阵.md)
 
 ## TE/TM 语义
 
