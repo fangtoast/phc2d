@@ -1,0 +1,12 @@
+experiment_id: EXP-DAT-040
+pool: EXP-DAT-034
+seeds: [20261209, 20261210, 20261211]
+strategies: [random, uncertainty, target]
+target: [3, 0.46]
+rounds: 3
+batch_size: 64
+epochs: 30
+model_kind: convnext
+ensemble_members: 3
+positive_weight: 10.0
+validation_scope: single_development_mother

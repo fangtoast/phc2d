@@ -1,0 +1,11 @@
+experiment_id: EXP-DAT-082
+source: gap_verified_development_v68
+minimum_sampled_gap: 0.005
+selection: evenly_spaced_midgap_by_distinct_lineage
+targets:
+  - {lower_band: 1, count: 22, reference_frequency: 0.30}
+  - {lower_band: 4, count: 64, reference_frequency: 0.57}
+  - {lower_band: 8, count: 60, reference_frequency: 0.78}
+  - {lower_band: 9, count: 64, reference_frequency: 0.83}
+split: development
+solver: {grid_sides: [9, 17, 25, 33], base_resolution: 128, resolution_levels: [160, 192], polarization: TE}

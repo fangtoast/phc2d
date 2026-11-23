@@ -1,0 +1,46 @@
+experiment_id: EXP-INV-026
+dataset: EXP-DAT-195/v51-expanded-development
+dataset_manifest_sha256: e1576248ada02e9dd38efe53878805bc93468275ba52110924f4dee814a627b7
+representation: periodic_binary_cell
+conditional_band_pairs: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+training_split: development
+validation_split: validation
+excluded_frequency_intervals:
+  4: [[0.565, 0.575]]
+  7: [[0.585, 0.595]]
+evaluation:
+  conditions:
+    - {lower_band: 4, frequency: 0.57, held_out: true}
+    - {lower_band: 4, frequency: 0.60, held_out: false}
+    - {lower_band: 7, frequency: 0.57, held_out: false}
+    - {lower_band: 7, frequency: 0.59, held_out: true}
+  raw_candidates_per_condition: 64
+  shared_initial_noise: true
+  physics_guidance: false
+  physical_solver: mpb_te_81_kpoints_then_dense_as_required
+  metric: unfiltered_mpb_confirmed_hit_rate
+  unresolved_policy: report_lower_bound_and_incomplete
+  final_hidden_test: false
+data_conditions:
+  interval: uncertainty_shrunk
+  pair_balance: uniform
+  lineage_balance: uniform_within_pair
+  frequency_margin_fraction: 0.1
+model:
+  input_shape: [1, 64, 64]
+  condition_dim: 13
+  base_channels: 32
+  depth: 3
+  time_embedding_dim: 128
+  use_attention: false
+diffusion:
+  num_train_timesteps: 300
+  schedule: cosine
+training:
+  num_pairs: 9
+  seeds: [20262381, 20262382, 20262383]
+  steps: 7000
+  batch_size: 32
+  validation_interval: 500
+  validation_count: 576
+  learning_rate: 0.0002

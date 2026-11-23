@@ -1,0 +1,14 @@
+experiment_id: EXP-DAT-058
+parent_seed: 20261235
+development_parents: 768
+shards: 24
+targets:
+  - {lower_band: 2, frequency: 0.40, parents: 128}
+  - {lower_band: 2, frequency: 0.42, parents: 128}
+  - {lower_band: 5, frequency: 0.64, parents: 128}
+  - {lower_band: 5, frequency: 0.66, parents: 128}
+  - {lower_band: 6, frequency: 0.67, parents: 128}
+  - {lower_band: 6, frequency: 0.70, parents: 128}
+pwe: {target_gap: 0.015, steps: 120, learning_rate: 0.08, binary_penalty: 0.05, tv_penalty: 0.002, cutoff: 2, k_grid_side: 5}
+near_duplicate_max_fraction: 0.01
+solver: {resolution: 64, k_grid_side: 9, num_bands: 10, polarization: TE}

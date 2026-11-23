@@ -1,0 +1,10 @@
+experiment_id: EXP-DAT-050
+source: EXP-DAT-047
+parent_count: 32
+variant_count: 32
+lower_band: 3
+target_frequency: 0.46
+cutoffs: [2, 3, 4]
+k_grid_side: 9
+batch_size: 8
+split: development

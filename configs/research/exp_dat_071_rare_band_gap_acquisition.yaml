@@ -1,0 +1,14 @@
+experiment_id: EXP-DAT-071
+source: EXP-DAT-067
+targets: [5, 6]
+target_mode: positive_gap
+split_seed: 20261253
+initial_per_band: 128
+validation_per_band: 64
+pool_per_band: 320
+strategies: [random, target]
+seeds: [20261254, 20261255, 20261256]
+rounds: 3
+queries_per_round: 64
+epochs: 20
+positive_weight: 2.0

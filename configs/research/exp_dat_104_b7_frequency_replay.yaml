@@ -1,0 +1,14 @@
+experiment_id: EXP-DAT-104
+sources: [EXP-DAT-064, EXP-DAT-101]
+split_seed: 20261430
+initial_fraction: 0.50
+pool_fraction: 0.35
+validation_fraction: 0.15
+lower_band: 7
+selection_frequencies: [0.56, 0.57]
+strategies: [target, random]
+seeds: [20261431, 20261432, 20261433]
+model: convnext
+rounds: 3
+batch_size: 64
+epochs: 15

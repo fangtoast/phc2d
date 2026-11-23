@@ -1,0 +1,9 @@
+experiment_id: EXP-DAT-192
+parent_seed: 20262231
+validation: {count: 512, evaluation_frequency: 0.95, pwe_frequency: 0.82}
+test: {count: 512, evaluation_frequency: 0.82, pwe_frequency: 0.95}
+selection_before_physics: true
+pwe: {target_gap: 0.015, cutoff: 2, k_grid_side: 5, steps: 120, learning_rate: 0.08, binary_penalty: 0.05, tv_penalty: 0.002}
+near_duplicate_max_fraction: 0.01
+coarse: {grid_side: 9, resolution: 64, num_bands: 10, polarization: TE}
+refinement: {grid_sides: [9, 17, 25, 33], base_resolution: 128, resolution_levels: [160, 192], polarization: TE}

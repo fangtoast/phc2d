@@ -1,0 +1,8 @@
+experiment_id: EXP-DAT-110
+candidate_source: EXP-DAT-108
+coarse_margin_minimum: 0.005
+max_candidates_per_band: 64
+band_priority: [1, 6, 7, 8, 9, 4]
+reference_frequencies: {1: 0.30, 6: 0.67, 7: 0.57, 8: 0.78, 9: 0.83, 4: 0.57}
+near_duplicate_max_fraction: 0.01
+dense_solver: {grid_sides: [9, 17, 25, 33], base_resolution: 128, resolution_levels: [160, 192], polarization: TE}

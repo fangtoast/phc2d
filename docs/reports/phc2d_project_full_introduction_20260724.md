@@ -1846,3 +1846,7 @@ Physically verified inverse design
 | AdjointDiffusion | literature/reference | 已实现或已有结果 |
 
 程序化结构生成器属于数据流水线组件，不计入神经网络模型数量。机器可审计的逐项字段、源路径和 SHA-256 以 [`phc2d_model_inventory_v1.yaml`](phc2d_model_inventory_v1.yaml) 为准。
+
+## C05 生成模型实现身份
+
+C05 初始六个模型中，standard_conditional_ddpm_grid、periodic_conditional_ddpm_grid、conditional_vae_grid 和 conditional_gan_grid 生成网格，mdn_parametric 和 cinn_parametric 生成低维参数。EXP-INV-018 随后加入 conditional_patch_dit 和 lattice_relative_dit。周期 U-Net 与两种 DiT 在两个 B4–B5 目标上已有探索性训练与 MPB 回放。[设计变量与物理复核结果](../results/inverse/EXP-INV-018-DiT与孔布局.md)

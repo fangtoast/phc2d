@@ -1,0 +1,50 @@
+# Remote continuation contract for EXP-INV-023.
+# EXP-INV-022 remains a separate, completed local-budget lineage.
+experiment_id: EXP-INV-023
+parent_experiment_id: EXP-INV-022
+status: planned_remote_preflight
+source_checkpoint_sha256: 46b84cc00d1730b18e262281788dbb8f4ffb6e039a363f80c2ce64203c957cf5
+seed: 20261117
+device: cuda:0
+batch_size: 32
+learning_rate: 0.0002
+noise_schedule: cosine
+pretrain_max_epochs: 60
+conditional_max_epochs: 200
+diffusion_steps: 300
+gpu_seconds_total: 50400
+epsilon_air: 1.0
+epsilon_material: 8.9
+target_band_4_5_frequency: 0.57
+gpu:
+  preferred_platform: n40
+  fallback_platform: n56
+  partition_n40: gpu_4090
+  partition_n56: hp_5090
+  gpus: 1
+  cpus_n40: 6
+  cpus_n56: 8
+  preflight_seconds: 600
+  prior_seconds: 14400
+  conditional_seconds: 28800
+  sampling_seconds: 7200
+  submit_requires: PHC2D_REMOTE_SUBMIT=YES
+mpb:
+  platform: m9
+  partition: amd_m9_768
+  cpus: 64
+  coarse_replay_core_seconds: 230400
+  dense_replay_core_seconds: 115200
+  submit_requires: PHC2D_REMOTE_SUBMIT=YES
+data_contract:
+  representation: binary_mask_64x64
+  target_manifest: targets.json
+  target_pairs: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+  candidates_per_pair: 64
+  max_coarse_replay_per_pair: 16
+  max_dense_replay_per_pair: 2
+execution:
+  local_allowed: audit_config_tests_only
+  remote_gpu: prior_conditional_sampling
+  remote_cpu: mpb_replay
+  local_mpb: prohibited_for_formal_evidence

@@ -1,0 +1,10 @@
+experiment_id: EXP-DAT-117
+parent_seed: 20261520
+validation_parents: 512
+test_parents: 512
+frequency_assignment: {validation: 0.57, test: 0.57}
+selection_before_physics: true
+pwe: {lower_band: 4, target_gap: 0.015, steps: 120, learning_rate: 0.08, binary_penalty: 0.05, tv_penalty: 0.002, cutoff: 2, k_grid_side: 5}
+near_duplicate_max_fraction: 0.01
+refinement_quota_per_split_frequency: 100
+solver: {resolution: 64, k_grid_side: 9, num_bands: 10, polarization: TE}

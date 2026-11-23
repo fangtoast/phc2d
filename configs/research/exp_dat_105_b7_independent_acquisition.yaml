@@ -1,0 +1,18 @@
+experiment_id: EXP-DAT-105
+model_source: EXP-DAT-104
+model_variant: convnext_target_057
+model_seed: 20261431
+model_round: 1
+parent_seed: 20261440
+development_parents: 512
+shards: 16
+proposal_targets: [0.56, 0.57]
+lower_band: 7
+selection_frequencies: [0.56, 0.57]
+selection_seed: 20261441
+queries_per_arm: 64
+arms: [target_0, target_1, random]
+pwe: {target_gap: 0.015, steps: 120, learning_rate: 0.08, binary_penalty: 0.05, tv_penalty: 0.002, cutoff: 2, k_grid_side: 5}
+near_duplicate_max_fraction: 0.01
+coarse_solver: {resolution: 64, k_grid_side: 9, num_bands: 10, polarization: TE}
+dense_solver: {grid_sides: [9, 17, 25, 33], base_resolution: 128, resolution_levels: [160, 192], polarization: TE}

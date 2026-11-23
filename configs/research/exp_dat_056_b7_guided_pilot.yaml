@@ -1,0 +1,17 @@
+experiment_id: EXP-DAT-056
+source: EXP-DAT-043
+parent_selection_seed: 20261233
+development_parents: 128
+shards: 4
+pwe:
+  lower_band: 7
+  target_frequency: 0.57
+  target_gap: 0.015
+  steps: 120
+  learning_rate: 0.08
+  binary_penalty: 0.05
+  tv_penalty: 0.002
+  cutoff: 2
+  k_grid_side: 5
+near_duplicate_max_fraction: 0.01
+solver: {resolution: 64, k_grid_side: 9, num_bands: 10, polarization: TE}

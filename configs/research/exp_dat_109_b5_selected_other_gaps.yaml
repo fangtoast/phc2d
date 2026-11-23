@@ -1,0 +1,7 @@
+experiment_id: EXP-DAT-109
+candidate_source: EXP-DAT-103
+exclude_refined: EXP-DAT-103
+lower_band: 5
+reference_frequency: 0.64
+selection: coarse_positive_gap_not_previously_refined
+dense_solver: {grid_sides: [9, 17, 25, 33], base_resolution: 128, resolution_levels: [160, 192], polarization: TE}

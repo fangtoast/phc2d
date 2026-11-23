@@ -1,0 +1,13 @@
+# Target-condition sampling for exploratory conditional training data.
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+source_dataset: data/full_cell_binary_bz9_10000_xingyi_v1.h5
+source_split: idx_train
+lower_band: 4
+fixed_frequency: 0.57
+frequency_bin_edges: [0.45, 0.50, 0.53, 0.56, 0.59, 0.62, 0.66]
+samples_per_nonempty_bin: 100
+seed: 20261117
+interior_fraction: 0.1
+interpretation: sampled_bz_positive_only

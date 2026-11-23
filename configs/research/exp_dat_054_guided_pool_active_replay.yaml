@@ -1,0 +1,16 @@
+experiment_id: EXP-DAT-054
+sources: [EXP-DAT-048, EXP-DAT-049]
+label_scope: binary_mpb_81_point
+target: {lower_band: 3, frequency: 0.46}
+group_split_seed: 20261228
+initial_count: 32
+validation_count: 32
+pool_count: 192
+strategies: [random, target]
+seeds: [20261229, 20261230, 20261231]
+rounds: 2
+batch_size: 64
+epochs: 30
+positive_weight: 10.0
+ensemble_size: 3
+model: convnext

@@ -1,0 +1,12 @@
+experiment_id: EXP-DAT-067
+source: EXP-DAT-064
+development_parents: 1024
+shards: 32
+targets:
+  - {lower_band: 5, frequency: 0.64, parents: 256}
+  - {lower_band: 5, frequency: 0.66, parents: 256}
+  - {lower_band: 6, frequency: 0.67, parents: 256}
+  - {lower_band: 6, frequency: 0.70, parents: 256}
+pwe: {target_gap: 0.015, steps: 120, learning_rate: 0.08, binary_penalty: 0.05, tv_penalty: 0.002, cutoff: 2, k_grid_side: 5}
+near_duplicate_max_fraction: 0.01
+solver: {resolution: 64, k_grid_side: 9, num_bands: 10, polarization: TE}

@@ -1,0 +1,9 @@
+experiment_id: EXP-DAT-083
+source: EXP-DAT-063
+lower_band: 2
+minimum_coarse_gap: 0.005
+reference_frequency: 0.40
+candidate_count: 320
+selection: evenly_spaced_midgap_by_distinct_lineage
+split: development
+solver: {grid_sides: [9, 17, 25, 33], base_resolution: 128, resolution_levels: [160, 192], polarization: TE}

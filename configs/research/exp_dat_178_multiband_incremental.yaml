@@ -1,0 +1,13 @@
+experiment_id: EXP-DAT-178
+baseline_data: EXP-DAT-169/data
+added_development_labels: [EXP-DAT-171, EXP-DAT-176]
+protected_frozen_candidates: EXP-DAT-175/all_children
+training_seeds: [20261811, 20261812, 20261813]
+variants: [baseline_data, expanded_data]
+model: convnext
+target_band_weight: 4
+positive_weight: 1
+targets: ['3:0.57', '3:0.59', '7:0.59', '9:0.95']
+rounds: 1
+batch_size: 64
+epochs: 60

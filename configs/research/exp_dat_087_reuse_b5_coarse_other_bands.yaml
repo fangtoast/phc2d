@@ -1,0 +1,8 @@
+experiment_id: EXP-DAT-087
+source: EXP-DAT-086
+bands: [1, 4, 6, 7, 8, 9]
+reference_frequencies: {1: 0.30, 4: 0.57, 6: 0.67, 7: 0.57, 8: 0.78, 9: 0.83}
+minimum_coarse_gap: 0.005
+maximum_per_band: 64
+assignment: unique_mask_maximum_flow
+dense_solver: {grid_sides: [9, 17, 25, 33], base_resolution: 128, resolution_levels: [160, 192], polarization: TE}

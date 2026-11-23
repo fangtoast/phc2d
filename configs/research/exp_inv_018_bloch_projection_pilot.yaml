@@ -1,0 +1,35 @@
+experiment_id: EXP-INV-018
+stage: projection_aware_bloch_guidance_and_residual_ranking
+status: pilot
+target:
+  polarization: TE
+  lower_band_one_based: 4
+  anchor_frequencies: [0.562, 0.570]
+  intervals: [[0.5595, 0.5645], [0.5675, 0.5725]]
+  strict_margin: 0.0005
+paired_sampling:
+  seeds: [2026111811, 2026111812]
+  pairs_per_seed: 12
+  shared_initial_and_reverse_noise: true
+continuous_bloch_guidance:
+  reciprocal_cutoff: 3
+  k_points: 10
+  correction_times: [31, 23, 15, 11, 7, 4, 2, 0]
+  arms: [plain, fixed, learned, terminal]
+  development_split: {gate_fit: 96, calibration_check: 32}
+binary_interface_refinement:
+  candidate_flip_counts: [2, 4, 8, 16, 32, 64]
+  rounds: 3
+  arms: [gradient, random]
+geometry_residual_ranking:
+  family: Q01
+  library_size: 512
+  groupwise_leave_out: true
+  proposals_per_target: 16
+  arms: [uncorrected_interpolant, residual_interpolant]
+validation:
+  coarse: {backend: m9_mpb, bz_grid_side: 17, resolution: 64}
+  confirmation: {backend: wsl_mpb, bz_grid_side: 25, resolutions: [128, 192, 256]}
+evidence:
+  run_dir: runs/20261118/EXP-INV-018_202611182110
+  result_page: docs/results/inverse/EXP-INV-018-Bloch投影与残差排序.md

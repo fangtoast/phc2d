@@ -1,0 +1,8 @@
+experiment_id: EXP-DAT-134
+parent_seed: 20261680
+parent_count: 512
+lower_band: 4
+proposal_frequencies: [0.53, 0.57, 0.61, 0.65]
+coarse_grid_side: 9
+near_duplicate_max_fraction: 0.01
+solver: {grid_sides: [9, 17, 25, 33], base_resolution: 128, resolution_levels: [160, 192], polarization: TE}

@@ -1,0 +1,10 @@
+experiment_id: EXP-DAT-148
+source_scope: existing_development_coarse_spectra
+excluded_inflight_experiments: [EXP-DAT-144, EXP-DAT-146, EXP-DAT-147]
+targets:
+  - {lower_band: 5, frequencies: [0.66, 0.64, 0.62]}
+  - {lower_band: 6, frequencies: [0.61, 0.63, 0.65, 0.67]}
+per_target_max: 16
+minimum_coarse_gap: 0.005
+near_duplicate_max_fraction: 0.01
+solver: {grid_sides: [9, 17, 25, 33], base_resolution: 128, resolution_levels: [160, 192], polarization: TE}

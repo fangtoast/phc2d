@@ -1,0 +1,11 @@
+experiment_id: EXP-DAT-023
+lower_band: 3
+frequency: 0.46
+candidate_count: 4
+seed: 20261129
+split: development
+solver:
+  grid_sides: [9, 17, 25, 33]
+  base_resolution: 128
+  resolution_levels: [160, 192]
+  polarization: TE

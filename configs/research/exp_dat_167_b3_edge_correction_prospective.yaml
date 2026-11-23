@@ -1,0 +1,12 @@
+experiment_id: EXP-DAT-167
+parent_seed: 20261990
+parent_count: 512
+lower_band: 3
+proposal_frequency: 0.59
+model: EXP-DAT-159/expanded_sequential_20261811
+selection_seed: 20261991
+target_frequency: 0.59
+predicted_upper_edge_correction: -0.01
+queries_per_arm: 64
+arms: [uncorrected, corrected, random]
+coarse_grid_side: 9

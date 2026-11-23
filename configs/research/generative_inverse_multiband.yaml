@@ -1,0 +1,22 @@
+# Two-stage, nine-adjacent-band generative inverse experiment.
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+experiment_id: EXP-INV-022
+seed: 20261117
+device: cuda:0
+gpu_seconds_total: 14400
+cpu_core_seconds_total: 230400
+batch_size: 32
+learning_rate: 0.0002
+noise_schedule: cosine
+pretrain_max_epochs: 60
+conditional_max_epochs: 200
+diffusion_steps: 300
+epsilon_air: 1.0
+epsilon_material: 8.9
+target_band_4_5_frequency: 0.57
+target_minimum_train_structures: 20
+target_minimum_validation_structures: 5
+target_margin: 0.0005
+geometry_air_fraction_block_width: 0.05

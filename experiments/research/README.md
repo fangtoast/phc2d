@@ -62,6 +62,16 @@
 
 ## Inverse 与 replay
 
+- [EXP-DAT-009 参数化孔形与制造扰动](EXP-DAT-009-参数化孔形与制造扰动.md)：INV-GEN-001 的 D1/D2 数据合同，配置已就绪。
+- [EXP-INV-024 物理引导生成模型比较](EXP-INV-024-物理引导生成模型比较.md)：N56 训练、DiT/U-Net/Fourier/PWE 对照合同，配置已就绪。
+- [EXP-PHY-008 Meep 伴随与 MPB 验证](EXP-PHY-008-Meep-MPB验证.md)：M9 MPB/Meep 资源与验证合同，配置已就绪。
+
+- [EXP-INV-019 扩散生成物理闭环](EXP-INV-019-扩散生成物理闭环.md)：三族晶胞、无条件 DDPM、随机对照和 MPB 复核，测量完成，目标未命中。
+
+- [EXP-INV-018 生成模型对照](EXP-INV-018-生成模型对照.md)：C05 六模型接口、smoke 和公平比较协议；未运行正式训练。
+
+- [EXP-INV-017 生成式逆向物理可行性](EXP-INV-017-生成式逆向物理可行性.md)：生成式路线首个 Pilot，检查候选几何族与 MPB 目标覆盖；Draft，未运行。
+
 - [梯度链条开发验证](EXP-INV-012-梯度链条开发验证.md)：EXP-INV-012，别名 MVP-INV-001；来源 8、两个参数、冻结主模型、AD–FD 与硬几何 MPB 方向检查。Draft，尚未实施或运行；后续 013–016 覆盖纯代理比较、MPB 代理适配、鲁棒和独立测试，工作包见[可微代理与物理反馈研究](../../docs/planning/鲁棒带隙逆向/研究总方案.md)。
 - [旧名义物理反馈开发预检](EXP-INV-011-名义物理反馈开发预检.md)：原位保留 DE 静态/反馈草案与 YAML，规划已由新系列取代，编号不重用。
 - [事前排除目标搜索](EXP-INV-010-事前排除目标搜索.md)：有限开发选择证据；不支持新路线的梯度、反馈或正式泛化结论。
@@ -75,3 +85,5 @@
 - [`a2_inverse_surrogate_ablation_v1.md`](a2_inverse_surrogate_ablation_v1.md)：七 surrogate 固定候选池筛选与 promotion gate。
 
 实验 profile 中的 `config_ready`、命令或预期产物不能替代实际运行。正式状态以结果报告和源 artifacts 为准。
+
+- [EXP-INV-020 条件扩散邻域隔离](EXP-INV-020-条件扩散邻域隔离.md)：硬像素条件训练与真实 MPB 复核，Draft。

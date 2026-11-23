@@ -75,7 +75,13 @@ from phc2d.data.field_selection import build_field_eigen_operator_selection_mani
 from phc2d.data.lift import epsilon_from_rho, lift_rho_to_grid, wedge_index_for_pixel, wedge_indices
 from phc2d.data.representations import DataRepresentationSpec, SampleMetadata
 from phc2d.data.synthetic_smoke import SYNTHETIC_SMOKE_STATUS, make_synthetic_smoke_dataset
-from phc2d.data.target_specs import InputRepresentation, OutputTarget, TargetSpec
+from phc2d.data.target_specs import (
+    InputRepresentation,
+    InverseObjective,
+    InverseTargetSpec,
+    OutputTarget,
+    TargetSpec,
+)
 from phc2d.data.transforms import (
     infer_dataset_schema,
     make_input,
@@ -103,6 +109,8 @@ __all__ = [
     "FullCellRasterPyramid",
     "FullCellStructureSpec",
     "InputRepresentation",
+    "InverseObjective",
+    "InverseTargetSpec",
     "KPathInfo",
     "KPathMetadata",
     "KPathNode",

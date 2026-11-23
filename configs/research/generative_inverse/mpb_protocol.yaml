@@ -1,0 +1,55 @@
+# INV-GEN-001 C03 MPB protocol candidate.
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+
+experiment:
+  experiment_id: EXP-INV-017
+  stage: mpb_protocol_pilot
+  status: candidate_not_frozen
+  source_document: docs/planning/生成式逆向/MPB协议审查.md
+
+solver:
+  backend: mpb
+  environment: WSL_Ubuntu_meep_env_for_formal_acceptance
+  lattice: square
+  lattice_constant: 1.0
+  epsilon_air: 1.0
+  epsilon_material: 8.9
+  polarization: TE
+  run_method: run_te
+  num_bands: 10
+  band_guard_count: 4
+  band_order_policy: frequency_ascending
+  resolution_candidates: [32, 64, 96, 128]
+  mesh_size: 3
+  eigensolver_tolerance: 1.0e-7
+  frequency_normalization: a_over_lambda
+
+k_protocol:
+  primary_family: square_full_bz
+  coordinate_system: mpb_reduced_reciprocal_coordinates
+  training_candidate_n_side: 9
+  training_candidate_count: 81
+  convergence_candidate_n_side: [9, 17, 25]
+  endpoint_policy: centered_unique_no_boundary_duplicates
+  legacy_path_sidecar: data/metadata/paper_like_square_lattice_gxm_kpath_v1.json
+  legacy_path_count: 31
+  legacy_merge_policy: forbidden_without_coordinate_and_provenance_match
+
+labels:
+  retain_full_band_matrix: true
+  retain_edge_k_indices: true
+  retain_gap_width: true
+  retain_gap_center: true
+  retain_gap_ratio: true
+  retain_complete_gap_status: true
+  target_frequency_requires_complete_gap: true
+
+validation:
+  require_geometry_hash: true
+  require_solver_provenance: true
+  require_sampling_convergence: true
+  require_resolution_convergence: true
+  final_candidate_requires_full_bz: true
+  large_scale_submission: false

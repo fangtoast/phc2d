@@ -1,0 +1,32 @@
+# Historical labels for the initial square-lattice binary TE inventory.
+grid_side: 9
+bands: 10
+raster_side: 64
+solver:
+  backend: mpb
+  use_proxy: false
+  polarization: TE
+  lattice: square
+  lattice_constant: 1.0
+  epsilon_air: 1.0
+  epsilon_material: 8.9
+  resolution: 64
+frequency_step: 0.01
+sources:
+  F50: .agent/zenodo-staging/full_cell_binary_bz9_50000_xingyi_v1.h5
+  F10: data/full_cell_binary_bz9_10000_xingyi_v1.h5
+  K5: data/full_cell_binary_fourier_k5_bz9_10000_xingyi_v1.h5
+  K8: .agent/zenodo-staging/full_cell_binary_fourier_k8_bz9_10000_xingyi_v1.h5
+  K10: .agent/zenodo-staging/full_cell_binary_fourier_k10_bz9_10000_xingyi_v1.h5
+  K15: .agent/zenodo-staging/full_cell_binary_fourier_k15_bz9_10000_xingyi_v1.h5
+  K20: data/full_cell_binary_fourier_bz9_10000_xingyi_v1.h5
+  holes_pilot: data/full_cell_binary_holes_bz9_pilot64.h5
+  DAT007: data/multiband_source/dat007.h5
+  DAT008: data/multiband_source/dat008.h5
+hard_pixel_archive: runs/20261117/EXP-INV-022_multiband_202611172130/conditional_data_final
+scope_notes:
+  - DAT007 and DAT008 copies in the upload staging area refer to the same source libraries.
+  - The pre_k20_20260820 backup is truncated. Only the intact K20 release was read.
+  - DAT009 has candidate geometries without matching ten-band spectra.
+  - Graded media, high-symmetry paths, acceptance batches and remote summary-only records are outside the source-library census.
+  - Only hard-pixel labels from the specified inverse-design archive are included in the supplement. Its analytic labels repeat source-library records.

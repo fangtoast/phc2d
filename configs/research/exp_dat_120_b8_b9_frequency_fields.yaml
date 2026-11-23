@@ -1,0 +1,10 @@
+experiment_id: EXP-DAT-120
+parent_seed: 20261540
+parent_count: 1024
+groups:
+  - {lower_band: 8, target_frequency: 0.76, count: 256}
+  - {lower_band: 8, target_frequency: 0.82, count: 256}
+  - {lower_band: 9, target_frequency: 0.78, count: 256}
+  - {lower_band: 9, target_frequency: 0.88, count: 256}
+proposal: {cutoff: 2, k_grid_side: 5, steps: 120, learning_rate: 0.08, target_gap: 0.015}
+coarse_grid_side: 9

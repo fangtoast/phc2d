@@ -1,0 +1,11 @@
+experiment_id: EXP-DAT-145
+candidate_experiment: EXP-DAT-144
+model_experiment: EXP-DAT-127
+model_run: f080_target_20261601
+model_round: 1
+selection_seed: 20261781
+lower_band: 8
+selection_frequencies: [0.78, 0.84]
+queries_per_arm: 64
+random_arms: 1
+physical_query_policy: full_pool

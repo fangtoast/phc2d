@@ -864,6 +864,158 @@ entries:
     source_artifacts: []
     claim_boundary: Literature/reference direction only; no unified-runtime implementation.
 
+  - id: standard_conditional_ddpm_grid
+    display_name: standard_conditional_ddpm_grid
+    category: generative_model
+    family: diffusion
+    task: inverse
+    input_output: physical condition + noisy grid -> predicted noise
+    registry_status: registered
+    implementation_status: implemented
+    evidence_status: smoke_only
+    report_scope: appendix
+    report_tokens: ["standard_conditional_ddpm_grid"]
+    implementation: src/phc2d/models/generative.py
+    configs: [configs/smoke/inv_gen_001_models.yaml, configs/research/exp_inv_018_generative_models_v1.yaml]
+    result_report:
+    data: {}
+    headline_metrics: {}
+    source_artifacts: []
+    claim_boundary: Paper-inspired conditional DDPM U-Net interface; smoke evidence only.
+
+  - id: periodic_conditional_ddpm_grid
+    display_name: periodic_conditional_ddpm_grid
+    category: generative_model
+    family: diffusion
+    task: inverse
+    input_output: physical condition + periodic noisy grid -> predicted noise
+    registry_status: registered
+    implementation_status: implemented
+    evidence_status: pilot
+    report_scope: appendix
+    report_tokens: ["periodic_conditional_ddpm_grid"]
+    implementation: src/phc2d/models/generative.py
+    configs: [configs/smoke/inv_gen_001_models.yaml, configs/research/exp_inv_018_generative_models_v1.yaml, configs/research/exp_inv_018_dit_layout_pilot.yaml]
+    result_report: docs/results/inverse/EXP-INV-018-DiT与孔布局.md
+    data: {}
+    headline_metrics: {}
+    source_artifacts: []
+    claim_boundary: Initial interface smoke plus the EXP-INV-018 cold-start B4-B5 pilot.
+
+  - id: conditional_patch_dit
+    display_name: Patch diffusion transformer
+    category: generative_model
+    family: diffusion
+    task: inverse
+    input_output: physical condition + noisy patches -> predicted noise
+    registry_status: registered
+    implementation_status: implemented
+    evidence_status: pilot
+    report_scope: appendix
+    report_tokens: ["conditional_patch_dit"]
+    implementation: src/phc2d/models/diffusion_transformer.py
+    configs: [configs/research/exp_inv_018_dit_layout_pilot.yaml]
+    result_report: docs/results/inverse/EXP-INV-018-DiT与孔布局.md
+    data: {}
+    headline_metrics: {}
+    source_artifacts: [{path: runs/20261118/EXP-INV-018_202611182036/results.json, sha256: 11192b5e894f585e568a68e538b541d2702d9bec883ed557ebb184aed333454f}]
+    claim_boundary: Two requested TE B4-B5 intervals in an exploratory MPB replay.
+
+  - id: lattice_relative_dit
+    display_name: Reciprocal-lattice relative diffusion transformer
+    category: generative_model
+    family: diffusion
+    task: inverse
+    input_output: physical condition + noisy patches -> predicted noise
+    registry_status: registered
+    implementation_status: implemented
+    evidence_status: pilot
+    report_scope: appendix
+    report_tokens: ["lattice_relative_dit"]
+    implementation: src/phc2d/models/diffusion_transformer.py
+    configs: [configs/research/exp_inv_018_dit_layout_pilot.yaml]
+    result_report: docs/results/inverse/EXP-INV-018-DiT与孔布局.md
+    data: {}
+    headline_metrics: {}
+    source_artifacts: [{path: runs/20261118/EXP-INV-018_202611182036/results.json, sha256: 11192b5e894f585e568a68e538b541d2702d9bec883ed557ebb184aed333454f}]
+    claim_boundary: Two requested TE B4-B5 intervals in an exploratory MPB replay.
+
+  - id: conditional_vae_grid
+    display_name: conditional_vae_grid
+    category: generative_model
+    family: conditional_vae
+    task: inverse
+    input_output: physical condition + latent -> grid structure
+    registry_status: registered
+    implementation_status: implemented
+    evidence_status: smoke_only
+    report_scope: appendix
+    report_tokens: ["conditional_vae_grid"]
+    implementation: src/phc2d/models/generative.py
+    configs: [configs/smoke/inv_gen_001_models.yaml, configs/research/exp_inv_018_generative_models_v1.yaml]
+    result_report:
+    data: {}
+    headline_metrics: {}
+    source_artifacts: []
+    claim_boundary: Paper-inspired convolutional cVAE adaptation; smoke evidence only.
+
+  - id: conditional_gan_grid
+    display_name: conditional_gan_grid
+    category: generative_model
+    family: conditional_gan
+    task: inverse
+    input_output: physical condition + latent -> grid structure
+    registry_status: registered
+    implementation_status: implemented
+    evidence_status: smoke_only
+    report_scope: appendix
+    report_tokens: ["conditional_gan_grid"]
+    implementation: src/phc2d/models/generative.py
+    configs: [configs/smoke/inv_gen_001_models.yaml, configs/research/exp_inv_018_generative_models_v1.yaml]
+    result_report:
+    data: {}
+    headline_metrics: {}
+    source_artifacts: []
+    claim_boundary: Paper-inspired conditional GAN adaptation; smoke evidence only.
+
+  - id: mdn_parametric
+    display_name: mdn_parametric
+    category: generative_model
+    family: mixture_density
+    task: inverse
+    input_output: physical condition -> multimodal parameter distribution
+    registry_status: registered
+    implementation_status: implemented
+    evidence_status: smoke_only
+    report_scope: appendix
+    report_tokens: ["mdn_parametric"]
+    implementation: src/phc2d/models/generative.py
+    configs: [configs/smoke/inv_gen_001_models.yaml, configs/research/exp_inv_018_generative_models_v1.yaml]
+    result_report:
+    data: {}
+    headline_metrics: {}
+    source_artifacts: []
+    claim_boundary: Paper-inspired MDN parameter adapter; smoke evidence only.
+
+  - id: cinn_parametric
+    display_name: cinn_parametric
+    category: generative_model
+    family: normalizing_flow
+    task: inverse
+    input_output: physical condition + latent -> continuous parameters
+    registry_status: registered
+    implementation_status: implemented
+    evidence_status: smoke_only
+    report_scope: appendix
+    report_tokens: ["cinn_parametric"]
+    implementation: src/phc2d/models/generative.py
+    configs: [configs/smoke/inv_gen_001_models.yaml, configs/research/exp_inv_018_generative_models_v1.yaml]
+    result_report:
+    data: {}
+    headline_metrics: {}
+    source_artifacts: []
+    claim_boundary: Paper-inspired conditional RealNVP adapter; smoke evidence only.
+
 pipeline_components:
   status: not_counted_as_neural_models
   registry: src/phc2d/generators/registry.py

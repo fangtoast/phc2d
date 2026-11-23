@@ -1,0 +1,9 @@
+experiment_id: EXP-DAT-025
+pool_experiment: EXP-DAT-015
+physical_labels: [EXP-DAT-015, EXP-DAT-018, EXP-DAT-022]
+model_experiment: EXP-DAT-020
+model_seeds: [20261221, 20270121]
+selection_seed: 20261124
+queries_per_arm: 64
+targets: [0.46, 0.49]
+split: development

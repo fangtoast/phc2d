@@ -1,0 +1,15 @@
+experiment_id: EXP-DAT-193
+source_experiment: EXP-DAT-192
+selection_timing: retrospective_after_coarse_spectra
+lower_band: 9
+selection:
+  validation_frequency: 0.82
+  test_frequency: 0.95
+  replay_all_coarse_target_hits: true
+  preserve_parent_split: true
+physical_replay:
+  geometry: periodic_binary_pixel_cells_v1
+  polarization: TE
+  protocol: gap_refinement_existing
+evidence_role: exploratory_evaluation_supplement
+training_feedback: false

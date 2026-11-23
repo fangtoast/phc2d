@@ -1,0 +1,24 @@
+experiment_id: EXP-DAT-012
+pool:
+  seed: 20261121
+  initial: 256
+  candidates: 2048
+  validation: 512
+  source: F50 Binary
+targets:
+  - [3, 0.46]
+  - [3, 0.49]
+  - [4, 0.57]
+acquisition:
+  strategies: [random, uncertainty, target]
+  ensemble_size: 3
+  rounds: 3
+  batch_size: 64
+  target_channels: [32, 16, 16]
+training:
+  model: lifted_cnn_periodic_padding
+  downsample_side: 32
+  epochs: 15
+  learning_rate: 0.001
+  weight_decay: 0.00001
+  batch_size: 64

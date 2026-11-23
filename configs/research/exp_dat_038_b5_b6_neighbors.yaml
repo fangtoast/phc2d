@@ -1,0 +1,11 @@
+experiment_id: EXP-DAT-038
+seed: 20261215
+parent_experiment: EXP-DAT-031
+targets: ["5:0.64", "5:0.66", "6:0.67", "6:0.70"]
+variants_per_parent: 6
+candidate_count: 96
+split: development
+solver:
+  resolution: 64
+  k_grid_side: 9
+  polarization: TE

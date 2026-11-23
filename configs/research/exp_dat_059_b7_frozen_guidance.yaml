@@ -1,0 +1,9 @@
+experiment_id: EXP-DAT-059
+parent_seed: 20261236
+validation_parents: 256
+test_parents: 256
+selection_before_physics: true
+pwe: {lower_band: 7, target_frequency: 0.57, target_gap: 0.015, steps: 120, learning_rate: 0.08, binary_penalty: 0.05, tv_penalty: 0.002, cutoff: 2, k_grid_side: 5}
+near_duplicate_max_fraction: 0.01
+refinement_quota_per_split_frequency: 12
+solver: {resolution: 64, k_grid_side: 9, num_bands: 10, polarization: TE}

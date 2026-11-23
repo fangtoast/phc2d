@@ -1,0 +1,17 @@
+experiment_id: EXP-DAT-195
+source_candidate_dataset: EXP-DAT-191/v50
+source_balanced_dataset: EXP-DAT-191/v50
+development_verified: [EXP-DAT-190]
+frozen_evaluation_verified: [EXP-DAT-192, EXP-DAT-193]
+quota_per_band_pair:
+  development: 800
+  validation: 100
+  test: 100
+frequency_grid:
+  start: 0.0
+  stop: 1.5
+  step: 0.01
+nondecreasing_coverage_per_split_and_pair: true
+preserve_original_release: true
+near_duplicate_max_fraction: 0.01
+acceptance: exploratory_solver_replay

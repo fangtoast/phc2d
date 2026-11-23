@@ -1,0 +1,7 @@
+experiment_id: EXP-DAT-081
+source: EXP-DAT-062
+lower_band: 3
+minimum_coarse_gap: 0.002
+reference_frequency: 0.44
+split: development
+solver: {grid_sides: [9, 17, 25, 33], base_resolution: 128, resolution_levels: [160, 192], polarization: TE}

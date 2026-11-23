@@ -296,7 +296,12 @@ def _load_completed_shard(job: MPBWorkerJob, shard_dir: Path) -> MPBWorkerResult
     bands_path = shard_dir / f"{job.sample_id}.npy"
     if not payload_path.is_file() or not bands_path.is_file():
         return None
-    payload = json.loads(payload_path.read_text(encoding="utf-8"))
+    try:
+        payload = json.loads(payload_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        return None
+    if not isinstance(payload, dict):
+        return None
     if str(payload.get("status")) != "computed":
         return None
     expected_rho_hash = job.rho_hash or hash_array(job.rho)
@@ -309,7 +314,10 @@ def _load_completed_shard(job: MPBWorkerJob, shard_dir: Path) -> MPBWorkerResult
     )
     if not identity_matches:
         return None
-    bands = np.load(bands_path)
+    try:
+        bands = np.load(bands_path, allow_pickle=False)
+    except (OSError, ValueError, EOFError):
+        return None
     if str(payload.get("Wh_hash", "")) != hash_array(bands):
         return None
     return _result_from_payload(payload, bands, resumed=True)
@@ -317,9 +325,13 @@ def _load_completed_shard(job: MPBWorkerJob, shard_dir: Path) -> MPBWorkerResult
 
 def _write_shard(result: MPBWorkerResult, shard_dir: Path) -> None:
     shard_dir.mkdir(parents=True, exist_ok=True)
-    _write_json(shard_dir / f"{result.sample_id}.json", result.shard_payload())
     if result.bands is not None:
-        np.save(shard_dir / f"{result.sample_id}.npy", result.bands)
+        bands_path = shard_dir / f"{result.sample_id}.npy"
+        temporary = bands_path.with_name(f".{bands_path.name}.{os.getpid()}.tmp")
+        with temporary.open("wb") as stream:
+            np.save(stream, result.bands, allow_pickle=False)
+        os.replace(temporary, bands_path)
+    _write_json_atomic(shard_dir / f"{result.sample_id}.json", result.shard_payload())
 
 
 def _executor(config: MPBParallelConfig, workers: int):

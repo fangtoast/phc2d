@@ -1,0 +1,8 @@
+experiment_id: EXP-DAT-185
+source_experiment: EXP-DAT-183
+targets: ['7:0.59', '9:0.95']
+sampling: uniform_without_replacement_from_query_union_coarse_negatives
+sample_per_target: 32
+seed: 20262151
+per_target_seed: seed_plus_lower_band
+refinement: {grid_sides: [9, 17, 25, 33], base_resolution: 128, resolution_levels: [160, 192], polarization: TE}

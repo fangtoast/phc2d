@@ -1,0 +1,15 @@
+experiment_id: EXP-DAT-066
+training_source: EXP-DAT-055
+target: {lower_band: 3, frequency: 0.49}
+training_split_seed: 20261247
+initial_training_count: 448
+development_validation_count: 32
+unused_training_pool_count: 32
+model_seeds: [20261248, 20261249, 20261250]
+epochs: 30
+positive_weight: 2.0
+new_parent_source: EXP-DAT-064
+new_parent_count: 256
+acquisition_seed: 20261251
+queries_per_arm: 64
+selection_before_mpb: true

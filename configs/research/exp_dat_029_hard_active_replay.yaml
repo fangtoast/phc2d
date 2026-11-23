@@ -1,0 +1,11 @@
+experiment_id: EXP-DAT-029
+pool_seed: 20261204
+model_seeds: [20261204, 20261205, 20261206]
+strategies: [random, uncertainty, target]
+rounds: 3
+batch_size: 64
+epochs: 30
+ensemble_size: 3
+model: convnext
+physical_labels: r64_81_point_hard_binary_mpb
+split: group_separated_development

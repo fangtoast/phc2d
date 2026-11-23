@@ -1,0 +1,38 @@
+{
+  "schema_version": "phc2d.inverse_target_manifest.v1",
+  "experiment_id": "EXP-INV-017",
+  "status": "pilot_only",
+  "physics": {
+    "lattice": "square",
+    "polarization": "TE",
+    "frequency_units": "a/lambda",
+    "require_complete_bz": true
+  },
+  "targets": [
+    {
+      "target_id": "target_frequency_gap_b4_b5_057",
+      "objective_type": "target_frequency_gap",
+      "band_indices": [4, 5],
+      "target_frequency": 0.57,
+      "target_gap": null,
+      "tolerance": 0.02,
+      "constraints": {
+        "minimum_gap_ratio": 0.0
+      }
+    },
+    {
+      "target_id": "maximize_complete_gap_b4_b5",
+      "objective_type": "maximize_complete_gap",
+      "band_indices": [4, 5],
+      "target_frequency": null,
+      "target_gap": null,
+      "tolerance": null,
+      "constraints": {}
+    }
+  ],
+  "selection": {
+    "seed": 20261116,
+    "candidate_count": 128,
+    "mpb_budget": 128
+  }
+}

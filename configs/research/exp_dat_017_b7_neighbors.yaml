@@ -1,0 +1,14 @@
+experiment_id: EXP-DAT-017
+seed: 20261126
+candidate_count: 32
+lower_band: 7
+frequency: 0.57
+solver:
+  resolution: 64
+  k_grid_side: 9
+  num_bands: 10
+  polarization: TE
+resources:
+  partition: amd_m9_768
+  cpus_per_task: 32
+  memory_gb_per_task: 96

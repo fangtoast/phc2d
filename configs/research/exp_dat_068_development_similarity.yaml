@@ -1,0 +1,7 @@
+experiment_id: EXP-DAT-068
+source_dataset: data/generated/gap_verified_development_v55
+split: development
+per_band: true
+max_pixel_difference_fraction: 0.01
+alignment: periodic_translation_and_d4
+clustering: connected_components

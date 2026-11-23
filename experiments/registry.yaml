@@ -201,7 +201,7 @@ experiments:
     runs:
       local: []
       referenced_not_local: []
-    result: []
+    result: [docs/results/inverse/EXP-INV-023-远程多带对续作.md]
     report: []
     related_experiments:
       - EXP-DAT-002
@@ -1426,6 +1426,66 @@ experiments:
       state: continue
       summary: 24项历史Full基线审计通过，训练与测试目标身份冻结；N56准入12/12通过并启动训练1754904，N40准入5524780排队。
     tags: [single-domain, ablation, global-local, admission]
+
+  - id: EXP-INV-018
+    title: 生成式逆向骨干与结构表示对照
+    task: inverse
+    status: pilot
+    mapping_status: complete
+    research_question: 在统一条件、结构表示、候选预算和 replay 选择协议下，网格生成模型与低维概率生成模型的接口和候选质量如何比较？
+    spec: [experiments/research/EXP-INV-018-生成模型对照.md]
+    config:
+      - configs/smoke/inv_gen_001_models.yaml
+      - configs/research/exp_inv_018_generative_models_v1.yaml
+      - configs/research/exp_inv_018_dit_layout_pilot.yaml
+    runs:
+      local: [runs/20261118/EXP-INV-018_202611182036]
+      referenced_not_local: []
+    result: [docs/results/inverse/EXP-INV-018-DiT与孔布局.md]
+    report: [docs/reports/phc2d_project_full_introduction_20260724.md]
+    related_experiments: [EXP-INV-017]
+    decision:
+      state: continue
+      summary: 周期 U-Net、图块 DiT、晶格注意力和孔布局路线已有小规模训练与 MPB 回放。布局 DiT 和插值搜索得到 WSL 复核实例，原六模型全矩阵对照仍待执行。
+    tags: [inverse, generative, diffusion, cvae, cgan, mdn, cinn, dit, pilot]
+
+  - id: EXP-INV-019
+    title: 扩散生成与MPB物理闭环
+    task: inverse
+    status: completed
+    mapping_status: complete
+    research_question: 周期DDPM能否学习参数化晶胞并生成通过真实MPB评价的目标结构？
+    spec: [experiments/research/EXP-INV-019-扩散生成物理闭环.md]
+    config: [configs/research/generative_inverse/diffusion_demo.yaml]
+    runs:
+      local: [runs/20261117/EXP-INV-019_summary_20261117]
+      referenced_not_local: []
+    result: [docs/results/inverse/EXP-INV-019-扩散生成物理闭环.md]
+    report: []
+    related_experiments: [EXP-INV-017, EXP-INV-018]
+    decision:
+      state: stop
+      summary: 单种子DDPM与随机各20个候选MPB粗筛均未覆盖0.57，有限加密复核各两例均未命中；按结果调整下一轮几何采样。
+    tags: [inverse, diffusion, mpb, pilot]
+
+  - id: EXP-INV-023
+    title: 远程多带对扩散扩展
+    task: inverse
+    status: planned
+    mapping_status: complete
+    research_question: 将两阶段条件 Diffusion 的训练、候选采样和九个相邻带对的 MPB replay 迁移到远程 GPU/CPU 后，能否在独立资源账本下完成可复现的物理验收？
+    spec: [experiments/research/EXP-INV-023-远程多带对扩展.md]
+    config: [configs/research/generative_inverse_remote.yaml]
+    runs:
+      local: []
+      referenced_not_local: []
+    result: []
+    report: []
+    related_experiments: [EXP-INV-022, EXP-INV-019]
+    decision:
+      state: active
+      summary: 不可变部署、数据哈希和 N40 throughput preflight 已通过；prior 远程训练运行中，待几何稳定性门后进入条件训练。
+    tags: [inverse, generative, diffusion, mpb, remote, planned]
 
 deferred_history:
   - scope: 2026-05 至 2026-06 初期的 legacy reproduction、FEM/MPB 与 smoke runs

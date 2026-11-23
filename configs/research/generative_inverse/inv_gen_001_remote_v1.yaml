@@ -1,0 +1,58 @@
+schema_version: phc2d.inv_gen_001.remote.v1
+experiment_id: EXP-INV-024
+primary_layer: L3
+scientific_boundary: weak_condition_physics_guided_generation
+data_experiment_id: EXP-DAT-009
+platforms:
+  n56:
+    host: paracloud-n56
+    partition: gpu_5090
+    environment: /data/run01/scxl892/envs/phc2d_gpu_cu128_torch271_r1
+    gpus_per_task: 1
+    cpus_per_task: 8
+    max_concurrent_tasks: 8
+    array_limit: 8
+    precision: fp32
+    amp_enabled: false
+    tf32_enabled: false
+    pin_memory: true
+    persistent_workers: true
+    record_peak_memory: true
+  m9:
+    host: paracloud-bscc-m9
+    partition: amd_m9_768
+    cores_per_node: 256
+    memory_gb_per_node: 128
+    max_nodes: 8
+    max_array_tasks: 16
+    worker_policy: measured_memory_headroom
+    environment: meep_env
+matrix:
+  band_pairs: [B2-B3, B3-B4, B4-B5]
+  targets: [0.47, 0.52, 0.562, 0.570]
+  models:
+    - periodic_conditional_ddpm_grid
+    - parametric_diffusion_dit
+    - fourier_branch
+  guidance: [plain, pwe]
+  seeds: [0, 1, 2]
+training:
+  epochs: 200
+  batch_size: 64
+  num_workers: 4
+  learning_rate: 0.0001
+  weight_decay: 0.00001
+  diffusion_steps: 300
+  checkpoint_selection: validation_loss
+  same_initial_noise: true
+outputs:
+  run_root: runs/{yyyymmdd}/EXP-INV-024_{YYYYMMDDHHmm}
+  required: [run.log, run.meta.json, config.resolved.yaml, metrics.json, history.json, checkpoint.pt]
+  lineage: [dataset_sha256, target_manifest_sha256, deployed_git_commit, model_identity]
+stop_conditions:
+  - data_hash_mismatch
+  - deployed_commit_mismatch
+  - cuda_preflight_failure
+  - mpb_or_meep_environment_failure
+  - measured_memory_budget_exceeded
+  - resource_budget_exhausted

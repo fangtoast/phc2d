@@ -1,0 +1,19 @@
+experiment_id: EXP-DAT-033
+seed: 20261208
+per_target: 32
+targets:
+  - [1, 0.29]
+  - [1, 0.31]
+  - [4, 0.56]
+  - [4, 0.58]
+  - [8, 0.77]
+  - [8, 0.80]
+  - [9, 0.82]
+  - [9, 0.85]
+split: development
+workers_per_job: 8
+solver:
+  grid_sides: [9, 17, 25, 33]
+  base_resolution: 128
+  resolution_levels: [160, 192]
+  polarization: TE

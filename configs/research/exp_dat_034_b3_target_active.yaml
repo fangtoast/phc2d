@@ -1,0 +1,14 @@
+experiment_id: EXP-DAT-034
+pool_seed: 20261209
+model_seeds: [20261209, 20261210, 20261211]
+strategies: [random, uncertainty, target]
+target: [3, 0.46]
+validation_group: F50:48222
+initial_variants_per_training_parent: 8
+rounds: 3
+batch_size: 64
+epochs: 30
+ensemble_size: 3
+model: convnext
+physical_labels: r64_81_point_hard_binary_mpb
+split: development_held_out_mother

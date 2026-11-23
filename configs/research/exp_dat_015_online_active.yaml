@@ -1,0 +1,18 @@
+experiment_id: EXP-DAT-015
+pool_size: 512
+seed: 20261124
+variants_per_parent: 16
+targets: [[3, 0.46], [3, 0.49]]
+arms:
+  random: 64
+  target: 64
+target_allocation:
+  margin_per_frequency: 16
+  uncertainty_per_frequency: 8
+  random: 16
+max_per_parent_per_arm: 4
+solver:
+  resolution: 64
+  k_grid_side: 9
+  num_bands: 10
+  polarization: TE

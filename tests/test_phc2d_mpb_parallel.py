@@ -151,6 +151,21 @@ def test_resume_rejects_a_shard_with_mismatched_identity(tmp_path: Path) -> None
     assert repaired["geometry_hash"] == "geom0"
 
 
+def test_resume_recomputes_interrupted_or_corrupted_shards(tmp_path: Path) -> None:
+    config = MPBParallelConfig(workers=1, min_workers=1, max_workers=1)
+    shard_dir = tmp_path / "worker_shards"
+    run_mpb_worker_jobs(_jobs(3), config=config, shard_dir=shard_dir, solver_fn=sleepy_fake_solver)
+    (shard_dir / "unit_000000.json").write_text("{", encoding="utf-8")
+    (shard_dir / "unit_000001.npy").write_bytes(b"incomplete")
+
+    results, summary = run_mpb_worker_jobs(
+        _jobs(3), config=config, shard_dir=shard_dir, solver_fn=sleepy_fake_solver
+    )
+    assert summary["resumed_count"] == 1
+    assert summary["completed_count"] == 3
+    assert all(result.status == "computed" for result in results)
+
+
 def test_partition_runner_uses_one_hdf5_and_resumes_successful_cases(tmp_path: Path) -> None:
     h5py = __import__("pytest").importorskip("h5py")
     output = tmp_path / "shard_000" / "partition.h5"

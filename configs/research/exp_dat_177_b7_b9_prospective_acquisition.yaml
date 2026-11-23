@@ -1,0 +1,10 @@
+experiment_id: EXP-DAT-177
+candidate_source: EXP-DAT-176/screened_pool
+model_source: EXP-DAT-169/expanded_incremental
+training_seeds: [20261811, 20261812, 20261813]
+targets: ['7:0.59', '9:0.95']
+queries_per_arm: 64
+selection_seed: 20262061
+selection_before_physics: true
+comparison: same_target_pool_random_vs_fixed_model
+physical_labels: EXP-DAT-176/81_point_mpb_and_target_hit_replay

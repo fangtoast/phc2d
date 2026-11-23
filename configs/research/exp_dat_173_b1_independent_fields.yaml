@@ -1,0 +1,7 @@
+experiment_id: EXP-DAT-173
+proposal: independent_periodic_field
+seed: 20262040
+development_count: 1024
+near_duplicate_max_fraction: 0.01
+coarse: {grid_side: 9, lower_band: 1, frequency_for_identity: 0.30}
+refinement: {grid_sides: [9, 17, 25, 33], base_resolution: 128, resolution_levels: [160, 192], polarization: TE}

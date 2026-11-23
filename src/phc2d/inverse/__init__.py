@@ -50,15 +50,40 @@ from phc2d.inverse.selection import (
     mean_relative_error,
     rank_candidates,
 )
-from phc2d.inverse.runner import (
-    run_inverse_eval,
-    run_inverse_objective_train,
-    run_inverse_rerank,
-    run_inverse_sample,
-    run_inverse_train,
-)
+import os
+
+if os.environ.get("PHC2D_LIGHT_IMPORT") != "1":
+    from phc2d.inverse.runner import (
+        run_inverse_eval,
+        run_inverse_objective_train,
+        run_inverse_rerank,
+        run_inverse_sample,
+        run_inverse_train,
+    )
+else:
+    run_inverse_eval = None
+    run_inverse_objective_train = None
+    run_inverse_rerank = None
+    run_inverse_sample = None
+    run_inverse_train = None
 from phc2d.inverse.diagnostics import run_inverse_design_diagnostic, run_inverse_diagnose
 from phc2d.inverse.benchmark import run_a2_benchmark
+from phc2d.inverse.target_manifest import TargetManifest
+from phc2d.inverse.diffusion import (
+    ConditionSpec,
+    ConditionVectorizer,
+    DiffusionModel,
+    DiffusionModelConfig,
+    DiffusionSampler,
+    NoiseScheduler,
+    classifier_free_guidance,
+    diffusion_loss,
+    flow_nll,
+    mdn_negative_log_likelihood,
+    parameter_count,
+    vae_loss,
+)
+from phc2d.inverse.flow_matching import euler_sample, flow_matching_loss, linear_probability_path
 
 __all__ = [
     "CandidateBatch",
@@ -105,4 +130,20 @@ __all__ = [
     "run_full_cell_stage_a_preflight",
     "run_full_cell_stage_a_train",
     "run_a2_benchmark",
+    "TargetManifest",
+    "ConditionSpec",
+    "ConditionVectorizer",
+    "DiffusionModel",
+    "DiffusionModelConfig",
+    "DiffusionSampler",
+    "NoiseScheduler",
+    "classifier_free_guidance",
+    "diffusion_loss",
+    "flow_nll",
+    "mdn_negative_log_likelihood",
+    "parameter_count",
+    "vae_loss",
+    "euler_sample",
+    "flow_matching_loss",
+    "linear_probability_path",
 ]

@@ -27,6 +27,13 @@ primary_layer: L3
 
 | 结果页面 | 状态与边界 |
 |---|---|
+| [EXP-INV-025 连续频率生成粗筛](EXP-INV-025-连续频率生成粗筛.md) | v51三种子768个未筛选生成结果已完成81点MPB粗筛；密集复核中 |
+| [EXP-INV-018 DiT 与孔布局](EXP-INV-018-DiT与孔布局.md) | 固定预算的像素生成、参数生成与几何检索对照，含 M9 回放和 WSL 精细复算 |
+| [EXP-INV-018 Bloch 投影与残差排序](EXP-INV-018-Bloch投影与残差排序.md) | 连续 Bloch 引导的投影检验、二值界面修正与物理残差排序 pilot |
+| [EXP-INV-019 扩散生成与物理复核](EXP-INV-019-扩散生成物理闭环.md) | 单种子 DDPM 与随机各20例 MPB 粗筛均未覆盖0.57，有限加密结果与候选质量单列 |
+| [EXP-INV-024 远程训练环境预检](EXP-INV-024-远程环境预检.md) | N56 GPU smoke 已通过，5090 分区等待资源 |
+| [EXP-INV-024 训练、采样与 MPB 结果](EXP-INV-024-训练采样与MPB结果.md) | 三模型条件训练、plain/PWE 采样和 120 个候选的 M9 MPB 结果，当前目标命中为 0 |
+| [EXP-PHY-008 M9 资源与 MPB 预检](EXP-PHY-008-M9资源预检.md) | 40 个参数化结构、4 worker、16 GB 节点内存，MPB 标签全部完成 |
 | [多代理 surrogate rerank](inverse_surrogate_rerank_v2_10000_20260630.md) | 历史代理排序证据 |
 | [10k inverse 重训](inverse_retrain_v2_10000_20260706.md) | 历史 inverse retrain 证据 |
 | [Test625 real-MPB replay](inverse_mpb_replay_mixture_v2_10000_test625_20260706.md) | 625-target 真实求解器回放；保留协议边界 |
@@ -46,3 +53,8 @@ primary_layer: L3
 逆向报告必须区分 surrogate MRE、候选排序和 real-MPB replay MRE；smoke、dry-run 与 preflight 不能写成正式训练结果。
 
 [返回研究结果与报告](../README.md)
+
+- [EXP-INV-020 条件扩散与 MPB 验证](EXP-INV-020-条件扩散与物理复核.md)：邻域隔离数据、目标条件采样与物理 replay。
+- [EXP-INV-022 带边采样校准](EXP-INV-022-带边采样校准.md)：B3–B4 与 B4–B5 的开发结构密 BZ 和分辨率证据。
+- [EXP-INV-022 多带对首轮验证](EXP-INV-022-多带对首轮验证.md)：九带对的第一轮生成和 MPB 复核结果。
+- [EXP-INV-022 单模型九带对验证](EXP-INV-022-单模型九带对验证.md)：同检查点多批次生成及九组本机 MPB 证据。

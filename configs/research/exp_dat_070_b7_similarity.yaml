@@ -1,0 +1,8 @@
+experiment_id: EXP-DAT-070
+source_dataset: data/generated/gap_verified_development_v57
+split: development
+lower_band: 7
+target_frequency: 0.57
+max_pixel_difference_fraction: 0.01
+alignment: periodic_translation_and_d4
+clustering: connected_components

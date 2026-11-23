@@ -1,0 +1,25 @@
+schema_version: phc2d.inv_gen_001.m9_resource.v1
+experiment_id: EXP-PHY-008
+platform: paracloud_bscc_m9
+partition: amd_m9_768
+cores_per_node: 256
+memory_gb_per_node: 128
+max_nodes: 8
+max_array_tasks: 16
+worker_memory_policy:
+  preflight_workers: 4
+  reserve_fraction: 0.15
+  worker_memory_mib_source: measured_preflight
+  setup_reserve_mib_source: measured_preflight
+  oversubscription: forbidden
+solver:
+  environment: meep_env
+  mpb: {resolution: 64, k_grid_side: 9, num_bands: 10, polarization: TE}
+  refinement_resolutions: [96, 128, 192]
+  meep_candidate_limit: 10
+  automatic_retry: false
+evidence:
+  require_sha256: true
+  require_deployed_commit: true
+  require_peak_memory: true
+  require_worker_resource_report: true

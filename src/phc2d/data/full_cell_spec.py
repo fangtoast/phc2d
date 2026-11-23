@@ -91,6 +91,36 @@ def _binary_polar_weight(
     return (~air).astype(np.float64)
 
 
+def _analytic_parametric_holes_weight(
+    x: np.ndarray,
+    y: np.ndarray,
+    payload: Mapping[str, Any],
+) -> np.ndarray:
+    """Evaluate a small, fabrication-oriented family of circle/ellipse holes."""
+
+    air = np.zeros(np.broadcast(np.asarray(x), np.asarray(y)).shape, dtype=bool)
+    holes = payload.get("holes", [])
+    if not isinstance(holes, list) or not holes:
+        raise ValueError("analytic_parametric_holes_v1 requires a non-empty holes list")
+    for hole in holes:
+        if not isinstance(hole, Mapping):
+            raise ValueError("each parametric hole must be a mapping")
+        shape = str(hole.get("shape", "circle"))
+        if shape not in {"circle", "ellipse"}:
+            raise ValueError("parametric holes support circle and ellipse shapes")
+        parameters = {
+            "shape": shape,
+            "air_fraction": float(hole["air_fraction"]),
+            "aspect_ratio": float(hole.get("aspect_ratio", 1.0)),
+            "angle_deg": float(hole.get("angle_deg", 0.0)),
+            "center": [float(hole.get("center_x", 0.0)), float(hole.get("center_y", 0.0))],
+        }
+        from phc2d.data.single_hole import evaluate_single_hole
+
+        air |= evaluate_single_hole(x, y, parameters) < 0.5
+    return (~air).astype(np.float64)
+
+
 def _binary_spectral_weight(
     x: np.ndarray,
     y: np.ndarray,
@@ -138,6 +168,7 @@ MATERIAL_EVALUATORS: Mapping[str, MaterialWeightEvaluator] = MappingProxyType(
     {
         "analytic_single_hole_v1": evaluate_single_hole,
         "analytic_pcsel_v1": evaluate_pcsel,
+        "analytic_parametric_holes_v1": _analytic_parametric_holes_weight,
         "graded_rbf_fourier": _graded_rbf_weight,
         "binary_polar_holes": _binary_polar_weight,
         "binary_spectral_threshold": _binary_spectral_weight,

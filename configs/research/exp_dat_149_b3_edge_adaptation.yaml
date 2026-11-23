@@ -1,0 +1,17 @@
+experiment_id: EXP-DAT-149
+baseline_data: EXP-DAT-127
+adaptation_data: EXP-DAT-142
+diagnostic_data: EXP-DAT-146
+adaptation_split_seed: 20261810
+adaptation_initial_count: 410
+adaptation_validation_count: 102
+training_seeds: [20261811, 20261812, 20261813]
+arms:
+  - {name: baseline, include_adaptation_initial: false, target_band_weight: 1}
+  - {name: expanded, include_adaptation_initial: true, target_band_weight: 1}
+  - {name: expanded_weighted, include_adaptation_initial: true, target_band_weight: 4}
+targets: ['3:0.57', '3:0.59']
+model: convnext
+rounds: 1
+batch_size: 64
+epochs: 15
