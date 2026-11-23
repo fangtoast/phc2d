@@ -8,9 +8,9 @@ owner: fangxiao
 last_reviewed: 2026-11-23
 reading_time: 2 minutes
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-23
-related_results: [EXP-DAT-195, EXP-DAT-196]
+related_results: [EXP-DAT-195, EXP-DAT-196, EXP-DAT-197]
 ---
 
 <!--
@@ -28,4 +28,4 @@ related_results: [EXP-DAT-195, EXP-DAT-196]
 
 PWE 是低精度物理引导，不是已训练的主动学习模型；其分数和粗 MPB 结果不是密集验证结论。结果属于开发探索，不回灌冻结评估集；零命中不能证明0.23不可实现。运行证据保存在 `runs/20261123/EXP-DAT-197_202611232300/`。
 
-256个固定原母体已完成81点基线计算，其中32个粗开隙、0个粗覆盖0.23；筛查后的178对母体和后代粗目标覆盖均为0，最接近目标的16个不同结构正在密集复核。[基线统计](../../runs/20261123/EXP-DAT-197_202611232300/parent_coarse_diagnostic.json) · [配对结果](../../docs/results/data-provenance/EXP-DAT-197-B1物理引导配对粗筛.md)
+256个固定原母体已完成81点基线计算，其中32个粗开隙、0个粗覆盖0.23；筛查后的178对母体和后代粗目标覆盖均为0。最接近目标的16个不同结构已密集复核，1个稳定开隙、0个可靠覆盖0.23。[基线统计](../../runs/20261123/EXP-DAT-197_202611232300/parent_coarse_diagnostic.json) · [配对结果](../../docs/results/data-provenance/EXP-DAT-197-B1物理引导配对粗筛.md)
