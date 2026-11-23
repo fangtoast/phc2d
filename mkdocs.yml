@@ -262,7 +262,8 @@ nav:
           - Full-cell inverse 扩展: planning/full_cell_forward_inverse_training/full_cell_inverse_design_extension_plan.md
       - 生成式逆向:
           - INV-GEN-001 入口: planning/生成式逆向/README.md
-          - 按目标频率设计二维光子晶体: planning/生成式逆向/按目标频率设计光子晶体.md
+          - 逆向设计研究方案: planning/生成式逆向/逆向设计研究方案.md
+          - 目标频率 0.57 的案例: planning/生成式逆向/按目标频率设计光子晶体.md
           - 全谱主动学习与生成式逆向设计路线: planning/生成式逆向/全谱主动学习与生成式逆向设计路线.md
           - 全谱主动学习与生成式逆向技术实施细节: planning/生成式逆向/全谱主动学习与生成式逆向技术实施细节.md
           - 九带对正带隙数据集建设计划: planning/生成式逆向/九带对正带隙数据集建设计划.md
