@@ -8,7 +8,7 @@ owner: fangxiao
 last_reviewed: 2026-11-23
 reading_time: 2 minutes
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-23
 related_results: [EXP-DAT-195]
 ---
@@ -28,4 +28,4 @@ v51 和既有库存中没有可靠带隙覆盖用户举例的0.23。库存 B1–
 
 对保留结构运行正方晶格、TE、介电常数1和8.9的81点十带 MPB，分别报告偏移条件下的开隙与目标粗覆盖。所有 B1 / 0.23 粗覆盖候选及预先登记的最接近目标粗阴性样本进行密集波矢与分辨率复核；未抽查的粗阴性仍未知。对可靠覆盖样本检查划分和母系后，再作为开发候选；不覆盖既有评估集。零命中照实保留，不据此宣布频率不可实现。运行证据保存在 `runs/20261123/EXP-DAT-196_202611232200/`。
 
-256个候选均已完成81点粗筛，目标粗覆盖为0；最接近目标的16个粗阴性正在密集复核。[粗筛结果](../../docs/results/data-provenance/EXP-DAT-196-B1低频偏移粗筛.md)
+256个候选均已完成81点粗筛，目标粗覆盖为0；最接近目标的16个粗阴性密集复核均无可靠覆盖。[复核结果](../../docs/results/data-provenance/EXP-DAT-196-B1低频偏移粗筛.md)
