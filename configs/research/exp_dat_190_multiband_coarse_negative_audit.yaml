@@ -1,0 +1,7 @@
+experiment_id: EXP-DAT-190
+source_experiment: EXP-DAT-189
+targets: ['7:0.59', '9:0.95']
+sample_per_target: 32
+sampling_seed_base: 20262201
+selection_scope: frozen_query_union_coarse_negative
+refinement: {grid_sides: [9, 17, 25, 33], base_resolution: 128, resolution_levels: [160, 192], polarization: TE}

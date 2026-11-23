@@ -8,7 +8,7 @@ owner: fangxiao
 last_reviewed: 2026-11-23
 reading_time: 2 minutes
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-23
 related_results: [EXP-DAT-183, EXP-DAT-188]
 ---
@@ -28,4 +28,4 @@ related_results: [EXP-DAT-183, EXP-DAT-188]
 
 运行证据保存在 `runs/20261123/EXP-DAT-189_202611231500/`。
 
-512个候选已完成粗筛，50个目标粗覆盖候选密集复核进行中。[粗筛对照](../../docs/results/data-provenance/EXP-DAT-189-追加回灌前瞻粗筛.md)
+512个候选完成粗筛，50个目标粗覆盖候选均完成密集复核；B7新旧模型可靠命中均高于共享随机组，B9无已确认命中。[对照结果](../../docs/results/data-provenance/EXP-DAT-189-追加回灌前瞻粗筛.md)

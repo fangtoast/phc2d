@@ -8,7 +8,7 @@ owner: fangxiao
 last_reviewed: 2026-11-23
 reading_time: 2 minutes
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-23
 related_results: [EXP-DAT-178, EXP-DAT-179, EXP-DAT-183, EXP-DAT-185]
 ---
@@ -28,4 +28,4 @@ EXP-DAT-179 与183 一旦用于回灌，就不再是回灌后模型的独立前�
 
 证据保存在 `runs/20261123/EXP-DAT-188_202611231400/`。
 
-三个种子训练和留出诊断完成；B7与B9的开隙预测变得保守，独立前瞻选样对照仍待完成。[诊断结果](../../docs/results/data-provenance/EXP-DAT-188-追加标签回灌诊断.md)
+三个种子训练和留出诊断完成；B7与B9的开隙预测变得保守。后续独立前瞻对照中B7新旧模型可靠命中均高于共享随机组，但追加回灌未在所有种子下改善；B9无已确认命中。[诊断结果](../../docs/results/data-provenance/EXP-DAT-188-追加标签回灌诊断.md) · [独立对照](../../docs/results/data-provenance/EXP-DAT-189-追加回灌前瞻粗筛.md)
