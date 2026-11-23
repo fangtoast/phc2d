@@ -1,16 +1,14 @@
 ---
 title: EXP-INV-024 远程训练环境预检
 summary: N56 GPU smoke、运行时兼容性和当前 5090 队列状态记录。
-page_type: evidence
+page_type: reference
 status: draft
 owner: fangxiao
 audience: 逆向设计研究者与远程执行者
 last_reviewed: 2026-11-20
+reading_time: 2 minutes
 primary_layer: L3
 experiment_id: EXP-INV-024
-evidence_level: training_smoke
-evidence_scope: N56 gpu_4090 smoke and gpu_5090 admission
-evidence_status: pilot
 ---
 
 # EXP-INV-024 远程训练环境预检

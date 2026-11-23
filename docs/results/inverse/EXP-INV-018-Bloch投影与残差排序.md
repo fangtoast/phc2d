@@ -6,13 +6,14 @@ status: draft
 owner: fangtoast
 audience: 逆向设计研究者、复现执行者与证据审阅者
 last_reviewed: 2026-11-18
+reading_time: 4 minutes
 primary_layer: L3
 experiment_id: EXP-INV-018
 evidence_level: solver_replay
 evidence_date: 2026-11-18
 evidence_scope: B4–B5 两个请求、两个共享噪声种子、M9 MPB 粗筛及部分 WSL 高分辨率复算
 dataset_scope: 512 个 Q01 几何候选、冻结的 enriched_edges_local 检查点
-validation_backend: wsl_mpb_and_m9_mpb
+validation_backend: mixed
 evidence_status: pilot
 source_artifacts:
   - runs/20261118/EXP-INV-018_202611182110

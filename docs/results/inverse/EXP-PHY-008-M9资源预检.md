@@ -1,16 +1,14 @@
 ---
 title: EXP-PHY-008 M9 资源与 MPB 预检
 summary: M9 meep_env 下参数化结构 MPB 标签、worker 并发和内存门记录。
-page_type: evidence
+page_type: reference
 status: draft
 owner: fangxiao
 audience: 物理验证执行者与逆向设计研究者
 last_reviewed: 2026-11-20
+reading_time: 2 minutes
 primary_layer: L3
 experiment_id: EXP-PHY-008
-evidence_level: solver_replay
-evidence_scope: 40 parametric structures, 4 MPB workers, M9 meep_env
-evidence_status: pilot
 ---
 
 # EXP-PHY-008 M9 资源与 MPB 预检

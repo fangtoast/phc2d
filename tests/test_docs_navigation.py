@@ -73,6 +73,25 @@ def test_navigation_preserves_accessibility_and_motion_preferences() -> None:
     assert "@media (prefers-reduced-motion: reduce)" in stylesheet
 
 
+def test_research_routes_are_reachable_once_from_navigation() -> None:
+    nav = _load_mkdocs_config()["nav"]
+    assert isinstance(nav, list)
+    research_routes = _flatten_nav_paths(_find_nav_group(nav, "研究路线"))
+    all_paths = _flatten_nav_paths(nav)
+    expected_pages = {
+        "概念/项目全景.md",
+        "方法/正向与查询代理.md",
+        "planning/生成式逆向/逆向设计研究方案.md",
+        "planning/鲁棒带隙逆向/研究总方案.md",
+        "collaboration.md",
+    }
+
+    assert expected_pages.issubset(research_routes)
+    for path in expected_pages:
+        assert all_paths.count(path) == 1, path
+        assert (REPOSITORY_ROOT / "docs" / path).is_file(), path
+
+
 def test_formal_results_navigation_is_an_explicit_whitelist() -> None:
     nav = _load_mkdocs_config()["nav"]
     assert isinstance(nav, list)
@@ -89,6 +108,16 @@ def test_formal_results_navigation_is_an_explicit_whitelist() -> None:
         "results/inverse/a2_inverse_objective_bridge_seed0_v1_20260727.md",
         "results/inverse/a2_inverse_surrogate_postrepair_validation_v2_20260802.md",
         "results/全胞数据正式结果.md",
+        "results/data-provenance/MPB形状数据计算耗时汇总.md",
+        "results/data-provenance/EXP-DAT-010-B7旧晶胞复核.md",
+        "results/data-provenance/EXP-DAT-011-B3晶胞提案结果.md",
+        "results/data-provenance/EXP-DAT-015-B3主动搜索试点.md",
+        "results/data-provenance/EXP-DAT-016-稀缺带对补采结果.md",
+        "results/data-provenance/EXP-DAT-021-存量晶胞复核.md",
+        "results/data-provenance/EXP-DAT-024-稀缺频率母体复核.md",
+        "results/data-provenance/EXP-DAT-027-富余带对扩展.md",
+        "results/data-provenance/EXP-DAT-029-硬掩膜主动选样.md",
+        "results/data-provenance/EXP-DAT-034-B3目标主动学习.md",
         "results/data-provenance/full_cell_dual_lane_pilot_20260803.md",
         "results/data-provenance/全胞MPB分辨率收敛验证_20260817.md",
         "results/data-provenance/全胞Fourier_64加64星仪试点_20260817.md",
@@ -106,12 +135,20 @@ def test_formal_results_navigation_is_an_explicit_whitelist() -> None:
         "results/forward/EXP-FWD-014-gap决策损失短预算筛选.md",
         "results/forward/EXP-FWD-015-gap决策近简并审计.md",
         "results/forward/EXP-FWD-019-组件归因三种子确认.md",
+        "results/forward/EXP-FWD-020-全局局部带隙算子六域交叉评估.md",
+        "results/forward/EXP-FWD-022-分支依赖与独立能力.md",
+        "results/forward/EXP-FWD-024-训练集与新几何迁移测试.md",
+        "results/forward/EXP-FWD-031-多指标补充评价.md",
+        "results/forward/EXP-FWD-032-单域分支消融.md",
         "results/field-physics/full_cell_dual_lane_meep_scattering_20260806.md",
         "results/field-physics/代理选频与真实响应差异_20260825.md",
         "results/field-physics/EXP-PHY-005-TE有效折射率与折叠频率校准.md",
         "results/field-physics/EXP-PHY-006-全BZ带隙边缘加密试点.md",
         "results/field-physics/EXP-PHY-007-validation带隙标签门.md",
         "reports/全胞双路线正向与逆向模型报告_20260810.md",
+        "reports/EXP-FWD-026-028全模型论文数据汇总_20261025.md",
+        "reports/K5与F50四域论文结果对比_20261027.md",
+        "reports/EXP-FWD-031四域完整测试结果_20261029.md",
     }
 
 

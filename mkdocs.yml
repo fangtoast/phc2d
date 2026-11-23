@@ -30,6 +30,9 @@ plugins:
       lang:
         - en
 
+hooks:
+  - src/phc2d/reporting/site_links.py
+
 markdown_extensions:
   - admonition
   - attr_list
@@ -71,12 +74,15 @@ validation:
 
 exclude_docs: |
   /README.md
-  results/representation_benchmark_20260813.md
-  results/representation_benchmark_20260817.md
-  results/representation_benchmark_20260819.md
-  results/representation_benchmark_20260820.md
-  results/representation_benchmark_20260821.md
-  results/representation_benchmark_20260825.md
+  # Publish only the snapshots cited by the curated history in results/README.md.
+  results/representation_benchmark_*.md
+  !results/representation_benchmark_20260803.md
+  !results/representation_benchmark_20260813.md
+  !results/representation_benchmark_20260817.md
+  !results/representation_benchmark_20260819.md
+  !results/representation_benchmark_20260820.md
+  !results/representation_benchmark_20260821.md
+  !results/representation_benchmark_20260825.md
 
 not_in_nav: |
 
@@ -99,6 +105,12 @@ not_in_nav: |
 
 nav:
   - 首页: index.md
+  - 研究路线:
+      - 项目全景: 概念/项目全景.md
+      - 从晶胞预测能带: 方法/正向与查询代理.md
+      - 按目标频率生成晶胞: planning/生成式逆向/逆向设计研究方案.md
+      - 用代理模型优化已有晶胞: planning/鲁棒带隙逆向/研究总方案.md
+      - 研究方案与协作方法: collaboration.md
   - 开始使用:
       - 阅读路线: 开始/README.md
       - 安装与环境: 开始/安装与环境.md
@@ -106,7 +118,6 @@ nav:
       - 第一次正向预测: 开始/第一次正向预测.md
   - 项目与物理基础:
       - 项目与物理总览: 概念/README.md
-      - 项目全景与研究闭环: 概念/项目全景.md
       - 研究主线与证据等级: 概念/研究主线与证据等级.md
       - 光子晶体任务: 概念/光子晶体任务.md
       - 二维光子晶体与 Maxwell 方程: 概念/物理基础.md
@@ -117,7 +128,6 @@ nav:
       - 方法总览: 方法/README.md
       - 数据合同与两代数据集: 概念/数据与表征.md
       - 全胞双路线: 方法/全胞双路线.md
-      - 正向与查询代理: 方法/正向与查询代理.md
       - 本征场与 PINO: 方法/本征场与PINO.md
       - 逆向设计与物理回放: 方法/逆向设计与物理回放.md
   - 操作指南:
@@ -236,7 +246,6 @@ nav:
       - 全胞逆向设计:
           - 专题索引: planning/全胞逆向索引.md
           - 当前目录入口: planning/鲁棒带隙逆向/README.md
-          - 可微代理与物理反馈总方案: planning/鲁棒带隙逆向/研究总方案.md
           - 推进与交付: planning/鲁棒带隙逆向/推进与交付.md
           - 纯代理方法: planning/鲁棒带隙逆向/纯代理方法.md
           - 代理校正与微调: planning/鲁棒带隙逆向/代理校正与微调.md
@@ -261,8 +270,7 @@ nav:
           - 旧资源与迭代: planning/鲁棒带隙逆向/历史方案/资源与迭代.md
           - Full-cell inverse 扩展: planning/full_cell_forward_inverse_training/full_cell_inverse_design_extension_plan.md
       - 生成式逆向:
-          - INV-GEN-001 入口: planning/生成式逆向/README.md
-          - 逆向设计研究方案: planning/生成式逆向/逆向设计研究方案.md
+          - 研究对象与方法入口: planning/生成式逆向/README.md
           - 目标频率 0.57 的案例: planning/生成式逆向/按目标频率设计光子晶体.md
           - 全谱主动学习与生成式逆向设计路线: planning/生成式逆向/全谱主动学习与生成式逆向设计路线.md
           - 全谱主动学习与生成式逆向技术实施细节: planning/生成式逆向/全谱主动学习与生成式逆向技术实施细节.md
@@ -275,6 +283,9 @@ nav:
           - EXP-INV-022 带边采样校准: results/inverse/EXP-INV-022-带边采样校准.md
           - EXP-INV-022 多带对首轮验证: results/inverse/EXP-INV-022-多带对首轮验证.md
           - EXP-INV-022 单模型九带对验证: results/inverse/EXP-INV-022-单模型九带对验证.md
+          - 多带对续作与物理引导结果:
+              - 远程多带对续作: results/inverse/EXP-INV-023-远程多带对续作.md
+              - 物理引导训练与能带复核: results/inverse/EXP-INV-024-训练采样与MPB结果.md
           - EXP-INV-025 连续频率生成粗筛: results/inverse/EXP-INV-025-连续频率生成粗筛.md
           - 研究合同: planning/生成式逆向/研究合同.md
           - 组件接口: planning/生成式逆向/组件接口.md
@@ -283,13 +294,17 @@ nav:
           - C03 MPB 协议审查: planning/生成式逆向/MPB协议审查.md
           - 推进与交付: planning/生成式逆向/推进与交付.md
           - 实验矩阵: planning/生成式逆向/实验矩阵.md
+          - 物理引导方案: planning/生成式逆向/物理引导生成式逆向总方案.md
+          - 执行与环境:
+              - 远程执行方案: planning/生成式逆向/远程执行方案.md
+              - 训练与生成环境预检: results/inverse/EXP-INV-024-远程环境预检.md
+              - 物理计算资源预检: results/inverse/EXP-PHY-008-M9资源预检.md
           - 决策日志: planning/生成式逆向/决策日志.md
       - 规划参考:
           - 参考索引: planning/reference/README.md
           - 数据审计: planning/reference/repo_data_audit_20260617.md
           - 文献与开源调研: planning/reference/network_literature_survey_20260617.md
           - 实验验证计划: planning/reference/experimental_validation_plan_20260617.md
-      - 文档与协作治理: collaboration.md
       - 工程约定: conventions.md
   - 历史档案:
       - 档案说明: 历史档案.md

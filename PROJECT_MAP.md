@@ -97,11 +97,7 @@
 
 ## 当前研究主线
 
-当前逆向研究为**可微 GL 纯代理基线 + MPB 反馈驱动的代理校正/微调 + 制造共同带隙**，见[研究协议入口](docs/planning/鲁棒带隙逆向/研究总方案.md)：
-
-`目标 → 可微 Fourier/GL 优化 → 纯代理选型与复核基线 → 少量 MPB 批次适配代理 → 再优化 → 制造共同带隙与独立复核`
-
-正向研究提供全胞数据与 Global–Local 底座；新逆向阶段先完成纯代理设计，再以 MPB 观测适配代理并比较收益，随后扩展制造鲁棒及独立评估。旧生成式 Replay-Calibrated Hierarchical Inverse Design 保留独立历史与准入合同；V2 p4m 的既有 replay 不能替代新路线验证。
+正向研究从晶胞预测能带。逆向有两条独立路线。INV-GEN-001 从设计要求出发，研究同一模型能否按目标带对和频率生成多种晶胞，第一阶段用主动选样补充训练实例。可微代理路线从一个初始晶胞出发，研究沿预测梯度优化，以及用少量 MPB 观测校正代理，能否改善最终结构的带隙。两条路线均在最终晶胞上复算能带。早期 Replay-Calibrated Hierarchical Inverse Design 与 V2 p4m 结果保留各自的实验身份。[生成式研究方案](docs/planning/生成式逆向/逆向设计研究方案.md) · [可微代理与物理反馈方案](docs/planning/鲁棒带隙逆向/研究总方案.md)
 
 ## 模块与当前进度
 
@@ -111,13 +107,14 @@
 | 表征与任务协议 | `rho`/`epsilon`、Full-Wh、Query、Field | spec、target 与 NPZ/HDF5 schema inspection 已实现；小样本表征实验仅属诊断 | [研究计划](docs/planning/fno_generative_network_adjustment_plan_20260617.md) · [公式手册](docs/reports/phc2d_physics_data_formula_guide_20260803.md) |
 | Forward / Query | 完整能带与任意 `(band,k)` 查询 | 10k 参考矩阵和 50k baseline 冻结评估均完成；五个升级模型的 50k native/cross-lane/resolution 主评估完成，ConvNeXt native 最优，threshold proxy 仍受 QoS 阻塞 | [全胞模型报告](docs/reports/全胞双路线正向与逆向模型报告_20260810.md) · [升级结果](docs/results/forward/full_cell_forward_model_upgrade_50k_evaluation_20260810.md) · [50k baseline](docs/results/forward/full_cell_dual_lane_50000_forward_training_20260808.md) · [10k 结果](docs/results/forward/full_cell_dual_lane_forward_training_20260806.md) |
 | Field / adapted PINO | TE Bloch 本征场与物理残差 | U-Net、Field FNO、adapted PINO 已实现；介电加权指标需重算，residual–frequency 门未过，inverse 准入仍 `blocked` | [指标修正](docs/results/field-physics/field_electric_metric_correction_20260803.md) · [准入结果](docs/results/field-physics/field_eigen_te_b4_dense_k_admission_20260722.md) |
-| 可微代理与物理反馈逆向 | 纯代理梯度、MPB 适配与制造共同带隙 | 规划按工作包整理；优先交付来源 8 的纯代理 MVP，再实施可微残差及批次反馈；具体 checkpoint、执行预算和新结果仍待完成 | [路线](docs/planning/鲁棒带隙逆向/研究总方案.md) · [模块复用](docs/planning/鲁棒带隙逆向/实施与资源.md) |
-| 生成式逆向与 replay | 多候选、筛选、真实 MPB 复核 | objective-bridge 已完成 seed0 的 100-target 与 test625 replay；full-cell codec 与真实 10k 的 15-case Stage-A CPU 合同已通过，N40/正式训练/replay 尚未准入 | [逆向 seed0](docs/results/inverse/a2_inverse_objective_bridge_seed0_v1_20260727.md) · [Stage-A CPU 预检](docs/results/inverse/full_cell_inverse_stage_a_cpu_preflight_20260806.md) |
+| 可微代理与物理反馈逆向 | 纯代理梯度、MPB 适配与制造共同带隙 | 五个独立测试来源的比较中，局部带边误差降低，各路线均未取得目标覆盖 | [路线](docs/planning/鲁棒带隙逆向/研究总方案.md) · [独立来源复核](docs/results/inverse/EXP-INV-016-独立来源与物理反馈结果.md) |
+| 生成式逆向（INV-GEN-001） | 按目标频率生成晶胞，以 MPB 复核带隙 | 同一检查点经多批次搜索在九个带对分别取得可行结构。固定预算下切换频率的筛选前命中率仍待检验 | [研究合同](docs/planning/生成式逆向/研究合同.md) · [多批次结果](docs/results/inverse/EXP-INV-022-单模型九带对验证.md) |
+| 早期生成式逆向与 replay | 多候选、筛选、真实 MPB 复核 | objective-bridge 已完成 seed0 的 100-target 与 test625 replay；full-cell codec 与真实 10k 的 15-case Stage-A CPU 合同已通过，N40/正式训练/replay 尚未准入 | [逆向 seed0](docs/results/inverse/a2_inverse_objective_bridge_seed0_v1_20260727.md) · [Stage-A CPU 预检](docs/results/inverse/full_cell_inverse_stage_a_cpu_preflight_20260806.md) |
 | 工程与证据治理 | CLI、配置、run 产物、审计 | 统一源码/配置/实验/运行结构已建立；CLI、模型与 inverse runtime 模块化已通过 WSL 完整工程回归；N40 已证明可同时分配 3×RTX4090，N50 登录仍受平台阻塞 | [架构说明](docs/architecture.md) · [协作治理](docs/collaboration.md) · [GPU 准备报告](docs/results/data-provenance/paracloud_gpu_preflight_20260806.md) · [仓库约定](docs/conventions.md) |
 
 ## 当前最重要的结论
 
-1. 新逆向主张按“参数梯度 → 纯代理真实设计 → MPB 代理适配收益 → 制造鲁棒与独立效率”检验；当前是 Draft 规划，只有相应求解和数值验收能支持物理结论。
+1. 可微代理逆向分别检验参数梯度、设计终点、MPB 反馈和几何扰动后的共同带隙。每项判断以对应结构和求解条件为范围。[来源 8 梯度与物理复核](docs/results/inverse/EXP-INV-012-来源8梯度与物理复核.md) · [独立来源复核](docs/results/inverse/EXP-INV-016-独立来源与物理反馈结果.md)
 2. Forward / Query 及旧生成式 inverse 已有各自对照；010 提供有限开发合同下的代理选择证据，尚不支持新路线的参数梯度、反馈校正或普遍优越。
 3. residual 下降不等于频率或 inverse 改善；adapted PINO 在校准通过前不得进入候选排序。
 4. 二值与渐变全胞 10k 均已通过固定 WSL real-MPB 跨环境验收；这只解除数据门，不等于模型训练已完成。
@@ -146,7 +143,7 @@
 ## 下一步优先任务
 
 1. **P0：人工审阅 50k 全胞 Forward 与升级冻结结果**；确认 held-out、final-fit、native、cross-lane 和 resolution 角色，接受或要求修复 [baseline 报告](docs/results/forward/full_cell_dual_lane_50000_forward_training_20260808.md)、[升级报告](docs/results/forward/full_cell_forward_model_upgrade_50k_evaluation_20260810.md)与[模型综合报告](docs/reports/全胞双路线正向与逆向模型报告_20260810.md)。
-2. **P0：冻结可微逆向 MVP 的输入与预算**；按 [EXP-INV-012](experiments/research/EXP-INV-012-梯度链条开发验证.md)绑定来源 8、固定融合 3×3 权重、可微 Fourier 标准化和软硬表示，先完成纯代理梯度链、候选锁定及末尾物理方向开发验证。旧 Stage-A 训练不作为当前路线的前置任务。
+2. **可微逆向复核**。原优先任务 EXP-INV-012 的来源 8 梯度检验已完成，可对照后续独立来源试验，判断哪些观察可在其他起始晶胞上保留。[来源 8 梯度检验](docs/results/inverse/EXP-INV-012-来源8梯度与物理复核.md) · [独立来源试验](docs/results/inverse/EXP-INV-016-独立来源与物理反馈结果.md)
 3. **P0：保持 M9-only 物理计算边界**；threshold MPB/Meep preflight、pilot 与 replay 均只能在 M9 执行且需要单独授权，本轮未提交。
 4. **P1：重做 Field/PINO 校准**；任一 frequency、dense-k、跨分辨率或 residual–error 门失败即保持 blocked。
 5. **P1：汇总 OOD / cross-dataset / cross-surrogate**；统一报告统计量、运行时间、失败案例和 surrogate–replay gap。

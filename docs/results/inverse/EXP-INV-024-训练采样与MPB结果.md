@@ -6,10 +6,21 @@ status: draft
 owner: fangxiao
 audience: 逆向设计研究者
 last_reviewed: 2026-11-20
+reading_time: 4 minutes
 primary_layer: L3
 experiment_id: EXP-INV-024
 evidence_level: solver_replay
-evidence_status: partial_formal
+evidence_date: 2026-11-20
+evidence_scope: N56 条件训练及 M9 对 72 个无引导和 72 个 PWE 引导候选的 9×9 采样复核，物理指标晋级门未通过
+dataset_scope: 同一弱条件训练集，B2–B3、B3–B4、B4–B5 三个带对及匹配噪声的二值候选
+validation_backend: mixed
+evidence_status: blocked
+source_artifacts:
+  - docs/results/inverse/assets/exp_inv_024_visuals/training_convergence_and_speed.svg
+  - docs/results/inverse/assets/exp_inv_024_visuals/mpb_signed_width_summary.svg
+source_jobs:
+  N56_training: [1839109, 1839110, 1839111]
+  M9_MPB: [7525798, 7525799, 7525800, 7526147, 7526148, 7526149, 7530222, 7530223, 7530224]
 ---
 
 # EXP-INV-024 训练、采样与 MPB 结果

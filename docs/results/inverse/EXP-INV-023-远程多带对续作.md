@@ -1,12 +1,22 @@
 ---
 title: EXP-INV-023 远程多带对续作
 summary: 远程 N40 两阶段 Diffusion、候选采样和 M9 MPB replay 的当前证据与未通过带对。
-page_type: result
+page_type: evidence
 status: draft
 audience: 研究负责人、实验复核者
 owner: fangtoast
+last_reviewed: 2026-11-23
+reading_time: 3 minutes
 primary_layer: L3
 experiment_id: EXP-INV-023
+evidence_level: solver_replay
+evidence_date: 2026-11-20
+evidence_scope: N40 多批次采样与 M9 密网格 MPB 复核，九带对目标中八个通过
+dataset_scope: 本实验冻结的九组相邻带对目标及本轮远程模型产生的候选
+validation_backend: mixed
+evidence_status: blocked
+source_artifacts:
+  - runs/20261119/EXP-INV-023_remote_evidence/mpb_summary.json
 ---
 
 # EXP-INV-023：远程多带对续作
