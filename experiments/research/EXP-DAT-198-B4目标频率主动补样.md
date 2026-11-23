@@ -7,7 +7,7 @@ audience: 数据与主动学习研究者
 owner: fangxiao
 last_reviewed: 2026-11-23
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-23
 related_results: [EXP-DAT-189, EXP-INV-026]
 ---
@@ -36,3 +36,5 @@ related_results: [EXP-DAT-189, EXP-INV-026]
 对相同256个二值候选作事后比较，有限阶 PWE 预测6个覆盖0.57，81点 MPB 粗筛得到16个，两组没有重合。该差异说明本批 PWE 目标预测与粗 MPB 不一致；它们都不替代密集复核，也不能据此推断其他候选分布。[逐结构索引](../../runs/20261123/EXP-DAT-198_202611231620/proxy_vs_coarse.json)
 
 对冻结模型的 B4 / 0.57 预测裕量作事后排序，六组模型对81点粗覆盖的 ROC AUC 为0.858–0.873；单按预测裕量取前64个可找到12–13个粗覆盖结构。后者是在结果已知后比较的排序诊断，不能替代预先冻结的主动查询策略；若据此调整选样，需要新的独立候选池。[排序诊断](../../runs/20261123/EXP-DAT-198_202611231620/comparison/target_ranking_coarse.json)
+
+32个候选均完成密集复核，旧模型各组确认3、4、4个目标覆盖，新模型为4、4、3，共享随机组为1。27个保留稳定带隙的开发候选经近重复检查后已加入扩充几何集。[复核结果](../../docs/results/data-provenance/EXP-DAT-198-B4目标主动选样.md)
