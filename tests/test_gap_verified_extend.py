@@ -76,3 +76,60 @@ def test_extend_rejects_changed_batch_hash(tmp_path):
     with pytest.raises(ValueError, match='batch hash mismatch'):
         extend(source, [batch], tmp_path / 'out')
     assert not (tmp_path / 'out').exists()
+
+
+@pytest.mark.parametrize('variant', ['missing_manifest', 'wrong_hash', 'wrong_split'])
+def test_extend_rejects_frozen_samples_without_explicit_verified_identity(tmp_path, variant):
+    source, batch = _fixture(tmp_path)
+    manifest = json.loads((batch / 'manifest.json').read_text())
+    row = manifest['candidates'][0]
+    row['split'] = 'validation'
+    frozen = tmp_path / 'frozen.json'
+    frozen_row = dict(row)
+    if variant == 'wrong_split':
+        frozen_row['split'] = 'test'
+    frozen.write_text(json.dumps({'candidates': [frozen_row]}))
+    manifest['frozen_manifest_sha256'] = ('a' * 64 if variant == 'wrong_hash' else file_sha256(frozen))
+    with h5py.File(batch / 'positive.h5', 'a') as h:
+        h['candidate_0000'].attrs['record_json'] = json.dumps(row)
+    manifest['positive_h5_sha256'] = file_sha256(batch / 'positive.h5')
+    (batch / 'manifest.json').write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match='unverified or unauthorized frozen split'):
+        extend(source, [batch], tmp_path / 'out',
+               frozen_manifests=() if variant == 'missing_manifest' else (frozen,))
+    assert not (tmp_path / 'out').exists()
+
+
+def test_extend_retains_verified_frozen_split_when_explicitly_enabled(tmp_path):
+    source, batch = _fixture(tmp_path)
+    manifest = json.loads((batch / 'manifest.json').read_text())
+    row = manifest['candidates'][0]
+    row['split'] = 'validation'
+    frozen = tmp_path / 'frozen.json'
+    frozen.write_text(json.dumps({'candidates': [row]}))
+    manifest['frozen_manifest_sha256'] = file_sha256(frozen)
+    with h5py.File(batch / 'positive.h5', 'a') as h:
+        h['candidate_0000'].attrs['record_json'] = json.dumps(row)
+    manifest['positive_h5_sha256'] = file_sha256(batch / 'positive.h5')
+    (batch / 'manifest.json').write_text(json.dumps(manifest))
+    result = extend(source, [batch], tmp_path / 'out', frozen_manifests=(frozen,))
+    assert result['records'][1]['split'] == 'validation'
+    with h5py.File(tmp_path / 'out' / 'positive.h5') as h:
+        assert json.loads(h['sample_000001'].attrs['record_json'])['split'] == 'validation'
+
+
+def test_extend_rejects_frozen_lineage_from_development(tmp_path):
+    source, batch = _fixture(tmp_path)
+    manifest = json.loads((batch / 'manifest.json').read_text())
+    row = manifest['candidates'][0]
+    row.update(split='test', group='field:123')
+    frozen = tmp_path / 'frozen.json'
+    frozen.write_text(json.dumps({'candidates': [row]}))
+    manifest['frozen_manifest_sha256'] = file_sha256(frozen)
+    with h5py.File(batch / 'positive.h5', 'a') as h:
+        h['candidate_0000'].attrs['record_json'] = json.dumps(row)
+    manifest['positive_h5_sha256'] = file_sha256(batch / 'positive.h5')
+    (batch / 'manifest.json').write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match='lineage crosses splits'):
+        extend(source, [batch], tmp_path / 'out', frozen_manifests=(frozen,))
+    assert not (tmp_path / 'out').exists()

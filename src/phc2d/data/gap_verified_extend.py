@@ -42,12 +42,13 @@ def _validate_primary(row: dict, group, band_count: int) -> np.ndarray:
     return mask
 
 
-def extend(source: Path, batches: list[Path], output: Path) -> dict:
-    """Copy a mixed source once and append new, non-equivalent development cells.
+def extend(source: Path, batches: list[Path], output: Path, *,
+           frozen_manifests: tuple[Path, ...] = ()) -> dict:
+    """Copy a mixed source and append verified, non-equivalent cells.
 
-    Frozen records are accepted only from the already verified source; appended
-    batches must be development-only. Cross-split near-duplicate checks remain
-    an explicit external gate, since exact periodic equivalence is insufficient.
+    Appended evaluation records require their original frozen manifest and
+    matching geometry, lineage and split. Cross-split near-duplicate checks remain an
+    external gate, since exact periodic equivalence is insufficient.
     """
     import h5py
 
@@ -97,6 +98,18 @@ def extend(source: Path, batches: list[Path], output: Path) -> dict:
                                     for b in range(1, band_count + 1)]:
         raise ValueError('source band counts differ')
 
+    frozen_sources = {}
+    for path in frozen_manifests:
+        digest = file_sha256(path)
+        if digest in frozen_sources:
+            raise ValueError('duplicate frozen manifest')
+        frozen = json.loads(path.read_text(encoding='utf8'))
+        identities = {(row['sample_id'], row['mask_key'], _lineage(row['group']), row['split'])
+                      for row in frozen['candidates']}
+        if len(identities) != len(frozen['candidates']):
+            raise ValueError('duplicate frozen candidate identity')
+        frozen_sources[digest] = identities
+
     additions, input_hashes = [], []
     for batch in batches:
         manifest = json.loads((batch / 'manifest.json').read_text(encoding='utf8'))
@@ -105,13 +118,21 @@ def extend(source: Path, batches: list[Path], output: Path) -> dict:
         rows = [row for row in manifest['candidates'] if row['valid_pairs']]
         if len({row['index'] for row in rows}) != len(rows):
             raise ValueError('duplicate batch candidate index')
+        if any(row['split'] != 'development' for row in rows):
+            frozen = manifest.get('frozen_manifest_sha256')
+            if not isinstance(frozen, str) or frozen not in frozen_sources or any(
+                    (row['sample_id'], row['mask_key'], _lineage(row['group']), row['split'])
+                    not in frozen_sources[frozen]
+                    for row in rows if row['split'] != 'development'):
+                raise ValueError('unverified or unauthorized frozen split')
         with h5py.File(batch / 'positive.h5', 'r') as incoming:
             if len(incoming) != len(rows):
                 raise ValueError('batch positive count differs')
             for row in rows:
-                if (row['split'] != 'development' or row['valid_pairs'] != [row['lower_band']]
+                if (row['split'] not in ('development', 'validation', 'test')
+                        or row['valid_pairs'] != [row['lower_band']]
                         or not row.get('numerical_gate')):
-                    raise ValueError('only verified development primary pairs may be appended')
+                    raise ValueError('only verified primary pairs may be appended')
                 group = incoming[f"candidate_{row['index']:04d}"]
                 mask = _validate_primary(row, group, band_count)
                 register(row, mask)
@@ -134,6 +155,7 @@ def extend(source: Path, batches: list[Path], output: Path) -> dict:
                                    for b in range(1, band_count + 1)],
               'records': records, 'source_manifest_sha256': file_sha256(source / 'manifest.json'),
               'source_positive_h5_sha256': base['positive_h5_sha256'], 'appended_batches': input_hashes,
+              'frozen_manifest_sha256': sorted(frozen_sources),
               'added_structures': len(additions), 'positive_h5_sha256': file_sha256(output / 'positive.h5')}
     (output / 'manifest.json').write_text(json.dumps(result, indent=2), encoding='utf8')
     return result
@@ -144,8 +166,9 @@ def main() -> None:
     parser.add_argument('--source', type=Path, required=True)
     parser.add_argument('--batches', type=Path, nargs='+', required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--frozen-manifest', type=Path, action='append', default=[])
     args = parser.parse_args()
-    result = extend(args.source, args.batches, args.output)
+    result = extend(args.source, args.batches, args.output, frozen_manifests=tuple(args.frozen_manifest))
     print(json.dumps({key: value for key, value in result.items() if key != 'records'}))
 
 
