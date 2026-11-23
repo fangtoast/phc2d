@@ -1,0 +1,10 @@
+experiment_id: EXP-DAT-186
+parent_seed: 20262161
+development_parents_per_frequency: 128
+targets: ['9:0.82', '9:0.95']
+variants: [soft, straight_through]
+selection_before_physics: true
+pwe: {target_gap: 0.015, cutoff: 2, k_grid_side: 5, steps: 120, learning_rate: 0.08, binary_penalty: 0.05, tv_penalty: 0.002}
+near_duplicate_max_fraction: 0.01
+coarse: {grid_side: 9, resolution: 64, num_bands: 10, polarization: TE}
+refinement: {grid_sides: [9, 17, 25, 33], base_resolution: 128, resolution_levels: [160, 192], polarization: TE}
