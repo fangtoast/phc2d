@@ -1,0 +1,20 @@
+experiment_id: EXP-DAT-197
+target_lower_band: 1
+target_frequency: 0.23
+development_parents: 256
+parent_seed: 20262371
+parent_shape: [64, 64]
+pwe:
+  target_gap: 0.015
+  cutoff: 2
+  k_grid_side: 5
+  steps: 120
+  learning_rate: 0.08
+  binary_penalty: 0.05
+  tv_penalty: 0.002
+near_duplicate_max_fraction: 0.01
+coarse_solver: mpb_te_81_kpoints_10_bands
+dense_replay:
+  all_coarse_target_hits: true
+  closest_coarse_negatives: 16
+  selection_timing: before_dense_replay
