@@ -1,0 +1,11 @@
+experiment_id: EXP-DAT-191
+source: EXP-DAT-162/v49_frequency
+added_verified_batches: [EXP-DAT-183-b7, EXP-DAT-185-b7, EXP-DAT-185-b9, EXP-DAT-187-b9, EXP-DAT-189-b7]
+expected_added_structures: 114
+split_quotas: {development: 800, validation: 100, test: 100}
+grid_step: 0.01
+grid_min: 0.0
+grid_max: 1.5
+preserve_each_development_primary_grid_count: true
+preserve_frozen_splits: true
+target: {lower_band: 7, frequency: 0.59, expected_development_count: 102}
