@@ -1,0 +1,12 @@
+experiment_id: EXP-DAT-199
+parent_experiment: EXP-DAT-198
+target: {lower_band: 4, frequency: 0.57}
+feedback: {source: EXP-DAT-198_coarse_81_point, per_arm: 64, groups: [active, random], random_source: shared_frozen_random, active_source: expanded_frozen_per_seed}
+model: {architecture: convnext, training_seeds: [20261811, 20261812, 20261813], epochs: 60, rounds: 1, batch_size: 64, target_band_weight: 4, positive_weight: 1}
+training_targets: ['3:0.57', '3:0.59', '7:0.59', '9:0.95']
+candidate_generation: {independent_parents: 256, seed: 20262421, side: 64, shard_size: 32}
+pwe: {target_gap: 0.015, cutoff: 2, k_grid_side: 5, steps: 120, learning_rate: 0.08, binary_penalty: 0.05, tv_penalty: 0.002}
+near_duplicate_max_fraction: 0.01
+prospective: {query_budget_per_arm: 64, acquisition_seed: 20262422, models: [unmodified_188, feedback_active, feedback_random], random_arm: shared}
+coarse: {grid_side: 9, resolution: 64, num_bands: 10, polarization: TE}
+refinement: {grid_sides: [9, 17, 25, 33], base_resolution: 128, resolution_levels: [160, 192], polarization: TE}
