@@ -7,9 +7,9 @@ audience: 数据与主动学习研究者
 owner: fangxiao
 last_reviewed: 2026-11-23
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-23
-related_results: [EXP-DAT-188, EXP-DAT-198]
+related_results: [EXP-DAT-188, EXP-DAT-198, EXP-DAT-199]
 ---
 
 <!--
@@ -31,9 +31,9 @@ related_results: [EXP-DAT-188, EXP-DAT-198]
 
 本研究是单带对阶段对照，不能替代九带对连续条件生成的筛选前真实 MPB 命中率。PWE 仅负责生成候选，主动学习模型负责选择；排序代理、粗筛与密集物理验证分别报告。运行证据保存在 `runs/20261123/EXP-DAT-199_202611231730/`。
 
-四份回灌数据已核对原5,618条记录不变，各自追加64个冻结查询及其81点九带边；256个198候选与基线数据、256个新母体和256个新候选与参考库的1%周期对称近重复检查均无隔离项。六个回灌模型已训练完成并核对数据及权重身份，前瞻物理粗筛完成，密集复核进行中。[回灌身份](../../runs/20261123/EXP-DAT-199_202611231730/feedback_data_audit.json) · [反馈去重](../../runs/20261123/EXP-DAT-199_202611231730/feedback_near_summary.json) · [新母体去重](../../runs/20261123/EXP-DAT-199_202611231730/parent_near_summary.json) · [新候选去重](../../runs/20261123/EXP-DAT-199_202611231730/child_near_summary.json) · [模型身份](../../runs/20261123/EXP-DAT-199_202611231730/training_identity_audit.json)
+四份回灌数据已核对原5,618条记录不变，各自追加64个冻结查询及其81点九带边；256个198候选与基线数据、256个新母体和256个新候选与参考库的1%周期对称近重复检查均无隔离项。六个回灌模型已训练完成并核对数据及权重身份，前瞻物理粗筛与密集复核已完成。[回灌身份](../../runs/20261123/EXP-DAT-199_202611231730/feedback_data_audit.json) · [反馈去重](../../runs/20261123/EXP-DAT-199_202611231730/feedback_near_summary.json) · [新母体去重](../../runs/20261123/EXP-DAT-199_202611231730/parent_near_summary.json) · [新候选去重](../../runs/20261123/EXP-DAT-199_202611231730/child_near_summary.json) · [模型身份](../../runs/20261123/EXP-DAT-199_202611231730/training_identity_audit.json)
 
-独立候选的10组查询名单在 MPB 前冻结，256个候选已完成81点粗筛。每组64次查询的目标粗覆盖：未回灌三个种子为7、8、7，主动回灌为6、7、8，随机回灌为8、7、8，共享随机查询为1。13个粗覆盖候选和16个最近粗阴性已提交密集复核；目前不能以粗筛断定可靠覆盖或回灌优势。[冻结名单](../../runs/20261123/EXP-DAT-199_202611231730/comparison/selection_frozen.json) · [粗筛对照](../../runs/20261123/EXP-DAT-199_202611231730/comparison/coarse_comparison.json)
+独立候选的10组查询名单在 MPB 前冻结，256个候选已完成81点粗筛。每组64次查询的目标粗覆盖：未回灌三个种子为7、8、7，主动回灌为6、7、8，随机回灌为8、7、8，共享随机查询为1。13个粗覆盖候选和16个最近粗阴性已完成密集复核，主动回灌未显示稳定优势。[冻结名单](../../runs/20261123/EXP-DAT-199_202611231730/comparison/selection_frozen.json) · [结果](../../docs/results/data-provenance/EXP-DAT-199-B4回灌前瞻对照.md)
 
 10组共640个组内查询名额，去重后涉及177个晶胞；同种子的主动回灌和随机回灌名单分别重合47、47、51个。两组共享大部分候选，比较时保留配对与重叠，不按互相独立的查询解读。[重叠与粗命中](../../runs/20261123/EXP-DAT-199_202611231730/comparison/query_overlap.json)
 
