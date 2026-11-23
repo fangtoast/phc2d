@@ -8,7 +8,7 @@ owner: fangxiao
 last_reviewed: 2026-11-23
 reading_time: 3 minutes
 primary_layer: L3
-plan_state: active
+plan_state: completed
 effective_date: 2026-11-23
 related_results: [EXP-DAT-195, EXP-INV-022, EXP-INV-025]
 ---
@@ -36,4 +36,4 @@ related_results: [EXP-DAT-195, EXP-INV-022, EXP-INV-025]
 
 v51的9,000个晶胞已导出并核对掩膜、母系与来源哈希；一个训练种子的224,000条单精度条件计划均落在可靠区间且避开留出频段。GPU试运行和依赖其成功的三种子训练、采样已提交，实际进度以调度与运行产物为准；这些准备检查不构成训练或物理验收结果。[数据抽样审计](../../runs/20261123/EXP-INV-025_202611232330/training_condition_float32_audit.json) · [任务身份](../../runs/20261123/EXP-INV-025_202611232330/run.meta.json)
 
-三种子训练、四条件采样及768个原始输出的81点 MPB 粗筛已完成，粗命中及跨条件粗命中正在密集复核。粗筛显示条件频率切换尚无一致提升。[阶段结果](../../docs/results/inverse/EXP-INV-025-连续频率生成粗筛.md)
+三种子训练、四条件采样及768个原始输出的81点 MPB 粗筛已完成，全部粗命中及跨条件粗命中已密集复核。四条件每64个原始输出确认0–4个命中，条件频率切换尚无一致提升；粗阴性未全部密集复核，已确认比例为下界。[试点结果](../../docs/results/inverse/EXP-INV-025-连续频率生成粗筛.md)
