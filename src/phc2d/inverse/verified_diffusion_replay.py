@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -103,6 +104,58 @@ def summarize(pool: Path, coarse_summary: Path, output: Path) -> dict:
     return result
 
 
+def prepare_dense(pool: Path, coarse_summary: Path, output: Path) -> dict:
+    """Freeze every coarse hit for every evaluation target, including cross-evaluation."""
+    if output.exists():
+        raise FileExistsError(output)
+    meta = json.loads((pool / "manifest.json").read_text(encoding="utf8"))
+    summary = json.loads(coarse_summary.read_text(encoding="utf8"))
+    if (file_sha256(pool / "candidates.npz") != meta["candidate_sha256"]
+            or summary["candidate_pool_sha256"] != meta["candidate_sha256"]
+            or summary["pool_manifest_sha256"] != file_sha256(pool / "manifest.json")):
+        raise ValueError("coarse results belong to a different pool")
+    results = summary["candidate_results"]
+    if set(results) != {str(i) for i in range(len(meta["candidates"]))}:
+        raise ValueError("coarse results do not cover the frozen pool")
+    with np.load(pool / "candidates.npz", allow_pickle=False) as data:
+        masks = data["binary_mask"]
+    if len(masks) != len(meta["candidates"]):
+        raise ValueError("candidate count differs from pool manifest")
+    groups = []
+    output.mkdir(parents=True)
+    for target_index, target in enumerate(meta["conditions"]):
+        band, frequency = int(target["lower_band"]), float(target["frequency"])
+        chosen = []
+        for index, cell in enumerate(masks):
+            row = results[str(index)]
+            if hash_array(cell) != meta["candidates"][index]["mask_hash"]:
+                raise ValueError("candidate mask identity mismatch")
+            if row["status"] != "computed":
+                continue
+            if band < 1 or band > len(row["lower"]) or band > len(row["upper"]):
+                raise ValueError("requested band missing from spectrum")
+            if row["lower"][band - 1] < frequency < row["upper"][band - 1]:
+                chosen.append(index)
+        folder = output / f"target_{target_index:02d}"
+        folder.mkdir()
+        candidates = []
+        for index, pool_index in enumerate(chosen):
+            mask = np.ascontiguousarray(masks[pool_index])
+            np.save(folder / f"candidate_{index:04d}.npy", mask, allow_pickle=False)
+            candidates.append({"index": index, "pool_index": pool_index, "sample_id": f"generated_{pool_index:06d}",
+                               "seed": pool_index, "mask_sha256": hashlib.sha256(mask.tobytes()).hexdigest()})
+        group = {"target_index": target_index, "lower_band": band, "frequency": frequency,
+                 "candidates": candidates, "pool_manifest_sha256": file_sha256(pool / "manifest.json"),
+                 "coarse_summary_sha256": file_sha256(coarse_summary)}
+        (folder / "manifest.json").write_text(json.dumps(group, indent=2), encoding="utf8")
+        groups.append({"target_index": target_index, "directory": folder.name, "selected": len(chosen),
+                       "manifest_sha256": file_sha256(folder / "manifest.json")})
+    result = {"pool_manifest_sha256": file_sha256(pool / "manifest.json"),
+              "coarse_summary_sha256": file_sha256(coarse_summary), "groups": groups}
+    (output / "manifest.json").write_text(json.dumps(result, indent=2), encoding="utf8")
+    return result
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -113,11 +166,16 @@ def main() -> None:
     gather = sub.add_parser("summarize")
     for name in ("pool", "coarse-summary", "output"):
         gather.add_argument(f"--{name}", type=Path, required=True)
+    dense = sub.add_parser("prepare-dense")
+    for name in ("pool", "coarse-summary", "output"):
+        dense.add_argument(f"--{name}", type=Path, required=True)
     args = parser.parse_args()
     if args.command == "freeze":
         result = freeze(args.samples, args.checkpoint, args.config, args.output, shards=args.shards)
-    else:
+    elif args.command == "summarize":
         result = summarize(args.pool, args.coarse_summary, args.output)
+    else:
+        result = prepare_dense(args.pool, args.coarse_summary, args.output)
     print(json.dumps(result))
 
 

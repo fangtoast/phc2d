@@ -7,7 +7,7 @@ import yaml
 from phc2d.data.full_cell_grid import build_full_bz_grid
 from phc2d.data.full_cell_mixed import file_sha256
 from phc2d.data.gap_online_batch import collect
-from phc2d.inverse.verified_diffusion_replay import freeze, summarize
+from phc2d.inverse.verified_diffusion_replay import freeze, prepare_dense, summarize
 from phc2d.solvers.mpb_parallel import hash_array
 
 
@@ -60,6 +60,14 @@ def test_frozen_outputs_keep_occurrences_and_solver_failures(tmp_path):
     assert [(r["generated"], r["computed"], r["solver_unresolved"], r["coarse_hits"])
             for r in matrix] == [(2, 1, 1, 1), (2, 1, 1, 1), (2, 2, 0, 2), (2, 2, 0, 2)]
     assert all(r["coarse_hits_require_dense_confirmation"] for r in matrix)
+    dense = prepare_dense(root / "pool", coarse, root / "dense")
+    assert [g["selected"] for g in dense["groups"]] == [1, 1]
+    for group in dense["groups"]:
+        folder = root / "dense" / group["directory"]
+        dense_manifest = json.loads((folder / "manifest.json").read_text())
+        assert dense_manifest["candidates"][0]["pool_index"] == 0
+        assert np.array_equal(np.load(folder / "candidate_0000.npy"), a)
+        assert group["manifest_sha256"] == file_sha256(folder / "manifest.json")
     (samples / "condition_00.npz").write_bytes(b"tampered")
     with pytest.raises(ValueError, match="condition identity"):
         freeze(samples, checkpoint, config_path, tmp_path / "bad", shards=1)
