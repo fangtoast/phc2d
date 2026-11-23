@@ -287,6 +287,7 @@ nav:
               - 远程多带对续作: results/inverse/EXP-INV-023-远程多带对续作.md
               - 物理引导训练与能带复核: results/inverse/EXP-INV-024-训练采样与MPB结果.md
           - EXP-INV-025 连续频率生成粗筛: results/inverse/EXP-INV-025-连续频率生成粗筛.md
+          - EXP-INV-026 扩充开发数据对照: results/inverse/EXP-INV-026-扩充开发数据对照.md
           - 研究合同: planning/生成式逆向/研究合同.md
           - 组件接口: planning/生成式逆向/组件接口.md
           - C01 几何文献调研: planning/生成式逆向/几何文献调研.md
