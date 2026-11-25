@@ -1,0 +1,1189 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1268.476875pt" height="481.08pt" viewBox="0 0 1268.476875 481.08" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-10-12T13:11:40.863708</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.9.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 481.08 
+L 1268.476875 481.08 
+L 1268.476875 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 55.996875 346.5 
+L 414.711161 346.5 
+L 414.711161 70.38 
+L 55.996875 70.38 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 72.30207 346.5 
+L 289.704667 346.5 
+L 289.704667 70.38 
+L 72.30207 70.38 
+z
+" clip-path="url(#p751822578e)" style="fill: #eaf3fa; stroke: #eaf3fa; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 289.704667 346.5 
+L 398.405966 346.5 
+L 398.405966 70.38 
+L 289.704667 70.38 
+z
+" clip-path="url(#p751822578e)" style="fill: #eaf5ee; stroke: #eaf5ee; stroke-linejoin: miter"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <defs>
+       <path id="ma47cb4fdc6" d="M 0 0 
+L 0 3.5 
+" style="stroke: #52636d; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#ma47cb4fdc6" x="90.418953" y="346.5" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="fill: #52636d; font: 700 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif" transform="translate(81.725327 368.24871) rotate(-55)">MLP</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2">
+      <g>
+       <use xlink:href="#ma47cb4fdc6" x="126.652719" y="346.5" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="fill: #52636d; font: 700 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif" transform="translate(97.310341 397.738184) rotate(-55)">ResMLP-Wide</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3">
+      <g>
+       <use xlink:href="#ma47cb4fdc6" x="162.886485" y="346.5" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="fill: #52636d; font: 700 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif" transform="translate(136.125201 394.052) rotate(-55)">Lifted CNN</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#ma47cb4fdc6" x="199.120252" y="346.5" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="fill: #52636d; font: 700 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif" transform="translate(174.940062 390.365816) rotate(-55)">MLP-Mixer</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_5">
+      <g>
+       <use xlink:href="#ma47cb4fdc6" x="235.354018" y="346.5" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="fill: #52636d; font: 700 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif" transform="translate(203.430546 401.424368) rotate(-55)">Gated ResMLP</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_6">
+      <g>
+       <use xlink:href="#ma47cb4fdc6" x="271.587784" y="346.5" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_6">
+      <text style="fill: #52636d; font: 700 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif" transform="translate(249.988688 386.679631) rotate(-55)">ConvNeXt</text>
+     </g>
+    </g>
+    <g id="xtick_7">
+     <g id="line2d_7">
+      <g>
+       <use xlink:href="#ma47cb4fdc6" x="307.82155" y="346.5" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_7">
+      <text style="fill: #52636d; font: 700 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif" transform="translate(291.384642 379.307263) rotate(-55)">FNO v2</text>
+     </g>
+    </g>
+    <g id="xtick_8">
+     <g id="line2d_8">
+      <g>
+       <use xlink:href="#ma47cb4fdc6" x="344.055317" y="346.5" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_8">
+      <text style="fill: #52636d; font: 700 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif" transform="translate(325.037314 382.993447) rotate(-55)">TFNO v3</text>
+     </g>
+    </g>
+    <g id="xtick_9">
+     <g id="line2d_9">
+      <g>
+       <use xlink:href="#ma47cb4fdc6" x="380.289083" y="346.5" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_9">
+      <text style="fill: #52636d; font: 700 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif" transform="translate(345.784517 405.110552) rotate(-55)">Global–Local</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_10">
+      <path d="M 55.996875 346.5 
+L 414.711161 346.5 
+" clip-path="url(#p751822578e)" style="fill: none; stroke: #d9d9d9; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_11">
+      <defs>
+       <path id="m688f5e476e" d="M 0 0 
+L -3.5 0 
+" style="stroke: #52636d; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#m688f5e476e" x="55.996875" y="346.5" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_10">
+      <text style="fill: #52636d; font: 700 14px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: end" x="48.996875" y="351.503906" transform="rotate(-0 48.996875 351.503906)">0.00</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_12">
+      <path d="M 55.996875 313.032207 
+L 414.711161 313.032207 
+" clip-path="url(#p751822578e)" style="fill: none; stroke: #d9d9d9; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_13">
+      <g>
+       <use xlink:href="#m688f5e476e" x="55.996875" y="313.032207" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_11">
+      <text style="fill: #52636d; font: 700 14px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: end" x="48.996875" y="318.036113" transform="rotate(-0 48.996875 318.036113)">0.25</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_14">
+      <path d="M 55.996875 279.564414 
+L 414.711161 279.564414 
+" clip-path="url(#p751822578e)" style="fill: none; stroke: #d9d9d9; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_15">
+      <g>
+       <use xlink:href="#m688f5e476e" x="55.996875" y="279.564414" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_12">
+      <text style="fill: #52636d; font: 700 14px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: end" x="48.996875" y="284.568321" transform="rotate(-0 48.996875 284.568321)">0.50</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_16">
+      <path d="M 55.996875 246.096622 
+L 414.711161 246.096622 
+" clip-path="url(#p751822578e)" style="fill: none; stroke: #d9d9d9; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_17">
+      <g>
+       <use xlink:href="#m688f5e476e" x="55.996875" y="246.096622" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_13">
+      <text style="fill: #52636d; font: 700 14px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: end" x="48.996875" y="251.100528" transform="rotate(-0 48.996875 251.100528)">0.75</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_18">
+      <path d="M 55.996875 212.628829 
+L 414.711161 212.628829 
+" clip-path="url(#p751822578e)" style="fill: none; stroke: #d9d9d9; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_19">
+      <g>
+       <use xlink:href="#m688f5e476e" x="55.996875" y="212.628829" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_14">
+      <text style="fill: #52636d; font: 700 14px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: end" x="48.996875" y="217.632735" transform="rotate(-0 48.996875 217.632735)">1.00</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_20">
+      <path d="M 55.996875 179.161036 
+L 414.711161 179.161036 
+" clip-path="url(#p751822578e)" style="fill: none; stroke: #d9d9d9; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_21">
+      <g>
+       <use xlink:href="#m688f5e476e" x="55.996875" y="179.161036" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_15">
+      <text style="fill: #52636d; font: 700 14px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: end" x="48.996875" y="184.164942" transform="rotate(-0 48.996875 184.164942)">1.25</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_22">
+      <path d="M 55.996875 145.693243 
+L 414.711161 145.693243 
+" clip-path="url(#p751822578e)" style="fill: none; stroke: #d9d9d9; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_23">
+      <g>
+       <use xlink:href="#m688f5e476e" x="55.996875" y="145.693243" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_16">
+      <text style="fill: #52636d; font: 700 14px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: end" x="48.996875" y="150.69715" transform="rotate(-0 48.996875 150.69715)">1.50</text>
+     </g>
+    </g>
+    <g id="ytick_8">
+     <g id="line2d_24">
+      <path d="M 55.996875 112.225451 
+L 414.711161 112.225451 
+" clip-path="url(#p751822578e)" style="fill: none; stroke: #d9d9d9; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_25">
+      <g>
+       <use xlink:href="#m688f5e476e" x="55.996875" y="112.225451" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_17">
+      <text style="fill: #52636d; font: 700 14px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: end" x="48.996875" y="117.229357" transform="rotate(-0 48.996875 117.229357)">1.75</text>
+     </g>
+    </g>
+    <g id="ytick_9">
+     <g id="line2d_26">
+      <path d="M 55.996875 78.757658 
+L 414.711161 78.757658 
+" clip-path="url(#p751822578e)" style="fill: none; stroke: #d9d9d9; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_27">
+      <g>
+       <use xlink:href="#m688f5e476e" x="55.996875" y="78.757658" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_18">
+      <text style="fill: #52636d; font: 700 14px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: end" x="48.996875" y="83.761564" transform="rotate(-0 48.996875 83.761564)">2.00</text>
+     </g>
+    </g>
+    <g id="text_19">
+     <text style="fill: #243746; font: 700 11px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="15.578906" y="208.44" transform="rotate(-90 15.578906 208.44)">Bands 2–10 MRE (%)</text>
+    </g>
+   </g>
+   <g id="line2d_28">
+    <path d="M 289.704667 346.5 
+L 289.704667 70.38 
+" clip-path="url(#p751822578e)" style="fill: none; stroke-dasharray: 4.44,1.92; stroke-dashoffset: 0; stroke: #7a9b88; stroke-width: 1.2"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 55.996875 346.5 
+L 55.996875 70.38 
+" style="fill: none; stroke: #52636d; stroke-width: 1.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 55.996875 346.5 
+L 414.711161 346.5 
+" style="fill: none; stroke: #52636d; stroke-width: 1.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 77.374797 346.5 
+L 103.463109 346.5 
+L 103.463109 134.1 
+L 77.374797 134.1 
+z
+" clip-path="url(#p751822578e)" style="fill: #79a9ce; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 113.608563 346.5 
+L 139.696875 346.5 
+L 139.696875 156.617131 
+L 113.608563 156.617131 
+z
+" clip-path="url(#p751822578e)" style="fill: #79a9ce; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 149.84233 346.5 
+L 175.930641 346.5 
+L 175.930641 190.486537 
+L 149.84233 190.486537 
+z
+" clip-path="url(#p751822578e)" style="fill: #79a9ce; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 186.076096 346.5 
+L 212.164407 346.5 
+L 212.164407 177.474259 
+L 186.076096 177.474259 
+z
+" clip-path="url(#p751822578e)" style="fill: #79a9ce; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 222.309862 346.5 
+L 248.398174 346.5 
+L 248.398174 156.028098 
+L 222.309862 156.028098 
+z
+" clip-path="url(#p751822578e)" style="fill: #79a9ce; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 258.543628 346.5 
+L 284.63194 346.5 
+L 284.63194 285.749263 
+L 258.543628 285.749263 
+z
+" clip-path="url(#p751822578e)" style="fill: #79a9ce; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 294.777394 346.5 
+L 320.865706 346.5 
+L 320.865706 243.164843 
+L 294.777394 243.164843 
+z
+" clip-path="url(#p751822578e)" style="fill: #4e88b0; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 331.011161 346.5 
+L 357.099472 346.5 
+L 357.099472 291.773465 
+L 331.011161 291.773465 
+z
+" clip-path="url(#p751822578e)" style="fill: #5a9e77; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 367.244927 346.5 
+L 393.333239 346.5 
+L 393.333239 292.416047 
+L 367.244927 292.416047 
+z
+" clip-path="url(#p751822578e)" style="fill: #c75c63; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_20">
+    <text style="fill: #334e68; font: 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="90.418953" y="127.969684" transform="rotate(-0 90.418953 127.969684)">1.59</text>
+   </g>
+   <g id="text_21">
+    <text style="fill: #334e68; font: 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="126.652719" y="150.486815" transform="rotate(-0 126.652719 150.486815)">1.42</text>
+   </g>
+   <g id="text_22">
+    <text style="fill: #334e68; font: 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="162.886485" y="184.356221" transform="rotate(-0 162.886485 184.356221)">1.17</text>
+   </g>
+   <g id="text_23">
+    <text style="fill: #334e68; font: 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="199.120252" y="171.343943" transform="rotate(-0 199.120252 171.343943)">1.26</text>
+   </g>
+   <g id="text_24">
+    <text style="fill: #334e68; font: 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="235.354018" y="149.897782" transform="rotate(-0 235.354018 149.897782)">1.42</text>
+   </g>
+   <g id="text_25">
+    <text style="fill: #334e68; font: 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="271.587784" y="279.618946" transform="rotate(-0 271.587784 279.618946)">0.454</text>
+   </g>
+   <g id="text_26">
+    <text style="fill: #334e68; font: 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="307.82155" y="237.034527" transform="rotate(-0 307.82155 237.034527)">0.772</text>
+   </g>
+   <g id="text_27">
+    <text style="fill: #334e68; font: 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="344.055317" y="285.643149" transform="rotate(-0 344.055317 285.643149)">0.409</text>
+   </g>
+   <g id="text_28">
+    <text style="fill: #9b3e48; font: 700 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="380.289083" y="286.285731" transform="rotate(-0 380.289083 286.285731)">0.404</text>
+   </g>
+   <g id="text_29">
+    <text style="fill: #3a6b8f; font: 700 11px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="181.003369" y="88.809825" transform="rotate(-0 181.003369 88.809825)">神经网络</text>
+   </g>
+   <g id="text_30">
+    <text style="fill: #397052; font: 700 11px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="344.055317" y="88.809825" transform="rotate(-0 344.055317 88.809825)">神经算子</text>
+   </g>
+   <g id="text_31">
+    <text style="fill: #173b59; font: 700 18px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="235.354018" y="58.38" transform="rotate(-0 235.354018 58.38)">Graded K5</text>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_16">
+    <path d="M 479.279732 346.5 
+L 837.994018 346.5 
+L 837.994018 70.38 
+L 479.279732 70.38 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 495.584927 346.5 
+L 712.987524 346.5 
+L 712.987524 70.38 
+L 495.584927 70.38 
+z
+" clip-path="url(#pd919ff59eb)" style="fill: #eaf3fa; stroke: #eaf3fa; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 712.987524 346.5 
+L 821.688823 346.5 
+L 821.688823 70.38 
+L 712.987524 70.38 
+z
+" clip-path="url(#pd919ff59eb)" style="fill: #eaf5ee; stroke: #eaf5ee; stroke-linejoin: miter"/>
+   </g>
+   <g id="matplotlib.axis_3">
+    <g id="xtick_10">
+     <g id="line2d_29">
+      <g>
+       <use xlink:href="#ma47cb4fdc6" x="513.70181" y="346.5" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_32">
+      <text style="fill: #52636d; font: 700 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif" transform="translate(505.008184 368.24871) rotate(-55)">MLP</text>
+     </g>
+    </g>
+    <g id="xtick_11">
+     <g id="line2d_30">
+      <g>
+       <use xlink:href="#ma47cb4fdc6" x="549.935576" y="346.5" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_33">
+      <text style="fill: #52636d; font: 700 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif" transform="translate(520.593198 397.738184) rotate(-55)">ResMLP-Wide</text>
+     </g>
+    </g>
+    <g id="xtick_12">
+     <g id="line2d_31">
+      <g>
+       <use xlink:href="#ma47cb4fdc6" x="586.169343" y="346.5" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_34">
+      <text style="fill: #52636d; font: 700 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif" transform="translate(559.408059 394.052) rotate(-55)">Lifted CNN</text>
+     </g>
+    </g>
+    <g id="xtick_13">
+     <g id="line2d_32">
+      <g>
+       <use xlink:href="#ma47cb4fdc6" x="622.403109" y="346.5" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_35">
+      <text style="fill: #52636d; font: 700 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif" transform="translate(598.222919 390.365816) rotate(-55)">MLP-Mixer</text>
+     </g>
+    </g>
+    <g id="xtick_14">
+     <g id="line2d_33">
+      <g>
+       <use xlink:href="#ma47cb4fdc6" x="658.636875" y="346.5" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_36">
+      <text style="fill: #52636d; font: 700 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif" transform="translate(626.713403 401.424368) rotate(-55)">Gated ResMLP</text>
+     </g>
+    </g>
+    <g id="xtick_15">
+     <g id="line2d_34">
+      <g>
+       <use xlink:href="#ma47cb4fdc6" x="694.870641" y="346.5" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_37">
+      <text style="fill: #52636d; font: 700 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif" transform="translate(673.271545 386.679631) rotate(-55)">ConvNeXt</text>
+     </g>
+    </g>
+    <g id="xtick_16">
+     <g id="line2d_35">
+      <g>
+       <use xlink:href="#ma47cb4fdc6" x="731.104407" y="346.5" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_38">
+      <text style="fill: #52636d; font: 700 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif" transform="translate(714.667499 379.307263) rotate(-55)">FNO v2</text>
+     </g>
+    </g>
+    <g id="xtick_17">
+     <g id="line2d_36">
+      <g>
+       <use xlink:href="#ma47cb4fdc6" x="767.338174" y="346.5" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_39">
+      <text style="fill: #52636d; font: 700 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif" transform="translate(748.320172 382.993447) rotate(-55)">TFNO v3</text>
+     </g>
+    </g>
+    <g id="xtick_18">
+     <g id="line2d_37">
+      <g>
+       <use xlink:href="#ma47cb4fdc6" x="803.57194" y="346.5" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_40">
+      <text style="fill: #52636d; font: 700 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif" transform="translate(769.067374 405.110552) rotate(-55)">Global–Local</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_4">
+    <g id="ytick_10">
+     <g id="line2d_38">
+      <path d="M 479.279732 346.5 
+L 837.994018 346.5 
+" clip-path="url(#pd919ff59eb)" style="fill: none; stroke: #d9d9d9; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_39">
+      <g>
+       <use xlink:href="#m688f5e476e" x="479.279732" y="346.5" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_41">
+      <text style="fill: #52636d; font: 700 14px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: end" x="472.279732" y="351.503906" transform="rotate(-0 472.279732 351.503906)">0</text>
+     </g>
+    </g>
+    <g id="ytick_11">
+     <g id="line2d_40">
+      <path d="M 479.279732 294.043899 
+L 837.994018 294.043899 
+" clip-path="url(#pd919ff59eb)" style="fill: none; stroke: #d9d9d9; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_41">
+      <g>
+       <use xlink:href="#m688f5e476e" x="479.279732" y="294.043899" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_42">
+      <text style="fill: #52636d; font: 700 14px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: end" x="472.279732" y="299.047805" transform="rotate(-0 472.279732 299.047805)">2</text>
+     </g>
+    </g>
+    <g id="ytick_12">
+     <g id="line2d_42">
+      <path d="M 479.279732 241.587797 
+L 837.994018 241.587797 
+" clip-path="url(#pd919ff59eb)" style="fill: none; stroke: #d9d9d9; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_43">
+      <g>
+       <use xlink:href="#m688f5e476e" x="479.279732" y="241.587797" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_43">
+      <text style="fill: #52636d; font: 700 14px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: end" x="472.279732" y="246.591704" transform="rotate(-0 472.279732 246.591704)">4</text>
+     </g>
+    </g>
+    <g id="ytick_13">
+     <g id="line2d_44">
+      <path d="M 479.279732 189.131696 
+L 837.994018 189.131696 
+" clip-path="url(#pd919ff59eb)" style="fill: none; stroke: #d9d9d9; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_45">
+      <g>
+       <use xlink:href="#m688f5e476e" x="479.279732" y="189.131696" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_44">
+      <text style="fill: #52636d; font: 700 14px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: end" x="472.279732" y="194.135602" transform="rotate(-0 472.279732 194.135602)">6</text>
+     </g>
+    </g>
+    <g id="ytick_14">
+     <g id="line2d_46">
+      <path d="M 479.279732 136.675595 
+L 837.994018 136.675595 
+" clip-path="url(#pd919ff59eb)" style="fill: none; stroke: #d9d9d9; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_47">
+      <g>
+       <use xlink:href="#m688f5e476e" x="479.279732" y="136.675595" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_45">
+      <text style="fill: #52636d; font: 700 14px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: end" x="472.279732" y="141.679501" transform="rotate(-0 472.279732 141.679501)">8</text>
+     </g>
+    </g>
+    <g id="ytick_15">
+     <g id="line2d_48">
+      <path d="M 479.279732 84.219493 
+L 837.994018 84.219493 
+" clip-path="url(#pd919ff59eb)" style="fill: none; stroke: #d9d9d9; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_49">
+      <g>
+       <use xlink:href="#m688f5e476e" x="479.279732" y="84.219493" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_46">
+      <text style="fill: #52636d; font: 700 14px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: end" x="472.279732" y="89.223399" transform="rotate(-0 472.279732 89.223399)">10</text>
+     </g>
+    </g>
+    <g id="text_47">
+     <text style="fill: #243746; font: 700 11px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="452.861763" y="208.44" transform="rotate(-90 452.861763 208.44)">Bands 2–10 MRE (%)</text>
+    </g>
+   </g>
+   <g id="line2d_50">
+    <path d="M 712.987524 346.5 
+L 712.987524 70.38 
+" clip-path="url(#pd919ff59eb)" style="fill: none; stroke-dasharray: 4.44,1.92; stroke-dashoffset: 0; stroke: #7a9b88; stroke-width: 1.2"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 479.279732 346.5 
+L 479.279732 70.38 
+" style="fill: none; stroke: #52636d; stroke-width: 1.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 479.279732 346.5 
+L 837.994018 346.5 
+" style="fill: none; stroke: #52636d; stroke-width: 1.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_21">
+    <path d="M 500.657654 346.5 
+L 526.745966 346.5 
+L 526.745966 297.073238 
+L 500.657654 297.073238 
+z
+" clip-path="url(#pd919ff59eb)" style="fill: #79a9ce; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_22">
+    <path d="M 536.89142 346.5 
+L 562.979732 346.5 
+L 562.979732 282.799933 
+L 536.89142 282.799933 
+z
+" clip-path="url(#pd919ff59eb)" style="fill: #79a9ce; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_23">
+    <path d="M 573.125187 346.5 
+L 599.213498 346.5 
+L 599.213498 146.112447 
+L 573.125187 146.112447 
+z
+" clip-path="url(#pd919ff59eb)" style="fill: #79a9ce; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_24">
+    <path d="M 609.358953 346.5 
+L 635.447265 346.5 
+L 635.447265 134.1 
+L 609.358953 134.1 
+z
+" clip-path="url(#pd919ff59eb)" style="fill: #79a9ce; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_25">
+    <path d="M 645.592719 346.5 
+L 671.681031 346.5 
+L 671.681031 282.493065 
+L 645.592719 282.493065 
+z
+" clip-path="url(#pd919ff59eb)" style="fill: #79a9ce; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_26">
+    <path d="M 681.826485 346.5 
+L 707.914797 346.5 
+L 707.914797 251.318404 
+L 681.826485 251.318404 
+z
+" clip-path="url(#pd919ff59eb)" style="fill: #79a9ce; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_27">
+    <path d="M 718.060252 346.5 
+L 744.148563 346.5 
+L 744.148563 256.847277 
+L 718.060252 256.847277 
+z
+" clip-path="url(#pd919ff59eb)" style="fill: #4e88b0; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_28">
+    <path d="M 754.294018 346.5 
+L 780.38233 346.5 
+L 780.38233 249.133607 
+L 754.294018 249.133607 
+z
+" clip-path="url(#pd919ff59eb)" style="fill: #5a9e77; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_29">
+    <path d="M 790.527784 346.5 
+L 816.616096 346.5 
+L 816.616096 342.801845 
+L 790.527784 342.801845 
+z
+" clip-path="url(#pd919ff59eb)" style="fill: #c75c63; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_48">
+    <text style="fill: #334e68; font: 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="513.70181" y="290.942922" transform="rotate(-0 513.70181 290.942922)">1.88</text>
+   </g>
+   <g id="text_49">
+    <text style="fill: #334e68; font: 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="549.935576" y="276.669617" transform="rotate(-0 549.935576 276.669617)">2.43</text>
+   </g>
+   <g id="text_50">
+    <text style="fill: #334e68; font: 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="586.169343" y="139.982131" transform="rotate(-0 586.169343 139.982131)">7.64</text>
+   </g>
+   <g id="text_51">
+    <text style="fill: #334e68; font: 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="622.403109" y="127.969684" transform="rotate(-0 622.403109 127.969684)">8.1</text>
+   </g>
+   <g id="text_52">
+    <text style="fill: #334e68; font: 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="658.636875" y="276.362749" transform="rotate(-0 658.636875 276.362749)">2.44</text>
+   </g>
+   <g id="text_53">
+    <text style="fill: #334e68; font: 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="694.870641" y="245.188088" transform="rotate(-0 694.870641 245.188088)">3.63</text>
+   </g>
+   <g id="text_54">
+    <text style="fill: #334e68; font: 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="731.104407" y="250.716961" transform="rotate(-0 731.104407 250.716961)">3.42</text>
+   </g>
+   <g id="text_55">
+    <text style="fill: #334e68; font: 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="767.338174" y="243.003291" transform="rotate(-0 767.338174 243.003291)">3.71</text>
+   </g>
+   <g id="text_56">
+    <text style="fill: #9b3e48; font: 700 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="803.57194" y="336.671529" transform="rotate(-0 803.57194 336.671529)">0.141</text>
+   </g>
+   <g id="text_57">
+    <text style="fill: #3a6b8f; font: 700 11px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="604.286226" y="88.809825" transform="rotate(-0 604.286226 88.809825)">神经网络</text>
+   </g>
+   <g id="text_58">
+    <text style="fill: #397052; font: 700 11px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="767.338174" y="88.809825" transform="rotate(-0 767.338174 88.809825)">神经算子</text>
+   </g>
+   <g id="text_59">
+    <text style="fill: #173b59; font: 700 18px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="658.636875" y="58.38" transform="rotate(-0 658.636875 58.38)">Graded K20</text>
+   </g>
+  </g>
+  <g id="axes_3">
+   <g id="patch_30">
+    <path d="M 902.562589 346.5 
+L 1261.276875 346.5 
+L 1261.276875 70.38 
+L 902.562589 70.38 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="patch_31">
+    <path d="M 918.867784 346.5 
+L 1136.270381 346.5 
+L 1136.270381 70.38 
+L 918.867784 70.38 
+z
+" clip-path="url(#p27b5e5985f)" style="fill: #eaf3fa; stroke: #eaf3fa; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_32">
+    <path d="M 1136.270381 346.5 
+L 1244.97168 346.5 
+L 1244.97168 70.38 
+L 1136.270381 70.38 
+z
+" clip-path="url(#p27b5e5985f)" style="fill: #eaf5ee; stroke: #eaf5ee; stroke-linejoin: miter"/>
+   </g>
+   <g id="matplotlib.axis_5">
+    <g id="xtick_19">
+     <g id="line2d_51">
+      <g>
+       <use xlink:href="#ma47cb4fdc6" x="936.984667" y="346.5" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_60">
+      <text style="fill: #52636d; font: 700 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif" transform="translate(928.291041 368.24871) rotate(-55)">MLP</text>
+     </g>
+    </g>
+    <g id="xtick_20">
+     <g id="line2d_52">
+      <g>
+       <use xlink:href="#ma47cb4fdc6" x="973.218433" y="346.5" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_61">
+      <text style="fill: #52636d; font: 700 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif" transform="translate(943.876055 397.738184) rotate(-55)">ResMLP-Wide</text>
+     </g>
+    </g>
+    <g id="xtick_21">
+     <g id="line2d_53">
+      <g>
+       <use xlink:href="#ma47cb4fdc6" x="1009.4522" y="346.5" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_62">
+      <text style="fill: #52636d; font: 700 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif" transform="translate(982.690916 394.052) rotate(-55)">Lifted CNN</text>
+     </g>
+    </g>
+    <g id="xtick_22">
+     <g id="line2d_54">
+      <g>
+       <use xlink:href="#ma47cb4fdc6" x="1045.685966" y="346.5" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_63">
+      <text style="fill: #52636d; font: 700 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif" transform="translate(1021.505776 390.365816) rotate(-55)">MLP-Mixer</text>
+     </g>
+    </g>
+    <g id="xtick_23">
+     <g id="line2d_55">
+      <g>
+       <use xlink:href="#ma47cb4fdc6" x="1081.919732" y="346.5" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_64">
+      <text style="fill: #52636d; font: 700 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif" transform="translate(1049.99626 401.424368) rotate(-55)">Gated ResMLP</text>
+     </g>
+    </g>
+    <g id="xtick_24">
+     <g id="line2d_56">
+      <g>
+       <use xlink:href="#ma47cb4fdc6" x="1118.153498" y="346.5" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_65">
+      <text style="fill: #52636d; font: 700 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif" transform="translate(1096.554402 386.679631) rotate(-55)">ConvNeXt</text>
+     </g>
+    </g>
+    <g id="xtick_25">
+     <g id="line2d_57">
+      <g>
+       <use xlink:href="#ma47cb4fdc6" x="1154.387265" y="346.5" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_66">
+      <text style="fill: #52636d; font: 700 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif" transform="translate(1137.950356 379.307263) rotate(-55)">FNO v2</text>
+     </g>
+    </g>
+    <g id="xtick_26">
+     <g id="line2d_58">
+      <g>
+       <use xlink:href="#ma47cb4fdc6" x="1190.621031" y="346.5" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_67">
+      <text style="fill: #52636d; font: 700 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif" transform="translate(1171.603029 382.993447) rotate(-55)">TFNO v3</text>
+     </g>
+    </g>
+    <g id="xtick_27">
+     <g id="line2d_59">
+      <g>
+       <use xlink:href="#ma47cb4fdc6" x="1226.854797" y="346.5" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_68">
+      <text style="fill: #52636d; font: 700 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif" transform="translate(1192.350231 405.110552) rotate(-55)">Global–Local</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_6">
+    <g id="ytick_16">
+     <g id="line2d_60">
+      <path d="M 902.562589 346.5 
+L 1261.276875 346.5 
+" clip-path="url(#p27b5e5985f)" style="fill: none; stroke: #d9d9d9; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_61">
+      <g>
+       <use xlink:href="#m688f5e476e" x="902.562589" y="346.5" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_69">
+      <text style="fill: #52636d; font: 700 14px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: end" x="895.562589" y="351.503906" transform="rotate(-0 895.562589 351.503906)">0</text>
+     </g>
+    </g>
+    <g id="ytick_17">
+     <g id="line2d_62">
+      <path d="M 902.562589 312.190471 
+L 1261.276875 312.190471 
+" clip-path="url(#p27b5e5985f)" style="fill: none; stroke: #d9d9d9; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_63">
+      <g>
+       <use xlink:href="#m688f5e476e" x="902.562589" y="312.190471" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_70">
+      <text style="fill: #52636d; font: 700 14px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: end" x="895.562589" y="317.194377" transform="rotate(-0 895.562589 317.194377)">1</text>
+     </g>
+    </g>
+    <g id="ytick_18">
+     <g id="line2d_64">
+      <path d="M 902.562589 277.880942 
+L 1261.276875 277.880942 
+" clip-path="url(#p27b5e5985f)" style="fill: none; stroke: #d9d9d9; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_65">
+      <g>
+       <use xlink:href="#m688f5e476e" x="902.562589" y="277.880942" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_71">
+      <text style="fill: #52636d; font: 700 14px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: end" x="895.562589" y="282.884849" transform="rotate(-0 895.562589 282.884849)">2</text>
+     </g>
+    </g>
+    <g id="ytick_19">
+     <g id="line2d_66">
+      <path d="M 902.562589 243.571414 
+L 1261.276875 243.571414 
+" clip-path="url(#p27b5e5985f)" style="fill: none; stroke: #d9d9d9; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_67">
+      <g>
+       <use xlink:href="#m688f5e476e" x="902.562589" y="243.571414" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_72">
+      <text style="fill: #52636d; font: 700 14px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: end" x="895.562589" y="248.57532" transform="rotate(-0 895.562589 248.57532)">3</text>
+     </g>
+    </g>
+    <g id="ytick_20">
+     <g id="line2d_68">
+      <path d="M 902.562589 209.261885 
+L 1261.276875 209.261885 
+" clip-path="url(#p27b5e5985f)" style="fill: none; stroke: #d9d9d9; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_69">
+      <g>
+       <use xlink:href="#m688f5e476e" x="902.562589" y="209.261885" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_73">
+      <text style="fill: #52636d; font: 700 14px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: end" x="895.562589" y="214.265791" transform="rotate(-0 895.562589 214.265791)">4</text>
+     </g>
+    </g>
+    <g id="ytick_21">
+     <g id="line2d_70">
+      <path d="M 902.562589 174.952356 
+L 1261.276875 174.952356 
+" clip-path="url(#p27b5e5985f)" style="fill: none; stroke: #d9d9d9; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_71">
+      <g>
+       <use xlink:href="#m688f5e476e" x="902.562589" y="174.952356" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_74">
+      <text style="fill: #52636d; font: 700 14px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: end" x="895.562589" y="179.956262" transform="rotate(-0 895.562589 179.956262)">5</text>
+     </g>
+    </g>
+    <g id="ytick_22">
+     <g id="line2d_72">
+      <path d="M 902.562589 140.642827 
+L 1261.276875 140.642827 
+" clip-path="url(#p27b5e5985f)" style="fill: none; stroke: #d9d9d9; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_73">
+      <g>
+       <use xlink:href="#m688f5e476e" x="902.562589" y="140.642827" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_75">
+      <text style="fill: #52636d; font: 700 14px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: end" x="895.562589" y="145.646733" transform="rotate(-0 895.562589 145.646733)">6</text>
+     </g>
+    </g>
+    <g id="ytick_23">
+     <g id="line2d_74">
+      <path d="M 902.562589 106.333298 
+L 1261.276875 106.333298 
+" clip-path="url(#p27b5e5985f)" style="fill: none; stroke: #d9d9d9; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_75">
+      <g>
+       <use xlink:href="#m688f5e476e" x="902.562589" y="106.333298" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_76">
+      <text style="fill: #52636d; font: 700 14px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: end" x="895.562589" y="111.337205" transform="rotate(-0 895.562589 111.337205)">7</text>
+     </g>
+    </g>
+    <g id="ytick_24">
+     <g id="line2d_76">
+      <path d="M 902.562589 72.02377 
+L 1261.276875 72.02377 
+" clip-path="url(#p27b5e5985f)" style="fill: none; stroke: #d9d9d9; stroke-width: 0.6; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_77">
+      <g>
+       <use xlink:href="#m688f5e476e" x="902.562589" y="72.02377" style="fill: #52636d; stroke: #52636d; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_77">
+      <text style="fill: #52636d; font: 700 14px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: end" x="895.562589" y="77.027676" transform="rotate(-0 895.562589 77.027676)">8</text>
+     </g>
+    </g>
+    <g id="text_78">
+     <text style="fill: #243746; font: 700 11px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="883.144621" y="208.44" transform="rotate(-90 883.144621 208.44)">Bands 2–10 MRE (%)</text>
+    </g>
+   </g>
+   <g id="line2d_78">
+    <path d="M 1136.270381 346.5 
+L 1136.270381 70.38 
+" clip-path="url(#p27b5e5985f)" style="fill: none; stroke-dasharray: 4.44,1.92; stroke-dashoffset: 0; stroke: #7a9b88; stroke-width: 1.2"/>
+   </g>
+   <g id="patch_33">
+    <path d="M 902.562589 346.5 
+L 902.562589 70.38 
+" style="fill: none; stroke: #52636d; stroke-width: 1.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_34">
+    <path d="M 902.562589 346.5 
+L 1261.276875 346.5 
+" style="fill: none; stroke: #52636d; stroke-width: 1.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_35">
+    <path d="M 923.940511 346.5 
+L 950.028823 346.5 
+L 950.028823 134.1 
+L 923.940511 134.1 
+z
+" clip-path="url(#p27b5e5985f)" style="fill: #79a9ce; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_36">
+    <path d="M 960.174278 346.5 
+L 986.262589 346.5 
+L 986.262589 164.676652 
+L 960.174278 164.676652 
+z
+" clip-path="url(#p27b5e5985f)" style="fill: #79a9ce; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_37">
+    <path d="M 996.408044 346.5 
+L 1022.496356 346.5 
+L 1022.496356 250.237755 
+L 996.408044 250.237755 
+z
+" clip-path="url(#p27b5e5985f)" style="fill: #79a9ce; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_38">
+    <path d="M 1032.64181 346.5 
+L 1058.730122 346.5 
+L 1058.730122 250.718088 
+L 1032.64181 250.718088 
+z
+" clip-path="url(#p27b5e5985f)" style="fill: #79a9ce; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_39">
+    <path d="M 1068.875576 346.5 
+L 1094.963888 346.5 
+L 1094.963888 165.836314 
+L 1068.875576 165.836314 
+z
+" clip-path="url(#p27b5e5985f)" style="fill: #79a9ce; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_40">
+    <path d="M 1105.109343 346.5 
+L 1131.197654 346.5 
+L 1131.197654 283.699838 
+L 1105.109343 283.699838 
+z
+" clip-path="url(#p27b5e5985f)" style="fill: #79a9ce; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_41">
+    <path d="M 1141.343109 346.5 
+L 1167.43142 346.5 
+L 1167.43142 300.562972 
+L 1141.343109 300.562972 
+z
+" clip-path="url(#p27b5e5985f)" style="fill: #4e88b0; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_42">
+    <path d="M 1177.576875 346.5 
+L 1203.665187 346.5 
+L 1203.665187 314.67105 
+L 1177.576875 314.67105 
+z
+" clip-path="url(#p27b5e5985f)" style="fill: #5a9e77; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_43">
+    <path d="M 1213.810641 346.5 
+L 1239.898953 346.5 
+L 1239.898953 343.244026 
+L 1213.810641 343.244026 
+z
+" clip-path="url(#p27b5e5985f)" style="fill: #c75c63; stroke: #ffffff; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_79">
+    <text style="fill: #334e68; font: 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="936.984667" y="127.969684" transform="rotate(-0 936.984667 127.969684)">6.19</text>
+   </g>
+   <g id="text_80">
+    <text style="fill: #334e68; font: 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="973.218433" y="158.546336" transform="rotate(-0 973.218433 158.546336)">5.3</text>
+   </g>
+   <g id="text_81">
+    <text style="fill: #334e68; font: 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="1009.4522" y="244.107439" transform="rotate(-0 1009.4522 244.107439)">2.81</text>
+   </g>
+   <g id="text_82">
+    <text style="fill: #334e68; font: 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="1045.685966" y="244.587772" transform="rotate(-0 1045.685966 244.587772)">2.79</text>
+   </g>
+   <g id="text_83">
+    <text style="fill: #334e68; font: 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="1081.919732" y="159.705998" transform="rotate(-0 1081.919732 159.705998)">5.27</text>
+   </g>
+   <g id="text_84">
+    <text style="fill: #334e68; font: 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="1118.153498" y="277.569522" transform="rotate(-0 1118.153498 277.569522)">1.83</text>
+   </g>
+   <g id="text_85">
+    <text style="fill: #334e68; font: 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="1154.387265" y="294.432656" transform="rotate(-0 1154.387265 294.432656)">1.34</text>
+   </g>
+   <g id="text_86">
+    <text style="fill: #334e68; font: 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="1190.621031" y="308.540734" transform="rotate(-0 1190.621031 308.540734)">0.928</text>
+   </g>
+   <g id="text_87">
+    <text style="fill: #9b3e48; font: 700 9px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="1226.854797" y="337.113709" transform="rotate(-0 1226.854797 337.113709)">0.0949</text>
+   </g>
+   <g id="text_88">
+    <text style="fill: #3a6b8f; font: 700 11px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="1027.569083" y="88.809825" transform="rotate(-0 1027.569083 88.809825)">神经网络</text>
+   </g>
+   <g id="text_89">
+    <text style="fill: #397052; font: 700 11px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="1190.621031" y="88.809825" transform="rotate(-0 1190.621031 88.809825)">神经算子</text>
+   </g>
+   <g id="text_90">
+    <text style="fill: #173b59; font: 700 18px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="1081.919732" y="58.38" transform="rotate(-0 1081.919732 58.38)">Graded F50</text>
+   </g>
+  </g>
+  <g id="text_91">
+   <text style="fill: #163b59; font: 700 22px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: middle" x="632.716875" y="24.73125" transform="rotate(-0 632.716875 24.73125)">Graded 训练域 native 测试上的各模型 MRE 对比</text>
+  </g>
+  <g id="legend_1">
+   <g id="patch_44">
+    <path d="M 459.316875 467.533125 
+L 483.316875 467.533125 
+L 483.316875 459.133125 
+L 459.316875 459.133125 
+z
+" style="fill: #79a9ce"/>
+   </g>
+   <g id="text_92">
+    <text style="font: 700 12px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: start" x="492.916875" y="467.533125" transform="rotate(-0 492.916875 467.533125)">神经网络模型</text>
+   </g>
+   <g id="patch_45">
+    <path d="M 588.916875 467.533125 
+L 612.916875 467.533125 
+L 612.916875 459.133125 
+L 588.916875 459.133125 
+z
+" style="fill: #5a9e77"/>
+   </g>
+   <g id="text_93">
+    <text style="font: 700 12px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: start" x="622.516875" y="467.533125" transform="rotate(-0 622.516875 467.533125)">神经算子</text>
+   </g>
+   <g id="patch_46">
+    <path d="M 694.516875 467.533125 
+L 718.516875 467.533125 
+L 718.516875 459.133125 
+L 694.516875 459.133125 
+z
+" style="fill: #c75c63"/>
+   </g>
+   <g id="text_94">
+    <text style="font: 700 12px 'SimSun', '宋体', 'Times New Roman', 'DejaVu Serif', serif; text-anchor: start" x="728.116875" y="467.533125" transform="rotate(-0 728.116875 467.533125)">Global–Local</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p751822578e">
+   <rect x="55.996875" y="70.38" width="358.714286" height="276.12"/>
+  </clipPath>
+  <clipPath id="pd919ff59eb">
+   <rect x="479.279732" y="70.38" width="358.714286" height="276.12"/>
+  </clipPath>
+  <clipPath id="p27b5e5985f">
+   <rect x="902.562589" y="70.38" width="358.714286" height="276.12"/>
+  </clipPath>
+ </defs>
+</svg>

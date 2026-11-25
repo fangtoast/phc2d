@@ -1,5 +1,8 @@
-# Local editor overrides
+# Local editor and agent workspaces
 .vscode/settings.local.json
+/.agent/
+/.cursor/
+/.codex_tmp/
 
 # Environment secrets
 .env
@@ -17,49 +20,38 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
-.venv/
-venv/
-env/
+/.venv/
+/venv/
+/env/
 
-# Large local experiment artifacts
-data/
-**/data/
-!src/phc2d/data/
-!src/phc2d/data/**/*.py
-checkpoints/
-**/checkpoints/
-runs/*
-**/runs/*
-!runs/README.md
-!**/runs/README.md
-!src/phc2d/runs/
-!src/phc2d/runs/**/*.py
+# Local experiment artifacts; keep only their human-readable catalogs
+/data/*
+!/data/README.md
+!/data/catalog.yaml
+/checkpoints/
+/runs/*
+!/runs/README.md
+/wandb/
 
-# Generated scientific artifacts
+# Generated scientific and office artifacts
 *.h5
 *.hdf5
 *.npz
-*.pdf
-!configs/*.yaml
-!configs/**/*.yaml
-!legacy/reproduction/configs/*.yaml
-!research/ai4phc/configs/*.yaml
 *.pt
 *.pth
 *.ckpt
+*.pdf
+*.tif
+*.tiff
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.pptx
 *.log
-wandb/
 
-# Local literature and rendering scratch files
+# Local literature, rendering scratch, and generated documentation
 /reference/
 /tmp/
 /site/
-
-# Keep the local data catalog versioned while datasets remain ignored.
-!data/
-data/*
-!data/README.md
-!data/catalog.yaml
-
-.cursor
-.agent/
+/.tmp/

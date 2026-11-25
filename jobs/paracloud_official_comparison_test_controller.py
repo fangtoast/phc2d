@@ -60,15 +60,9 @@ def scan(suite: Path, worker: Path, source: Path, deployment: Path,
     if len(rows) != 18 or len({row["case_id"] for row in rows}) != 18:
         raise ValueError("unexpected local training manifest")
     desired = targets(profile, external_root)
-    # The independent validation dispatcher can enqueue one GPU job between
-    # our capacity check and sbatch. Keep one slot free until its 18 outputs
-    # and all 18 formal training runs are finished on this server.
-    training_done = sum((suite / "train_claims" / f"{suite.name}_{row['case_id']}" /
-                         "completed.json").is_file() for row in rows)
-    validation_done = sum((suite / "training" / row["case_id"] /
-                           "per_band_validation.json").is_file() for row in rows)
-    local_limit = 8 if training_done == 18 and validation_done == 18 else 7
-    capacity = max(0, local_limit - gpu_jobs())
+    # Count both running and pending GPU jobs. This fills the full per-server
+    # allowance while preventing duplicate submissions through claims.
+    capacity = max(0, 8 - gpu_jobs())
     submitted = 0
     finished = 0
     blocked = 0

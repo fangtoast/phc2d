@@ -1,0 +1,42 @@
+{
+  "source_run": "runs/20260828/EXP-PHY-005_202608281751",
+  "source_npz_sha256_recorded": "39bb1515b89c5ebc29217021dc133c0d169665f55f09eb2085f1b51313a0f551",
+  "sample_count": 192,
+  "origin_max_abs_band1_frequency": 0.0,
+  "through_origin_r2_min": 0.9999999967042075,
+  "through_origin_r2_pass_rate_at_0_999": 1.0,
+  "fit_residual_rmse_max": 5.731616074940551e-07,
+  "representatives": {
+    "binary": {
+      "split": "validation",
+      "dataset_index": 4442,
+      "te_index": 1.7187585354126107,
+      "x_slope": 0.434232823638355,
+      "m_slope": 0.44126737608629113,
+      "te_relative_error": 0.24766185322646625
+    },
+    "graded": {
+      "split": "validation",
+      "dataset_index": 5468,
+      "te_index": 1.9169108974507094,
+      "x_slope": 0.4140291978331173,
+      "m_slope": 0.4099930111099692,
+      "te_relative_error": 0.21023037249731755
+    }
+  },
+  "lane_metrics_percent": {
+    "binary": {
+      "median_te_index_error": 24.808212041735107,
+      "p90_te_index_error": 27.031283706285954
+    },
+    "graded": {
+      "median_te_index_error": 20.71128574189986,
+      "p90_te_index_error": 23.075307072807853
+    }
+  },
+  "code_check": {
+    "reduced_coordinate_definition": "k_points are MPB reduced coordinates k*a/(2*pi)",
+    "gamma_m_construction": "kappa/sqrt(2) on each Cartesian component gives the same |k_tilde| as Gamma-X",
+    "conclusion": "No k-coordinate or slope-fit implementation mismatch found; failure is the scalar TE effective-medium estimator."
+  }
+}

@@ -1,0 +1,30 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "name": "Debug full-cell FNO probe (100)",
+        "type": "debugpy",
+        "request": "launch",
+        "module": "phc2d.forward.full_cell",
+        "cwd": "/mnt/d/project/article_reproduction/POD-DeepONET-2d(codex)",
+        "env": {
+          "PYTHONPATH": "src"
+        },
+        "args": [
+          "--config",
+          "configs/research/full_cell_forward_binary_native_v1.yaml",
+          "--model",
+          "fno2d_band_v2",
+          "--seed",
+          "0",
+          "--train-size",
+          "100",
+          "--admission-probe",
+          "--run-dir",
+          "runs/20260814/fno2d_band_v2_binary_debug100_cursor"
+        ],
+        "justMyCode": true,
+        "console": "integratedTerminal"
+      }
+    ]
+  }

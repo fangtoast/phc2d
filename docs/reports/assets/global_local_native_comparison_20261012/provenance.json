@@ -1,0 +1,7 @@
+{
+  "source": "docs/results/forward/EXP-FWD-020-全局局部带隙算子六域交叉评估.md",
+  "aggregation": "two kernels x three seeds; domain-direction means",
+  "evidence": "exploratory surrogate held-out; historical comparisons not paired significance",
+  "style_template": "D:\\房潇\\国防科技大学\\房潇的比赛\\2026华为杯研究生数学建模竞赛\\正式比赛\\00_赛前准备\\07_工具与模板\\绘图模板\\mathmodel_plot_style.py",
+  "visible_contract_annotations": false
+}
