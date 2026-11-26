@@ -1,0 +1,93 @@
+"""Contract tests for the documented stable Python API surface.
+
+Author: fangtoast
+Email: fangtoast@foxmail.com
+Copyright (c) 2026 fangtoast. All rights reserved.
+"""
+
+from __future__ import annotations
+
+import inspect
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+import pytest
+
+from phc2d import data, experiments, forward, models, replay
+
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+STABLE_EXPORTS = {
+    data: (
+        "DataRepresentationSpec",
+        "TargetSpec",
+        "ForwardDatasetBundle",
+        "load_forward_dataset",
+        "infer_dataset_schema",
+    ),
+    models: ("ModelSpec", "list_model_specs", "build_model"),
+    forward: (
+        "ForwardRunConfig",
+        "load_forward_run_config",
+        "run_forward_train",
+        "run_forward_eval",
+    ),
+    experiments: ("ExperimentSpec",),
+    replay: ("run_replay_mpb",),
+}
+REQUIRED_PARAMETERS = {
+    data.DataRepresentationSpec: ("input_repr", "output_target"),
+    data.TargetSpec: ("output_target",),
+    data.ForwardDatasetBundle: ("rho", "Wh", "idx_train", "idx_val", "idx_test"),
+    data.load_forward_dataset: ("path",),
+    data.infer_dataset_schema: ("path",),
+    models.ModelSpec: ("name", "family", "input_repr", "output_target"),
+    models.list_model_specs: (),
+    models.build_model: ("name", "kwargs"),
+    forward.ForwardRunConfig: (
+        "source_path",
+        "raw",
+        "experiment_id",
+        "dataset_path",
+        "representation",
+        "model_name",
+    ),
+    forward.load_forward_run_config: ("path",),
+    forward.run_forward_train: ("config_path",),
+    forward.run_forward_eval: ("config_path",),
+    experiments.ExperimentSpec: ("experiment_id", "family", "stage"),
+    replay.run_replay_mpb: ("config_path", "solver_fn"),
+}
+
+
+@pytest.mark.parametrize(
+    ("module", "name"),
+    [(module, name) for module, names in STABLE_EXPORTS.items() for name in names],
+)
+def test_documented_stable_exports_exist(module: object, name: str) -> None:
+    assert name in module.__all__
+    assert getattr(module, name) is not None
+
+
+@pytest.mark.parametrize("api", REQUIRED_PARAMETERS)
+def test_stable_api_required_parameters_are_preserved(api: object) -> None:
+    parameters = inspect.signature(api).parameters
+    for name in REQUIRED_PARAMETERS[api]:
+        assert name in parameters
+        if name != "kwargs":
+            assert parameters[name].kind is not inspect.Parameter.VAR_KEYWORD
+
+
+def test_cli_parser_does_not_import_optional_training_or_solver_stacks() -> None:
+    code = """
+import sys
+from phc2d.cli import build_parser
+build_parser()
+for name in ('torch', 'h5py', 'mpb', 'meep'):
+    assert name not in sys.modules, name
+"""
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(REPOSITORY_ROOT / "src")
+    subprocess.run([sys.executable, "-c", code], cwd=REPOSITORY_ROOT, env=env, check=True)
