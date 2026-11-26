@@ -21,6 +21,8 @@ primary_layer: L4
 
 二维光子晶体由一个材料单元周期重复而成，这个单元称为晶胞。材料如何排列，决定了光在哪些频率可以传播。正向研究从一幅晶胞图出发，希望快速预测它的能带。逆向研究从所需的光学性质出发，例如指定两条相邻能带和希望带隙覆盖的频率，寻找可行的材料排布。这两个问题共用晶胞与频谱数据，各有自己的检验方法。
 
+> **证据边界：** 计划、代码实现、smoke、surrogate 指标、solver replay 与物理验证是不同层级。文档存在不等于实验完成，当前任务优先级以[项目地图](https://github.com/fangtoast/phc2d/blob/main/PROJECT_MAP.md)为准。
+
 ## 正向预测与逆向设计
 
 **已知晶胞，预测能带。** 对大量形状逐个求解麦克斯韦方程需要反复计算。正向研究利用已有的晶胞和频谱训练代理模型，希望更快地得到整张能带图，或回答指定波矢处的频率。实验需要区分架构本身与模型规模各带来了多少收益。[正向与查询方法](方法/正向与查询代理.md) · [模型容量对照](results/forward/EXP-FWD-032-单域分支消融.md)
@@ -35,7 +37,16 @@ primary_layer: L4
 
 项目还研究给定晶胞和波矢时电磁场如何分布，以及有限阵列在外部激励下如何散射。两项问题分别有场预测和时域计算的证据。[本征场与物理约束](方法/本征场与PINO.md) · [有限阵列与散射](概念/Meep有限阵列与散射.md)
 
-每项试验的结果页说明基线、计算条件和观测，并可回查求解器输出。正在推进的任务集中记录在项目地图。[当前结果](结果/README.md) · [实验与证据库](results/README.md) · [项目地图](https://github.com/fangtoast/phc2d/blob/master/PROJECT_MAP.md)
+每项试验的结果页说明基线、计算条件和观测，并可回查求解器输出。正在推进的任务集中记录在项目地图。[当前结果](结果/README.md) · [实验与证据库](results/README.md) · [项目地图](https://github.com/fangtoast/phc2d/blob/main/PROJECT_MAP.md)
+
+## 推荐阅读顺序
+
+| 顺序 | 入口 | 读完后应知道什么 |
+|---|---|---|
+| 1. Overview | 本页 | 项目对象、研究闭环与证据层级 |
+| 2. Current State | [项目地图](https://github.com/fangtoast/phc2d/blob/main/PROJECT_MAP.md) | 当前主线、阻塞项和下一道研究 gate |
+| 3. Results | [当前结果](结果/README.md) | 主要实验、当前结论、状态与 Experiment ID |
+| 4. Evidence | [实验与证据库](results/README.md) | 数据身份、指标、run、solver 与原始制品入口 |
 
 ## 去哪里继续阅读
 

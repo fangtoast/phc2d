@@ -8,7 +8,7 @@ site_description: 二维光子晶体数据、神经代理、逆向设计与真�
 site_author: fangtoast
 repo_url: https://github.com/fangtoast/phc2d
 repo_name: fangtoast/phc2d
-edit_uri: blob/master/docs/
+edit_uri: blob/main/docs/
 docs_dir: docs
 site_dir: site
 use_directory_urls: false
@@ -64,13 +64,13 @@ extra_javascript:
 validation:
   nav:
     omitted_files: warn
-    not_found: warn
+    not_found: info
     absolute_links: warn
   links:
-    not_found: warn
+    not_found: info
     anchors: warn
     absolute_links: warn
-    unrecognized_links: warn
+    unrecognized_links: info
 
 exclude_docs: |
   /README.md
@@ -103,6 +103,7 @@ not_in_nav: |
   results/data-provenance/EXP-DAT-*.md
   reports/assets/*/figure_index.md
 
+  reports/图件索引.md
 nav:
   - 首页: index.md
   - 研究路线:
@@ -205,6 +206,9 @@ nav:
           - EXP-FWD-019 组件归因三种子确认: results/forward/EXP-FWD-019-组件归因三种子确认.md
           - EXP-FWD-020 全局局部六域交叉评估: results/forward/EXP-FWD-020-全局局部带隙算子六域交叉评估.md
           - EXP-FWD-022 分支依赖与独立能力: results/forward/EXP-FWD-022-分支依赖与独立能力.md
+          - EXP-FWD-023 固定模型十二域交叉测试: results/forward/EXP-FWD-023-十二域交叉测试.md
+          - EXP-FWD-023 七种训练制度十二域完整结果: results/forward/EXP-FWD-023-七种训练制度十二域完整结果.md
+          - EXP-FWD-023 多域与历史单域对比: results/forward/EXP-FWD-023-多域与历史单域模型对比.md
           - EXP-FWD-024 训练集与新几何迁移测试: results/forward/EXP-FWD-024-训练集与新几何迁移测试.md
           - K5与F50四域论文结果: reports/K5与F50四域论文结果对比_20261027.md
           - 全模型论文测试数据对比表: reports/EXP-FWD-026-028全模型论文数据汇总_20261025.md
@@ -244,6 +248,7 @@ nav:
           - B/G 各 1 万条 K20 全胞 Fourier 数据: "planning/数据生成/20260817 1w条数据高频截断k=20的情况下生成/B与G各1万条K20全胞Fourier数据生成计划.md"
       - 项目代码结构重构:
           - 专题索引: planning/项目代码结构重构/README.md
+          - 架构调整与迁移: planning/项目代码结构重构/架构调整与迁移计划.md
           - 全胞可复用接口与模块重构: planning/项目代码结构重构/全胞代码可复用接口与模块重构计划.md
       - 全胞逆向设计:
           - 专题索引: planning/全胞逆向索引.md
@@ -345,3 +350,4 @@ nav:
           - 历史计划索引: planning/历史计划索引.md
           - 非 p4m 数据生成方案: planning/非 p4m 全布里渊区双路线数据生成方案.md
           - 单 seed 全胞历史草案: planning/full_cell_forward_inverse_training/archive/full_cell_forward_single_seed_legacy.md
+

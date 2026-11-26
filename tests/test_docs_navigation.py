@@ -46,15 +46,15 @@ def _flatten_nav_paths(items: list[object]) -> list[str]:
     return paths
 
 
-def test_navigation_initializes_before_remote_math_assets() -> None:
+def test_navigation_initializes_before_math_and_diagram_assets() -> None:
     config = (REPOSITORY_ROOT / "mkdocs.yml").read_text(encoding="utf-8")
     navigation_index = config.index("  - assets/javascripts/navigation.js")
-    remote_script_indices = [
-        config.index("  - https://cdn.jsdelivr.net/npm/mathjax"),
+    script_indices = [
+        config.index("  - assets/javascripts/mathjax.js"),
         config.index("  - https://cdn.jsdelivr.net/npm/mermaid"),
     ]
 
-    assert navigation_index < min(remote_script_indices)
+    assert navigation_index < min(script_indices)
 
 
 def test_navigation_preserves_accessibility_and_motion_preferences() -> None:
@@ -113,6 +113,8 @@ def test_formal_results_navigation_is_an_explicit_whitelist() -> None:
         "results/data-provenance/EXP-DAT-011-B3晶胞提案结果.md",
         "results/data-provenance/EXP-DAT-015-B3主动搜索试点.md",
         "results/data-provenance/EXP-DAT-016-稀缺带对补采结果.md",
+        "results/data-provenance/EXP-DAT-198-B4目标主动选样.md",
+        "results/data-provenance/EXP-DAT-199-B4回灌前瞻对照.md",
         "results/data-provenance/EXP-DAT-021-存量晶胞复核.md",
         "results/data-provenance/EXP-DAT-024-稀缺频率母体复核.md",
         "results/data-provenance/EXP-DAT-027-富余带对扩展.md",
@@ -137,6 +139,9 @@ def test_formal_results_navigation_is_an_explicit_whitelist() -> None:
         "results/forward/EXP-FWD-019-组件归因三种子确认.md",
         "results/forward/EXP-FWD-020-全局局部带隙算子六域交叉评估.md",
         "results/forward/EXP-FWD-022-分支依赖与独立能力.md",
+        "results/forward/EXP-FWD-023-十二域交叉测试.md",
+        "results/forward/EXP-FWD-023-七种训练制度十二域完整结果.md",
+        "results/forward/EXP-FWD-023-多域与历史单域模型对比.md",
         "results/forward/EXP-FWD-024-训练集与新几何迁移测试.md",
         "results/forward/EXP-FWD-031-多指标补充评价.md",
         "results/forward/EXP-FWD-032-单域分支消融.md",
