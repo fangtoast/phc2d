@@ -36,6 +36,31 @@
 
 较小的 `tiny`、64/256/1000 query 数据和两条 full-cell pilot64 数据仍保留在根目录，因为 smoke、收敛测试或数据缩放配置正在直接引用它们。
 
+## 编目审计
+
+在仓库根目录运行：
+
+```bash
+phc2d data audit-catalog
+phc2d data audit-catalog --check-local
+phc2d data audit-catalog --check-local --repository-root /path/to/workspace
+```
+
+默认命令只检查 YAML schema、必要字段、重复路径和仓库相对路径，不要求本机存在数据，因此可在 clean clone 和 CI 中运行。`--check-local` 另外检查数据及 manifest 是否存在，并验证条目可选的 `bytes` 和 `sha256`；只有填写了哈希的条目才执行内容哈希。`--repository-root` 可指向包含 `data/`、`runs/` 等目录的另一工作区，避免为审计复制大型数据。审计失败时命令以非零状态退出，但不会移动或删除文件。
+
+每条活动数据至少登记 `path`、`category`、`format`、`sample_count`、`status` 和可用的 `manifest` / `evidence`。`lifecycle` 可取 `active`、`frozen`、`superseded` 或 `rebuildable`；历史条目可以逐步补齐 `bytes`、`sha256` 和 `lifecycle`，不因缺少这些可选字段而失效。
+
+## 保留分级
+
+| 生命周期 | 含义 | 清理边界 |
+|---|---|---|
+| `active` | 当前配置、训练或评估仍在使用 | 保持活动路径并完成备份，不随版本号增长自动复制 |
+| `frozen` | 支撑冻结实验、论文表或物理结论 | 保留数据、manifest、哈希和证据链，不覆盖原文件 |
+| `superseded` | 已被后续版本取代，仅用于追溯 | 先确认新证据链与备份，再经人工决定归档或清理 |
+| `rebuildable` | 可由冻结配置、代码和输入确定性重建 | 记录重建命令和预期哈希；清理仍需人工批准 |
+
+活动数据与被取代数据的增长应分开处理。审计器只报告缺失、重复和失配，不自动清理；唯一实验证据不得仅因目录体积较大而删除。
+
 ## 本次归档
 
 以下文件没有活动配置、脚本、测试或实验入口引用，已移动但未删除：

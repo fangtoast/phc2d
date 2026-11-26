@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from phc2d.cli.commands.data_catalog import configure_catalog_audit, run_catalog_audit
 from phc2d.cli.commands.data_pairing import configure_pairing_audit, run_pairing_audit
 from phc2d.data import infer_dataset_schema
 
@@ -65,6 +66,7 @@ def configure(sub: Any) -> None:
     )
     prepare_plan.set_defaults(command="data prepare-full-cell-plan")
     configure_pairing_audit(data_sub)
+    configure_catalog_audit(data_sub)
     accept_cluster = data_sub.add_parser(
         "accept-cluster",
         help="Recompute fixed cluster structures in WSL and gate a full-cell dataset.",
@@ -133,6 +135,8 @@ def configure(sub: Any) -> None:
 def run(ns: Any) -> bool:
     """Run a parsed command when it belongs to this domain."""
 
+    if run_catalog_audit(ns):
+        return True
     if ns.command == "data inspect":
         print(json.dumps(infer_dataset_schema(ns.path), ensure_ascii=False, indent=2))
         return True

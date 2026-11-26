@@ -5,6 +5,7 @@ Email: fangtoast@foxmail.com
 Copyright (c) 2026 fangtoast. All rights reserved.
 """
 
+from phc2d.data.catalog import audit_data_catalog, load_data_catalog
 from phc2d.data.forward_dataset import ForwardDatasetBundle, load_forward_dataset, save_forward_dataset
 from phc2d.data.full_cell import (
     CONTENT_HASH_VERSION,
@@ -132,6 +133,7 @@ __all__ = [
     "build_physical_query_masks",
     "build_square_gxm_reduced_spec",
     "attach_k_path_metadata",
+    "audit_data_catalog",
     "compare_k_paths",
     "cumulative_path_s",
     "detect_duplicate_coordinate_groups",
@@ -149,6 +151,7 @@ __all__ = [
     "generate_k_points_from_spec",
     "hash_k_path_points",
     "hash_k_path_spec",
+    "load_data_catalog",
     "load_dataset_k_path_spec",
     "load_k_path_spec",
     "lift_rho_to_grid",

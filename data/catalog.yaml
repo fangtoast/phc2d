@@ -2703,6 +2703,7 @@ datasets:
   - path: data/generated/positive_gap_inventory_v1/positive_gaps.h5
     category: positive_sampled_gap_inventory
     format: hdf5
+    sample_count: 29668
     source_library_records_scanned: 146064
     source_library_positive_records: 28918
     source_library_distinct_thresholded_masks: 24204
@@ -2744,6 +2745,7 @@ datasets:
   - path: data/query_dataset_v2_pilot_1000_mpb.npz
     category: active_v2_scaling
     format: npz
+    status: pilot_generated_physically_verified
     sample_count: 1000
     rho_shape: [1000, 36]
     Wh_shape: [1000, 31, 10]
@@ -2752,6 +2754,7 @@ datasets:
   - path: data/query_dataset_v2_pilot_256_mpb.npz
     category: active_v2_scaling
     format: npz
+    status: pilot_generated_physically_verified
     sample_count: 256
     rho_shape: [256, 36]
     Wh_shape: [256, 31, 10]
@@ -2760,6 +2763,7 @@ datasets:
   - path: data/query_dataset_v2_pilot_64_mpb.npz
     category: active_v2_scaling
     format: npz
+    status: pilot_generated_physically_verified
     sample_count: 64
     rho_shape: [64, 36]
     Wh_shape: [64, 31, 10]
@@ -2778,6 +2782,7 @@ datasets:
     category: active_pilot
     format: npz
     sample_count: 64
+    status: candidate_unverified
     rho_shape: [64, 36]
     Wh_shape: [64, 31, 10]
     manifest: data/metadata/paper_like_64_mpb.manifest.yaml
@@ -2786,11 +2791,13 @@ datasets:
     category: legacy_100k_benchmark
     format: npz
     sample_count: 100000
+    status: legacy_provenance_candidate
     rho_shape: [100000, 36]
     Wh_shape: [100000, 31, 10]
 
   - path: data/full_cell_binary_holes_bz9_pilot64.h5
     category: active_full_cell_pilot
+    status: active_compatibility_pilot
     lane: binary_air_holes
     format: hdf5
     sample_count: 64
@@ -2798,6 +2805,7 @@ datasets:
 
   - path: data/full_cell_graded_bz9_pilot64.h5
     category: active_full_cell_pilot
+    status: active_compatibility_pilot
     lane: graded_medium
     format: hdf5
     sample_count: 64
@@ -2806,12 +2814,14 @@ datasets:
   - path: data/field_tiny_mpb.h5
     category: active_field_smoke
     format: hdf5
+    sample_count: 1
     status: feasibility_only
 
   - path: data/tiny.npz
     category: active_smoke
     format: npz
     sample_count: 12
+    status: candidate_unverified
     rho_shape: [12, 36]
     Wh_shape: [12, 31, 10]
     manifest: data/metadata/tiny.manifest.yaml
