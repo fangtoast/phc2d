@@ -39,6 +39,7 @@ primary_layer: L4
 |---|---|---|
 | [全胞双路线正向与逆向模型报告](全胞双路线正向与逆向模型报告_20260810.md) | 日期化实验综合快照 | `结果/` 或 `archive/`，本轮冻结 |
 | [带隙、场与逆向设计说明](phc2d_bandgap_field_inverse_design_rationale_20260806.md) | 研究概念解释 | `概念/`，本轮冻结 |
+| [项目地图历史快照](项目地图历史快照_20261126.md) | 2026-11-26 治理迁移前的项目地图与旧执行状态 | 仅供追溯，当前状态以 `PROJECT_MAP.md` 为准 |
 | [项目完整介绍](phc2d_project_full_introduction_20260724.md) | 2026-07 项目快照 | `archive/`，本轮冻结 |
 | [物理数据公式总手册](phc2d_physics_data_formula_guide_20260803.md) | 2026-08 长篇参考快照 | `参考/` 或 `archive/`，本轮冻结 |
 | [模型状态清单](phc2d_model_inventory_v1.yaml) | 机器可读模型身份与证据边界 | 保留，仍由审计命令使用 |

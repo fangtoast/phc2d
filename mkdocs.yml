@@ -85,25 +85,24 @@ exclude_docs: |
   !results/representation_benchmark_20260825.md
 
 not_in_nav: |
-
   README.md
   getting-started.md
   reproducibility.md
   architecture.md
   hpc_physics_campaigns.md
-  results/representation_benchmark_20260813.md
-  results/representation_benchmark_20260817.md
-  results/representation_benchmark_20260819.md
-  results/representation_benchmark_20260820.md
-  results/representation_benchmark_20260821.md
-  results/representation_benchmark_20260825.md
-  results/forward/README.md
-  results/forward/灵敏度分析.md
-  results/inverse/README.md
-  results/data-provenance/EXP-DAT-*.md
+  results/representation_benchmark_*.md
+  results/forward/*.md
+  results/inverse/*.md
+  results/data-provenance/*.md
+  results/field-physics/*.md
+  results/query/*.md
+  reports/*.md
+  reports/**/*.md
   reports/assets/*/figure_index.md
-
+  planning/*.md
+  planning/**/*.md
   reports/图件索引.md
+
 nav:
   - 首页: index.md
   - 研究路线:
@@ -138,13 +137,16 @@ nav:
       - 训练与评估: 指南/训练与评估.md
       - 逆向候选与回放: 指南/逆向候选与回放.md
       - 超算物理任务: 指南/超算物理任务.md
+      - 维护与发布: 指南/维护与发布.md
   - 参考手册:
       - 参考总览: 参考/README.md
       - 系统架构: 参考/系统架构.md
       - CLI 与配置: 参考/CLI与配置.md
+      - 公共 API 与兼容性: 参考/公共API与兼容性.md
       - 数据模式与运行产物: 参考/数据模式与运行产物.md
       - 模型目录: 参考/模型目录.md
       - 核心代码导航: 参考/核心代码导航.md
+      - 大型项目维护经验: 参考/大型科学计算项目维护经验.md
       - 文档元数据: 参考/文档元数据.md
       - 频谱多指标合同: 参考/频谱多指标合同.md
       - 公式与指标:
@@ -162,192 +164,33 @@ nav:
           - EXP-PHY-001 MPB 分辨率: 结果/EXP-PHY-001-MPB分辨率.md
   - 实验与证据库:
       - 证据库总览: results/README.md
-      - 单域全局局部分支消融: results/forward/EXP-FWD-032-单域分支消融.md
-      - 四域多指标补充评价: results/forward/EXP-FWD-031-多指标补充评价.md
-      - V2 10k [10000,31,10]:
-          - V2 10k 总览: results/V2-10k正式结果.md
-          - A1 Forward/Query 公平对照: results/forward/a1_forward_query_fair_v1_20260726.md
-          - 多代理 rerank 与 MPB pilot: results/inverse/inverse_surrogate_rerank_v2_10000_20260630.md
-          - 10k inverse 重训: results/inverse/inverse_retrain_v2_10000_20260706.md
-          - Test625 real-MPB replay: results/inverse/inverse_mpb_replay_mixture_v2_10000_test625_20260706.md
-          - A2 单 seed: results/inverse/a2_inverse_single_seed_formal_20260727.md
-          - Objective-Bridge 100/625: results/inverse/a2_inverse_objective_bridge_seed0_v1_20260727.md
-          - Post-Repair pilot: results/inverse/a2_inverse_surrogate_postrepair_validation_v2_20260802.md
-      - 新全胞数据 [N,81,10]:
-          - 全胞数据总览: results/全胞数据正式结果.md
-          - 形状数据计算耗时: results/data-provenance/MPB形状数据计算耗时汇总.md
-          - B7旧晶胞复核: results/data-provenance/EXP-DAT-010-B7旧晶胞复核.md
-          - B3晶胞提案结果: results/data-provenance/EXP-DAT-011-B3晶胞提案结果.md
-          - B3主动搜索试点: results/data-provenance/EXP-DAT-015-B3主动搜索试点.md
-          - B4目标主动选样: results/data-provenance/EXP-DAT-198-B4目标主动选样.md
-          - B4回灌前瞻对照: results/data-provenance/EXP-DAT-199-B4回灌前瞻对照.md
-          - 稀缺带对补采结果: results/data-provenance/EXP-DAT-016-稀缺带对补采结果.md
-          - 存量晶胞复核: results/data-provenance/EXP-DAT-021-存量晶胞复核.md
-          - 稀缺频率母体复核: results/data-provenance/EXP-DAT-024-稀缺频率母体复核.md
-          - 富余带对扩展: results/data-provenance/EXP-DAT-027-富余带对扩展.md
-          - 硬掩膜主动选样: results/data-provenance/EXP-DAT-029-硬掩膜主动选样.md
-          - B3目标主动学习: results/data-provenance/EXP-DAT-034-B3目标主动学习.md
-          - 数据构建与验收: results/data-provenance/full_cell_dual_lane_pilot_20260803.md
-          - MPB 分辨率收敛验证: results/data-provenance/全胞MPB分辨率收敛验证_20260817.md
-          - Fourier 64+64 星仪试点: results/data-provenance/全胞Fourier_64加64星仪试点_20260817.md
-          - Fourier 高频截断配对试验: results/data-provenance/全胞Fourier高频截断配对试验_20260817.md
-          - 全胞双路线 10k: results/forward/full_cell_dual_lane_forward_training_20260806.md
-          - 全胞双路线 50k: results/forward/full_cell_dual_lane_50000_forward_training_20260808.md
-          - 升级模型 50k: results/forward/full_cell_forward_model_upgrade_50k_evaluation_20260810.md
-          - 升级模型 50k R²补充: results/forward/全胞前向50K模型R方补充评估_20260819.md
-          - K=20 B/G 单 Seed 正向: results/forward/full_cell_k20_b_g_seed0_cross_eval_20260820.md
-          - K20 与 50K 跨数据域正向: results/forward/全胞K20与50K跨数据域正向验证_20260820.md
-          - EXP-FWD-007 K5 训练与六域验证: results/forward/EXP-FWD-007-K5训练与六域验证.md
-          - EXP-FWD-008 K5 固定 200 轮训练: results/forward/EXP-FWD-008-K5固定200轮训练与六域验证.md
-          - EXP-FWD-009 K5 权重热启动与六域验证: results/forward/EXP-FWD-009-K5权重热启动与六域验证.md
-          - EXP-FWD-012 工作频率先验覆盖审计: results/forward/EXP-FWD-012-工作频率先验覆盖审计.md
-          - EXP-FWD-014 gap 决策损失短预算筛选: results/forward/EXP-FWD-014-gap决策损失短预算筛选.md
-          - EXP-FWD-015 gap 决策近简并审计: results/forward/EXP-FWD-015-gap决策近简并审计.md
-          - EXP-FWD-019 组件归因三种子确认: results/forward/EXP-FWD-019-组件归因三种子确认.md
-          - EXP-FWD-020 全局局部六域交叉评估: results/forward/EXP-FWD-020-全局局部带隙算子六域交叉评估.md
-          - EXP-FWD-022 分支依赖与独立能力: results/forward/EXP-FWD-022-分支依赖与独立能力.md
-          - EXP-FWD-023 固定模型十二域交叉测试: results/forward/EXP-FWD-023-十二域交叉测试.md
-          - EXP-FWD-023 七种训练制度十二域完整结果: results/forward/EXP-FWD-023-七种训练制度十二域完整结果.md
-          - EXP-FWD-023 多域与历史单域对比: results/forward/EXP-FWD-023-多域与历史单域模型对比.md
-          - EXP-FWD-024 训练集与新几何迁移测试: results/forward/EXP-FWD-024-训练集与新几何迁移测试.md
-          - K5与F50四域论文结果: reports/K5与F50四域论文结果对比_20261027.md
-          - 全模型论文测试数据对比表: reports/EXP-FWD-026-028全模型论文数据汇总_20261025.md
-          - 四域全模型测试与消融结果: reports/EXP-FWD-031四域完整测试结果_20261029.md
-          - Meep 近远场: results/field-physics/full_cell_dual_lane_meep_scattering_20260806.md
-          - K5 代理选频与真实响应差异: results/field-physics/代理选频与真实响应差异_20260825.md
-          - EXP-PHY-005 TE 有效折射率校准: results/field-physics/EXP-PHY-005-TE有效折射率与折叠频率校准.md
-          - EXP-PHY-006 全 BZ 带隙边缘加密: results/field-physics/EXP-PHY-006-全BZ带隙边缘加密试点.md
-          - EXP-PHY-007 validation 带隙标签门: results/field-physics/EXP-PHY-007-validation带隙标签门.md
-          - 全胞综合报告: reports/全胞双路线正向与逆向模型报告_20260810.md
+      - 正向证据索引: results/forward/README.md
+      - 逆向证据索引: results/inverse/README.md
+      - 数据来源与部署索引: results/data-provenance/README.md
+      - Field 与物理证据索引: results/field-physics/README.md
+      - V2 10k 证据集合: results/V2-10k正式结果.md
+      - 全胞数据证据集合: results/全胞数据正式结果.md
+      - 当前代表性证据:
+          - 单域全局局部分支消融: results/forward/EXP-FWD-032-单域分支消融.md
+          - 七种训练制度十二域结果: results/forward/EXP-FWD-023-七种训练制度十二域完整结果.md
+          - 独立来源与物理反馈: results/inverse/EXP-INV-016-独立来源与物理反馈结果.md
+          - 条件扩散与物理复核: results/inverse/EXP-INV-020-条件扩散与物理复核.md
+          - validation 带隙标签门: results/field-physics/EXP-PHY-007-validation带隙标签门.md
   - 计划与治理:
       - 规划索引: planning/README.md
+      - 仓库治理与维护: planning/仓库治理与维护.md
       - 专题与时间线: planning/时间线.md
-      - 早期 V2 与物理模型:
-          - 专题索引: planning/早期研究索引.md
-          - 总研究计划: planning/fno_generative_network_adjustment_plan_20260617.md
-          - Research TODO: planning/research_todo_20260617.md
-          - 物理模型路线: planning/0718-0801/02_physics_model_reproduction_plan.md
-          - A0/B0 协议: planning/0718-0801/09_phase1_a0_b0_protocol.md
-          - B4 准入协议: planning/0718-0801/10_b4_frequency_fidelity_dense_k_admission.md
-          - A2 单 seed 协议: planning/a2_inverse_single_seed_protocol_20260726.md
-      - 全胞数据与正向:
-          - 专题索引: planning/full_cell_forward_inverse_training/README.md
-          - 工作频率与带隙损失: planning/工作频率与带隙损失探索计划.md
-          - FNO、TFNO 与 ConvNeXt 组件归因: planning/FNO-TFNO-ConvNeXt组件归因计划.md
-          - 数据分布与统一 Fourier 建议: planning/full_cell_forward_inverse_training/full_cell_dataset_distribution_coverage_analysis.md
-          - 内容哈希与碰撞设计: planning/full_cell_forward_inverse_training/full_cell_dielectric_hash_collision_design.md
-          - 双路线混合算力: planning/full_cell_forward_inverse_training/full_cell_dual_lane_hybrid_compute_plan.md
-          - 50k 混合算力: planning/full_cell_forward_inverse_training/full_cell_dual_lane_50000_training_hybrid_compute_plan.md
-          - 升级模型实现规格: planning/full_cell_forward_inverse_training/full_cell_forward_model_upgrade_implementation_plan.md
-          - 升级模型训练验证: planning/full_cell_forward_inverse_training/full_cell_forward_model_upgrade_10k_50k_training_validation_plan.md
-      - 数据验证:
-          - 专题索引: planning/数据验证/README.md
-          - MPB 分辨率收敛与耗时: planning/数据验证/MPB分辨率收敛与耗时验证计划.md
-          - 全胞新数据 64+64 试点: planning/数据验证/全胞新数据生成实现与64加64试点计划.md
-      - 数据生成:
-          - B/G 各 1 万条 K20 全胞 Fourier 数据: "planning/数据生成/20260817 1w条数据高频截断k=20的情况下生成/B与G各1万条K20全胞Fourier数据生成计划.md"
-      - 项目代码结构重构:
-          - 专题索引: planning/项目代码结构重构/README.md
-          - 架构调整与迁移: planning/项目代码结构重构/架构调整与迁移计划.md
-          - 全胞可复用接口与模块重构: planning/项目代码结构重构/全胞代码可复用接口与模块重构计划.md
-      - 全胞逆向设计:
-          - 专题索引: planning/全胞逆向索引.md
-          - 当前目录入口: planning/鲁棒带隙逆向/README.md
-          - 推进与交付: planning/鲁棒带隙逆向/推进与交付.md
-          - 纯代理方法: planning/鲁棒带隙逆向/纯代理方法.md
-          - 代理校正与微调: planning/鲁棒带隙逆向/代理校正与微调.md
-          - 实验与复核: planning/鲁棒带隙逆向/实验与复核.md
-          - 实施与资源: planning/鲁棒带隙逆向/实施与资源.md
-          - 现有基础与复用: planning/鲁棒带隙逆向/现有基础与复用.md
-          - 来源8梯度与物理复核: results/inverse/EXP-INV-012-来源8梯度与物理复核.md
-          - 三来源纯代理对照: results/inverse/EXP-INV-013-三来源纯代理对照.md
-          - 物理反馈对照: results/inverse/EXP-INV-014-物理反馈对照.md
-          - 制造鲁棒对照: results/inverse/EXP-INV-015-制造鲁棒对照.md
-          - 独立来源纯代理结果: results/inverse/EXP-INV-016-独立来源纯代理结果.md
-          - 独立来源与物理反馈: results/inverse/EXP-INV-016-独立来源与物理反馈结果.md
-          - 鲁棒逆向探索性审计: results/inverse/鲁棒带隙逆向可用性审计.md
-          - 前版反馈路线（已取代）: planning/鲁棒带隙逆向/历史方案/可微物理反馈路线.md
-          - 前版反馈方法: planning/鲁棒带隙逆向/历史方案/可微方法协议.md
-          - 前版反馈实验: planning/鲁棒带隙逆向/历史方案/实验矩阵与验收.md
-          - 前版反馈实施: planning/鲁棒带隙逆向/历史方案/模块复用与实施.md
-          - 更早总计划（已取代）: planning/鲁棒带隙逆向/历史方案/旧版总计划.md
-          - 旧研究方法: planning/鲁棒带隙逆向/历史方案/研究方法.md
-          - 旧代码架构: planning/鲁棒带隙逆向/历史方案/代码架构.md
-          - 旧实验与验证: planning/鲁棒带隙逆向/历史方案/实验与验证.md
-          - 旧资源与迭代: planning/鲁棒带隙逆向/历史方案/资源与迭代.md
-          - Full-cell inverse 扩展: planning/full_cell_forward_inverse_training/full_cell_inverse_design_extension_plan.md
-      - 生成式逆向:
-          - 研究对象与方法入口: planning/生成式逆向/README.md
-          - 目标频率 0.57 的案例: planning/生成式逆向/按目标频率设计光子晶体.md
-          - 全谱主动学习与生成式逆向设计路线: planning/生成式逆向/全谱主动学习与生成式逆向设计路线.md
-          - 全谱主动学习与生成式逆向技术实施细节: planning/生成式逆向/全谱主动学习与生成式逆向技术实施细节.md
-          - 九带对正带隙数据集建设计划: planning/生成式逆向/九带对正带隙数据集建设计划.md
-          - 九带对数据论文补齐计划: planning/生成式逆向/九带对数据论文补齐计划.md
-          - EXP-INV-018 DiT 与孔布局: results/inverse/EXP-INV-018-DiT与孔布局.md
-          - EXP-INV-018 Bloch 投影与残差排序: results/inverse/EXP-INV-018-Bloch投影与残差排序.md
-          - EXP-INV-019 扩散生成物理复核: results/inverse/EXP-INV-019-扩散生成物理闭环.md
-          - EXP-INV-020 条件扩散物理复核: results/inverse/EXP-INV-020-条件扩散与物理复核.md
-          - EXP-INV-022 带边采样校准: results/inverse/EXP-INV-022-带边采样校准.md
-          - EXP-INV-022 多带对首轮验证: results/inverse/EXP-INV-022-多带对首轮验证.md
-          - EXP-INV-022 单模型九带对验证: results/inverse/EXP-INV-022-单模型九带对验证.md
-          - 多带对续作与物理引导结果:
-              - 远程多带对续作: results/inverse/EXP-INV-023-远程多带对续作.md
-              - 物理引导训练与能带复核: results/inverse/EXP-INV-024-训练采样与MPB结果.md
-          - EXP-INV-025 连续频率生成粗筛: results/inverse/EXP-INV-025-连续频率生成粗筛.md
-          - EXP-INV-026 扩充开发数据对照: results/inverse/EXP-INV-026-扩充开发数据对照.md
-          - 研究合同: planning/生成式逆向/研究合同.md
-          - 组件接口: planning/生成式逆向/组件接口.md
-          - C01 几何文献调研: planning/生成式逆向/几何文献调研.md
-          - 几何与目标采样: planning/生成式逆向/几何与目标采样.md
-          - C03 MPB 协议审查: planning/生成式逆向/MPB协议审查.md
-          - 推进与交付: planning/生成式逆向/推进与交付.md
-          - 实验矩阵: planning/生成式逆向/实验矩阵.md
-          - 物理引导方案: planning/生成式逆向/物理引导生成式逆向总方案.md
-          - 执行与环境:
-              - 远程执行方案: planning/生成式逆向/远程执行方案.md
-              - 训练与生成环境预检: results/inverse/EXP-INV-024-远程环境预检.md
-              - 物理计算资源预检: results/inverse/EXP-PHY-008-M9资源预检.md
-          - 决策日志: planning/生成式逆向/决策日志.md
-      - 规划参考:
-          - 参考索引: planning/reference/README.md
-          - 数据审计: planning/reference/repo_data_audit_20260617.md
-          - 文献与开源调研: planning/reference/network_literature_survey_20260617.md
-          - 实验验证计划: planning/reference/experimental_validation_plan_20260617.md
+      - 早期研究索引: planning/早期研究索引.md
+      - 全胞数据与正向: planning/full_cell_forward_inverse_training/README.md
+      - 数据验证: planning/数据验证/README.md
+      - 项目代码结构重构: planning/项目代码结构重构/README.md
+      - 全胞逆向设计: planning/全胞逆向索引.md
+      - 生成式逆向: planning/生成式逆向/README.md
+      - 规划参考: planning/reference/README.md
       - 工程约定: conventions.md
   - 历史档案:
       - 档案说明: 历史档案.md
-      - 旧结果与工程记录:
-          - 数据与环境旧索引: results/data-provenance/README.md
-          - 全胞 Fourier 重构与星仪部署: results/data-provenance/全胞Fourier数据重构与星仪部署_20260817.md
-          - GPU 环境审计: results/data-provenance/gpu_environment_audit_20260618.md
-          - K 路径 1k 验证: results/data-provenance/k_path_physical_validation_v2_1000_20260621.md
-          - Paracloud GPU 预检: results/data-provenance/paracloud_gpu_preflight_20260806.md
-          - M9 导入与同步: results/data-provenance/paracloud_m9_binary_import_and_code_sync_20260806.md
-          - Query 旧索引: results/query/README.md
-          - Query 1k 缩放: results/query/query_data_scaling_v2_1000_full_20260621.md
-          - Field/PINO 旧索引: results/field-physics/README.md
-          - B1 64 条数据: results/field-physics/field_eigen_te_b1_64_20260720.md
-          - B2 与 1k 数据: results/field-physics/field_eigen_te_b2_b1_1000_20260720.md
-          - 监督基线: results/field-physics/field_eigen_te_supervised_baseline_20260720.md
-          - B3 与 adapted PINO: results/field-physics/field_eigen_te_b3_v2_pino_20260720.md
-          - B4 dense-k 准入: results/field-physics/field_eigen_te_b4_dense_k_admission_20260722.md
-          - P6 residual 诊断: results/field-physics/field_eigen_te_p6_seed0_target_residual_pilot_20260729.md
-          - 电场度规勘误: results/field-physics/field_electric_metric_correction_20260803.md
-          - Full-cell codec 预检: results/inverse/full_cell_inverse_codec_preflight_20260806.md
-          - Stage-A CPU 预检: results/inverse/full_cell_inverse_stage_a_cpu_preflight_20260806.md
-          - Stage-A runner smoke: results/inverse/full_cell_inverse_stage_a_runner_smoke_20260806.md
-          - Stage-A 波次 dry-run: results/inverse/full_cell_inverse_stage_a_wave_dryrun_20260806.md
-          - 表征 smoke: results/representation_benchmark_20260803.md
-      - 历史综合材料:
-          - 报告索引: reports/README.md
-          - 模型结构图谱: reports/模型结构图谱_20260909.md
-          - 工作频率与带隙探索总结: reports/工作频率与带隙探索总结_20260831.md
-          - 2026-07 项目完整报告: reports/phc2d_project_full_introduction_20260724.md
-          - 2026-08 公式总手册: reports/phc2d_physics_data_formula_guide_20260803.md
-          - 旁支研究索引: reports/side_project/README.md
-          - Fourier 敏感度设想: reports/side_project/fourier_sensitivity_of_photonic_bands.md
-      - 历史计划:
-          - 历史计划索引: planning/历史计划索引.md
-          - 非 p4m 数据生成方案: planning/非 p4m 全布里渊区双路线数据生成方案.md
-          - 单 seed 全胞历史草案: planning/full_cell_forward_inverse_training/archive/full_cell_forward_single_seed_legacy.md
-
+      - 项目地图历史快照: reports/项目地图历史快照_20261126.md
+      - Query 旧索引: results/query/README.md
+      - 综合报告与快照: reports/README.md
+      - 历史计划索引: planning/历史计划索引.md

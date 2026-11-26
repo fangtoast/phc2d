@@ -57,6 +57,7 @@ __pycache__/
 /site/
 /.tmp/
 /tmp_pdf_text.txt
+/docs/results/representation_benchmark_*.md
 
 # Reviewed vector figure exports; datasets and run outputs remain ignored.
 !docs/reports/assets/global_local_native_comparison_20261012/*.pdf

@@ -103,4 +103,4 @@ GitHub Actions 的 `contracts` job 在 Python 3.10/3.12 上检查严重 Ruff 错
 
 CI 不访问本机大型数据，也不运行 MPB/Meep。完整回归与正式求解仍在 WSL `Ubuntu` + conda `meep_env` 中执行并单独报告。新增重型测试应使用已注册的 `slow` marker；不得以 CI smoke、文档构建或导入成功替代科学结论。
 
-PR 必须说明主层级、科学边界、公共接口兼容、数据产物和实际执行的验证。完整 Ruff 规则覆盖可以逐步扩大，但不得通过 `continue-on-error`、删除合约或放宽断言掩盖当前失败。
+PR 必须说明主层级、科学边界、公共接口兼容、数据产物和实际执行的验证，并使用[PR 模板](../.github/PULL_REQUEST_TEMPLATE.md)。完整 Ruff 规则覆盖可以逐步扩大，但不得通过 `continue-on-error`、删除合约或放宽断言掩盖当前失败。

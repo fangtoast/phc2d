@@ -29,7 +29,7 @@ primary_layer: L4
 ## 截稿前补充实验
 
 - [单域全局局部消融](../../experiments/research/EXP-FWD-032-单域全局局部消融.md)：K5/F50 四域分支与容量对照；待完成基线审计、执行清单和准入。
-- [四域多指标补充评价](https://github.com/fangtoast/phc2d/blob/master/experiments/research/EXP-FWD-031-多指标补充评价.md)：冻结已有测试身份，补算相对 L²、MAE、MSE/RMSE 与 P95；完整性与原 MRE 测试分开验收。
+- [四域多指标补充评价](../../experiments/research/EXP-FWD-031-多指标补充评价.md)：冻结已有测试身份，补算相对 L²、MAE、MSE/RMSE 与 P95；完整性与原 MRE 测试分开验收。
 
 - [官方算子与通道融合对比](../../experiments/research/EXP-FWD-031-官方算子与通道融合对比.md)：四域三模型三种子，从零训练；先核查 12 项准入，训练与 validation 之外的评价另行安排。
 - [同条件三seed收敛训练](../../experiments/research/EXP-FWD-026-收敛训练协议.md)：EXP-FWD-026/027在N40扩展，028在N56对齐六单域与三个seed；每平台最多8GPU，验证停止与1000轮上限。
@@ -54,6 +54,7 @@ primary_layer: L4
 | Full-cell inverse | [全胞逆向索引](全胞逆向索引.md) | 纯代理基线、MPB 代理适配与制造共同带隙研究；生成式协议和旧无梯度路线分别追溯 |
 | Generative inverse | [INV-GEN-001](生成式逆向/README.md) | `EXP-INV-017+` 实验谱系，几何与 MPB 预检按对应实验协议执行 |
 | 架构治理 | [项目代码结构重构](项目代码结构重构/README.md) | 作为待复核的长期架构记录；不能据此断言重构已完成 |
+| 仓库治理 | [仓库治理与维护](仓库治理与维护.md) | Git、数据、公共 API、CI 和文档的长期边界与阶段 gate |
 | 历史演进 | [时间线](时间线.md) | 用于查日期、取代关系和结果入口，不作为执行日志继续扩张 |
 
 ## 冻结区

@@ -14,6 +14,15 @@ from pathlib import Path, PurePosixPath
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 VERSIONED_DATA_FILES = {"data/README.md", "data/catalog.yaml"}
 VERSIONED_RUN_FILES = {"runs/README.md"}
+VERSIONED_REPRESENTATION_REPORTS = {
+    "docs/results/representation_benchmark_20260803.md",
+    "docs/results/representation_benchmark_20260813.md",
+    "docs/results/representation_benchmark_20260817.md",
+    "docs/results/representation_benchmark_20260819.md",
+    "docs/results/representation_benchmark_20260820.md",
+    "docs/results/representation_benchmark_20260821.md",
+    "docs/results/representation_benchmark_20260825.md",
+}
 LOCAL_ONLY_DIRECTORIES = (
     ".agent/",
     ".codex_tmp/",
@@ -46,6 +55,12 @@ def test_tracked_tree_excludes_local_artifacts() -> None:
         if name.startswith(LOCAL_ONLY_DIRECTORIES):
             offenders.append(name)
         elif path.suffix.lower() in LOCAL_BINARY_SUFFIXES:
+            offenders.append(name)
+        elif (
+            name.startswith("docs/results/representation_benchmark_")
+            and name.endswith(".md")
+            and name not in VERSIONED_REPRESENTATION_REPORTS
+        ):
             offenders.append(name)
         elif name.startswith("data/") and name not in VERSIONED_DATA_FILES:
             offenders.append(name)

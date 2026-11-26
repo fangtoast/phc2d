@@ -26,5 +26,6 @@ primary_layer: L4
 - [训练与评估](训练与评估.md)：冻结数据、模型、checkpoint 选择和 test。
 - [逆向候选与回放](逆向候选与回放.md)：生成、健康检查、排序与 real-MPB replay。
 - [超算物理任务](超算物理任务.md)：plan、shard、finalize、status 和 audit。
+- [维护与发布](维护与发布.md)：短分支、数据编目、公共 API、实验合同、CI/WSL 和版本文档。
 
 若前置数据、环境、checkpoint、授权或证据 gate 不满足，应停止在对应 preflight，而不是用更弱的检查替代。
