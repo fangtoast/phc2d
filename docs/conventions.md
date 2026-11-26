@@ -95,4 +95,12 @@ Windows `.venv` 只作为编辑期临时调试便利，不再作为测试验收�
 
 ## Git Hygiene
 
-不要提交 datasets、checkpoints、run outputs、`.venv`、cache、密钥、本地临时文件或生成二进制产物。大规模迁移后应保持活跃目录短而清晰，避免重新引入顶层 legacy/research 分裂。
+不要提交 datasets、checkpoints、run outputs、`.venv`、cache、密钥、本地临时文件或生成二进制产物。大规模迁移后应保持活跃目录短而清晰，避免重新引入顶层 legacy/research 分裂。具体路径由根 `.gitignore` 和 `tests/test_repository_hygiene.py` 共同约束；已经跟踪的本地产物需要显式取消跟踪，修改忽略规则本身并不足够。
+
+## CI 与人工验收
+
+GitHub Actions 的 `contracts` job 在 Python 3.10/3.12 上检查严重 Ruff 错误、仓库卫生、数据 catalog、公共 API、CLI 和文档；`synthetic-smoke` job 实际运行非物理合成数据与最小 forward 训练。它们属于轻量工程门禁，不是完整测试或物理验收。
+
+CI 不访问本机大型数据，也不运行 MPB/Meep。完整回归与正式求解仍在 WSL `Ubuntu` + conda `meep_env` 中执行并单独报告。新增重型测试应使用已注册的 `slow` marker；不得以 CI smoke、文档构建或导入成功替代科学结论。
+
+PR 必须说明主层级、科学边界、公共接口兼容、数据产物和实际执行的验证。完整 Ruff 规则覆盖可以逐步扩大，但不得通过 `continue-on-error`、删除合约或放宽断言掩盖当前失败。
