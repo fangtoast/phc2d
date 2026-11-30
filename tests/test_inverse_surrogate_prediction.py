@@ -10,11 +10,13 @@ import pytest
 
 from phc2d.data.lift import lift_rho_to_grid
 from phc2d.inverse import CandidateBatch, GenerativeInverseConfig, rank_candidates
-from phc2d.inverse.runner import (
-    _build_surrogate,
-    _rank_candidates_on_device,
-    _surrogate_predict_for_objective,
+from phc2d.inverse.generative.objective_training import (
+    surrogate_predict_for_objective as _surrogate_predict_for_objective,
 )
+from phc2d.inverse.generative.surrogate_ranking import (
+    rank_candidates_on_device as _rank_candidates_on_device,
+)
+from phc2d.inverse.surrogate_runtime import build_surrogate as _build_surrogate
 from phc2d.models import build_model
 from phc2d.training import resolve_device
 

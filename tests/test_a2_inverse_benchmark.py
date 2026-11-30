@@ -27,7 +27,11 @@ from phc2d.inverse.selection import select_separated_binary_candidates as _binar
 from phc2d.workflows.inverse.generator_comparison.sampling import _candidate_manifest_arrays
 from phc2d.workflows.inverse.generator_comparison.statistics import _holm_adjust, _sign_test_paired
 from phc2d.workflows.inverse.generator_comparison.training import _bridge_gate_failures
-from phc2d.inverse.runner import _MixtureConditionalGenerator, _latent_input_gradient_norm, _objective_training_candidates
+from phc2d.inverse.generative.objective_training import (
+    latent_input_gradient_norm as _latent_input_gradient_norm,
+    objective_training_candidates as _objective_training_candidates,
+)
+from phc2d.inverse.generator_models import _MixtureConditionalGenerator
 
 
 def test_binary_candidates_are_deduplicated_and_hamming_separated() -> None:

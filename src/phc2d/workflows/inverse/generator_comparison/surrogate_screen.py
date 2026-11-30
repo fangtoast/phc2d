@@ -47,7 +47,7 @@ def run_a2_surrogate_sample(config_path: str | Path, *, run_dir: str | Path) -> 
     """Freeze one reconstruction-generator candidate pool for all seven rankers."""
 
     from phc2d.inverse.candidates import candidate_pool_from_record as _candidate_pool_from_record
-    from phc2d.inverse.runner import run_inverse_sample
+    from phc2d.inverse.generative.sampling import run_inverse_sample
 
     cfg = _read_yaml(config_path)
     run = Path(run_dir)
@@ -223,7 +223,7 @@ def _summarize_surrogate_screen(screen_dir: Path, *, reference_id: str) -> None:
 def run_a2_surrogate_screen(config_path: str | Path, *, run_dir: str | Path) -> Path:
     """Rerank one frozen validation candidate pool with all seven surrogates."""
 
-    from phc2d.inverse.runner import run_inverse_rerank
+    from phc2d.inverse.generative.reranking import run_inverse_rerank
 
     cfg = _read_yaml(config_path)
     run = Path(run_dir)

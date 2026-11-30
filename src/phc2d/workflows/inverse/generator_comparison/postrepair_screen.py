@@ -56,7 +56,7 @@ def _postrepair_selected_rows(run: Path) -> list[dict[str, Any]]:
 def run_a2_postrepair_screen(config_path: str | Path, *, run_dir: str | Path) -> Path:
     """Generate one selected candidate pool per healthy recipe and merge replay lineage."""
 
-    from phc2d.inverse.runner import run_inverse_sample
+    from phc2d.inverse.generative.sampling import run_inverse_sample
 
     cfg = _read_yaml(config_path)
     run = Path(run_dir)

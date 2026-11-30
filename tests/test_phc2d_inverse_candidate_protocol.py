@@ -26,18 +26,20 @@ from phc2d.inverse import (
     unique_rate,
     validity_rate,
 )
-from phc2d.inverse.runner import (
-    _build_surrogate,
-    _find_latest_generator_checkpoint,
-    _filter_candidate_tensor,
-    _load_targets,
-    _resolve_forward_surrogate_checkpoint,
-    _resolve_query_surrogate_checkpoint,
-    _surrogate_error_tensor,
-    run_inverse_eval,
-    run_inverse_objective_train,
-    run_inverse_rerank,
-    run_inverse_train,
+from phc2d.inverse.generative.evaluation import run_inverse_eval
+from phc2d.inverse.generative.filtering import filter_candidate_tensor as _filter_candidate_tensor
+from phc2d.inverse.generative.generator_loading import (
+    find_latest_generator_checkpoint as _find_latest_generator_checkpoint,
+)
+from phc2d.inverse.generative.objective_training import run_inverse_objective_train
+from phc2d.inverse.generative.reranking import run_inverse_rerank
+from phc2d.inverse.generative.surrogate_ranking import surrogate_error_tensor as _surrogate_error_tensor
+from phc2d.inverse.generative.targets import load_targets as _load_targets
+from phc2d.inverse.generative.training import run_inverse_train
+from phc2d.inverse.surrogate_runtime import (
+    build_surrogate as _build_surrogate,
+    resolve_forward_surrogate_checkpoint as _resolve_forward_surrogate_checkpoint,
+    resolve_query_surrogate_checkpoint as _resolve_query_surrogate_checkpoint,
 )
 from phc2d.inverse.config import load_inverse_run_config
 from phc2d.inverse.objective import (

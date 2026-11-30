@@ -18,7 +18,7 @@ from phc2d.generators import (
     generate_binary_spectral_threshold,
     generate_graded_rbf_fourier,
 )
-from phc2d.inverse.full_cell_codec import (
+from phc2d.inverse.generative.full_cell.codec import (
     FULL_CELL_VARIANTS,
     PRODUCTION_PHYSICAL_WIDTHS,
     FullCellAnalyticCodec,

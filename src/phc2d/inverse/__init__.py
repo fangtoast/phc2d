@@ -13,7 +13,7 @@ from typing import Any, Callable
 import numpy as np
 
 from phc2d.inverse.config import DispersionInverseConfig, GenerativeInverseConfig
-from phc2d.inverse.full_cell_codec import (
+from phc2d.inverse.generative.full_cell.codec import (
     FULL_CELL_ANALYTIC_CODEC_VERSION,
     FULL_CELL_ANALYTIC_OUTPUT_REPR,
     FULL_CELL_VARIANTS,
@@ -24,15 +24,17 @@ from phc2d.inverse.full_cell_codec import (
     load_full_cell_analytic_codecs,
     save_full_cell_analytic_codecs,
 )
-from phc2d.inverse.full_cell_training import (
-    FULL_CELL_STAGE_A_METHODS,
-    FullCellInverseVariantDataset,
+from phc2d.inverse.generative.full_cell.config import (
     load_full_cell_stage_a_preflight_config,
     load_full_cell_stage_a_train_config,
-    load_full_cell_inverse_variant_datasets,
-    run_full_cell_stage_a_preflight,
-    run_full_cell_stage_a_train,
 )
+from phc2d.inverse.generative.full_cell.datasets import (
+    FullCellInverseVariantDataset,
+    load_full_cell_inverse_variant_datasets,
+)
+from phc2d.inverse.generative.full_cell.preflight import run_full_cell_stage_a_preflight
+from phc2d.inverse.generative.full_cell.training import run_full_cell_stage_a_train
+from phc2d.models.generative.analytic_stage_a import FULL_CELL_STAGE_A_METHODS
 from phc2d.inverse.candidates import (
     CandidateBatch,
     GenerativeInverseAdapter,
@@ -78,35 +80,35 @@ from phc2d.inverse.flow_matching import euler_sample, flow_matching_loss, linear
 
 def run_inverse_train(config_path: str | Path) -> Path:
     """Train an inverse generator using the configured frozen surrogate."""
-    from phc2d.inverse.runner import run_inverse_train as train
+    from phc2d.inverse.generative.training import run_inverse_train as train
 
     return train(config_path)
 
 
 def run_inverse_objective_train(config_path: str | Path) -> Path:
     """Fine-tune an inverse generator with the configured surrogate objective."""
-    from phc2d.inverse.runner import run_inverse_objective_train as train
+    from phc2d.inverse.generative.objective_training import run_inverse_objective_train as train
 
     return train(config_path)
 
 
 def run_inverse_sample(config_path: str | Path) -> Path:
     """Sample inverse-design candidates and return the run directory."""
-    from phc2d.inverse.runner import run_inverse_sample as sample
+    from phc2d.inverse.generative.sampling import run_inverse_sample as sample
 
     return sample(config_path)
 
 
 def run_inverse_rerank(config_path: str | Path) -> Path:
     """Rerank existing candidates with the configured surrogate."""
-    from phc2d.inverse.runner import run_inverse_rerank as rerank
+    from phc2d.inverse.generative.reranking import run_inverse_rerank as rerank
 
     return rerank(config_path)
 
 
 def run_inverse_eval(config_path: str | Path, *, selected_only: bool = True) -> Path:
     """Evaluate inverse candidates using the configured replay protocol."""
-    from phc2d.inverse.runner import run_inverse_eval as evaluate
+    from phc2d.inverse.generative.evaluation import run_inverse_eval as evaluate
 
     return evaluate(config_path, selected_only=selected_only)
 

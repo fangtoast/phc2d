@@ -287,7 +287,7 @@ def _run_a2_objective_bridge_train(
     run: Path,
     config_path: str | Path,
 ) -> Path:
-    from phc2d.inverse.runner import run_inverse_objective_train
+    from phc2d.inverse.generative.objective_training import run_inverse_objective_train
 
     training = _mapping(cfg.get("training"), name="training")
     training_root = run / "train"
@@ -430,7 +430,7 @@ def _run_a2_objective_bridge_train(
 def run_a2_train(config_path: str | Path, *, run_dir: str | Path) -> Path:
     """Train 3 LR x seed 0 for each trainable method and select on validation only."""
 
-    from phc2d.inverse.runner import run_inverse_train
+    from phc2d.inverse.generative.training import run_inverse_train
 
     cfg = _read_yaml(config_path)
     run = Path(run_dir)
