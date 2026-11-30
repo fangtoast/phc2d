@@ -6,7 +6,7 @@ Copyright (c) 2026 fangtoast. All rights reserved.
 """
 import json
 
-from phc2d.inverse.demo_summary import build_summary
+from phc2d.workflows.inverse.diffusion_pilot.summary import build_summary
 
 
 def test_partial_report_does_not_turn_missing_physical_results_into_zero(tmp_path):

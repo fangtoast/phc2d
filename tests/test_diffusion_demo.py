@@ -9,7 +9,7 @@ import pytest
 import yaml
 
 from phc2d.inverse.diffusion import NoiseScheduler
-from phc2d.inverse.diffusion_demo import sample, train
+from phc2d.inverse.generative.diffusion_prior import sample, train
 
 torch = pytest.importorskip("torch")
 

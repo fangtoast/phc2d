@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from phc2d.inverse.acceptance_audit import build_audit
+from phc2d.workflows.inverse.conditional_generation.acceptance import build_audit
 
 
 def test_audit_distinguishes_multi_batch_and_fixed_budget(tmp_path: Path):

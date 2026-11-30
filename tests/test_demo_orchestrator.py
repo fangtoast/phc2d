@@ -13,7 +13,7 @@ import sys
 import pytest
 import yaml
 
-from phc2d.inverse.demo_orchestrator import ALLOWED_STAGES, _stage_outputs_valid, run_pipeline
+from phc2d.workflows.inverse.diffusion_pilot.pipeline import ALLOWED_STAGES, _stage_outputs_valid, run_pipeline
 
 
 def test_research_config_has_registered_stages_and_resource_limits():
@@ -51,7 +51,7 @@ def test_budget_exhaustion_prevents_stage_dispatch(tmp_path):
 @pytest.mark.skipif(os.name != "posix", reason="watchdog uses process groups")
 def test_watchdog_kills_timed_out_child(tmp_path):
     receipt = tmp_path / "receipt.json"
-    subprocess.run([sys.executable, "-m", "phc2d.inverse.demo_watchdog", "--timeout", "0.1",
+    subprocess.run([sys.executable, "-m", "phc2d.hpc.process_timeout", "--timeout", "0.1",
                     "--receipt", str(receipt), "--", sys.executable, "-c", "import time; time.sleep(10)"], check=True)
     value = json.loads(receipt.read_text(encoding="utf-8"))
     assert value["exit_code"] < 0

@@ -106,7 +106,7 @@ def run_demo(ns: Any) -> None:
         if ns.config is None:
             raise SystemExit("diffusion-demo requires --config or a stage subcommand")
         import json
-        from phc2d.inverse.demo_orchestrator import run_pipeline
+        from phc2d.workflows.inverse.diffusion_pilot.pipeline import run_pipeline
 
         result = run_pipeline(ns.config)
         print(json.dumps(result, indent=2))
@@ -122,11 +122,11 @@ def run_demo(ns: Any) -> None:
 
         print(inspect_pilot_dataset(ns.dataset, ns.output))
     elif ns.demo_stage == "train":
-        from phc2d.inverse.diffusion_demo import train
+        from phc2d.inverse.generative.diffusion_prior import train
 
         print(train(ns.config, ns.data, ns.output, ns.family, resume=ns.resume))
     elif ns.demo_stage == "sample":
-        from phc2d.inverse.diffusion_demo import sample
+        from phc2d.inverse.generative.diffusion_prior import sample
 
         sample(ns.checkpoint, ns.output, ns.count, ns.seed, ns.device, batch_size=ns.batch_size,
                clip_x0=ns.clip_x0, variance_type=ns.variance_type)
@@ -142,7 +142,7 @@ def run_demo(ns: Any) -> None:
         print(generate_random_baseline(ns.output, ns.seed))
     elif ns.demo_stage == "summary":
         import json
-        from phc2d.inverse.demo_summary import build_summary
+        from phc2d.workflows.inverse.diffusion_pilot.summary import build_summary
 
         ddpm = sorted(ns.ddpm_refinement_dir.glob("*/refinement.json")) if ns.ddpm_refinement_dir and ns.ddpm_refinement_dir.is_dir() else []
         random = sorted(ns.random_refinement_dir.glob("*/refinement.json")) if ns.random_refinement_dir and ns.random_refinement_dir.is_dir() else []
