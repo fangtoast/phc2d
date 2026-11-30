@@ -8,7 +8,7 @@ Copyright (c) 2026 fangtoast. All rights reserved.
 import numpy as np
 import pytest
 
-from phc2d.inverse.robust_gap import common_gap
+from phc2d.physics.common_gap import common_gap
 
 
 def test_common_interval_uses_extrema_across_k_and_perturbations():

@@ -7,7 +7,7 @@ Copyright (c) 2026 fangtoast. All rights reserved.
 
 import pytest
 
-from phc2d.inverse.refinement_feedback import (aggregate_refined_perturbations, assess_refinement_group,
+from phc2d.inverse.feedback.refinement import (aggregate_refined_perturbations, assess_refinement_group,
                                                compare_refined_candidates)
 
 

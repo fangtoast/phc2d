@@ -7,7 +7,7 @@ Copyright (c) 2026 fangtoast. All rights reserved.
 
 import pytest
 
-from phc2d.inverse.trust_region import update_trust_region
+from phc2d.inverse.search.trust_region import update_trust_region
 
 
 def decide(predicted, actual, **kwargs):

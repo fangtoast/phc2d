@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-from phc2d.inverse.fourier_design import update_fourier_binary
+from phc2d.inverse.parameterizations.fourier_edits import update_fourier_binary
 from phc2d.data.full_cell_spec import FullCellStructureSpec
 
 

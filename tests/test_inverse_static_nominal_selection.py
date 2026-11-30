@@ -14,7 +14,7 @@ import pytest
 torch = pytest.importorskip('torch')
 
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-from phc2d.inverse.fourier_design import update_fourier_binary
+from phc2d.inverse.parameterizations.fourier_edits import update_fourier_binary
 from phc2d.inverse.surrogate_design import (audit_surrogate_design, run_surrogate_design,
                                             run_budgeted_nominal_static_design, audit_nominal_prediction_archive)
 from phc2d.inverse.trace_selection import lock_static_nominal_candidates

@@ -16,12 +16,12 @@ from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
 from phc2d.data.full_cell_spec import FullCellStructureSpec
 from phc2d.workflows.inverse.candidate_audit.offset_case import run_case
 from phc2d.replay.refined_candidate import evaluate_feedback_candidate
-from phc2d.inverse.feedback_handoff import build_robust_solver_manifest
-from phc2d.inverse.feedback_journal import (create_robust_round, read_robust_round,
+from phc2d.replay.feedback_results import build_robust_solver_manifest
+from phc2d.workflows.inverse.physical_feedback.journal import (create_robust_round, read_robust_round,
                                             reconcile_failed_robust_round, reconcile_robust_round,
                                             verify_dispatch_round, verify_robust_journal_chain)
-from phc2d.inverse.feedback_state import propose_feedback, start_feedback
-from phc2d.inverse.fourier_design import update_fourier_binary
+from phc2d.inverse.feedback.state import propose_feedback, start_feedback
+from phc2d.inverse.parameterizations.fourier_edits import update_fourier_binary
 from phc2d.solvers.full_cell import FullCellMpbBandSolverConfig
 
 
@@ -142,9 +142,9 @@ def test_incomplete_receipt_fails_closed_instead_of_repeating_attempt(tmp_path):
 
 def test_success_receipt_ahead_of_dispatch_requires_reconciliation(tmp_path):
     from dataclasses import asdict
-    from phc2d.inverse.feedback_dispatch import (FeedbackDispatchState, begin_dispatch,
+    from phc2d.workflows.inverse.physical_feedback.dispatch import (FeedbackDispatchState, begin_dispatch,
         mark_submission_unknown, confirm_submission, record_robust_result)
-    from phc2d.inverse.resource_ledger import ResourceAmount, ResourceLedger
+    from phc2d.hpc.resource_ledger import ResourceAmount, ResourceLedger
     pending, manifest, protocol, raw, _ = setup_attempt(tmp_path)
     journal = create_robust_round(tmp_path / 'round', pending=pending,
                                   manifest_bytes=manifest, protocol_bytes=protocol)
@@ -167,9 +167,9 @@ def test_success_receipt_ahead_of_dispatch_requires_reconciliation(tmp_path):
 
 def test_terminal_failure_is_replayable_and_cannot_be_replaced(tmp_path):
     from dataclasses import asdict
-    from phc2d.inverse.feedback_dispatch import (FeedbackDispatchState, begin_dispatch,
+    from phc2d.workflows.inverse.physical_feedback.dispatch import (FeedbackDispatchState, begin_dispatch,
         mark_submission_unknown, confirm_submission, record_terminal_failure, settle_dispatch)
-    from phc2d.inverse.resource_ledger import ResourceAmount, ResourceLedger
+    from phc2d.hpc.resource_ledger import ResourceAmount, ResourceLedger
     pending, manifest, protocol, raw, _ = setup_attempt(tmp_path)
     initial = replace(pending, pending=None)
     journal = create_robust_round(tmp_path / 'round', pending=pending,

@@ -9,11 +9,11 @@ from dataclasses import asdict
 
 import pytest
 
-from phc2d.inverse.feedback_batch_dispatch import (FeedbackBatchState, confirm_worker_batch,
+from phc2d.workflows.inverse.physical_feedback.batch_dispatch import (FeedbackBatchState, confirm_worker_batch,
     mark_batch_submission_unknown, prepare_worker_batch, release_unstarted_worker_batch,
     restore_feedback_batch_state)
-from phc2d.inverse.feedback_state import start_feedback
-from phc2d.inverse.resource_ledger import ResourceAmount, ResourceLedger
+from phc2d.inverse.feedback.state import start_feedback
+from phc2d.hpc.resource_ledger import ResourceAmount, ResourceLedger
 
 
 def lane(identity):

@@ -9,7 +9,7 @@ from dataclasses import asdict
 
 import pytest
 
-from phc2d.inverse.feedback_state import finish_feedback, propose_feedback, restore_feedback, start_feedback
+from phc2d.inverse.feedback.state import finish_feedback, propose_feedback, restore_feedback, start_feedback
 
 
 def observation(identity, lower, upper, *, stable=True, contract='solver'):

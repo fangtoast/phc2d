@@ -6,7 +6,7 @@ import pytest
 
 from phc2d.workflows.inverse.physical_feedback.rounds import (complete_round, freeze_round,
     save_round_completion, save_round_request)
-from phc2d.inverse.feedback_state import start_feedback
+from phc2d.inverse.feedback.state import start_feedback
 from phc2d.workflows.inverse.physical_feedback.run import advance_feedback_arm
 from phc2d.workflows.inverse.physical_feedback.advance import advance_feedback_round
 from dataclasses import asdict

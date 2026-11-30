@@ -10,7 +10,7 @@ import pytest
 torch = pytest.importorskip('torch')
 
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-from phc2d.inverse.fourier_search import search_fourier
+from phc2d.inverse.search.fourier_population import search_fourier
 
 
 class ToyPredictor:

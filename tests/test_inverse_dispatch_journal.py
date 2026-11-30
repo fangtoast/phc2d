@@ -10,11 +10,11 @@ import json
 
 import pytest
 
-from phc2d.inverse.feedback_dispatch import FeedbackDispatchState
-from phc2d.inverse.feedback_journal import (append_dispatch_event, create_dispatch_journal,
+from phc2d.workflows.inverse.physical_feedback.dispatch import FeedbackDispatchState
+from phc2d.workflows.inverse.physical_feedback.journal import (append_dispatch_event, create_dispatch_journal,
                                             replay_dispatch_journal)
-from phc2d.inverse.feedback_state import finish_feedback, start_feedback
-from phc2d.inverse.resource_ledger import ResourceAmount, ResourceLedger
+from phc2d.inverse.feedback.state import finish_feedback, start_feedback
+from phc2d.hpc.resource_ledger import ResourceAmount, ResourceLedger
 
 
 def _observation(identity, lower=.4, upper=.6):
@@ -43,7 +43,7 @@ def _b64(value):
 
 
 def test_replay_two_attempts_preserves_failures_results_and_cost(tmp_path, monkeypatch):
-    from phc2d.inverse import feedback_dispatch
+    from phc2d.workflows.inverse.physical_feedback import dispatch as feedback_dispatch
 
     def consume(feedback, **kwargs):
         assert kwargs['result'] == {'example': 1}

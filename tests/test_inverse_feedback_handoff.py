@@ -17,17 +17,17 @@ from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
 from phc2d.workflows.inverse.candidate_audit.refined_case import run_case
 from phc2d.workflows.inverse.candidate_audit.offset_case import run_case as run_offset_case
 from phc2d.replay.refined_candidate import evaluate_feedback_candidate
-from phc2d.inverse.feedback_batch_dispatch import (FeedbackBatchState, prepare_worker_batch,
+from phc2d.workflows.inverse.physical_feedback.batch_dispatch import (FeedbackBatchState, prepare_worker_batch,
     mark_batch_submission_unknown, confirm_worker_batch, reconcile_worker_batch, settle_worker_batch,
     release_unstarted_worker_batch, restore_feedback_batch_state)
-from phc2d.inverse.feedback_handoff import (build_nominal_solver_manifest, consume_nominal_solver_result, build_robust_worker_manifest,
+from phc2d.replay.feedback_results import (build_nominal_solver_manifest, consume_nominal_solver_result, build_robust_worker_manifest,
                                             build_robust_solver_manifest, consume_robust_solver_result,
                                             validate_robust_observation, consume_robust_worker_group,
                                             validate_nominal_observation_from_robust)
-from phc2d.inverse.feedback_state import propose_feedback, start_feedback
-from phc2d.inverse.fourier_design import update_fourier_binary
-from phc2d.inverse.resource_ledger import ResourceAmount, ResourceLedger, reserve_resources, settle_slurm_worker_group
-from phc2d.inverse.feedback_journal import create_batch_journal, append_batch_event, verify_batch_journal
+from phc2d.inverse.feedback.state import propose_feedback, start_feedback
+from phc2d.inverse.parameterizations.fourier_edits import update_fourier_binary
+from phc2d.hpc.resource_ledger import ResourceAmount, ResourceLedger, reserve_resources, settle_slurm_worker_group
+from phc2d.workflows.inverse.physical_feedback.journal import create_batch_journal, append_batch_event, verify_batch_journal
 from phc2d.solvers.full_cell import FullCellMpbBandSolverConfig
 
 

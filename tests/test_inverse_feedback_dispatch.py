@@ -10,13 +10,13 @@ from dataclasses import asdict
 
 import pytest
 
-from phc2d.inverse.feedback_dispatch import (
+from phc2d.workflows.inverse.physical_feedback.dispatch import (
     FeedbackDispatchState, begin_dispatch, confirm_submission, mark_submission_unknown,
     record_robust_result, record_terminal_failure, resolve_unstarted,
     restore_feedback_dispatch, settle_dispatch,
 )
-from phc2d.inverse.feedback_state import finish_feedback, start_feedback
-from phc2d.inverse.resource_ledger import ResourceAmount, ResourceLedger
+from phc2d.inverse.feedback.state import finish_feedback, start_feedback
+from phc2d.hpc.resource_ledger import ResourceAmount, ResourceLedger
 
 
 def observation(identity, lower=.4, upper=.6):
@@ -77,7 +77,7 @@ def test_failure_is_counted_once_and_must_match_exact_scheduler_record():
 
 
 def test_result_path_and_budget_overrun_block_followup(monkeypatch):
-    from phc2d.inverse import feedback_dispatch
+    from phc2d.workflows.inverse.physical_feedback import dispatch as feedback_dispatch
     def consume(feedback, **kwargs):
         assert kwargs['result'] == {'example': 1}
         return finish_feedback(feedback, observation=observation('b', .35, .65))

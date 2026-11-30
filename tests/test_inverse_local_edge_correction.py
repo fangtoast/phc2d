@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 
 from phc2d.inverse.feedback.correction import fit_composite_edge_correction, fit_local_edge_correction, correct_projected_with_anchor
-from phc2d.inverse.fourier_design import update_fourier_binary
+from phc2d.inverse.parameterizations.fourier_edits import update_fourier_binary
 from phc2d.inverse.perturbation_screen import periodic_perturbation_grids, project_perturbed_band_order
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
 

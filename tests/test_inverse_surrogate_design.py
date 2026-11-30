@@ -16,7 +16,7 @@ from phc2d.data.full_cell_spec import FullCellStructureSpec
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
 from phc2d.inverse.surrogate_design import audit_surrogate_design, build_surrogate_replay_request, run_surrogate_design
 from phc2d.workflows.inverse.candidate_audit.offset_case import run_case
-from phc2d.inverse.feedback_handoff import validate_robust_observation
+from phc2d.replay.feedback_results import validate_robust_observation
 from phc2d.solvers.full_cell import FullCellMpbBandSolverConfig
 
 

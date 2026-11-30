@@ -10,7 +10,7 @@ from dataclasses import asdict
 
 import pytest
 
-from phc2d.inverse.resource_ledger import (
+from phc2d.hpc.resource_ledger import (
     ResourceAmount, ResourceLedger, release_unstarted, reserve_resources, settle_resources,
     settle_slurm_resources, settle_slurm_worker_group, restore_resource_ledger, audit_slurm_ledger,
 )

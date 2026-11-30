@@ -10,11 +10,11 @@ import pytest
 import numpy as np
 
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-from phc2d.inverse.direct_fourier_search import search_fourier_physically
-from phc2d.inverse.direct_search_journal import DirectSearchJournal
-from phc2d.inverse.feedback_loop import SolverAttemptFailed
+from phc2d.inverse.search.physical_fourier import search_fourier_physically
+from phc2d.workflows.inverse.physical_feedback.search_journal import DirectSearchJournal
+from phc2d.inverse.feedback.loop import SolverAttemptFailed
 from phc2d.replay.refined_candidate import evaluate_feedback_candidate
-from phc2d.inverse.resource_ledger import (ResourceAmount, ResourceLedger, audit_slurm_ledger,
+from phc2d.hpc.resource_ledger import (ResourceAmount, ResourceLedger, audit_slurm_ledger,
                                            reserve_resources, settle_slurm_resources)
 from phc2d.solvers.full_cell import FullCellMpbBandSolverConfig
 

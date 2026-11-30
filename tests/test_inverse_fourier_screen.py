@@ -10,7 +10,7 @@ import pytest
 torch = pytest.importorskip('torch')
 
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-from phc2d.inverse.fourier_screen import screen_fourier_candidate, screen_fourier_geometry
+from phc2d.inverse.search.screen import screen_fourier_candidate, screen_fourier_geometry
 
 
 class Predictor:

@@ -37,7 +37,7 @@ def test_round_configuration_uses_current_state_and_shared_budget():
                 'resolution_stable': True, 'adaptive_refinement_converged': True},
                 'provenance': {'parameter_hash': 'a', 'comparison_contract_sha256': 'physical'}}
     from dataclasses import asdict
-    from phc2d.inverse.feedback_state import start_feedback
+    from phc2d.inverse.feedback.state import start_feedback
     state = start_feedback(incumbent_hash='a', incumbent_parameters=[.15, 0],
         incumbent_observation=physical, target_frequency=.5, radius=.2, min_radius=.025,
         max_radius=.2, candidate_budget=3, acceptance_policy='strict_physical_improvement')
@@ -62,7 +62,7 @@ def test_round_configuration_uses_current_state_and_shared_budget():
 def test_round_runner_freezes_proposal_and_refuses_to_overwrite(tmp_path, monkeypatch):
     import json
     from dataclasses import asdict
-    from phc2d.inverse.feedback_state import start_feedback
+    from phc2d.inverse.feedback.state import start_feedback
     import phc2d.inverse.feedback.proposal as proposal_module
     import phc2d.workflows.inverse.physical_feedback.rounds as round_module
     physical = {'row': {'lower_band_one_based': 1, 'refined_lower_edge_frequency': .4,

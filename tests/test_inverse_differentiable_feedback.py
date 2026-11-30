@@ -66,7 +66,7 @@ def test_corrected_proposal_fits_observations_and_screens_hard_structures():
 def test_real_proposal_round_can_resume_from_frozen_artifacts(tmp_path):
     from dataclasses import asdict
     from phc2d.workflows.inverse.physical_feedback.run import run_feedback_arm_round
-    from phc2d.inverse.feedback_state import start_feedback
+    from phc2d.inverse.feedback.state import start_feedback
 
     class Predictor:
         device = torch.device('cpu')

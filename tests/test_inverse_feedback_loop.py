@@ -7,8 +7,8 @@ Copyright (c) 2026 fangtoast. All rights reserved.
 
 import pytest
 
-from phc2d.inverse.feedback_loop import SolverAttemptFailed, run_feedback_loop
-from phc2d.inverse.feedback_state import start_feedback
+from phc2d.inverse.feedback.loop import SolverAttemptFailed, run_feedback_loop
+from phc2d.inverse.feedback.state import start_feedback
 
 
 def observation(identity, lower, upper):

@@ -5,7 +5,7 @@ from dataclasses import asdict
 import pytest
 
 from phc2d.workflows.inverse.physical_feedback.analysis import analyze_feedback
-from phc2d.inverse.feedback_state import finish_feedback, propose_feedback, start_feedback
+from phc2d.inverse.feedback.state import finish_feedback, propose_feedback, start_feedback
 
 
 def test_feedback_analysis_reproduces_pairing_interaction_and_prefit_errors():

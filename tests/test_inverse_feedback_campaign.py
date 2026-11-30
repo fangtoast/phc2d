@@ -14,15 +14,15 @@ import pytest
 
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
 from phc2d.workflows.inverse.candidate_audit.offset_case import run_case
-from phc2d.inverse.feedback_dispatch import (FeedbackCampaignState, apply_campaign_event,
+from phc2d.workflows.inverse.physical_feedback.dispatch import (FeedbackCampaignState, apply_campaign_event,
                                              restore_feedback_campaign)
 from phc2d.replay.refined_candidate import evaluate_feedback_candidate
-from phc2d.inverse.feedback_handoff import build_robust_solver_manifest
-from phc2d.inverse.fourier_design import update_fourier_binary
-from phc2d.inverse.feedback_state import start_feedback
-from phc2d.inverse.feedback_journal import (append_campaign_event, create_campaign_journal,
+from phc2d.replay.feedback_results import build_robust_solver_manifest
+from phc2d.inverse.parameterizations.fourier_edits import update_fourier_binary
+from phc2d.inverse.feedback.state import start_feedback
+from phc2d.workflows.inverse.physical_feedback.journal import (append_campaign_event, create_campaign_journal,
                                              replay_campaign_journal, verify_campaign_journal)
-from phc2d.inverse.resource_ledger import ResourceAmount, ResourceLedger
+from phc2d.hpc.resource_ledger import ResourceAmount, ResourceLedger
 from phc2d.solvers.full_cell import FullCellMpbBandSolverConfig
 
 

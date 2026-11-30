@@ -14,8 +14,8 @@ torch = pytest.importorskip('torch')
 
 from phc2d.data.full_cell_spec import FullCellStructureSpec
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-from phc2d.inverse.feedback_state import finish_feedback, propose_feedback, start_feedback
-from phc2d.inverse.fourier_feedback_proposal import (propose_fourier_candidate, run_budgeted_nominal_feedback_proposal,
+from phc2d.inverse.feedback.state import finish_feedback, propose_feedback, start_feedback
+from phc2d.workflows.inverse.physical_feedback.proposal_audit import (propose_fourier_candidate, run_budgeted_nominal_feedback_proposal,
                                                      audit_budgeted_nominal_feedback_proposal)
 from phc2d.inverse.frozen_band_adapter import (SingleSampleBudgetedPredictor, audit_completed_inference_cost,
                                               audit_prediction_archive_against_calls)
