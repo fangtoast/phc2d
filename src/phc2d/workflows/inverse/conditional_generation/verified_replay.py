@@ -10,8 +10,8 @@ import numpy as np
 import yaml
 
 from phc2d.data.full_cell_mixed import file_sha256
-from phc2d.data.gap_online_batch import prepare
 from phc2d.solvers.mpb_parallel import hash_array
+from phc2d.workflows.data.gap_acquisition.online_batch import prepare
 
 
 def freeze(samples: Path, checkpoint: Path, config_path: Path, output: Path, *, shards: int) -> dict:

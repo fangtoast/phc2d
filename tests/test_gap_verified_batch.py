@@ -5,7 +5,13 @@ import h5py
 import numpy as np
 import pytest
 
-from phc2d.data.gap_verified_batch import extract
+from phc2d.data import gap_verified_batch
+from phc2d.workflows.data.gap_dataset.verified_batches import extract, main
+
+
+def test_legacy_verified_batch_exports_canonical_entrypoints():
+    assert gap_verified_batch.extract is extract
+    assert gap_verified_batch.main is main
 
 
 def test_extract_checks_spectrum_and_keeps_only_robust_positive(tmp_path):
@@ -50,9 +56,12 @@ def test_extract_requires_original_frozen_split_and_group(tmp_path):
     from phc2d.data.full_cell_hashing import hash_raster_content
     from phc2d.data.full_cell_mixed import file_sha256
     inputs, results = tmp_path / 'inputs', tmp_path / 'results'
-    inputs.mkdir(); folder = results / 'candidate_0000'; folder.mkdir(parents=True)
+    inputs.mkdir()
+    folder = results / 'candidate_0000'
+    folder.mkdir(parents=True)
     mask = np.array([[0, 1], [0, 0]], dtype=np.uint8)
-    np.save(inputs / 'candidate_0000.npy', mask); digest = hashlib.sha256(mask.tobytes()).hexdigest()
+    np.save(inputs / 'candidate_0000.npy', mask)
+    digest = hashlib.sha256(mask.tobytes()).hexdigest()
     frozen = tmp_path / 'frozen.json'
     item = {'index': 0, 'sample_id': 'x', 'seed': 11, 'group': 'field:11', 'split': 'test',
             'mask_key': hash_raster_content(mask, material_kind='binary')}

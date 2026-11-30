@@ -18,14 +18,14 @@ phc2d.data.gap_hard_replay_analysis	workflow_planned	phc2d.workflows.data.gap_ac
 phc2d.data.gap_multiband_candidates	archive_candidate	Git history	保留稀疏带对试点中的父样本链路和已有冻结制品入口。
 phc2d.data.gap_multiseed_comparison	workflow_planned	phc2d.workflows.data.gap_acquisition.analysis	保留按种子对照和求解结果复用的对应关系。
 phc2d.data.gap_near_duplicate_audit	split_planned	phc2d.data.periodic_geometry | phc2d.workflows.data.gap_dataset.split_audit	周期 D4 比对留数据层；清单读取、报告和执行入口归审计工作流。
-phc2d.data.gap_online_batch	workflow_planned	phc2d.workflows.data.gap_acquisition.online_batch	现有 verified_replay 仍调用 prepare。切换调用后核对分片、缺失和结果身份。
+phc2d.data.gap_online_batch	workflow_facade	phc2d.workflows.data.gap_acquisition.online_batch	verified_replay 使用新入口；旧导入和 python -m 保持兼容，分片和制品校验沿用原实现。
 phc2d.data.gap_parametric_candidates	archive_candidate	Git history	保留参数化几何试点的抽样与排除条件，待核查外部复现入口。
 phc2d.data.gap_predictor_replay	workflow_planned	phc2d.workflows.data.gap_acquisition.analysis	保留采集策略与完整求解池之间的配对协议。
 phc2d.data.gap_replay_batch	workflow_planned	phc2d.workflows.data.gap_replay.batch	保留 prepare/collect 两阶段，验证清单与掩膜哈希、缺失状态和求解协议。
 phc2d.data.gap_search_pool	split_planned	phc2d.data.periodic_geometry | phc2d.workflows.data.gap_acquisition.pools	独立周期场由 gap_frozen_fields 复用；采样预算和候选池编排归工作流。
 phc2d.data.gap_stock_replay	workflow_planned	phc2d.workflows.data.gap_replay.selection	保留归档正带隙掩膜、互斥划分和开发复算标识。
 phc2d.data.gap_target_label_pool	workflow_planned	phc2d.workflows.data.gap_acquisition.pools	保留父样本、提案与硬标签的单例溯源和开发集划分。
-phc2d.data.gap_verified_batch	workflow_planned	phc2d.workflows.data.gap_dataset.verified_batches	当前数据交付计划引用。保留认证结果、逐带对输出和频谱来源。
+phc2d.data.gap_verified_batch	workflow_facade	phc2d.workflows.data.gap_dataset.verified_batches	数据交付计划的旧链接及 python -m 保留；新实现沿用认证门、冻结划分和频谱来源检查。
 phc2d.data.gap_verified_extend	workflow_planned	phc2d.workflows.data.gap_dataset.materialization	保留追加几何的谱来源校验和开发集限定。认证区间仍由数据层提供。
 phc2d.data.gap_verified_merge	workflow_planned	phc2d.workflows.data.gap_dataset.verified_batches	保留合并身份校验、来源字段与冻结数据准入选项。
 phc2d.data.gap_verified_overlay	workflow_planned	phc2d.workflows.data.gap_dataset.materialization	保留按已有几何挂接独立认证带对的协议和 EXP-DAT-078 复现入口。

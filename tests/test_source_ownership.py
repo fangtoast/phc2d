@@ -127,7 +127,7 @@ def test_flat_module_maps_cover_each_current_source_once():
             if family != "gap":
                 continue
             disposition = row["disposition"]
-            if disposition in {"workflow_planned", "split_planned"}:
+            if disposition in {"workflow_planned", "split_planned", "workflow_facade"}:
                 assert "phc2d.workflows." in row["destination"], row
             elif disposition == "domain_keep":
                 assert row["destination"] == row["source"], row
@@ -136,9 +136,11 @@ def test_flat_module_maps_cover_each_current_source_once():
 
 
 def test_migrated_flat_modules_only_forward_to_mapped_owners():
-    for family in ("differentiable", "full_cell"):
+    for domain, family in FLAT_FAMILIES:
         for row in _flat_module_map(family):
-            _, domain, module = row["source"].split(".")
+            if family == "gap" and row["disposition"] != "workflow_facade":
+                continue
+            module = row["source"].rsplit(".", 1)[1]
             path = SOURCE / domain / f"{module}.py"
             imported = []
             for stmt in ast.parse(path.read_text(encoding="utf-8")).body:

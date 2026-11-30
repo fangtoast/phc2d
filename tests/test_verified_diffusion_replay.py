@@ -6,7 +6,7 @@ import yaml
 
 from phc2d.data.full_cell_grid import build_full_bz_grid
 from phc2d.data.full_cell_mixed import file_sha256
-from phc2d.data.gap_online_batch import collect
+from phc2d.workflows.data.gap_acquisition.online_batch import collect
 from phc2d.workflows.inverse.conditional_generation.verified_replay import freeze, prepare_dense, summarize, summarize_verified
 from phc2d.solvers.mpb_parallel import hash_array
 

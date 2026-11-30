@@ -1,11 +1,28 @@
 import json
+import subprocess
+import sys
 
 import numpy as np
 
 from phc2d.data.full_cell_grid import build_full_bz_grid
 from phc2d.data.full_cell_mixed import file_sha256
-from phc2d.data.gap_online_batch import collect, prepare
+from phc2d.data import gap_online_batch
 from phc2d.solvers.mpb_parallel import hash_array
+from phc2d.workflows.data.gap_acquisition.online_batch import collect, prepare
+
+
+def test_legacy_online_batch_entry_delegates_to_the_workflow():
+    assert gap_online_batch.prepare is prepare
+    assert gap_online_batch.collect is collect
+    for command in ["prepare", "collect"]:
+        legacy_help = subprocess.check_output(
+            [sys.executable, "-m", gap_online_batch.__name__, command, "--help"], text=True,
+        )
+        canonical_help = subprocess.check_output(
+            [sys.executable, "-m", prepare.__module__, command, "--help"], text=True,
+        )
+        # Argparse derives the displayed program name from the module file.
+        assert legacy_help.replace("gap_online_batch.py", "online_batch.py").split() == canonical_help.split()
 
 
 def test_shards_preserve_shared_candidates_and_arm_counts(tmp_path):
