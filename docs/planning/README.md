@@ -5,7 +5,7 @@ page_type: landing
 status: draft
 audience: 研究用户、复现执行者与项目维护者
 owner: 研究生维护
-last_reviewed: 2026-11-23
+last_reviewed: 2026-11-30
 reading_time: 4 minutes
 primary_layer: L4
 ---
@@ -23,12 +23,7 @@ primary_layer: L4
 
 ## 截稿前补充实验
 
-- [三核心模型与分支消融固定预算确认](https://github.com/fangtoast/phc2d/blob/main/experiments/research/EXP-FWD-024-%E4%B8%89%E6%A0%B8%E5%BF%83%E6%A8%A1%E5%9E%8B%E5%9B%BA%E5%AE%9A%E9%A2%84%E7%AE%97%E7%A1%AE%E8%AE%A4.md)：2026-10-20授权；状态以run为准。
-- [单孔形状迁移测试](https://github.com/fangtoast/phc2d/blob/main/experiments/research/EXP-DAT-007-%E5%8D%95%E5%AD%94%E5%BD%A2%E7%8A%B6%E8%BF%81%E7%A7%BB%E6%B5%8B%E8%AF%95.md)：六种代表孔形，先完成MPB数值pilot。
-
-## 截稿前补充实验
-
-- [单域全局局部消融](../../experiments/research/EXP-FWD-032-单域全局局部消融.md)：K5/F50 四域分支与容量对照；待完成基线审计、执行清单和准入。
+- [单域全局局部消融协议](../../experiments/research/EXP-FWD-032-单域全局局部消融.md)规定 K5/F50 四域分支与容量对照。代理测试覆盖范围和训练限制见[分支消融结果](../results/forward/EXP-FWD-032-单域分支消融.md)。
 - [四域多指标补充评价](../../experiments/research/EXP-FWD-031-多指标补充评价.md)：冻结已有测试身份，补算相对 L²、MAE、MSE/RMSE 与 P95；完整性与原 MRE 测试分开验收。
 
 - [官方算子与通道融合对比](../../experiments/research/EXP-FWD-031-官方算子与通道融合对比.md)：四域三模型三种子，从零训练；先核查 12 项准入，训练与 validation 之外的评价另行安排。
@@ -54,7 +49,7 @@ primary_layer: L4
 | Full-cell inverse | [全胞逆向索引](全胞逆向索引.md) | 纯代理基线、MPB 代理适配与制造共同带隙研究；生成式协议和旧无梯度路线分别追溯 |
 | Generative inverse | [INV-GEN-001](生成式逆向/README.md) | `EXP-INV-017+` 实验谱系，几何与 MPB 预检按对应实验协议执行 |
 | 架构治理 | [项目代码结构重构](项目代码结构重构/README.md) | 作为待复核的长期架构记录；不能据此断言重构已完成 |
-| 仓库治理 | [仓库治理与维护](仓库治理与维护.md) | Git、数据、公共 API、CI 和文档的长期边界与阶段 gate |
+| PLN-ENG-001 仓库治理 | [仓库治理与维护](仓库治理与维护.md) | Git、数据、公共 API、CI 和文档的长期边界，含[源码迁移批次](项目代码结构重构/架构调整与迁移计划.md) |
 | 历史演进 | [时间线](时间线.md) | 用于查日期、取代关系和结果入口，不作为执行日志继续扩张 |
 
 ## 冻结区

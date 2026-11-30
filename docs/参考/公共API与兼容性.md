@@ -5,7 +5,7 @@ page_type: reference
 status: draft
 audience: API 使用者、模型开发者与维护者
 owner: 研究生维护
-last_reviewed: 2026-11-26
+last_reviewed: 2026-11-30
 reading_time: 6 minutes
 primary_layer: L4
 ---
@@ -50,6 +50,8 @@ model = build_model(names[0])
 实际构造和训练需要相应可选依赖；`phc2d --help`、模型列表和 catalog 审计不得因此强制导入 Torch、h5py、MPB 或 Meep。
 
 ## 稳定、实验与内部边界
+
+正向训练和评估仍由 `phc2d.forward.run_forward_train` 和 `run_forward_eval` 进入。正向与逆向包都在调用运行入口时加载对应的 runner。EXP-INV-024 仍可从 `phc2d.inverse.generative_sample` 导入 `sample_checkpoint` 或用同名模块的 `python -m` 命令采样。维护者按[核心代码导航](核心代码导航.md)查找这些入口背后的实现。
 
 | 分类 | 判断方式 | 变更规则 |
 |---|---|---|

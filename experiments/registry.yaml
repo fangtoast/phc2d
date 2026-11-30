@@ -1411,21 +1411,22 @@ experiments:
   - id: EXP-FWD-032
     title: K5与F50单域全局局部分支消融
     task: forward
-    status: active
+    status: completed
+    status_qualification: surrogate_held_out
     mapping_status: complete
     research_question: 同一单域训练合同下，完整全局局部模型、独立分支和容量对照的原域与迁移表现如何？
     spec: [experiments/research/EXP-FWD-032-单域全局局部消融.md]
     config: [configs/research/full_cell_single_domain_branch_ablation_exp_fwd_032_v1.yaml]
     runs:
-      local: []
+      local: [runs/20261102/EXP-FWD-032_202611020900]
       referenced_not_local: []
-    result: []
+    result: [docs/results/forward/EXP-FWD-032-单域分支消融.md]
     report: []
     related_experiments: [EXP-FWD-026]
     decision:
-      state: continue
-      summary: 24项历史Full基线审计通过，训练与测试目标身份冻结；N56准入12/12通过并启动训练1754904，N40准入5524780排队。
-    tags: [single-domain, ablation, global-local, admission]
+      state: pending
+      summary: 432/432 个新增代理测试 cell 有记录。F50-Graded Local-only 容量对照的三个 seed 耗尽训练预算，结果页待人工审阅。
+    tags: [single-domain, ablation, global-local]
 
   - id: EXP-INV-018
     title: 生成式逆向骨干与结构表示对照
