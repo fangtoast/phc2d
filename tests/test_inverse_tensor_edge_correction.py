@@ -8,8 +8,13 @@ import numpy as np
 import pytest
 
 torch = pytest.importorskip('torch')
-from phc2d.inverse.local_edge_correction import LocalEdgeCorrection
-from phc2d.inverse.differentiable_objective import corrected_fourier_margin, optimize_corrected_fourier_adam
+from phc2d.inverse.feedback.correction import LocalEdgeCorrection
+from phc2d.inverse.objectives.fourier import (
+    corrected_fourier_margin,
+)
+from phc2d.inverse.search.fourier import (
+    optimize_corrected_fourier_adam,
+)
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
 
 

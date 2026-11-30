@@ -17,9 +17,11 @@ from typing import Any, Mapping
 import numpy as np
 
 from phc2d.data.full_cell_spec import FullCellStructureSpec
-from phc2d.inverse.audit_refine import read_checked_json
-from phc2d.inverse.differentiable_objective import fourier_surrogate_margin
-from phc2d.inverse.differentiable_selection import rank_hard_trajectory
+from phc2d.artifacts.verified_json import read_checked_json
+from phc2d.inverse.objectives.fourier import (
+    fourier_surrogate_margin,
+)
+from phc2d.inverse.selection import rank_hard_trajectory
 from phc2d.inverse.frozen_band_adapter import FrozenBandAdapter
 from phc2d.inverse.differentiable_runtime import configure_design_runtime
 

@@ -15,7 +15,7 @@ from typing import Any, Mapping
 
 import numpy as np
 
-from phc2d.inverse.composite_feedback import composite_edge_observation
+from phc2d.inverse.feedback.observations import composite_edge_observation
 
 
 def bind_seed_observations(seed_lock: Mapping[str, Any], manifest: Mapping[str, Any],

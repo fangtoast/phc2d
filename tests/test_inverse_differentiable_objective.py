@@ -8,7 +8,17 @@ Copyright (c) 2026 fangtoast. All rights reserved.
 import pytest
 
 torch = pytest.importorskip('torch')
-from phc2d.inverse.differentiable_objective import optimize_adam, optimize_black_box, optimize_fourier_adam, optimize_fourier_black_box, smooth_target_margin
+from phc2d.inverse.objectives.band_edges import (
+    smooth_target_margin,
+)
+from phc2d.inverse.search.bounded import (
+    optimize_adam,
+    optimize_black_box,
+)
+from phc2d.inverse.search.fourier import (
+    optimize_fourier_adam,
+    optimize_fourier_black_box,
+)
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
 
 

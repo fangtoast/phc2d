@@ -20,7 +20,7 @@ from phc2d.inverse.fourier_feedback_proposal import (propose_fourier_candidate, 
 from phc2d.inverse.frozen_band_adapter import (SingleSampleBudgetedPredictor, audit_completed_inference_cost,
                                               audit_prediction_archive_against_calls)
 from phc2d.inverse.surrogate_design import audit_nominal_prediction_archive
-from phc2d.inverse.local_edge_correction import LocalEdgeCorrection
+from phc2d.inverse.feedback.correction import LocalEdgeCorrection
 from phc2d.inverse.perturbation_screen import periodic_perturbation_grids
 
 

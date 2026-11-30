@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from phc2d.inverse.differentiable_robust_corrected import propose_corrected_robust_design
-from phc2d.inverse.differentiable_selection import rank_robust_trajectory
+from phc2d.inverse.selection import rank_robust_trajectory
 
 
 def run_corrected_robust_trials(manifest: Mapping[str, Any], feedback: Mapping[str, Any], *,

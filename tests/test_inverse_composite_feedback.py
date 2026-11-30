@@ -6,8 +6,8 @@ Copyright (c) 2026 fangtoast. All rights reserved.
 """
 import numpy as np
 import pytest
-from phc2d.inverse.composite_feedback import composite_edge_observation
-from phc2d.inverse.local_edge_correction import fit_composite_edge_correction
+from phc2d.inverse.feedback.observations import composite_edge_observation
+from phc2d.inverse.feedback.correction import fit_composite_edge_correction
 
 
 def test_physical_soft_edge_residual_decomposes_and_fits():

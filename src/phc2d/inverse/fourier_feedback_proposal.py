@@ -21,7 +21,7 @@ from phc2d.inverse.feedback_state import FeedbackState
 from phc2d.inverse.fourier_design import update_fourier_binary
 from phc2d.inverse.fourier_screen import screen_fourier_candidate
 from phc2d.inverse.fourier_search import search_fourier
-from phc2d.inverse.local_edge_correction import LocalEdgeCorrection, correct_projected_with_anchor
+from phc2d.inverse.feedback.correction import LocalEdgeCorrection, correct_projected_with_anchor
 from phc2d.inverse.perturbation_screen import (periodic_perturbation_grids, predict_perturbed_gap,
                                                project_perturbed_band_order)
 

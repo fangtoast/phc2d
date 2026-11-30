@@ -9,8 +9,11 @@ from __future__ import annotations
 import time
 from typing import Any, Mapping
 
-from phc2d.inverse.differentiable_objective import optimize_fourier_adam, optimize_robust_fourier_adam
-from phc2d.inverse.differentiable_selection import rank_hard_trajectory, rank_robust_trajectory
+from phc2d.inverse.search.fourier import (
+    optimize_fourier_adam,
+    optimize_robust_fourier_adam,
+)
+from phc2d.inverse.selection import rank_hard_trajectory, rank_robust_trajectory
 
 
 def run_robust_shard(config: Mapping[str, Any], source: Any, predictor: Any, *, mode: str) -> dict[str, Any]:

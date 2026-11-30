@@ -8,7 +8,7 @@ import pytest
 
 torch = pytest.importorskip('torch')
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-from phc2d.inverse.differentiable_selection import rank_hard_trajectory
+from phc2d.inverse.selection import rank_hard_trajectory
 
 
 def test_selection_records_duplicate_and_full_prediction():

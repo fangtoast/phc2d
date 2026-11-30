@@ -8,8 +8,8 @@ import pytest
 
 torch = pytest.importorskip('torch')
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-from phc2d.inverse.composite_feedback import composite_edge_observation
-from phc2d.inverse.differentiable_feedback import propose_corrected_design
+from phc2d.inverse.feedback.observations import composite_edge_observation
+from phc2d.inverse.feedback.proposal import propose_corrected_design
 
 
 def test_corrected_proposal_fits_observations_and_screens_hard_structures():
@@ -36,6 +36,9 @@ def test_corrected_proposal_fits_observations_and_screens_hard_structures():
         'checkpoint_sha256': 'checkpoint'}
     result = propose_corrected_design(source, Predictor(), observations, config=config)
     assert result['status'] == 'proposal_ready'
+    assert result['selected_index'] == 3
+    assert [row['index'] for row in result['hard_screening']['candidates']] == [0, 1, 2, 3]
+    assert result['observation_sha256'] == '7e07a3a9cda25867c0bd84d2376292a5bf3b2ce48eab8112fc319649e616d34d'
     assert len(result['history']) == 4 and result['correction']['sample_count'] == 3
     assert result['hard_screening']['candidates'][result['selected_index']]['status'] == 'surrogate_only'
     assert result['prefit_prediction']['extra_forward_calls'] == 1
@@ -47,6 +50,8 @@ def test_corrected_proposal_fits_observations_and_screens_hard_structures():
         uncorrected['prefit_prediction']['soft_smooth_edges'])
     de = propose_corrected_design(source, Predictor(), observations,
                                   config={**config, 'method': 'de', 'steps': 4, 'seed': 5})
+    assert de['selected_index'] == 4
+    assert [row['index'] for row in de['hard_screening']['candidates']] == [0, 1, 2, 3, 4]
     assert de['status'] == 'proposal_ready' and len(de['history']) == 5
     assert de['history'][0]['objective'] == pytest.approx(result['history'][0]['objective'])
     observations[1]['numerical_gate_passed'] = False

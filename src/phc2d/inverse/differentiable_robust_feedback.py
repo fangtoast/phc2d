@@ -14,8 +14,8 @@ from typing import Any, Mapping, Sequence
 
 import numpy as np
 
-from phc2d.inverse.composite_feedback import composite_edge_observation
-from phc2d.inverse.local_edge_correction import fit_composite_edge_correction
+from phc2d.inverse.feedback.observations import composite_edge_observation
+from phc2d.inverse.feedback.correction import fit_composite_edge_correction
 
 
 def bind_scenario_feedback(prediction: Mapping[str, Any], result: Mapping[str, Any], *,

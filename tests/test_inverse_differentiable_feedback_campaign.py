@@ -63,7 +63,7 @@ def test_round_runner_freezes_proposal_and_refuses_to_overwrite(tmp_path, monkey
     import json
     from dataclasses import asdict
     from phc2d.inverse.feedback_state import start_feedback
-    import phc2d.inverse.differentiable_feedback as proposal_module
+    import phc2d.inverse.feedback.proposal as proposal_module
     import phc2d.inverse.differentiable_feedback_round as round_module
     physical = {'row': {'lower_band_one_based': 1, 'refined_lower_edge_frequency': .4,
                 'refined_upper_edge_frequency': .6, 'last_refinement_stable': True,

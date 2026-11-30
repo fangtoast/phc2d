@@ -12,9 +12,11 @@ from typing import Any, Mapping, Sequence
 
 import numpy as np
 
-from phc2d.inverse.differentiable_objective import optimize_corrected_robust_adam
+from phc2d.inverse.search.fourier import (
+    optimize_corrected_robust_adam,
+)
 from phc2d.inverse.differentiable_robust_feedback import fit_scenario_corrections
-from phc2d.inverse.differentiable_selection import rank_robust_trajectory
+from phc2d.inverse.selection import rank_robust_trajectory
 from phc2d.surrogates import predict_bands_torch
 
 
@@ -63,7 +65,7 @@ def propose_corrected_robust_design(source: Any, predictor: Any, observations: S
     prediction = None
     if best is not None:
         import torch
-        from phc2d.data.differentiable_fourier import fourier_material_weight
+        from phc2d.inverse.parameterizations.fourier import fourier_material_weight
         from phc2d.inverse.differentiable_morphology import periodic_soft_offset
         from phc2d.inverse.objectives import smooth_band_edges
 

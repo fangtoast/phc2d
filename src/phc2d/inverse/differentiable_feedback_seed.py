@@ -16,7 +16,7 @@ from typing import Any, Mapping
 
 import numpy as np
 
-from phc2d.inverse.differentiable_selection import rank_hard_trajectory
+from phc2d.inverse.selection import rank_hard_trajectory
 from phc2d.inverse.differentiable_soft_audit import audit_locked_soft
 from phc2d.inverse.differentiable_mvp import load_design_inputs
 

@@ -1,312 +1,44 @@
-"""Differentiable sampled bandgap objectives for inverse design.
+"""Compatibility exports for Fourier objectives and search algorithms.
 
 Author: fangtoast
 Email: fangtoast@foxmail.com
 Copyright (c) 2026 fangtoast. All rights reserved.
 """
 
-from __future__ import annotations
+from phc2d.inverse.objectives.band_edges import (
+    smooth_band_edges,
+    smooth_target_margin,
+)
+from phc2d.inverse.objectives.fourier import (
+    fourier_surrogate_margin,
+    corrected_fourier_margin,
+    robust_fourier_margin,
+)
+from phc2d.inverse.search.bounded import (
+    optimize_adam,
+    optimize_black_box,
+)
+from phc2d.inverse.search.fourier import (
+    optimize_fourier_adam,
+    optimize_fourier_black_box,
+    optimize_corrected_fourier_adam,
+    optimize_corrected_fourier_black_box,
+    optimize_robust_fourier_adam,
+    optimize_corrected_robust_adam,
+)
 
-import math
-from typing import Any
-
-# Re-exported here for callers of the original Fourier objective module.
-from phc2d.inverse.objectives import smooth_band_edges, smooth_target_margin
-from phc2d.inverse.search import optimize_adam, optimize_black_box
-from phc2d.surrogates import predict_bands_torch
-
-
-def fourier_surrogate_margin(source: Any, predictor: Any, parameters: Any, *,
-                             coefficient_keys: Any, master_resolution: int,
-                             input_resolution: int, temperature: float,
-                             lower_band: int, target_frequency: float, beta: float) -> Any:
-    """Evaluate the smooth surrogate objective from analytic geometry parameters."""
-    from phc2d.data.differentiable_fourier import fourier_material_weight
-
-    raster = fourier_material_weight(source, parameters, coefficient_keys=coefficient_keys,
-                                     master_resolution=master_resolution,
-                                     output_resolution=input_resolution, temperature=temperature)
-    bands = predict_bands_torch(predictor, raster.unsqueeze(0))
-    return smooth_target_margin(bands, lower_band=lower_band,
-                                target_frequency=target_frequency, beta=beta)[0]
-
-
-def corrected_fourier_margin(source: Any, predictor: Any, parameters: Any, normalized_point: Any,
-                             correction: Any, *, coefficient_keys: Any, master_resolution: int,
-                             input_resolution: int, temperature: float, lower_band: int,
-                             target_frequency: float, beta: float) -> Any:
-    """Use a frozen local composite-residual correction inside the soft objective."""
-    import torch
-    from phc2d.data.differentiable_fourier import fourier_material_weight
-
-    if not math.isfinite(target_frequency) or target_frequency <= 0:
-        raise ValueError('target frequency must be positive and finite')
-    raster = fourier_material_weight(source, parameters, coefficient_keys=coefficient_keys,
-                                     master_resolution=master_resolution,
-                                     output_resolution=input_resolution, temperature=temperature)
-    edges = smooth_band_edges(predict_bands_torch(predictor, raster.unsqueeze(0)),
-                              lower_band=lower_band, beta=beta)[0]
-    corrected = correction.correct_tensor(normalized_point, edges)
-    margins = torch.stack((target_frequency - corrected[0], corrected[1] - target_frequency))
-    return -2 * torch.logsumexp(-beta * margins, dim=0) / (beta * target_frequency)
-
-
-def robust_fourier_margin(source: Any, predictor: Any, parameters: Any, *, coefficient_keys: Any,
-                          master_resolution: int, input_resolution: int, temperature: float,
-                          offsets: Any, lower_band: int, target_frequency: float, beta: float,
-                          scenario_reduction: str = 'worst', normalized_point: Any = None,
-                          scenario_corrections: Any = None) -> Any:
-    """Smooth target margin across periodic manufacturing scenarios."""
-    import torch
-    from phc2d.data.differentiable_fourier import fourier_material_weight
-    from phc2d.inverse.differentiable_morphology import periodic_soft_offset
-
-    values = tuple(float(offset) for offset in offsets)
-    if (not values or 0.0 not in values or len(set(values)) != len(values)
-            or any(not math.isfinite(value) for value in values)
-            or not math.isfinite(target_frequency) or target_frequency <= 0
-            or scenario_reduction not in ('worst', 'mean')):
-        raise ValueError('finite unique manufacturing offsets including zero are required')
-    weight = fourier_material_weight(source, parameters, coefficient_keys=coefficient_keys,
-                                     master_resolution=master_resolution,
-                                     output_resolution=master_resolution, temperature=temperature)
-    if input_resolution <= 0 or master_resolution % input_resolution:
-        raise ValueError('input resolution must divide the master resolution')
-    factor = master_resolution // input_resolution
-    scenarios = []
-    for offset in values:
-        shifted = periodic_soft_offset(weight, offset=offset)
-        scenarios.append(shifted.reshape(input_resolution, factor, input_resolution, factor).mean(dim=(1, 3)))
-    edges = smooth_band_edges(predict_bands_torch(predictor, torch.stack(scenarios)), lower_band=lower_band, beta=beta)
-    if scenario_corrections is not None:
-        corrections = tuple(scenario_corrections)
-        if normalized_point is None or len(corrections) != len(values):
-            raise ValueError('one correction per scenario and a normalized point are required')
-        first = corrections[0]
-        if any(c.radius != first.radius or c.surrogate_contract_sha256 != first.surrogate_contract_sha256
-               or not torch.equal(torch.as_tensor(c.center), torch.as_tensor(first.center)) for c in corrections):
-            raise ValueError('scenario corrections do not share a local surrogate contract')
-        edges = torch.stack([correction.correct_tensor(normalized_point, edges[i])
-                             for i, correction in enumerate(corrections)])
-    elif normalized_point is not None:
-        raise ValueError('normalized point requires scenario corrections')
-    margins = torch.stack((target_frequency - edges[:, 0], edges[:, 1] - target_frequency), dim=1)
-    if scenario_reduction == 'mean':
-        return (-2 * torch.logsumexp(-beta * margins, dim=1) / (beta * target_frequency)).mean()
-    return -2 * torch.logsumexp(-beta * margins.flatten(), dim=0) / (beta * target_frequency)
-
-
-def optimize_fourier_adam(source: Any, predictor: Any, *, coefficient_keys: Any,
-                          scales: Any, lower: Any, upper: Any, master_resolution: int,
-                          input_resolution: int, temperature: float, lower_band: int,
-                          target_frequency: float, beta: float, learning_rate: float,
-                          steps: int, initial: Any = None) -> list[dict[str, Any]]:
-    """Optimize normalized Fourier edits and return soft-objective evaluations.
-
-    Selection and hard-geometry eligibility remain the responsibility of the
-    existing Fourier screening interface; this function makes no MPB calls.
-    """
-    import torch
-
-    keys = tuple(coefficient_keys)
-    base = torch.tensor([float(source.parameters['modes'][i][component]) for i, component in keys]
-                        + [float(source.parameters['threshold'])], dtype=torch.float64,
-                        device=predictor.device)
-    scale = torch.as_tensor(scales, dtype=base.dtype, device=base.device)
-    if scale.shape != base.shape or not torch.isfinite(scale).all() or (scale <= 0).any():
-        raise ValueError('one finite positive scale per parameter required')
-
-    def objective(z: Any) -> Any:
-        return fourier_surrogate_margin(source, predictor, base + scale * z,
-                                        coefficient_keys=keys, master_resolution=master_resolution,
-                                        input_resolution=input_resolution, temperature=temperature,
-                                        lower_band=lower_band, target_frequency=target_frequency,
-                                        beta=beta)
-
-    start = torch.zeros_like(base) if initial is None else torch.as_tensor(initial, dtype=base.dtype, device=base.device)
-    history = optimize_adam(objective, start, lower=lower, upper=upper,
-                            learning_rate=learning_rate, steps=steps)
-    for record in history:
-        z = torch.as_tensor(record['parameters'], dtype=base.dtype, device=base.device)
-        record['fourier_parameters'] = (base + scale * z).detach().cpu().tolist()
-    return history
-
-
-def optimize_fourier_black_box(source: Any, predictor: Any, *, coefficient_keys: Any,
-                               scales: Any, lower: Any, upper: Any, master_resolution: int,
-                               input_resolution: int, temperature: float, lower_band: int,
-                               target_frequency: float, beta: float, evaluations: int,
-                               seed: int, method: str, initial: Any = None) -> list[dict[str, Any]]:
-    """Search the same normalized geometry and smooth objective as Fourier Adam."""
-    import torch
-
-    keys = tuple(coefficient_keys)
-    base = torch.tensor([float(source.parameters['modes'][i][component]) for i, component in keys]
-                        + [float(source.parameters['threshold'])], dtype=torch.float64,
-                        device=predictor.device)
-    scale = torch.as_tensor(scales, dtype=base.dtype, device=base.device)
-    if scale.shape != base.shape or not torch.isfinite(scale).all() or (scale <= 0).any():
-        raise ValueError('one finite positive scale per parameter required')
-
-    def objective(z: Any) -> Any:
-        return fourier_surrogate_margin(source, predictor, base + scale * z,
-                                        coefficient_keys=keys, master_resolution=master_resolution,
-                                        input_resolution=input_resolution, temperature=temperature,
-                                        lower_band=lower_band, target_frequency=target_frequency,
-                                        beta=beta)
-
-    start = torch.zeros_like(base) if initial is None else torch.as_tensor(initial, dtype=base.dtype, device=base.device)
-    history = optimize_black_box(objective, start, lower=lower, upper=upper,
-                                 evaluations=evaluations, seed=seed, method=method)
-    for record in history:
-        z = torch.as_tensor(record['parameters'], dtype=base.dtype, device=base.device)
-        record['fourier_parameters'] = (base + scale * z).detach().cpu().tolist()
-    return history
-
-
-def _corrected_search_setup(source: Any, predictor: Any, correction: Any, *,
-                            coefficient_keys: Any, scales: Any, lower: Any, upper: Any,
-                            master_resolution: int, input_resolution: int, temperature: float,
-                            lower_band: int, target_frequency: float, beta: float) -> tuple[Any, ...]:
-    """Construct the common corrected objective and inscribed local box."""
-    import torch
-
-    keys = tuple(coefficient_keys)
-    base = torch.tensor([float(source.parameters['modes'][i][component]) for i, component in keys]
-                        + [float(source.parameters['threshold'])], dtype=torch.float64,
-                        device=predictor.device)
-    scale = torch.as_tensor(scales, dtype=base.dtype, device=base.device)
-    center = torch.as_tensor(correction.center, dtype=base.dtype, device=base.device)
-    lo = torch.as_tensor(lower, dtype=base.dtype, device=base.device)
-    hi = torch.as_tensor(upper, dtype=base.dtype, device=base.device)
-    if (scale.shape != base.shape or center.shape != base.shape or lo.shape != base.shape
-            or hi.shape != base.shape or not torch.isfinite(scale).all() or (scale <= 0).any()
-            or not math.isfinite(correction.radius) or correction.radius <= 0):
-        raise ValueError('invalid corrected optimization dimensions or scales')
-    halfwidth = correction.radius / math.sqrt(len(base))
-    lo = torch.maximum(lo, center - halfwidth)
-    hi = torch.minimum(hi, center + halfwidth)
-
-    def objective(z: Any) -> Any:
-        return corrected_fourier_margin(source, predictor, base + scale*z, z, correction,
-            coefficient_keys=keys, master_resolution=master_resolution, input_resolution=input_resolution,
-            temperature=temperature, lower_band=lower_band, target_frequency=target_frequency, beta=beta)
-    return objective, base, scale, center, lo, hi
-
-
-def optimize_corrected_fourier_adam(source: Any, predictor: Any, correction: Any, *,
-                                    coefficient_keys: Any, scales: Any, lower: Any, upper: Any,
-                                    master_resolution: int, input_resolution: int,
-                                    temperature: float, lower_band: int, target_frequency: float,
-                                    beta: float, learning_rate: float, steps: int) -> list[dict[str, Any]]:
-    """Optimize a frozen composite correction inside its local trust region.
-
-    The parameter center is relative to the original source. The inscribed
-    box keeps every optimizer evaluation within the fitted Euclidean radius.
-    Candidate screening and physical acceptance are separate responsibilities.
-    """
-    import torch
-
-    objective, base, scale, center, lo, hi = _corrected_search_setup(source, predictor, correction,
-        coefficient_keys=coefficient_keys, scales=scales, lower=lower, upper=upper,
-        master_resolution=master_resolution, input_resolution=input_resolution, temperature=temperature,
-        lower_band=lower_band, target_frequency=target_frequency, beta=beta)
-
-    history = optimize_adam(objective, center, lower=lo, upper=hi,
-                            learning_rate=learning_rate, steps=steps)
-    for row in history:
-        z = torch.as_tensor(row['parameters'], dtype=base.dtype, device=base.device)
-        row['fourier_parameters'] = (base + scale*z).detach().cpu().tolist()
-    return history
-
-
-def optimize_corrected_fourier_black_box(source: Any, predictor: Any, correction: Any, *,
-                                         coefficient_keys: Any, scales: Any, lower: Any, upper: Any,
-                                         master_resolution: int, input_resolution: int,
-                                         temperature: float, lower_band: int, target_frequency: float,
-                                         beta: float, evaluations: int, seed: int, method: str) -> list[dict[str, Any]]:
-    """Search the same locally corrected objective without using its gradients."""
-    import torch
-
-    objective, base, scale, center, lo, hi = _corrected_search_setup(source, predictor, correction,
-        coefficient_keys=coefficient_keys, scales=scales, lower=lower, upper=upper,
-        master_resolution=master_resolution, input_resolution=input_resolution, temperature=temperature,
-        lower_band=lower_band, target_frequency=target_frequency, beta=beta)
-
-    history = optimize_black_box(objective, center, lower=lo.cpu().numpy(), upper=hi.cpu().numpy(),
-                                 evaluations=evaluations, seed=seed, method=method)
-    for row in history:
-        z = torch.as_tensor(row['parameters'], dtype=base.dtype, device=base.device)
-        row['fourier_parameters'] = (base + scale*z).detach().cpu().tolist()
-    return history
-
-
-def optimize_robust_fourier_adam(source: Any, predictor: Any, *, coefficient_keys: Any,
-                                 scales: Any, lower: Any, upper: Any, master_resolution: int,
-                                 input_resolution: int, temperature: float, offsets: Any,
-                                 lower_band: int, target_frequency: float, beta: float,
-                                 learning_rate: float, steps: int, initial: Any = None,
-                                 scenario_reduction: str = 'worst') -> list[dict[str, Any]]:
-    """Optimize the shared target margin across differentiable periodic offsets."""
-    import torch
-
-    keys = tuple(coefficient_keys)
-    base = torch.tensor([float(source.parameters['modes'][i][component]) for i, component in keys]
-                        + [float(source.parameters['threshold'])], dtype=torch.float64,
-                        device=predictor.device)
-    scale = torch.as_tensor(scales, dtype=base.dtype, device=base.device)
-    if scale.shape != base.shape or not torch.isfinite(scale).all() or (scale <= 0).any():
-        raise ValueError('one finite positive scale per parameter required')
-
-    def objective(z: Any) -> Any:
-        return robust_fourier_margin(source, predictor, base + scale*z,
-            coefficient_keys=keys, master_resolution=master_resolution, input_resolution=input_resolution,
-            temperature=temperature, offsets=offsets, lower_band=lower_band,
-            target_frequency=target_frequency, beta=beta, scenario_reduction=scenario_reduction)
-
-    start = torch.zeros_like(base) if initial is None else torch.as_tensor(initial, dtype=base.dtype, device=base.device)
-    history = optimize_adam(objective, start, lower=lower, upper=upper,
-                            learning_rate=learning_rate, steps=steps)
-    for row in history:
-        z = torch.as_tensor(row['parameters'], dtype=base.dtype, device=base.device)
-        row['fourier_parameters'] = (base + scale*z).detach().cpu().tolist()
-    return history
-
-
-def optimize_corrected_robust_adam(source: Any, predictor: Any, corrections: Any, *, coefficient_keys: Any,
-                                   scales: Any, lower: Any, upper: Any, master_resolution: int,
-                                   input_resolution: int, temperature: float, offsets: Any,
-                                   lower_band: int, target_frequency: float, beta: float,
-                                   learning_rate: float, steps: int,
-                                   scenario_reduction: str = 'worst') -> list[dict[str, Any]]:
-    """Optimize scenario-specific physical corrections in their shared local radius."""
-    import torch
-
-    corrections = tuple(corrections)
-    offsets = tuple(offsets)
-    if not corrections or len(corrections) != len(offsets):
-        raise ValueError('one correction per scenario required')
-    keys = tuple(coefficient_keys)
-    base = torch.tensor([float(source.parameters['modes'][i][component]) for i, component in keys]
-                        + [float(source.parameters['threshold'])], dtype=torch.float64, device=predictor.device)
-    scale = torch.as_tensor(scales, dtype=base.dtype, device=base.device)
-    center = torch.as_tensor(corrections[0].center, dtype=base.dtype, device=base.device)
-    lo = torch.as_tensor(lower, dtype=base.dtype, device=base.device)
-    hi = torch.as_tensor(upper, dtype=base.dtype, device=base.device)
-    if (scale.shape != base.shape or center.shape != base.shape or lo.shape != base.shape or hi.shape != base.shape
-            or not torch.isfinite(scale).all() or (scale <= 0).any()
-            or not math.isfinite(corrections[0].radius) or corrections[0].radius <= 0):
-        raise ValueError('invalid corrected robust dimensions or scales')
-    halfwidth = corrections[0].radius / math.sqrt(len(base))
-    lo, hi = torch.maximum(lo, center-halfwidth), torch.minimum(hi, center+halfwidth)
-    def objective(point: Any) -> Any:
-        return robust_fourier_margin(source, predictor, base + scale*point,
-            coefficient_keys=keys, master_resolution=master_resolution, input_resolution=input_resolution,
-            temperature=temperature, offsets=offsets, lower_band=lower_band, target_frequency=target_frequency,
-            beta=beta, scenario_reduction=scenario_reduction, normalized_point=point,
-            scenario_corrections=corrections)
-    history = optimize_adam(objective, center, lower=lo, upper=hi, learning_rate=learning_rate, steps=steps)
-    for row in history:
-        point = torch.as_tensor(row['parameters'], dtype=base.dtype, device=base.device)
-        row['fourier_parameters'] = (base + scale*point).detach().cpu().tolist()
-    return history
+__all__ = [
+    "smooth_band_edges",
+    "smooth_target_margin",
+    "fourier_surrogate_margin",
+    "corrected_fourier_margin",
+    "robust_fourier_margin",
+    "optimize_adam",
+    "optimize_black_box",
+    "optimize_fourier_adam",
+    "optimize_fourier_black_box",
+    "optimize_corrected_fourier_adam",
+    "optimize_corrected_fourier_black_box",
+    "optimize_robust_fourier_adam",
+    "optimize_corrected_robust_adam",
+]

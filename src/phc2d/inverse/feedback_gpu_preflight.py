@@ -18,13 +18,13 @@ from typing import Any
 import numpy as np
 
 from phc2d.data.full_cell_spec import FullCellStructureSpec
-from phc2d.inverse.audit_refine import read_checked_json
+from phc2d.artifacts.verified_json import read_checked_json
 from phc2d.inverse.feedback_handoff import build_robust_solver_manifest, validate_robust_observation
 from phc2d.inverse.feedback_journal import create_robust_round
 from phc2d.inverse.feedback_state import propose_feedback, start_feedback
 from phc2d.inverse.fourier_feedback_proposal import propose_fourier_candidate
 from phc2d.inverse.frozen_band_adapter import FrozenBandAdapter
-from phc2d.inverse.local_edge_correction import fit_local_edge_correction
+from phc2d.inverse.feedback.correction import fit_local_edge_correction
 from phc2d.inverse.perturbation_screen import periodic_perturbation_grids, predict_perturbed_gap
 from phc2d.solvers.full_cell import FullCellMpbBandSolverConfig
 

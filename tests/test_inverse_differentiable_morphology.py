@@ -10,11 +10,17 @@ import pytest
 torch = pytest.importorskip('torch')
 from phc2d.inverse.differentiable_morphology import periodic_soft_offset
 from phc2d.inverse.morphology import periodic_binary_offset
-from phc2d.inverse.differentiable_objective import (fourier_surrogate_margin, robust_fourier_margin,
-    optimize_robust_fourier_adam, optimize_corrected_robust_adam)
-from phc2d.inverse.differentiable_selection import rank_robust_trajectory
+from phc2d.inverse.objectives.fourier import (
+    fourier_surrogate_margin,
+    robust_fourier_margin,
+)
+from phc2d.inverse.search.fourier import (
+    optimize_robust_fourier_adam,
+    optimize_corrected_robust_adam,
+)
+from phc2d.inverse.selection import rank_robust_trajectory
 from phc2d.inverse.differentiable_robust import run_robust_shard
-from phc2d.inverse.local_edge_correction import LocalEdgeCorrection
+from phc2d.inverse.feedback.correction import LocalEdgeCorrection
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
 
 

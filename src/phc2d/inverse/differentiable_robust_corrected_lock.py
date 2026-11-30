@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any, Mapping
 
 import numpy as np
-from phc2d.inverse.local_edge_correction import LocalEdgeCorrection
+from phc2d.inverse.feedback.correction import LocalEdgeCorrection
 
 
 def _bytes(value: Any) -> bytes:

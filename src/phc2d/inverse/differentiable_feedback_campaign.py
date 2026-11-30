@@ -87,7 +87,7 @@ def run_feedback_arm_round(arm: Mapping[str, Any], *, base: Mapping[str, Any],
                            source: Any, predictor: Any, round_index: int,
                            output: Path) -> dict[str, Any]:
     """Run and freeze one 20-evaluation proposal before any new physical solve."""
-    from phc2d.inverse.differentiable_feedback import propose_corrected_design
+    from phc2d.inverse.feedback.proposal import propose_corrected_design
     from phc2d.inverse.differentiable_feedback_round import freeze_round, save_round_request
 
     observations = arm['observations']

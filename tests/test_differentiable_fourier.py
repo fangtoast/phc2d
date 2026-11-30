@@ -12,7 +12,7 @@ torch = pytest.importorskip('torch')
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
 from phc2d.inverse.fourier_design import update_fourier_binary
 from phc2d.data.full_cell_raster import build_full_cell_raster_pyramid
-from phc2d.data.differentiable_fourier import fourier_material_weight
+from phc2d.inverse.parameterizations.fourier import fourier_material_weight
 
 
 def test_hard_geometry_matches_existing_edited_structure():
@@ -27,6 +27,11 @@ def test_hard_geometry_matches_existing_edited_structure():
                                      coefficient_keys=[(0, 'cos')], master_resolution=64,
                                      output_resolution=16, temperature=None)
     np.testing.assert_allclose(actual.numpy(), expected, atol=0, rtol=0)
+    from phc2d.data.differentiable_fourier import fourier_material_weight as legacy_rasterize
+    restored = legacy_rasterize(source, torch.tensor([value, threshold], dtype=torch.float64),
+                                coefficient_keys=[(0, 'cos')], master_resolution=64,
+                                output_resolution=16, temperature=None)
+    torch.testing.assert_close(restored, actual, rtol=0, atol=0)
 
 
 def test_parameter_gradient_matches_finite_difference():
