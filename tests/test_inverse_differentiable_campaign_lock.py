@@ -4,7 +4,7 @@ import hashlib
 import numpy as np
 import pytest
 
-from phc2d.inverse.differentiable_campaign_lock import lock_campaign
+from phc2d.workflows.inverse.surrogate_design.paired_selection import lock_campaign
 
 
 def test_campaign_lock_checks_complete_trajectory_and_top1():

@@ -3,7 +3,7 @@ from types import SimpleNamespace
 import pytest
 
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-from phc2d.inverse import differentiable_campaign
+from phc2d.workflows.inverse import paired_starts as differentiable_campaign
 
 
 def test_initial_fallback_keeps_attempts_and_shared_point(monkeypatch):

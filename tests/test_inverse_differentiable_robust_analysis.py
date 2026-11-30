@@ -3,7 +3,7 @@ import copy
 
 import pytest
 
-from phc2d.inverse.differentiable_robust_analysis import analyze_robust_comparison
+from phc2d.workflows.inverse.robust_design.analysis import analyze_robust_comparison
 
 
 def test_paired_robust_summary_excludes_missing_from_continuous_metrics():

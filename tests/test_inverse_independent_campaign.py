@@ -3,7 +3,7 @@ import copy
 
 import pytest
 
-from phc2d.inverse import independent_campaign as campaign
+from phc2d.workflows.inverse.independent_search import campaign
 
 
 def test_independent_matrix_pairs_each_target_and_seed(monkeypatch):

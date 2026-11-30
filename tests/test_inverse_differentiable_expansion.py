@@ -8,7 +8,7 @@ import pytest
 
 torch = pytest.importorskip('torch')
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-from phc2d.inverse.differentiable_expansion import combine_centers, evaluate_center
+from phc2d.workflows.inverse.surrogate_design.local_trials import combine_centers, evaluate_center
 
 
 def fixture():

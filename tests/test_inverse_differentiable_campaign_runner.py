@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import pytest
 import torch
 
-from phc2d.inverse import differentiable_campaign_runner as runner
+from phc2d.workflows.inverse.surrogate_design import paired_trials as runner
 
 
 def test_trials_resume_without_repeating_and_reject_changed_identity(tmp_path, monkeypatch):

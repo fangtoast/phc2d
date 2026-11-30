@@ -19,7 +19,7 @@ from phc2d.inverse.search.fourier import (
     optimize_corrected_robust_adam,
 )
 from phc2d.inverse.selection import rank_robust_trajectory
-from phc2d.inverse.differentiable_robust import run_robust_shard
+from phc2d.inverse.search.robust_trial import run_robust_shard
 from phc2d.inverse.feedback.correction import LocalEdgeCorrection
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
 

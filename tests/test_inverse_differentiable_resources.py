@@ -12,7 +12,7 @@ import subprocess
 import sys
 import pytest
 
-from phc2d.inverse.differentiable_resources import plan_physical_resources
+from phc2d.workflows.inverse.surrogate_design.replay_budget import plan_physical_resources
 
 
 def test_twelve_candidate_roles_have_bounded_allocation():

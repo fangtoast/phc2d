@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import pytest
 
 torch = pytest.importorskip('torch')
-from phc2d.inverse import differentiable_robust_corrected_runner as runner
+from phc2d.workflows.inverse.robust_design import corrected_trials as runner
 
 
 def test_corrected_trials_use_same_stencil_and_mode_specific_scenarios(tmp_path, monkeypatch):

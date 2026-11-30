@@ -8,10 +8,10 @@ import numpy as np
 import pytest
 
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-from phc2d.inverse.differentiable_campaign_handoff import build_campaign_request
+from phc2d.replay.campaign_request import build_campaign_request
 from phc2d.workflows.inverse.physical_feedback.replay_requests import _serialized, lock_feedback_round, validate_round_summaries
 from phc2d.workflows.inverse.physical_feedback.rounds import freeze_round
-from phc2d.inverse.feedback_state import start_feedback
+from phc2d.inverse.feedback.state import start_feedback
 
 
 def test_frozen_feedback_handoff_uses_unique_physical_cases():

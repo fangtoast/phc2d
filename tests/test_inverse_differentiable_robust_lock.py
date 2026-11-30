@@ -7,8 +7,8 @@ import pytest
 
 torch = pytest.importorskip('torch')
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-from phc2d.inverse.differentiable_robust import run_robust_shard
-from phc2d.inverse.differentiable_robust_lock import lock_robust_campaign
+from phc2d.inverse.search.robust_trial import run_robust_shard
+from phc2d.workflows.inverse.robust_design.selection import lock_robust_campaign
 
 
 def test_lock_checks_scores_initials_and_all_three_modes():

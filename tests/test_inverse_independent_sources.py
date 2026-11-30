@@ -7,7 +7,7 @@ import pytest
 
 h5py = pytest.importorskip('h5py')
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-from phc2d.inverse.independent_sources import (select_heldout_sources, write_heldout_sources,
+from phc2d.workflows.inverse.independent_search.sources import (select_heldout_sources, write_heldout_sources,
     collect_inverse_exclusions, validate_frozen_method_lock)
 
 

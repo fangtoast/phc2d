@@ -6,7 +6,7 @@ Copyright (c) 2026 fangtoast. All rights reserved.
 """
 import copy
 import pytest
-from phc2d.inverse.differentiable_compare import compare_physical_results
+from phc2d.workflows.inverse.surrogate_design.comparison import compare_physical_results
 
 
 def test_physical_comparison_uses_original_k_and_retains_missing_roles():

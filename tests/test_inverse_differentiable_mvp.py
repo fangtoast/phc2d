@@ -10,8 +10,8 @@ import sys
 
 torch = pytest.importorskip('torch')
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-from phc2d.inverse.differentiable_mvp import run_shard
-from phc2d.inverse import differentiable_mvp
+from phc2d.workflows.inverse.surrogate_design.single_trial import run_shard
+from phc2d.workflows.inverse.surrogate_design import single_trial as differentiable_mvp
 
 
 def test_mvp_roles_share_geometry_and_budget():

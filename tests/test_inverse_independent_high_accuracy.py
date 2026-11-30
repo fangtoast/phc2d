@@ -3,7 +3,7 @@ import copy
 
 import pytest
 
-from phc2d.inverse.independent_high_accuracy import build_high_accuracy_replay
+from phc2d.workflows.inverse.independent_search.refined_replay import build_high_accuracy_replay
 
 
 def test_high_accuracy_replay_tightens_physics_without_reselecting():

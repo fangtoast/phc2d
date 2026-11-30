@@ -3,7 +3,7 @@ import copy
 
 import pytest
 
-from phc2d.inverse.differentiable_robust_unseen import build_unseen_replay
+from phc2d.workflows.inverse.robust_design.unseen_replay import build_unseen_replay
 
 
 def test_unseen_replay_keeps_top1_without_reusing_design_spectrum():

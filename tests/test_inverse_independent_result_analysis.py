@@ -1,7 +1,7 @@
 """Independent comparisons pair roles and aggregate source-level effects."""
 import pytest
 
-from phc2d.inverse.independent_result_analysis import analyze_independent
+from phc2d.workflows.inverse.independent_search.analysis import analyze_independent
 
 
 def _report(source, values, *, feedback=False):

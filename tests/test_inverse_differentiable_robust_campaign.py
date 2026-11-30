@@ -3,7 +3,7 @@ import copy
 
 import pytest
 
-from phc2d.inverse.differentiable_robust_campaign import build_robust_campaign
+from phc2d.workflows.inverse.robust_design.campaign import build_robust_campaign
 
 
 def test_robust_campaign_pairs_modes_and_rejects_identity_changes():

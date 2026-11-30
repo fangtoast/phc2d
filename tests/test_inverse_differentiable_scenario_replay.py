@@ -3,7 +3,7 @@ import copy
 
 import pytest
 
-from phc2d.inverse.differentiable_robust_unseen import build_registered_scenario_replay
+from phc2d.workflows.inverse.robust_design.unseen_replay import build_registered_scenario_replay
 
 
 def test_scenario_replay_uses_only_preregistered_endpoint_roles():

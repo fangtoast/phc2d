@@ -7,8 +7,8 @@ Copyright (c) 2026 fangtoast. All rights reserved.
 import hashlib
 import json
 import pytest
-from phc2d.inverse.differentiable_archive import archive_design
-from phc2d.inverse.differentiable_lock import combine_shards
+from phc2d.workflows.inverse.surrogate_design.archive import archive_design
+from phc2d.workflows.inverse.surrogate_design.selection import combine_shards
 
 
 def test_archive_requires_exact_shards_and_keeps_design_scope(tmp_path):

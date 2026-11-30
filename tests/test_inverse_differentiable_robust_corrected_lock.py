@@ -5,7 +5,7 @@ import hashlib
 import numpy as np
 import pytest
 
-from phc2d.inverse.differentiable_robust_corrected_lock import lock_corrected_robust_campaign
+from phc2d.workflows.inverse.robust_design.corrected_selection import lock_corrected_robust_campaign
 
 
 def test_corrected_lock_uses_corrected_hard_score_without_reselecting_by_physics():

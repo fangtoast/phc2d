@@ -6,7 +6,7 @@ Copyright (c) 2026 fangtoast. All rights reserved.
 """
 import copy
 import pytest
-from phc2d.inverse.differentiable_preflight import compare_preflights
+from phc2d.workflows.inverse.surrogate_design.preflight import compare_preflights
 
 
 def test_preflight_requires_matching_geometry_model_and_spectrum():

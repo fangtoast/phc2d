@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-from phc2d.inverse.differentiable_robust_compare import compare_robust_results
+from phc2d.workflows.inverse.robust_design.replay_comparison import compare_robust_results
 from phc2d.inverse.perturbation_screen import periodic_perturbation_grids
 
 

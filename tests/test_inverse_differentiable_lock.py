@@ -7,7 +7,7 @@ Copyright (c) 2026 fangtoast. All rights reserved.
 import copy
 import pytest
 
-from phc2d.inverse.differentiable_lock import combine_shards
+from phc2d.workflows.inverse.surrogate_design.selection import combine_shards
 
 
 def test_lock_checks_identity_roster_and_hard_ranking():

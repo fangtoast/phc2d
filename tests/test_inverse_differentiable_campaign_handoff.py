@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-from phc2d.inverse.differentiable_campaign_handoff import build_campaign_request
+from phc2d.replay.campaign_request import build_campaign_request
 
 
 def test_campaign_handoff_deduplicates_geometry_and_validates_hash():

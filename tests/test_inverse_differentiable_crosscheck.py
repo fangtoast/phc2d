@@ -3,7 +3,7 @@ import copy
 import hashlib
 import numpy as np
 import pytest
-from phc2d.inverse.differentiable_crosscheck import compare_crosscheck
+from phc2d.workflows.inverse.surrogate_design.solver_crosscheck import compare_crosscheck
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
 from phc2d.inverse.perturbation_screen import periodic_perturbation_grids
 

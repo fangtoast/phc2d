@@ -9,7 +9,7 @@ import json
 import numpy as np
 import pytest
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-from phc2d.inverse.differentiable_handoff import build_physical_request
+from phc2d.workflows.inverse.surrogate_design.replay_requests import build_physical_request
 from phc2d.workflows.inverse.candidate_audit.offset_case import run_case
 
 
