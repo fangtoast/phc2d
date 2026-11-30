@@ -34,6 +34,7 @@ from phc2d.data import (
     validate_representation_compatibility,
 )
 from phc2d.forward.config import ForwardRunConfig, load_forward_run_config
+from phc2d.forward.inference import build_forward_eval_model, registered_model_params
 from phc2d.models import (
     build_model,
     architecture_fingerprint,
@@ -991,7 +992,7 @@ def run_forward_benchmark(config_path: str | Path) -> Path:
         case_input = str(case["input_repr"])
         case_model = str(case["model"])
         case_params = dict(case.get("model_params", {}))
-        case_params = _filter_model_params(case_model, case_params)
+        case_params = registered_model_params(case_model, case_params)
         case_output = str(case.get("output_target", config.representation.output_target))
         case_spec = replace(config.representation, input_repr=case_input, output_target=case_output)
         case_problems = validate_representation_compatibility(schema, case_spec)
@@ -1072,7 +1073,7 @@ def run_forward_benchmark(config_path: str | Path) -> Path:
                     eval_metrics = _load_json_payload(eval_run / "metrics.json")
                     train_metrics = _load_json_payload(train_run / "metrics.json")
                     eval_idx = _split_indices(bundle, case_dataset.eval_split)
-                    eval_model, _ = _load_eval_model(
+                    eval_model, _ = build_forward_eval_model(
                         eval_config,
                         tuple(int(v) for v in x.shape[1:]),
                         tuple(int(v) for v in y.shape[1:]),
@@ -1442,7 +1443,7 @@ def _run_forward_fair_selection(config: ForwardRunConfig, raw: Mapping[str, Any]
         model_name = str(case["model"])
         input_repr = str(case["input_repr"])
         output_target = str(case.get("output_target", config.representation.output_target))
-        model_params = _filter_model_params(model_name, dict(case.get("model_params", {})))
+        model_params = registered_model_params(model_name, dict(case.get("model_params", {})))
         representation = replace(config.representation, input_repr=input_repr, output_target=output_target)
         base_case_id = f"{input_repr}_{model_name}_{case_index}"
         lr_rows: dict[float, list[dict[str, Any]]] = {}
@@ -1640,47 +1641,6 @@ def _compute_per_band_metrics(
     return band_metrics
 
 
-def _load_eval_model(
-    config: ForwardRunConfig,
-    input_shape: tuple[int, ...],
-    output_shape: tuple[int, ...],
-    torch: Any,
-    device: Any,
-    *,
-    checkpoint_path: Path | None = None,
-) -> tuple[Any, bool]:
-    model_name = config.model_name
-    model_params = _filter_model_params(config.model_name, config.model_params)
-    checkpoint_loaded = False
-    if checkpoint_path is None and config.checkpoint_path is not None:
-        checkpoint_path = config.checkpoint_path
-    if checkpoint_path is not None:
-        payload = torch.load(checkpoint_path, map_location=device, weights_only=False)
-        model_name = str(payload.get("model_name", model_name))
-        model_params = _filter_model_params(model_name, {**model_params, **dict(payload.get("model_params", {}))})
-        checkpoint_loaded = True
-    model = build_model(
-        model_name,
-        input_shape=input_shape,
-        output_shape=output_shape,
-        **model_params,
-    ).to(device)
-    if checkpoint_loaded:
-        model.load_state_dict(payload["state_dict"])
-    return model, checkpoint_loaded
-
-
-def _filter_model_params(name: str, params: Mapping[str, Any]) -> dict[str, Any]:
-    """Keep only model params that are declared in the registered spec defaults."""
-
-    try:
-        spec = get_model_spec(name)
-    except KeyError:
-        return dict(params)
-    allowed = set(spec.defaults)
-    return {key: value for key, value in params.items() if key in allowed}
-
-
 def _write_benchmark_report(
     config: ForwardRunConfig,
     case_rows: list[dict[str, Any]],
@@ -1794,7 +1754,7 @@ def _run_forward_train(
         config.model_name,
         input_shape=tuple(int(v) for v in x.shape[1:]),
         output_shape=tuple(int(v) for v in y.shape[1:]),
-        **_filter_model_params(config.model_name, config.model_params),
+        **registered_model_params(config.model_name, config.model_params),
     ).to(device)
     resume_checkpoint = _latest_epoch_checkpoint(run_dir)
     resumed_from_checkpoint = False
@@ -1988,23 +1948,14 @@ def _run_forward_eval(
 
     setup_start = time.perf_counter()
     bundle, x, y = _load_arrays(config)
-    model_name = config.model_name
-    model_params = _filter_model_params(config.model_name, config.model_params)
-    if config.checkpoint_path is not None:
-        payload = torch.load(config.checkpoint_path, map_location=device, weights_only=False)
-        model_name = str(payload.get("model_name", model_name))
-        model_params = _filter_model_params(model_name, {**dict(model_params), **dict(payload.get("model_params", {}))})
-    model = build_model(
-        model_name,
-        input_shape=tuple(int(v) for v in x.shape[1:]),
-        output_shape=tuple(int(v) for v in y.shape[1:]),
-        **model_params,
-    ).to(device)
-    checkpoint_loaded = False
-    if config.checkpoint_path is not None:
-        payload = torch.load(config.checkpoint_path, map_location=device, weights_only=False)
-        model.load_state_dict(payload["state_dict"])
-        checkpoint_loaded = True
+    model, model_name = build_forward_eval_model(
+        config,
+        tuple(int(v) for v in x.shape[1:]),
+        tuple(int(v) for v in y.shape[1:]),
+        torch,
+        device,
+    )
+    checkpoint_loaded = config.checkpoint_path is not None
     setup_time_s = time.perf_counter() - setup_start
 
     eval_idx = _split_indices(bundle, config.eval_split)

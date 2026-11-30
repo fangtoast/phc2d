@@ -9,11 +9,8 @@ from __future__ import annotations
 
 from typing import Any, Mapping, Sequence
 
-from phc2d.forward.full_cell import (
-    _FullCellH5Dataset,
-    _convergence_record,
-    _read_contract,
-)
+from phc2d.forward.datasets import FullCellH5Dataset, read_full_cell_contract
+from phc2d.forward.full_cell_training import terminal_convergence_record
 from phc2d.forward.gap_aware_loss import resolve_gap_aware_loss_config
 from phc2d.forward.frequency_weighted_loss import resolve_frequency_weighted_loss_config
 from phc2d.models import get_model_spec
@@ -31,21 +28,21 @@ def dual_lane_convergence_record(
     """Build the three fixed-200 convergence records without shared containers."""
 
     curves = {
-        "binary": _convergence_record(
+        "binary": terminal_convergence_record(
             history,
             metric="binary_val_bands_2_10_mre_pct",
             first_window=(181, 190),
             second_window=(191, 200),
             threshold=threshold,
         ),
-        "graded": _convergence_record(
+        "graded": terminal_convergence_record(
             history,
             metric="graded_val_bands_2_10_mre_pct",
             first_window=(181, 190),
             second_window=(191, 200),
             threshold=threshold,
         ),
-        "equal_lane": _convergence_record(
+        "equal_lane": terminal_convergence_record(
             history,
             metric="val_bands_2_10_mre_pct",
             first_window=(181, 190),
@@ -220,7 +217,7 @@ def read_dual_lane_contracts(resolved: Mapping[str, Any]) -> dict[str, dict[str,
             "representation": resolved["representation"],
             "training": resolved["training"],
         }
-        contracts[lane] = _read_contract(lane_resolved)
+        contracts[lane] = read_full_cell_contract(lane_resolved)
     reference = contracts["binary"]
     graded = contracts["graded"]
     for key in ("grid_shape", "target_shape", "k_points_sha256"):
@@ -238,7 +235,7 @@ def make_dual_lane_dataset(
 ) -> Any:
     """Create the existing lazy HDF5 dataset adapter for one lane."""
 
-    return _FullCellH5Dataset(
+    return FullCellH5Dataset(
         path=contract["path"],
         indices=indices,
         grid_field=contract["grid_field"],

@@ -20,7 +20,8 @@ from typing import Any, Mapping, Sequence
 import numpy as np
 import yaml
 
-from phc2d.forward.full_cell import _FullCellH5Dataset
+from phc2d.forward.checkpoints import read_full_cell_weights
+from phc2d.forward.datasets import FullCellH5Dataset
 from phc2d.models import build_model
 from phc2d.runs import (
     RUN_LOG_NAME,
@@ -208,10 +209,7 @@ def run_full_cell_final_test(
         target_reference: np.ndarray | None = None
         for seed in (0, 1, 2):
             run = resolve(run_dirs[(representation, seed)])
-            try:
-                checkpoint = torch.load(run / "model.pt", map_location=device_info.torch_device, weights_only=True)
-            except TypeError:
-                checkpoint = torch.load(run / "model.pt", map_location=device_info.torch_device)
+            checkpoint = read_full_cell_weights(run / "model.pt", device=device_info.torch_device, torch=torch)
             model = build_model(
                 model_name,
                 input_shape=tuple(int(v) for v in checkpoint["input_shape"]),
@@ -221,7 +219,7 @@ def run_full_cell_final_test(
             model.load_state_dict(checkpoint["state_dict"])
             mean = checkpoint["target_mean"].to(device_info.torch_device)
             std = checkpoint["target_std"].to(device_info.torch_device)
-            dataset = _FullCellH5Dataset(
+            dataset = FullCellH5Dataset(
                 dataset_path,
                 indices,
                 grid_field=f"material_weight_grid_{resolution}",

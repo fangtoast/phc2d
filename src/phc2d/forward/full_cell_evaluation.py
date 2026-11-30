@@ -7,8 +7,9 @@ Copyright (c) 2026 fangtoast. All rights reserved.
 
 from __future__ import annotations
 
+import statistics
 import time
-from typing import Any, Callable
+from typing import Any, Callable, Sequence
 
 import numpy as np
 
@@ -119,4 +120,105 @@ def evaluate_full_cell(
     return metrics
 
 
-__all__ = ["evaluate_full_cell"]
+def evaluate_frozen_full_cell_lane(
+    model: Any,
+    loader: Any,
+    *,
+    lane: str,
+    lane_index: int | None,
+    mean: Any,
+    std: Any,
+    model_spec: Any,
+    k_points: Any,
+    sample_indices: Sequence[int],
+    device: Any,
+    torch: Any,
+    forward_model: Callable[..., Any],
+) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]:
+    """Compute denormalized errors for a frozen lane, by band and original dataset index."""
+
+    model.eval()
+    squared = 0.0
+    absolute = 0.0
+    full_relative = 0.0
+    count = 0
+    per_band_sum: np.ndarray | None = None
+    per_band_count = 0
+    per_sample_rows: list[dict[str, Any]] = []
+    sample_offset = 0
+    if device.type == "cuda":
+        torch.cuda.synchronize(device)
+    started = time.perf_counter()
+    with torch.no_grad():
+        for xb, yb in loader:
+            xb = xb.to(device, non_blocking=True)
+            yb = yb.to(device, non_blocking=True)
+            prediction_norm = forward_model(
+                model,
+                xb,
+                model_spec=model_spec,
+                k_points=k_points,
+                lane_index=lane_index,
+                torch=torch,
+            )
+            prediction = prediction_norm * std + mean
+            target = yb * std + mean
+            pred_np = prediction.detach().cpu().numpy().astype(np.float64, copy=False)
+            target_np = target.detach().cpu().numpy().astype(np.float64, copy=False)
+            diff = pred_np - target_np
+            relative = np.abs(diff) / np.maximum(np.abs(target_np), 1.0e-8)
+            squared += float(np.sum(diff * diff))
+            absolute += float(np.sum(np.abs(diff)))
+            full_relative += float(np.sum(relative))
+            count += int(diff.size)
+            band_values = np.sum(relative, axis=(0, 1))
+            per_band_sum = band_values if per_band_sum is None else per_band_sum + band_values
+            per_band_count += int(diff.shape[0] * diff.shape[1])
+            sample_mre = 100.0 * np.mean(relative[..., 1:], axis=(1, 2))
+            sample_full_mre = 100.0 * np.mean(relative, axis=(1, 2))
+            ordering = np.mean(np.diff(pred_np, axis=-1) < 0.0, axis=(1, 2))
+            if sample_offset + int(diff.shape[0]) > len(sample_indices):
+                raise RuntimeError("test loader produced more samples than the frozen index contract")
+            for local_index in range(diff.shape[0]):
+                per_sample_rows.append(
+                    {
+                        "lane": lane,
+                        "sample_order": sample_offset + local_index,
+                        "dataset_index": int(sample_indices[sample_offset + local_index]),
+                        "bands_2_10_mre_pct": float(sample_mre[local_index]),
+                        "full_matrix_mre_pct": float(sample_full_mre[local_index]),
+                        "ordering_violation_rate": float(ordering[local_index]),
+                    }
+                )
+            sample_offset += int(diff.shape[0])
+    if sample_offset != len(sample_indices):
+        raise RuntimeError(
+            f"test loader produced {sample_offset} samples, expected {len(sample_indices)}"
+        )
+    if device.type == "cuda":
+        torch.cuda.synchronize(device)
+    elapsed = time.perf_counter() - started
+    assert per_band_sum is not None
+    per_band_rows = [
+        {"lane": lane, "band_one_based": index + 1, "mre_pct": float(100.0 * value / per_band_count)}
+        for index, value in enumerate(per_band_sum)
+    ]
+    headline = [row["bands_2_10_mre_pct"] for row in per_sample_rows]
+    metrics = {
+        "lane": lane,
+        "test_bands_2_10_mre_pct": float(statistics.fmean(headline)),
+        "test_full_matrix_mre_pct": 100.0 * full_relative / max(count, 1),
+        "test_mae": absolute / max(count, 1),
+        "test_rmse": float(np.sqrt(squared / max(count, 1))),
+        "test_ordering_violation_rate": float(
+            statistics.fmean(float(row["ordering_violation_rate"]) for row in per_sample_rows)
+        ),
+        "n_test": len(per_sample_rows),
+        "eval_time_s": elapsed,
+        "inference_time_per_sample_ms": 1000.0 * elapsed / max(len(per_sample_rows), 1),
+        "throughput_samples_per_s": len(per_sample_rows) / max(elapsed, 1.0e-12),
+    }
+    return metrics, per_band_rows, per_sample_rows
+
+
+__all__ = ["evaluate_frozen_full_cell_lane", "evaluate_full_cell"]

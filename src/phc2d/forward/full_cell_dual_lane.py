@@ -20,14 +20,15 @@ from typing import Any, Mapping, Sequence
 import numpy as np
 import yaml
 
+from phc2d.forward.checkpoints import read_full_cell_weights
 from phc2d.forward.full_cell import (
-    _evaluate,
-    _epoch_100_continue_decision,
     _git_commit,
     _plot_history,
     _sha256_checkpoint,
     _write_history,
 )
+from phc2d.forward.full_cell_training import epoch_100_continue_decision
+from phc2d.forward.inference import evaluate_full_cell_model
 from phc2d.forward.dual_lane_contracts import (
     LANES,
     dual_lane_convergence_record as _dual_lane_convergence_record,
@@ -282,7 +283,7 @@ def _run_dual_lane_epochs(context: _DualLaneTrainingContext) -> dict[str, Any]:
             if resolved["training"].get("max_train_batches") is not None:
                 break
         evaluations = {
-            lane: _evaluate(
+            lane: evaluate_full_cell_model(
                 context.model,
                 context.val_loaders[lane],
                 device=context.device,
@@ -387,7 +388,7 @@ def _run_dual_lane_epochs(context: _DualLaneTrainingContext) -> dict[str, Any]:
             if bool(resolved["continuation"].get("stop_when_converged", True)) and all(bool(item["passed"]) for item in curves.values()):
                 break
         if gate_enabled and epoch == 100:
-            gate_record = _epoch_100_continue_decision(
+            gate_record = epoch_100_continue_decision(
                 history,
                 threshold=float(resolved["training"].get("continue_gate_min_relative_improvement", 0.005)),
             )
@@ -576,13 +577,10 @@ def _finalize_dual_lane_run(
     checkpoint = context.out / "model.pt"
     if not checkpoint.is_file():
         raise RuntimeError("best-validation dual-lane checkpoint was not written")
-    try:
-        checkpoint_payload = context.torch.load(checkpoint, map_location=context.device, weights_only=True)
-    except TypeError:
-        checkpoint_payload = context.torch.load(checkpoint, map_location=context.device)
+    checkpoint_payload = read_full_cell_weights(checkpoint, device=context.device, torch=context.torch)
     context.model.load_state_dict(checkpoint_payload["state_dict"])
     evaluations = {
-        lane: _evaluate(
+        lane: evaluate_full_cell_model(
             context.model,
             context.val_loaders[lane],
             device=context.device,

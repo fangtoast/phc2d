@@ -19,9 +19,11 @@ from typing import Any, Mapping, Sequence
 
 import yaml
 
-from phc2d.forward.full_cell import _FullCellH5Dataset, _evaluate
+from phc2d.forward.checkpoints import read_full_cell_weights
+from phc2d.forward.datasets import FullCellH5Dataset
 from phc2d.forward.full_cell_wave import MODELS, SEEDS
-from phc2d.models import build_model
+from phc2d.forward.inference import evaluate_full_cell_model
+from phc2d.models import build_model, get_model_spec
 from phc2d.runs import (
     RUN_LOG_NAME,
     ensure_figures_dir,
@@ -214,10 +216,7 @@ def run_full_cell_cross_evaluation(
         if source_key != cached_source_key:
             run = runs[source_key]
             checkpoint_path = run / "model.pt"
-            try:
-                checkpoint = torch.load(checkpoint_path, map_location=device_info.torch_device, weights_only=True)
-            except TypeError:
-                checkpoint = torch.load(checkpoint_path, map_location=device_info.torch_device)
+            checkpoint = read_full_cell_weights(checkpoint_path, device=device_info.torch_device, torch=torch)
             model = build_model(
                 model_name,
                 input_shape=tuple(int(v) for v in checkpoint["input_shape"]),
@@ -231,7 +230,7 @@ def run_full_cell_cross_evaluation(
         assert model is not None and mean is not None and std is not None
         target_cfg = target_contracts[target]
         layout = "flat" if model_name in {"mlp", "res_mlp_wide"} else "image"
-        dataset = _FullCellH5Dataset(
+        dataset = FullCellH5Dataset(
             target_cfg["path"],
             target_cfg["indices"],
             grid_field=target_cfg["grid_field"],
@@ -242,7 +241,17 @@ def run_full_cell_cross_evaluation(
             target_std=std.detach().cpu().numpy(),
         )
         loader = DataLoader(dataset, batch_size=64, shuffle=False, num_workers=4, pin_memory=True)
-        metrics = _evaluate(model, loader, device=device_info.torch_device, mean=mean, std=std, torch=torch)
+        metrics = evaluate_full_cell_model(
+            model,
+            loader,
+            device=device_info.torch_device,
+            mean=mean,
+            std=std,
+            model_spec=get_model_spec(model_name),
+            k_points=None,
+            lane_index=None,
+            torch=torch,
+        )
         if not math.isfinite(float(metrics["bands_2_10_mre_pct"])):
             raise RuntimeError(f"non-finite cross-evaluation cell {source}->{target}/{model_name}/seed{seed}")
         rows.append(

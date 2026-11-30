@@ -22,7 +22,8 @@ from typing import Any, Iterable, Mapping, Sequence
 import numpy as np
 import yaml
 
-from phc2d.forward.full_cell import _FullCellH5Dataset
+from phc2d.forward.checkpoints import read_full_cell_weights
+from phc2d.forward.datasets import FullCellH5Dataset
 from phc2d.forward.full_cell_cross_eval import THRESHOLDS, WAVE_LABELS
 from phc2d.forward.full_cell_wave import MODELS, SEEDS
 from phc2d.models import build_model
@@ -584,10 +585,7 @@ def run_evaluation_shard(
             checkpoint_path = _resolve(root, first["checkpoint_path"])
             if _sha256_file(checkpoint_path) != first["checkpoint_sha256"]:
                 raise RuntimeError(f"checkpoint SHA-256 changed: {checkpoint_path}")
-            try:
-                checkpoint = torch.load(checkpoint_path, map_location=device_info.torch_device, weights_only=True)
-            except TypeError:
-                checkpoint = torch.load(checkpoint_path, map_location=device_info.torch_device)
+            checkpoint = read_full_cell_weights(checkpoint_path, device=device_info.torch_device, torch=torch)
             if str(checkpoint.get("model_name")) != first["model"]:
                 raise RuntimeError(f"checkpoint model identity mismatch: {checkpoint_path}")
             model = build_model(
@@ -604,7 +602,7 @@ def run_evaluation_shard(
                 target = row["target_representation"]
                 resolution = int(row["evaluation_resolution"])
                 layout = "flat" if row["model"] in {"mlp", "res_mlp_wide"} else "image"
-                dataset = _FullCellH5Dataset(
+                dataset = FullCellH5Dataset(
                     dataset_paths[lane],
                     dataset_indices[lane],
                     grid_field=f"material_weight_grid_{resolution}",

@@ -16,8 +16,11 @@ from pathlib import Path
 import numpy as np
 
 from phc2d.forward.budget_confirmation import file_digest
-from phc2d.forward.full_cell import _FullCellH5Dataset, _read_contract
-from phc2d.forward.full_cell_upgrade_test import _as_numpy, _checkpoint_payload, _evaluate_lane, _write_csv
+from phc2d.forward.checkpoints import full_cell_target_normalizer, load_full_cell_checkpoint
+from phc2d.forward.datasets import FullCellH5Dataset, read_full_cell_contract
+from phc2d.forward.full_cell_evaluation import evaluate_frozen_full_cell_lane
+from phc2d.forward.full_cell_upgrade_test import _write_csv
+from phc2d.forward.inference import forward_full_cell_model
 
 
 def _indices_and_families(path: Path, split: str) -> tuple[np.ndarray, list[str]]:
@@ -71,16 +74,15 @@ def evaluate_case(row: dict[str, str], *, split: str, output: Path,
     expected_checkpoint = row["checkpoint_sha256"]
     if file_digest(checkpoint) != expected_checkpoint:
         raise ValueError("checkpoint SHA-256 mismatch")
-    payload = _checkpoint_payload(checkpoint, device="cpu", torch=torch)
+    payload = load_full_cell_checkpoint(checkpoint, device="cpu", torch=torch)
     if payload["model_name"] != row["model"]:
         raise ValueError("checkpoint model identity mismatch")
     resolved = payload["resolved_config"]
     source_domain = resolved["experiment"]["source_domain"]
     if not row["task_id"].startswith(source_domain + "_"):
         raise ValueError("checkpoint source domain mismatch")
-    contract = _read_contract(resolved)
-    mean = _as_numpy(payload["target_mean"])
-    std = _as_numpy(payload["target_std"])
+    contract = read_full_cell_contract(resolved)
+    mean, std = full_cell_target_normalizer(payload)
     if not np.allclose(mean, contract["target_mean"], rtol=1e-5, atol=1e-6) or not np.allclose(std, contract["target_std"], rtol=1e-5, atol=1e-6):
         raise ValueError("checkpoint normalizer mismatch")
     if payload.get("k_points_sha256") and payload["k_points_sha256"] != contract["k_points_sha256"]:
@@ -114,16 +116,18 @@ def evaluate_case(row: dict[str, str], *, split: str, output: Path,
     model.load_state_dict(payload["state_dict"])
     k_points = torch.as_tensor(payload["k_points"], dtype=torch.float32, device=device) if spec.accepts_k_points else None
     representation = resolved["representation"]
-    dataset = _FullCellH5Dataset(path, indices, grid_field=grid_field,
+    dataset = FullCellH5Dataset(path, indices, grid_field=grid_field,
                                  layout=representation["layout"], sampling=representation.get("sampling", "continuous"),
                                  threshold=representation.get("threshold"), target_mean=mean, target_std=std)
     loader = DataLoader(dataset, batch_size=int(resolved["training"].get("micro_batch_size", 64)),
                         shuffle=False, num_workers=device_info.num_workers, pin_memory=device_info.pin_memory)
     lane = row["lane"]
-    metrics, bands, samples = _evaluate_lane(model, loader, lane=lane, lane_index=None,
-                                             mean=torch.as_tensor(mean, device=device), std=torch.as_tensor(std, device=device),
-                                             model_spec=spec, k_points=k_points, sample_indices=indices,
-                                             device=device, torch=torch)
+    metrics, bands, samples = evaluate_frozen_full_cell_lane(
+        model, loader, lane=lane, lane_index=None,
+        mean=torch.as_tensor(mean, device=device), std=torch.as_tensor(std, device=device),
+        model_spec=spec, k_points=k_points, sample_indices=indices,
+        device=device, torch=torch, forward_model=forward_full_cell_model,
+    )
     for sample, family in zip(samples, families, strict=True):
         sample["family"] = family
     output.mkdir(parents=True)

@@ -12,18 +12,20 @@ import csv
 import hashlib
 import json
 import statistics
-import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 import numpy as np
 
-from phc2d.forward.full_cell import (
-    _FullCellH5Dataset,
-    _forward_model,
-    _read_contract,
+from phc2d.forward.checkpoints import (
+    checkpoint_array as _as_numpy,  # noqa: F401 - historical import path
+    full_cell_target_normalizer,
+    load_full_cell_checkpoint as _checkpoint_payload,
 )
+from phc2d.forward.datasets import FullCellH5Dataset, read_full_cell_contract
+from phc2d.forward.full_cell_evaluation import evaluate_frozen_full_cell_lane
+from phc2d.forward.inference import forward_full_cell_model
 from phc2d.forward.full_cell_dual_lane import _lane_contracts
 from phc2d.models import build_model, get_model_spec
 from phc2d.training import DeviceConfig, resolve_device
@@ -80,14 +82,6 @@ def _write_csv(path: Path, rows: Sequence[Mapping[str, Any]]) -> None:
 def _resolve(root: Path, value: str | Path) -> Path:
     path = Path(value)
     return path if path.is_absolute() else root / path
-
-
-def _as_numpy(value: Any, *, dtype: Any = np.float32) -> np.ndarray:
-    """Convert checkpoint tensors or arrays without depending on their device."""
-
-    if hasattr(value, "detach"):
-        value = value.detach().cpu().numpy()
-    return np.asarray(value, dtype=dtype)
 
 
 def _sha256_array(value: Any) -> str:
@@ -216,16 +210,6 @@ def build_test_manifest(
     return out
 
 
-def _checkpoint_payload(path: Path, *, device: Any, torch: Any) -> dict[str, Any]:
-    try:
-        payload = torch.load(path, map_location=device, weights_only=True)
-    except TypeError:
-        payload = torch.load(path, map_location=device)
-    if not isinstance(payload, dict) or "state_dict" not in payload:
-        raise ValueError(f"invalid checkpoint payload: {path}")
-    return payload
-
-
 def _evaluate_lane(
     model: Any,
     loader: Any,
@@ -240,88 +224,12 @@ def _evaluate_lane(
     device: Any,
     torch: Any,
 ) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]:
-    model.eval()
-    squared = 0.0
-    absolute = 0.0
-    full_relative = 0.0
-    count = 0
-    per_band_sum: np.ndarray | None = None
-    per_band_count = 0
-    per_sample_rows: list[dict[str, Any]] = []
-    sample_offset = 0
-    if device.type == "cuda":
-        torch.cuda.synchronize(device)
-    started = time.perf_counter()
-    with torch.no_grad():
-        for xb, yb in loader:
-            xb = xb.to(device, non_blocking=True)
-            yb = yb.to(device, non_blocking=True)
-            prediction_norm = _forward_model(
-                model,
-                xb,
-                model_spec=model_spec,
-                k_points=k_points,
-                lane_index=lane_index,
-                torch=torch,
-            )
-            prediction = prediction_norm * std + mean
-            target = yb * std + mean
-            pred_np = prediction.detach().cpu().numpy().astype(np.float64, copy=False)
-            target_np = target.detach().cpu().numpy().astype(np.float64, copy=False)
-            diff = pred_np - target_np
-            relative = np.abs(diff) / np.maximum(np.abs(target_np), 1.0e-8)
-            squared += float(np.sum(diff * diff))
-            absolute += float(np.sum(np.abs(diff)))
-            full_relative += float(np.sum(relative))
-            count += int(diff.size)
-            band_values = np.sum(relative, axis=(0, 1))
-            per_band_sum = band_values if per_band_sum is None else per_band_sum + band_values
-            per_band_count += int(diff.shape[0] * diff.shape[1])
-            sample_mre = 100.0 * np.mean(relative[..., 1:], axis=(1, 2))
-            sample_full_mre = 100.0 * np.mean(relative, axis=(1, 2))
-            ordering = np.mean(np.diff(pred_np, axis=-1) < 0.0, axis=(1, 2))
-            if sample_offset + int(diff.shape[0]) > len(sample_indices):
-                raise RuntimeError("test loader produced more samples than the frozen index contract")
-            for local_index in range(diff.shape[0]):
-                per_sample_rows.append(
-                    {
-                        "lane": lane,
-                        "sample_order": sample_offset + local_index,
-                        "dataset_index": int(sample_indices[sample_offset + local_index]),
-                        "bands_2_10_mre_pct": float(sample_mre[local_index]),
-                        "full_matrix_mre_pct": float(sample_full_mre[local_index]),
-                        "ordering_violation_rate": float(ordering[local_index]),
-                    }
-                )
-            sample_offset += int(diff.shape[0])
-    if sample_offset != len(sample_indices):
-        raise RuntimeError(
-            f"test loader produced {sample_offset} samples, expected {len(sample_indices)}"
-        )
-    if device.type == "cuda":
-        torch.cuda.synchronize(device)
-    elapsed = time.perf_counter() - started
-    assert per_band_sum is not None
-    per_band_rows = [
-        {"lane": lane, "band_one_based": index + 1, "mre_pct": float(100.0 * value / per_band_count)}
-        for index, value in enumerate(per_band_sum)
-    ]
-    headline = [row["bands_2_10_mre_pct"] for row in per_sample_rows]
-    metrics = {
-        "lane": lane,
-        "test_bands_2_10_mre_pct": float(statistics.fmean(headline)),
-        "test_full_matrix_mre_pct": 100.0 * full_relative / max(count, 1),
-        "test_mae": absolute / max(count, 1),
-        "test_rmse": float(np.sqrt(squared / max(count, 1))),
-        "test_ordering_violation_rate": float(
-            statistics.fmean(float(row["ordering_violation_rate"]) for row in per_sample_rows)
-        ),
-        "n_test": len(per_sample_rows),
-        "eval_time_s": elapsed,
-        "inference_time_per_sample_ms": 1000.0 * elapsed / max(len(per_sample_rows), 1),
-        "throughput_samples_per_s": len(per_sample_rows) / max(elapsed, 1.0e-12),
-    }
-    return metrics, per_band_rows, per_sample_rows
+    """Compatibility entry point for historical frozen-checkpoint evaluators."""
+    return evaluate_frozen_full_cell_lane(
+        model, loader, lane=lane, lane_index=lane_index, mean=mean, std=std,
+        model_spec=model_spec, k_points=k_points, sample_indices=sample_indices,
+        device=device, torch=torch, forward_model=forward_full_cell_model,
+    )
 
 
 def run_test_task(
@@ -383,15 +291,12 @@ def run_test_task(
             contracts = _lane_contracts(resolved)
             lane_name = "binary" if lane == "B" else "graded"
             contract = contracts[lane_name]
-            normalizer = payload["target_normalizers"][lane_name]
-            mean_np = _as_numpy(normalizer["mean"])
-            std_np = _as_numpy(normalizer["std"])
+            mean_np, std_np = full_cell_target_normalizer(payload, lane=lane_name)
             lane_index = 0 if lane == "B" else 1
             representation = dict(resolved["representation"])
         else:
-            contract = _read_contract(resolved)
-            mean_np = _as_numpy(payload["target_mean"])
-            std_np = _as_numpy(payload["target_std"])
+            contract = read_full_cell_contract(resolved)
+            mean_np, std_np = full_cell_target_normalizer(payload)
             lane_index = None
             representation = dict(resolved["representation"])
         if not np.allclose(mean_np, contract["target_mean"], rtol=1.0e-5, atol=1.0e-6):
@@ -410,7 +315,7 @@ def run_test_task(
                 "k_points_sha256": str(contract["k_points_sha256"]),
             }
         )
-        dataset = _FullCellH5Dataset(
+        dataset = FullCellH5Dataset(
             path=contract["path"],
             indices=contract["idx_test"],
             grid_field=contract["grid_field"],
@@ -427,7 +332,7 @@ def run_test_task(
             num_workers=int(device_info.num_workers),
             pin_memory=bool(device_info.pin_memory),
         )
-        metrics, band_rows, sample_rows = _evaluate_lane(
+        metrics, band_rows, sample_rows = evaluate_frozen_full_cell_lane(
             model,
             loader,
             lane=lane,
@@ -437,6 +342,7 @@ def run_test_task(
             model_spec=spec,
             k_points=k_points,
             sample_indices=contract["idx_test"],
+            forward_model=forward_full_cell_model,
             device=device,
             torch=torch,
         )

@@ -19,7 +19,9 @@ from typing import Any, Mapping, Sequence
 import numpy as np
 import yaml
 
-from phc2d.forward.full_cell import _forward_model, _lane_index, _read_contract
+from phc2d.forward.checkpoints import full_cell_target_normalizer, read_full_cell_weights
+from phc2d.forward.datasets import read_full_cell_contract
+from phc2d.forward.inference import forward_full_cell_model, full_cell_lane_index
 from phc2d.models import build_model, describe_model_identity, get_model_spec
 from phc2d.runs import ensure_figures_dir, make_run_dir, setup_logging, write_metrics, write_results, write_run_meta
 from phc2d.training import DeviceConfig, resolve_device
@@ -41,10 +43,7 @@ def _load_yaml(path: Path) -> dict[str, Any]:
 
 
 def _load_checkpoint(path: Path, torch: Any) -> dict[str, Any]:
-    try:
-        value = torch.load(path, map_location="cpu", weights_only=True)
-    except TypeError:
-        value = torch.load(path, map_location="cpu")
+    value = read_full_cell_weights(path, device="cpu", torch=torch)
     if not isinstance(value, Mapping) or "state_dict" not in value:
         raise ValueError("checkpoint must contain state_dict")
     return dict(value)
@@ -121,11 +120,11 @@ def _diagnose_lane(
                 "high_fourier": _fourier_filter(xb, keep_low=False, cutoff=0.25, torch=torch),
             }
             for name, value in variants.items():
-                prediction = _forward_model(model, value, model_spec=spec, k_points=k_points, lane_index=lane_index, torch=torch)
+                prediction = forward_full_cell_model(model, value, model_spec=spec, k_points=k_points, lane_index=lane_index, torch=torch)
                 predictions[name].append((prediction.cpu().numpy() * std + mean).astype(np.float32))
             for disabled in _mask_names(model_name)[1:]:
                 model.set_component_mask(disabled)
-                prediction = _forward_model(model, xb, model_spec=spec, k_points=k_points, lane_index=lane_index, torch=torch)
+                prediction = forward_full_cell_model(model, xb, model_spec=spec, k_points=k_points, lane_index=lane_index, torch=torch)
                 predictions[f"mask_{disabled[0]}"].append((prediction.cpu().numpy() * std + mean).astype(np.float32))
                 model.set_component_mask(())
     joined = {name: np.concatenate(parts, axis=0) for name, parts in predictions.items()}
@@ -178,7 +177,7 @@ def run_component_diagnostic(
         from phc2d.forward.dual_lane_contracts import read_dual_lane_contracts
         contracts = read_dual_lane_contracts(config)
     else:
-        contracts = {str(experiment.get("lane")): _read_contract(config)}
+        contracts = {str(experiment.get("lane")): read_full_cell_contract(config)}
     contract = next(iter(contracts.values()))
     payload = _load_checkpoint(checkpoint_path, torch)
     spec = get_model_spec(model_name)
@@ -198,13 +197,10 @@ def run_component_diagnostic(
             grids = np.asarray(handle[lane_contract["grid_field"]][indices], dtype=np.float32)
             targets = np.asarray(handle["Wh"][indices], dtype=np.float32)
         if spec.accepts_lane_id:
-            normalizer = payload["target_normalizers"][lane]
-            mean = np.asarray(normalizer["mean"], dtype=np.float32)
-            std = np.asarray(normalizer["std"], dtype=np.float32)
-            lane_index = _lane_index(lane)
+            mean, std = full_cell_target_normalizer(payload, lane=lane)
+            lane_index = full_cell_lane_index(lane)
         else:
-            mean = np.asarray(payload["target_mean"], dtype=np.float32)
-            std = np.asarray(payload["target_std"], dtype=np.float32)
+            mean, std = full_cell_target_normalizer(payload)
             lane_index = None
         lane_metric, lane_strata = _diagnose_lane(
             model=model, model_name=model_name, spec=spec, grids=grids, targets=targets,

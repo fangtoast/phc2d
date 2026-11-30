@@ -23,7 +23,13 @@ from typing import Any, Mapping, Sequence
 import numpy as np
 import yaml
 
-from phc2d.forward.full_cell import _FullCellH5Dataset, _forward_model
+from phc2d.forward.checkpoints import (
+    checkpoint_array,
+    full_cell_target_normalizer,
+    load_full_cell_checkpoint as _checkpoint_payload,
+)
+from phc2d.forward.datasets import FullCellH5Dataset
+from phc2d.forward.inference import forward_full_cell_model
 from phc2d.forward.full_cell_upgrade_test import DIRECT_BASELINES
 from phc2d.models import build_model, get_model_spec
 from phc2d.training import DeviceConfig, resolve_device
@@ -497,28 +503,16 @@ def plan_evaluation_campaign(
     return out
 
 
-def _checkpoint_payload(path: Path, *, device: Any, torch: Any) -> dict[str, Any]:
-    try:
-        payload = torch.load(path, map_location=device, weights_only=True)
-    except TypeError:
-        payload = torch.load(path, map_location=device)
-    if not isinstance(payload, dict) or "state_dict" not in payload:
-        raise ValueError(f"invalid checkpoint payload: {path}")
-    return payload
-
-
 def _as_numpy(value: Any) -> np.ndarray:
-    if hasattr(value, "detach"):
-        value = value.detach().cpu().numpy()
-    return np.asarray(value, dtype=np.float32)
+    """Compatibility for callers of the historical evaluation module."""
+    return checkpoint_array(value)
 
 
 def _source_normalizer(payload: Mapping[str, Any], *, source_lane: str, target_lane: str) -> tuple[np.ndarray, np.ndarray]:
     if source_lane == "J":
         lane_name = "binary" if target_lane == "B" else "graded"
-        normalizer = dict(payload["target_normalizers"])[lane_name]
-        return _as_numpy(normalizer["mean"]), _as_numpy(normalizer["std"])
-    return _as_numpy(payload["target_mean"]), _as_numpy(payload["target_std"])
+        return full_cell_target_normalizer(payload, lane=lane_name)
+    return full_cell_target_normalizer(payload)
 
 
 def _evaluate_cell(
@@ -549,7 +543,7 @@ def _evaluate_cell(
     if _sha256_array(k_points_np) != dataset_contract["k_points_sha256"]:
         raise RuntimeError(f"k-point hash changed for lane {target_lane}")
     mean_np, std_np = _source_normalizer(payload, source_lane=source_lane, target_lane=target_lane)
-    dataset = _FullCellH5Dataset(
+    dataset = FullCellH5Dataset(
         path=path,
         indices=indices,
         grid_field=str(dict(dataset_contract["grid_fields"])[resolution]),
@@ -592,7 +586,7 @@ def _evaluate_cell(
         for xb, yb in loader:
             xb = xb.to(device_info.torch_device, non_blocking=True)
             yb = yb.to(device_info.torch_device, non_blocking=True)
-            prediction_norm = _forward_model(
+            prediction_norm = forward_full_cell_model(
                 model,
                 xb,
                 model_spec=model_spec,
@@ -769,7 +763,7 @@ def _evaluate_cell_r2(
     if _sha256_array(k_points_np) != dataset_contract["k_points_sha256"]:
         raise RuntimeError(f"k-point hash changed for lane {target_lane}")
     mean_np, std_np = _source_normalizer(payload, source_lane=source_lane, target_lane=target_lane)
-    dataset = _FullCellH5Dataset(
+    dataset = FullCellH5Dataset(
         path=path,
         indices=indices,
         grid_field=str(dict(dataset_contract["grid_fields"])[64]),
@@ -804,7 +798,7 @@ def _evaluate_cell_r2(
         for xb, yb in loader:
             xb = xb.to(device_info.torch_device, non_blocking=True)
             yb = yb.to(device_info.torch_device, non_blocking=True)
-            prediction_norm = _forward_model(
+            prediction_norm = forward_full_cell_model(
                 model,
                 xb,
                 model_spec=model_spec,

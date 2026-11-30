@@ -9,25 +9,42 @@ from __future__ import annotations
 
 import argparse
 import csv
-import hashlib
 import json
 import os
 import random
 import subprocess
 import time
+from functools import partial
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 import numpy as np
 import yaml
 
-from phc2d.data.sampling import select_nested_sample_indices
-from phc2d.forward.full_cell_evaluation import evaluate_full_cell
+from phc2d.data.full_cell_mixed import file_sha256
+from phc2d.forward.checkpoints import read_full_cell_weights
+# Compatibility names for historical full_cell callers.
+from phc2d.forward.datasets import (
+    FullCellH5Dataset as _FullCellH5Dataset,
+    read_full_cell_contract as _read_contract,
+    select_full_cell_train_indices as _nested_train_indices,
+    split_index_hash as _sha256_array,  # noqa: F401 - historical import path
+)
+from phc2d.forward.inference import (
+    evaluate_full_cell_model as _evaluate,
+    forward_full_cell_model as _forward_model,
+    full_cell_lane_index as _lane_index,
+)
+from phc2d.forward.full_cell_training import (
+    epoch_100_continue_decision as _epoch_100_continue_decision,
+    terminal_convergence_record as _convergence_record,
+    train_full_cell_epoch,
+)
 from phc2d.forward.full_cell_training_contracts import (
     resolve_full_cell_training_config as _validate_and_resolve,
 )
 
-from phc2d.models import ModelSpec, build_model, describe_model_identity, get_model_spec
+from phc2d.models import build_model, describe_model_identity, get_model_spec
 from phc2d.runs import (
     RUN_LOG_NAME,
     ensure_figures_dir,
@@ -43,32 +60,7 @@ from phc2d.training import DeviceConfig, resolve_device
 
 
 def _sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(8 * 1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
-def _sha256_array(values: np.ndarray) -> str:
-    return hashlib.sha256(np.asarray(values, dtype=np.int64).tobytes()).hexdigest()
-
-
-def _nested_train_indices(
-    idx_train: np.ndarray,
-    sample_ids: Sequence[str],
-    *,
-    train_size: int,
-    salt: str,
-) -> np.ndarray:
-    """Select a deterministic nested subset using stable sample-ID hashes."""
-
-    return select_nested_sample_indices(
-        idx_train,
-        sample_ids,
-        size=train_size,
-        salt=salt,
-    )
+    return file_sha256(path)
 
 
 def _sha256_checkpoint(path: Path) -> str:
@@ -85,70 +77,6 @@ def _write_history(path: Path, rows: list[Mapping[str, Any]]) -> None:
         writer = csv.DictWriter(handle, fieldnames=keys)
         writer.writeheader()
         writer.writerows(rows)
-
-
-def _epoch_100_continue_decision(
-    history: Sequence[Mapping[str, Any]],
-    *,
-    threshold: float = 0.005,
-) -> dict[str, Any]:
-    """Apply the preregistered epoch-100 validation-improvement gate."""
-
-    by_epoch = {int(row["epoch"]): float(row["val_bands_2_10_mre_pct"]) for row in history}
-    required = set(range(81, 101))
-    if not required.issubset(by_epoch):
-        raise ValueError("epoch-100 continuation gate requires finite epochs 81 through 100")
-    first = np.asarray([by_epoch[epoch] for epoch in range(81, 91)], dtype=np.float64)
-    second = np.asarray([by_epoch[epoch] for epoch in range(91, 101)], dtype=np.float64)
-    if not np.all(np.isfinite(first)) or not np.all(np.isfinite(second)):
-        raise ValueError("epoch-100 continuation gate received non-finite validation values")
-    mean_81_90 = float(np.mean(first))
-    mean_91_100 = float(np.mean(second))
-    if mean_81_90 <= 0.0:
-        raise ValueError("epoch-100 continuation reference mean must be positive")
-    relative_improvement = (mean_81_90 - mean_91_100) / mean_81_90
-    return {
-        "mean_epoch_81_90": mean_81_90,
-        "mean_epoch_91_100": mean_91_100,
-        "relative_improvement": relative_improvement,
-        "threshold": float(threshold),
-        "decision": "continue_to_max_200" if relative_improvement >= threshold else "stop_at_100",
-    }
-
-
-def _convergence_record(
-    history: Sequence[Mapping[str, Any]],
-    *,
-    metric: str = "val_bands_2_10_mre_pct",
-    first_window: tuple[int, int] = (181, 190),
-    second_window: tuple[int, int] = (191, 200),
-    threshold: float = 0.005,
-) -> dict[str, Any]:
-    """Evaluate the fixed terminal-window relative-change convergence gate."""
-
-    by_epoch = {int(row["epoch"]): float(row[metric]) for row in history}
-    required = set(range(first_window[0], first_window[1] + 1)) | set(range(second_window[0], second_window[1] + 1))
-    if not required.issubset(by_epoch):
-        missing = sorted(required.difference(by_epoch))
-        raise ValueError(f"convergence gate requires complete terminal windows; missing epochs: {missing}")
-    first = np.asarray([by_epoch[epoch] for epoch in range(first_window[0], first_window[1] + 1)], dtype=np.float64)
-    second = np.asarray([by_epoch[epoch] for epoch in range(second_window[0], second_window[1] + 1)], dtype=np.float64)
-    if not np.isfinite(first).all() or not np.isfinite(second).all():
-        raise ValueError("convergence gate received non-finite validation values")
-    mean_first = float(np.mean(first))
-    mean_second = float(np.mean(second))
-    denominator = max(abs(mean_first), 1.0e-12)
-    relative_change = abs(mean_second - mean_first) / denominator
-    return {
-        "metric": metric,
-        "first_window": list(first_window),
-        "second_window": list(second_window),
-        "mean_first_window": mean_first,
-        "mean_second_window": mean_second,
-        "relative_change": relative_change,
-        "threshold": float(threshold),
-        "passed": bool(relative_change <= float(threshold)),
-    }
 
 
 def _load_yaml(path: Path) -> dict[str, Any]:
@@ -168,223 +96,6 @@ def _git_commit() -> str | None:
         ).strip()
     except (FileNotFoundError, subprocess.CalledProcessError):
         return None
-
-
-class _FullCellH5Dataset:
-    """Worker-safe, read-only HDF5 sample adapter."""
-
-    def __init__(
-        self,
-        path: Path,
-        indices: np.ndarray,
-        *,
-        grid_field: str,
-        layout: str,
-        sampling: str,
-        threshold: float | None,
-        target_mean: np.ndarray,
-        target_std: np.ndarray,
-        cache_in_memory: bool = False,
-    ) -> None:
-        self.path = Path(path)
-        self.indices = np.asarray(indices, dtype=np.int64)
-        self.grid_field = str(grid_field)
-        self.layout = str(layout)
-        self.sampling = str(sampling)
-        self.threshold = threshold
-        self.target_mean = np.asarray(target_mean, dtype=np.float32)
-        self.target_std = np.asarray(target_std, dtype=np.float32)
-        self._handle: Any | None = None
-        self._cached = None
-        if cache_in_memory:
-            import h5py
-            order = np.argsort(self.indices)
-            inverse = np.argsort(order)
-            with h5py.File(self.path, "r") as handle:
-                self._cached = tuple(np.asarray(handle[field][self.indices[order]], dtype=np.float32)[inverse]
-                                     for field in (self.grid_field, "Wh"))
-
-    def __len__(self) -> int:
-        return int(self.indices.size)
-
-    def __getitem__(self, position: int) -> tuple[np.ndarray, np.ndarray]:
-        if self._cached is not None:
-            x, y = (array[int(position)] for array in self._cached)
-            if self.sampling == "deterministic_threshold":
-                x = (x >= float(self.threshold)).astype(np.float32)
-            return (x.reshape(-1, order="C") if self.layout == "flat" else x), (y - self.target_mean) / self.target_std
-        if self._handle is None:
-            import h5py
-
-            self._handle = h5py.File(self.path, "r")
-        index = int(self.indices[int(position)])
-        x = np.asarray(self._handle[self.grid_field][index], dtype=np.float32)
-        if self.sampling == "deterministic_threshold":
-            x = (x >= float(self.threshold)).astype(np.float32)
-        if self.layout == "flat":
-            x = x.reshape(-1, order="C")
-        y = np.asarray(self._handle["Wh"][index], dtype=np.float32)
-        y = (y - self.target_mean) / self.target_std
-        return x, y
-
-    def __del__(self) -> None:  # pragma: no cover - worker process lifecycle
-        if self._handle is not None:
-            self._handle.close()
-
-
-def _read_contract(resolved: Mapping[str, Any]) -> dict[str, Any]:
-    import h5py
-
-    dataset = dict(resolved["dataset"])
-    representation = dict(resolved["representation"])
-    training = dict(resolved["training"])
-    path = Path(str(dataset["path"]))
-    grid_field = str(dataset.get("grid_field", "material_weight_grid_64"))
-    with h5py.File(path, "r") as handle:
-        required = {grid_field, "Wh", "idx_train", "idx_val", "idx_test"}
-        missing = sorted(required.difference(handle.keys()))
-        if missing:
-            raise KeyError(f"full-cell HDF5 missing required fields: {missing}")
-        idx_train = np.asarray(handle["idx_train"], dtype=np.int64)
-        idx_val = np.asarray(handle["idx_val"], dtype=np.int64)
-        idx_test = np.asarray(handle["idx_test"], dtype=np.int64)
-        sorted_train = np.sort(idx_train)
-        total_samples = int(handle["Wh"].shape[0])
-        train_size = int(training.get("train_size", sorted_train.size))
-        subset_salt = str(training.get("train_subset_salt", "phc2d-full-cell-50k-v1"))
-        full_dataset_final_fit = False
-        if train_size < int(sorted_train.size):
-            if "sample_id" not in handle:
-                raise KeyError("nested train subsets require the HDF5 sample_id field")
-            sample_ids = np.asarray(handle["sample_id"][sorted_train]).astype("U").tolist()
-            selected_train = _nested_train_indices(
-                sorted_train,
-                sample_ids,
-                train_size=train_size,
-                salt=subset_salt,
-            )
-        elif train_size == int(sorted_train.size):
-            selected_train = sorted_train
-        elif train_size == total_samples:
-            selected_train = np.arange(total_samples, dtype=np.int64)
-            full_dataset_final_fit = True
-        else:
-            raise ValueError(
-                f"training.train_size={train_size} must not exceed idx_train size "
-                f"{sorted_train.size} unless it equals the full dataset size {total_samples}"
-            )
-        grid_shape = tuple(int(v) for v in handle[grid_field].shape[1:])
-        target_shape = tuple(int(v) for v in handle["Wh"].shape[1:])
-        y_train = np.asarray(handle["Wh"][selected_train], dtype=np.float32)
-        k_points = np.asarray(handle["k_points"], dtype=np.float32) if "k_points" in handle else None
-        schema_version = str(handle.attrs.get("schema_version", ""))
-    if len(grid_shape) != 2 or len(target_shape) != 2:
-        raise ValueError(f"unexpected grid/target shapes: {grid_shape}, {target_shape}")
-    if k_points is not None and k_points.shape != (target_shape[0], 2):
-        raise ValueError(
-            f"k_points shape {tuple(k_points.shape)} does not match target k-axis {target_shape[0]}"
-        )
-    expected_resolution = int(representation.get("resolution", grid_shape[0]))
-    if grid_shape != (expected_resolution, expected_resolution):
-        raise ValueError(f"grid field shape {grid_shape} does not match resolution {expected_resolution}")
-    hashes = {
-        "dataset_sha256": str(dataset.get("expected_dataset_sha256") or _sha256_file(path)),
-        "idx_train_hash": _sha256_array(idx_train),
-        "idx_val_hash": _sha256_array(idx_val),
-        "idx_test_hash": _sha256_array(idx_test),
-    }
-    for key, actual in hashes.items():
-        expected = dataset.get(f"expected_{key}")
-        if expected and str(expected) != actual:
-            raise ValueError(f"{key} mismatch: {actual} != {expected}")
-    target_mean = np.mean(y_train, axis=0, dtype=np.float64).astype(np.float32)
-    target_std = np.std(y_train, axis=0, dtype=np.float64).astype(np.float32)
-    target_std = np.maximum(target_std, np.float32(1.0e-6))
-    return {
-        "path": path,
-        "grid_field": grid_field,
-        "grid_shape": grid_shape,
-        "target_shape": target_shape,
-        "schema_version": schema_version,
-        "idx_train": idx_train,
-        "selected_train": selected_train,
-        "train_subset_hash": _sha256_array(selected_train),
-        "train_subset_salt": subset_salt,
-        "idx_val": idx_val,
-        "idx_test": idx_test,
-        "full_dataset_final_fit": full_dataset_final_fit,
-        "validation_overlap_count": int(np.intersect1d(selected_train, idx_val).size),
-        "test_overlap_count": int(np.intersect1d(selected_train, idx_test).size),
-        "target_mean": target_mean,
-        "target_std": target_std,
-        "k_points": k_points,
-        "k_points_sha256": (
-            hashlib.sha256(np.ascontiguousarray(k_points).tobytes()).hexdigest()
-            if k_points is not None
-            else None
-        ),
-        **hashes,
-    }
-
-
-def _lane_index(lane_name: Any) -> int:
-    normalized = str(lane_name or "").strip().lower()
-    if "binary" in normalized:
-        return 0
-    if "graded" in normalized or "continuous" in normalized:
-        return 1
-    raise ValueError(f"cannot map experiment lane {lane_name!r} to binary=0 or graded=1")
-
-
-def _forward_model(
-    model: Any,
-    xb: Any,
-    *,
-    model_spec: ModelSpec,
-    k_points: Any,
-    lane_index: int | None,
-    torch: Any,
-) -> Any:
-    kwargs: dict[str, Any] = {}
-    if model_spec.accepts_k_points:
-        kwargs["k_points"] = k_points
-    if model_spec.accepts_lane_id:
-        if lane_index is None:
-            raise ValueError(f"model {model_spec.name!r} requires a lane id")
-        kwargs["lane_id"] = torch.full(
-            (int(xb.shape[0]),), lane_index, dtype=torch.long, device=xb.device
-        )
-    return model(xb, **kwargs)
-
-
-def _evaluate(
-    model: Any,
-    loader: Any,
-    *,
-    device: Any,
-    mean: Any,
-    std: Any,
-    model_spec: ModelSpec,
-    k_points: Any,
-    lane_index: int | None,
-    torch: Any,
-    gap_lower_band_min_one_based: int | None = None,
-    gap_lower_band_max_one_based: int | None = None,
-) -> dict[str, Any]:
-    return evaluate_full_cell(
-        model,
-        loader,
-        device=device,
-        mean=mean,
-        std=std,
-        model_spec=model_spec,
-        k_points=k_points,
-        lane_index=lane_index,
-        torch_module=torch,
-        forward_model=_forward_model,
-        gap_lower_band_min_one_based=gap_lower_band_min_one_based,
-        gap_lower_band_max_one_based=gap_lower_band_max_one_based,
-    )
 
 
 def _plot_history(
@@ -558,6 +269,9 @@ def run_full_cell_forward(
         else None
     )
     lane_index = _lane_index(experiment.get("lane")) if model_spec.accepts_lane_id else None
+    predict_batch = partial(
+        _forward_model, model_spec=model_spec, k_points=k_points_t, lane_index=lane_index, torch=torch
+    )
     accumulation = int(training.get("effective_batch_size", 64)) // int(training.get("micro_batch_size", 64))
     if accumulation < 1 or int(training.get("effective_batch_size", 64)) % int(training.get("micro_batch_size", 64)):
         raise ValueError("effective_batch_size must be an integer multiple of micro_batch_size")
@@ -587,43 +301,21 @@ def run_full_cell_forward(
                 initialize_adaptive_phase(model, optimizer, generator, out, seed, torch)
             adaptive.before_epoch(epoch)
         epoch_start = time.perf_counter()
-        model.train()
-        optimizer.zero_grad(set_to_none=True)
-        train_sum = 0.0
-        train_count = 0
-        for batch_index, (xb, yb) in enumerate(train_loader, start=1):
-            xb = xb.to(device, non_blocking=True)
-            yb = yb.to(device, non_blocking=True)
-            prediction = _forward_model(
-                model,
-                xb,
-                model_spec=model_spec,
-                k_points=k_points_t,
-                lane_index=lane_index,
-                torch=torch,
-            )
-            loss = loss_fn(prediction, yb)
-            if not bool(torch.isfinite(loss).item()):
-                raise RuntimeError(f"non-finite training loss at epoch {epoch}, batch {batch_index}")
-            (loss / accumulation).backward()
-            if bool(training.get("require_finite_gradients", admission_probe)) and any(
-                parameter.grad is not None and not bool(torch.isfinite(parameter.grad).all().item())
-                for parameter in model.parameters()
-            ):
-                raise RuntimeError(f"non-finite training gradient at epoch {epoch}, batch {batch_index}")
-            # A short admission probe ends before the full loader is exhausted.
-            # Flush its final partial accumulation so the probe exercises an
-            # optimizer update, including trainable fusion gates.
-            if (batch_index % accumulation == 0 or batch_index == len(train_loader)
-                    or (max_batches is not None and batch_index >= int(max_batches))):
-                optimizer.step()
-                optimizer.zero_grad(set_to_none=True)
-                optimizer_steps += 1
-            train_sum += float(loss.detach().cpu()) * int(xb.shape[0])
-            train_count += int(xb.shape[0])
-            samples_seen += int(xb.shape[0])
-            if max_batches is not None and batch_index >= int(max_batches):
-                break
+        trained = train_full_cell_epoch(
+            model,
+            train_loader,
+            optimizer,
+            predict_batch=predict_batch,
+            loss_fn=loss_fn,
+            device=device,
+            torch=torch,
+            epoch=epoch,
+            accumulation=accumulation,
+            require_finite_gradients=bool(training.get("require_finite_gradients", admission_probe)),
+            max_batches=max_batches,
+        )
+        optimizer_steps += trained.optimizer_steps
+        samples_seen += trained.samples_seen
         val = _evaluate(
             model,
             val_loader,
@@ -637,7 +329,7 @@ def run_full_cell_forward(
         )
         row = {
             "epoch": epoch,
-            "train_loss": train_sum / max(train_count, 1),
+            "train_loss": trained.mean_loss,
             "val_loss": val["normalized_mse"],
             "val_band1_mre_pct": val["band1_mre_pct"],
             "val_bands_2_10_mre_pct": val["bands_2_10_mre_pct"],
@@ -854,10 +546,7 @@ def run_full_cell_forward(
     if not checkpoint.is_file():
         role = "final-epoch final-fit" if final_fit else "best-validation"
         raise RuntimeError(f"{role} checkpoint was not written")
-    try:
-        checkpoint_payload = torch.load(checkpoint, map_location=device, weights_only=True)
-    except TypeError:  # PyTorch 2.1 supports the legacy default only on some builds.
-        checkpoint_payload = torch.load(checkpoint, map_location=device)
+    checkpoint_payload = read_full_cell_weights(checkpoint, device=device, torch=torch)
     model.load_state_dict(checkpoint_payload["state_dict"])
     final_val = _evaluate(
         model,
