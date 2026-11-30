@@ -13,7 +13,7 @@ from typing import Any
 import numpy as np
 
 from phc2d.data.full_cell_spec import FullCellStructureSpec
-from phc2d.inverse.fourier_design import update_fourier_binary
+from phc2d.inverse.parameterizations.fourier_edits import update_fourier_binary
 
 
 def local_fourier_audit_candidates(

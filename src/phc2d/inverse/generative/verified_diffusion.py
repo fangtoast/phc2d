@@ -17,7 +17,7 @@ import yaml
 from phc2d.data.full_cell_mixed import file_sha256
 from phc2d.data.gap_certified_intervals import certified_interval
 from phc2d.data.verified_gap_conditions import sample as sample_conditions
-from phc2d.inverse.diffusion import DiffusionModel, DiffusionSampler, NoiseScheduler, diffusion_loss
+from phc2d.inverse.generative.diffusion import DiffusionModel, DiffusionSampler, NoiseScheduler, diffusion_loss
 
 
 def condition_arrays(records: list[dict], *, split: str, count: int, seed: int,

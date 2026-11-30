@@ -121,8 +121,8 @@ def execute_budgeted_nominal_static_request(request_root: Path, *, manifest_sha2
     controller or substitute for the independent admission audit.
     """
     from phc2d.data.full_cell_spec import FullCellStructureSpec
-    from phc2d.inverse.frozen_band_adapter import FrozenBandAdapter
-    from phc2d.inverse.surrogate_design import run_budgeted_nominal_static_design
+    from phc2d.surrogates.inference_budget import FrozenBandAdapter
+    from phc2d.workflows.inverse.surrogate_design.nominal_trials import run_budgeted_nominal_static_design
 
     root, output = Path(request_root).resolve(), Path(output_root).resolve()
     if (not isinstance(device, str) or not re.fullmatch(r'cpu|cuda(?::[0-9]+)?', device)
@@ -173,9 +173,9 @@ def lock_budgeted_nominal_static_candidates(request_root: Path, *, manifest_sha2
     sources remain caller-owned. This is not a campaign-wide execution lock.
     """
     from phc2d.data.full_cell_spec import FullCellStructureSpec
-    from phc2d.inverse.frozen_band_adapter import audit_prediction_archive_against_calls
-    from phc2d.inverse.surrogate_design import audit_nominal_prediction_archive, audit_surrogate_design
-    from phc2d.inverse.trace_selection import lock_static_nominal_candidates
+    from phc2d.surrogates.inference_budget import audit_prediction_archive_against_calls
+    from phc2d.workflows.inverse.surrogate_design.nominal_trials import audit_nominal_prediction_archive, audit_surrogate_design
+    from phc2d.workflows.inverse.surrogate_design.trace_selection import lock_static_nominal_candidates
     import yaml
 
     request_root, output_root = Path(request_root), Path(output_root)

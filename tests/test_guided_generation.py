@@ -5,8 +5,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from phc2d.inverse.diffusion import DiffusionSampler, NoiseScheduler
-from phc2d.inverse.flow_matching import euler_sample, flow_matching_loss, linear_probability_path
+from phc2d.inverse.generative.diffusion import DiffusionSampler, NoiseScheduler
+from phc2d.inverse.generative.flow_matching import euler_sample, flow_matching_loss, linear_probability_path
 from phc2d.physics.bloch_edges import BlochEdgeOperator
 from phc2d.physics.guided_objective import apply_pwe_guidance, target_band_objective
 from phc2d.models.diffusion_transformer import ParametricDiffusionDiT

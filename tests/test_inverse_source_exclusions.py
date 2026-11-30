@@ -11,7 +11,7 @@ import json
 import pytest
 
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-from phc2d.inverse.source_exclusions import extend_source_exclusions, merge_source_exclusions
+from phc2d.workflows.inverse.surrogate_design.source_exclusions import extend_source_exclusions, merge_source_exclusions
 
 
 def fixture_inputs():

@@ -54,7 +54,7 @@ def test_multiband_sampling_respects_split_and_positive_gap():
 def test_multiband_condition_reaches_trainable_model():
     torch = pytest.importorskip('torch')
     from phc2d.inverse.generative.conditional_diffusion import multiband_training_step
-    from phc2d.inverse.diffusion import DiffusionModel, NoiseScheduler
+    from phc2d.inverse.generative.diffusion import DiffusionModel, NoiseScheduler
     model = DiffusionModel({'model_params': {'input_shape': [1, 8, 8],
                             'condition_dim': 6, 'base_channels': 8, 'depth': 1,
                             'time_embedding_dim': 16, 'use_attention': False}}).to('cpu')

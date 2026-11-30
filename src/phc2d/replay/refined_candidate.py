@@ -14,7 +14,7 @@ import numpy as np
 
 from phc2d.data.full_cell_spec import FullCellStructureSpec
 from phc2d.inverse.perturbation_screen import periodic_perturbation_grids
-from phc2d.inverse.refinement_feedback import aggregate_refined_perturbations
+from phc2d.inverse.feedback.refinement import aggregate_refined_perturbations
 from phc2d.replay.gap_refinement import refine_inverse_candidate
 from phc2d.solvers.full_cell import FullCellMpbBandSolverConfig
 

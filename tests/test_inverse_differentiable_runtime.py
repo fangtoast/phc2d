@@ -7,7 +7,7 @@ Copyright (c) 2026 fangtoast. All rights reserved.
 import pytest
 
 torch = pytest.importorskip('torch')
-from phc2d.inverse.differentiable_runtime import configure_design_runtime
+from phc2d.training.design_runtime import configure_design_runtime
 
 
 def test_runtime_disables_tf32_and_rejects_incompatible_policy(monkeypatch):

@@ -18,7 +18,7 @@ import numpy as np
 from phc2d.data.full_cell_spec import FullCellStructureSpec
 from phc2d.artifacts.verified_json import read_checked_json
 from phc2d.inverse.perturbation_screen import periodic_perturbation_grids
-from phc2d.inverse.refinement_feedback import aggregate_refined_perturbations
+from phc2d.inverse.feedback.refinement import aggregate_refined_perturbations
 
 
 def reconcile_perturbations(manifest_path: str | Path, records: Sequence[Mapping[str, Any]], *,
@@ -87,7 +87,7 @@ def fingerprint_validated_perturbation_groups(
     exact raw result bytes. It retains failed gates and does not authenticate
     scheduler origin or upgrade finite-k results to physical acceptance.
     """
-    from phc2d.inverse.feedback_handoff import validate_robust_observation
+    from phc2d.replay.feedback_results import validate_robust_observation
 
     if (hashlib.sha256(manifest_bytes).hexdigest() != manifest_sha256
             or hashlib.sha256(protocol_bytes).hexdigest() != protocol_sha256):

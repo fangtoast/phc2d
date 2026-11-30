@@ -6,7 +6,7 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from phc2d.inverse.diffusion import (  # noqa: E402
+from phc2d.inverse.generative.diffusion import (  # noqa: E402
     ConditionSpec,
     ConditionVectorizer,
     DiffusionModel,

@@ -12,7 +12,7 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from phc2d.inverse.frozen_band_adapter import (FrozenBandAdapter, SingleSampleBudgetedPredictor,
+from phc2d.surrogates.inference_budget import (FrozenBandAdapter, SingleSampleBudgetedPredictor,
                                               audit_singleton_inference_evidence)
 from phc2d.models import build_model
 
@@ -111,7 +111,7 @@ def test_process_interruption_retains_unknown_inference(tmp_path):
     code = '''
 import sys, time, torch
 from pathlib import Path
-from phc2d.inverse.frozen_band_adapter import SingleSampleBudgetedPredictor
+from phc2d.surrogates.inference_budget import SingleSampleBudgetedPredictor
 class Slow:
     def predict_tensor(self, inputs):
         Path(sys.argv[2]).write_text('ready')

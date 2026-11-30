@@ -21,7 +21,7 @@ def main() -> None:
     from phc2d.data.full_cell_spec import FullCellStructureSpec
     from phc2d.artifacts.verified_json import read_checked_json
     from phc2d.surrogates import FrozenBandAdapter
-    from phc2d.inverse.differentiable_runtime import configure_design_runtime
+    from phc2d.training.design_runtime import configure_design_runtime
 
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('config', 'source', 'checkpoint', 'observations', 'output'):

@@ -22,8 +22,8 @@ from phc2d.inverse.objectives.fourier import (
     fourier_surrogate_margin,
 )
 from phc2d.inverse.selection import rank_hard_trajectory
-from phc2d.inverse.frozen_band_adapter import FrozenBandAdapter
-from phc2d.inverse.differentiable_runtime import configure_design_runtime
+from phc2d.surrogates.inference_budget import FrozenBandAdapter
+from phc2d.training.design_runtime import configure_design_runtime
 
 
 def combine_centers(shards: list[Mapping[str, Any]], extension: Mapping[str, Any]) -> dict[str, Any]:

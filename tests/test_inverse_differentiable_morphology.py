@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 torch = pytest.importorskip('torch')
-from phc2d.inverse.differentiable_morphology import periodic_soft_offset
+from phc2d.inverse.parameterizations.soft_offsets import periodic_soft_offset
 from phc2d.inverse.morphology import periodic_binary_offset
 from phc2d.inverse.objectives.fourier import (
     fourier_surrogate_margin,

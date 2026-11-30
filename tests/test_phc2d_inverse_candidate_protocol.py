@@ -42,7 +42,7 @@ from phc2d.inverse.surrogate_runtime import (
     resolve_query_surrogate_checkpoint as _resolve_query_surrogate_checkpoint,
 )
 from phc2d.inverse.config import load_inverse_run_config
-from phc2d.inverse.objective import (
+from phc2d.inverse.objectives.generator_losses import (
     band_relative_error_loss,
     binary_candidate_diversity_loss,
     candidate_diversity_loss,

@@ -14,7 +14,7 @@ from typing import Any, Mapping
 import numpy as np
 import yaml
 
-from phc2d.inverse.diffusion import NoiseScheduler, diffusion_loss
+from phc2d.inverse.generative.diffusion import NoiseScheduler, diffusion_loss
 from phc2d.models import build_model
 
 

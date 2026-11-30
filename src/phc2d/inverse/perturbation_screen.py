@@ -16,7 +16,7 @@ import numpy as np
 from phc2d.data.full_cell_raster import block_mean_downsample
 from phc2d.data.full_cell_spec import FullCellStructureSpec
 from phc2d.inverse.morphology import periodic_binary_offset
-from phc2d.inverse.robust_gap import common_gap
+from phc2d.physics.common_gap import common_gap
 from phc2d.solvers.full_cell import FullCellMpbBandSolverConfig, solve_bands_for_periodic_binary_grid_mpb
 from phc2d.surrogates import predict_bands_torch
 

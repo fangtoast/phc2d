@@ -71,7 +71,7 @@ def test_conditional_inherits_prior_and_respects_minimum_epoch(tmp_path):
     torch = pytest.importorskip("torch")
     import hashlib
     import json
-    from phc2d.inverse.diffusion import DiffusionModel
+    from phc2d.inverse.generative.diffusion import DiffusionModel
     from phc2d.inverse.generative.band_training import finetune
     data = tmp_path / "data"
     data.mkdir()

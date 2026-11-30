@@ -16,7 +16,7 @@ from typing import Any
 import numpy as np
 import yaml
 
-from phc2d.inverse.diffusion import DiffusionModel, DiffusionSampler, NoiseScheduler, diffusion_loss
+from phc2d.inverse.generative.diffusion import DiffusionModel, DiffusionSampler, NoiseScheduler, diffusion_loss
 
 
 def _load_data(path: Path, family: str | None) -> tuple[np.ndarray, np.ndarray, np.ndarray]:

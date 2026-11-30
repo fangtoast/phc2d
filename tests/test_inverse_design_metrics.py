@@ -7,7 +7,7 @@ Copyright (c) 2026 fangtoast. All rights reserved.
 
 import pytest
 
-from phc2d.inverse.design_metrics import (compare_paired_budget_curves, compare_paired_budget_curves_audited, compare_paired_success, compare_paired_success_audited,
+from phc2d.replay.design_metrics import (compare_paired_budget_curves, compare_paired_budget_curves_audited, compare_paired_success, compare_paired_success_audited,
                                           summarize_design_outcomes, summarize_verified_budget_curve)
 from phc2d.hpc.resource_ledger import ResourceAmount, ResourceLedger, reserve_resources, settle_slurm_resources
 

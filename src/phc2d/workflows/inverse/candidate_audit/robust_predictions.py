@@ -21,7 +21,7 @@ from phc2d.data.full_cell_spec import FullCellStructureSpec
 from phc2d.artifacts.verified_json import read_checked_json
 from phc2d.surrogates import FrozenBandAdapter
 from phc2d.inverse.perturbation_screen import compare_predictor_devices, periodic_perturbation_grids, predict_perturbed_gap
-from phc2d.inverse.robust_gap import common_gap
+from phc2d.physics.common_gap import common_gap
 
 
 def validate_frozen_proxy_predictions(

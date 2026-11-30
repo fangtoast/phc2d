@@ -35,7 +35,7 @@ def test_only_positive_gap_conditions_and_training_split():
 
 def test_sampling_trajectory_preserves_random_stream():
     torch=pytest.importorskip('torch')
-    from phc2d.inverse.diffusion import NoiseScheduler,DiffusionSampler
+    from phc2d.inverse.generative.diffusion import NoiseScheduler,DiffusionSampler
     scheduler=NoiseScheduler(num_train_timesteps=4,torch=torch)
     class Net:
         input_shape=(1,4,4)

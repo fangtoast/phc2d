@@ -53,7 +53,7 @@ from phc2d.inverse.generative.training_config import (
 )
 from phc2d.inverse.generator_runtime import MockConditionalGenerator
 from phc2d.inverse.morphology import candidate_morphology_metrics
-from phc2d.inverse.objective import (
+from phc2d.inverse.objectives.generator_losses import (
     cross_surrogate_consistency_loss,
     gap_descriptor_loss,
 )

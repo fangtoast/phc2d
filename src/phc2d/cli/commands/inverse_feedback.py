@@ -33,7 +33,7 @@ def configure_feedback_inspect(sub: Any) -> None:
 
 def run_feedback_inspect(ns: Any) -> None:
     """Recompute a saved journal or ordered chain without submitting work."""
-    from phc2d.inverse.feedback_journal import (summarize_dispatch_journal, summarize_robust_chain,
+    from phc2d.workflows.inverse.physical_feedback.journal import (summarize_dispatch_journal, summarize_robust_chain,
                                                summarize_robust_round)
 
     if ns.dispatch_directory is not None:
@@ -48,7 +48,7 @@ def run_feedback_inspect(ns: Any) -> None:
             raise SystemExit('--round requires --initial-state.')
         summary = summarize_robust_round(ns.directory)
     else:
-        from phc2d.inverse.feedback_state import restore_feedback
+        from phc2d.inverse.feedback.state import restore_feedback
 
         initial = restore_feedback(json.loads(ns.initial_state.read_bytes()))
         summary = summarize_robust_chain(initial, ns.round)

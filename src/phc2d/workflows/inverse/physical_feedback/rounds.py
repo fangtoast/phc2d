@@ -17,7 +17,7 @@ from typing import Any, Mapping, Sequence
 
 import numpy as np
 
-from phc2d.inverse.feedback_state import FeedbackState, finish_feedback, propose_feedback, restore_feedback
+from phc2d.inverse.feedback.state import FeedbackState, finish_feedback, propose_feedback, restore_feedback
 
 
 def _digest(value: Any) -> str:

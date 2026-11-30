@@ -13,7 +13,7 @@ import json
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-from phc2d.inverse.feedback_state import restore_feedback
+from phc2d.inverse.feedback.state import restore_feedback
 
 
 def _bytes(value: Any) -> bytes:

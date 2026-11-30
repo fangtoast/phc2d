@@ -15,10 +15,10 @@ torch = pytest.importorskip('torch')
 
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
 from phc2d.inverse.parameterizations.fourier_edits import update_fourier_binary
-from phc2d.inverse.surrogate_design import (audit_surrogate_design, run_surrogate_design,
+from phc2d.workflows.inverse.surrogate_design.nominal_trials import (audit_surrogate_design, run_surrogate_design,
                                             run_budgeted_nominal_static_design, audit_nominal_prediction_archive)
-from phc2d.inverse.trace_selection import lock_static_nominal_candidates
-from phc2d.inverse.frozen_band_adapter import (SingleSampleBudgetedPredictor, audit_completed_inference_cost,
+from phc2d.workflows.inverse.surrogate_design.trace_selection import lock_static_nominal_candidates
+from phc2d.surrogates.inference_budget import (SingleSampleBudgetedPredictor, audit_completed_inference_cost,
                                               audit_prediction_archive_against_calls)
 
 

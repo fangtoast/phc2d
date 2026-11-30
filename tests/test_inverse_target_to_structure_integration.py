@@ -19,8 +19,8 @@ from phc2d.workflows.inverse.paired_search.replay_requests import build_paired_p
 from phc2d.workflows.inverse.paired_search.requests import build_paired_search_requests
 from phc2d.workflows.inverse.paired_search.manifests import materialize_paired_search_requests, audit_paired_search_requests
 from phc2d.workflows.inverse.paired_search.collection import collect_paired_search_locks
-from phc2d.inverse.surrogate_design import run_surrogate_design
-from phc2d.inverse.trace_selection import lock_paired_trace_selection
+from phc2d.workflows.inverse.surrogate_design.nominal_trials import run_surrogate_design
+from phc2d.workflows.inverse.surrogate_design.trace_selection import lock_paired_trace_selection
 from phc2d.solvers.full_cell import FullCellMpbBandSolverConfig
 
 

@@ -17,9 +17,9 @@ from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
 from phc2d.inverse.feedback.state import finish_feedback, propose_feedback, start_feedback
 from phc2d.workflows.inverse.physical_feedback.proposal_audit import (propose_fourier_candidate, run_budgeted_nominal_feedback_proposal,
                                                      audit_budgeted_nominal_feedback_proposal)
-from phc2d.inverse.frozen_band_adapter import (SingleSampleBudgetedPredictor, audit_completed_inference_cost,
+from phc2d.surrogates.inference_budget import (SingleSampleBudgetedPredictor, audit_completed_inference_cost,
                                               audit_prediction_archive_against_calls)
-from phc2d.inverse.surrogate_design import audit_nominal_prediction_archive
+from phc2d.workflows.inverse.surrogate_design.nominal_trials import audit_nominal_prediction_archive
 from phc2d.inverse.feedback.correction import LocalEdgeCorrection
 from phc2d.inverse.perturbation_screen import periodic_perturbation_grids
 

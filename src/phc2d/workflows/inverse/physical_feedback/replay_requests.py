@@ -14,7 +14,7 @@ from typing import Any, Mapping
 
 from phc2d.replay.campaign_request import build_campaign_request
 from phc2d.workflows.inverse.physical_feedback.rounds import freeze_round
-from phc2d.inverse.feedback_state import restore_feedback
+from phc2d.inverse.feedback.state import restore_feedback
 
 
 def _serialized(value: Any) -> bytes:

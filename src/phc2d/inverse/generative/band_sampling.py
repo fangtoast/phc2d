@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-from phc2d.inverse.diffusion import DiffusionModel, DiffusionSampler, NoiseScheduler
+from phc2d.inverse.generative.diffusion import DiffusionModel, DiffusionSampler, NoiseScheduler
 from phc2d.data.target_specs import InverseTargetSpec
 from phc2d.inverse.generative.band_conditions import encode_bandgap_target
 

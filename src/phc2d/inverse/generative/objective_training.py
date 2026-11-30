@@ -47,7 +47,7 @@ from phc2d.inverse.generator_models import (
     _generator_kind,
     _make_generator_network,
 )
-from phc2d.inverse.objective import objective_loss_components
+from phc2d.inverse.objectives.generator_losses import objective_loss_components
 from phc2d.inverse.runtime_support import (
     _as_mapping,
     _read_csv_rows,

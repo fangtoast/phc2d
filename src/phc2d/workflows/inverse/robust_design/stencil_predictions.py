@@ -25,7 +25,7 @@ def predict_stencil_scenarios(stencil: Mapping[str, Any], source: Any, predictor
     """Save hard and smooth scenario spectra before obtaining physical feedback."""
     import torch
     from phc2d.inverse.parameterizations.fourier import fourier_material_weight
-    from phc2d.inverse.differentiable_morphology import periodic_soft_offset
+    from phc2d.inverse.parameterizations.soft_offsets import periodic_soft_offset
     from phc2d.inverse.objectives import smooth_band_edges
 
     values = tuple(float(value) for value in offsets)

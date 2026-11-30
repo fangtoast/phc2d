@@ -14,7 +14,7 @@ from typing import Any, Mapping, Sequence
 
 import numpy as np
 
-from phc2d.inverse.feedback_state import restore_feedback
+from phc2d.inverse.feedback.state import restore_feedback
 
 
 def analyze_feedback(arms: Mapping[str, Any], baseline: Mapping[str, Any],

@@ -61,7 +61,7 @@ from phc2d.inverse.selection import (
 )
 from phc2d.inverse.diagnostics import run_inverse_design_diagnostic, run_inverse_diagnose
 from phc2d.inverse.target_manifest import TargetManifest
-from phc2d.inverse.diffusion import (
+from phc2d.inverse.generative.diffusion import (
     ConditionSpec,
     ConditionVectorizer,
     DiffusionModel,
@@ -75,7 +75,7 @@ from phc2d.inverse.diffusion import (
     parameter_count,
     vae_loss,
 )
-from phc2d.inverse.flow_matching import euler_sample, flow_matching_loss, linear_probability_path
+from phc2d.inverse.generative.flow_matching import euler_sample, flow_matching_loss, linear_probability_path
 
 
 def run_inverse_train(config_path: str | Path) -> Path:

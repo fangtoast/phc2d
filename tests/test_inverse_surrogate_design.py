@@ -14,7 +14,7 @@ torch = pytest.importorskip('torch')
 
 from phc2d.data.full_cell_spec import FullCellStructureSpec
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-from phc2d.inverse.surrogate_design import audit_surrogate_design, build_surrogate_replay_request, run_surrogate_design
+from phc2d.workflows.inverse.surrogate_design.nominal_trials import audit_surrogate_design, build_surrogate_replay_request, run_surrogate_design
 from phc2d.workflows.inverse.candidate_audit.offset_case import run_case
 from phc2d.replay.feedback_results import validate_robust_observation
 from phc2d.solvers.full_cell import FullCellMpbBandSolverConfig
@@ -286,7 +286,7 @@ def test_projected_search_audit_rebuilds_transform_and_perturbation_identity(tmp
 
 
 def test_paired_trace_lock_uses_audited_nonanchor_candidates(tmp_path):
-    from phc2d.inverse.trace_selection import lock_paired_trace_selection
+    from phc2d.workflows.inverse.surrogate_design.trace_selection import lock_paired_trace_selection
     source, options = inputs()
     options.update(perturbation_offsets=(-1/16, 0, 1/16), projection_contract_sha256='b'*64,
                    evaluation_budget=10)
@@ -316,7 +316,7 @@ def test_paired_trace_lock_uses_audited_nonanchor_candidates(tmp_path):
 
 
 def test_paired_trace_lock_preserves_insufficient_nonanchor_status(tmp_path):
-    from phc2d.inverse.trace_selection import lock_paired_trace_selection
+    from phc2d.workflows.inverse.surrogate_design.trace_selection import lock_paired_trace_selection
     source, options = inputs()
     threshold = source.parameters['threshold']
     options.update(bounds=((threshold-1e-12, threshold+1e-12),),

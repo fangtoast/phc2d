@@ -15,8 +15,8 @@ import numpy as np
 
 from phc2d.inverse.candidates import CandidateBatch, candidate_batch_metrics, diversity_hamming
 from phc2d.inverse.morphology import binary_morphology_metrics, candidate_morphology_metrics, morphology_score
-from phc2d.inverse.fourier_design import update_fourier_binary
-from phc2d.inverse.fourier_screen import screen_fourier_candidate, screen_fourier_geometry
+from phc2d.inverse.parameterizations.fourier_edits import update_fourier_binary
+from phc2d.inverse.search.screen import screen_fourier_candidate, screen_fourier_geometry
 from phc2d.surrogates import SurrogatePredictor, predict_bands_torch
 
 

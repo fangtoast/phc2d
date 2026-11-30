@@ -57,7 +57,7 @@ def robust_fourier_margin(source: Any, predictor: Any, parameters: Any, *, coeff
     """Smooth target margin across periodic manufacturing scenarios."""
     import torch
     from phc2d.inverse.parameterizations.fourier import fourier_material_weight
-    from phc2d.inverse.differentiable_morphology import periodic_soft_offset
+    from phc2d.inverse.parameterizations.soft_offsets import periodic_soft_offset
 
     values = tuple(float(offset) for offset in offsets)
     if (not values or 0.0 not in values or len(set(values)) != len(values)

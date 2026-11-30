@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 
 from phc2d.inverse.diagnostics.soft_geometry import audit_locked_soft
-from phc2d.inverse.differentiable_runtime import configure_design_runtime
+from phc2d.training.design_runtime import configure_design_runtime
 from phc2d.surrogates import FrozenBandAdapter
 
 

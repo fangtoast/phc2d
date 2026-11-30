@@ -17,7 +17,7 @@ import numpy as np
 
 from phc2d.data.full_cell_grid import build_full_bz_grid
 from phc2d.data.parametric_geometry import build_parametric_hole_spec
-from phc2d.inverse.diffusion import DiffusionSampler, NoiseScheduler
+from phc2d.inverse.generative.diffusion import DiffusionSampler, NoiseScheduler
 from phc2d.models import build_model
 from phc2d.physics.bloch_edges import BlochEdgeOperator
 from phc2d.physics.guided_objective import make_x0_pwe_guidance, target_band_objective

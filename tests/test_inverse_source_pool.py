@@ -12,7 +12,7 @@ import numpy as np
 import pytest
 import yaml
 
-from phc2d.inverse.source_pool import generate_source_pool
+from phc2d.workflows.inverse.surrogate_design.source_pool import generate_source_pool
 
 
 def fixture_inputs(tmp_path):

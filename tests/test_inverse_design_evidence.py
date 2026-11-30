@@ -15,8 +15,8 @@ import pytest
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
 from phc2d.workflows.inverse.candidate_audit.offset_case import run_case
 from phc2d.workflows.inverse.candidate_audit.offset_reconciliation import fingerprint_validated_perturbation_groups
-from phc2d.inverse.design_evidence import RobustSolverArtifact, bind_joint_robust_evidence
-from phc2d.inverse.design_metrics import summarize_design_outcomes
+from phc2d.replay.robust_evidence import RobustSolverArtifact, bind_joint_robust_evidence
+from phc2d.replay.design_metrics import summarize_design_outcomes
 from phc2d.inverse.parameterizations.fourier_edits import update_fourier_binary
 from phc2d.solvers.full_cell import FullCellMpbBandSolverConfig
 

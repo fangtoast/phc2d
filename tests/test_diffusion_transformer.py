@@ -4,7 +4,7 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from phc2d.inverse.diffusion import DiffusionModel, DiffusionSampler, NoiseScheduler  # noqa: E402
+from phc2d.inverse.generative.diffusion import DiffusionModel, DiffusionSampler, NoiseScheduler  # noqa: E402
 from phc2d.models import get_model_factory_identity  # noqa: E402
 
 

@@ -66,7 +66,7 @@ def propose_corrected_robust_design(source: Any, predictor: Any, observations: S
     if best is not None:
         import torch
         from phc2d.inverse.parameterizations.fourier import fourier_material_weight
-        from phc2d.inverse.differentiable_morphology import periodic_soft_offset
+        from phc2d.inverse.parameterizations.soft_offsets import periodic_soft_offset
         from phc2d.inverse.objectives import smooth_band_edges
 
         entry = history[best]

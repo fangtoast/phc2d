@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 import yaml
 
-from phc2d.inverse.diffusion import DiffusionModel, DiffusionSampler, NoiseScheduler, diffusion_loss
+from phc2d.inverse.generative.diffusion import DiffusionModel, DiffusionSampler, NoiseScheduler, diffusion_loss
 from phc2d.data.periodic_geometry import periodic_d4_equivalent, symmetry_signature
 from phc2d.data.multiband_targets import target_support
 

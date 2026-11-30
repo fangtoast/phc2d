@@ -9,7 +9,7 @@ import argparse,csv,hashlib,json,time
 from pathlib import Path
 import numpy as np
 import yaml
-from phc2d.inverse.diffusion import DiffusionModel,NoiseScheduler,DiffusionSampler,diffusion_loss
+from phc2d.inverse.generative.diffusion import DiffusionModel,NoiseScheduler,DiffusionSampler,diffusion_loss
 from phc2d.inverse.generative.band_conditions import sample_multiband_conditions
 
 

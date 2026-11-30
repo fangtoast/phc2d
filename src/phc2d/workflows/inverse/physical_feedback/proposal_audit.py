@@ -30,7 +30,7 @@ def run_budgeted_nominal_feedback_proposal(state: FeedbackState, source: FullCel
     authenticates execution. This local operation does not submit a job or
     advance feedback state.
     """
-    from phc2d.inverse.frozen_band_adapter import SingleSampleBudgetedPredictor
+    from phc2d.surrogates.inference_budget import SingleSampleBudgetedPredictor
 
     budget = options.get('surrogate_budget')
     if (isinstance(budget, bool) or not isinstance(budget, int) or budget < 1
@@ -84,9 +84,9 @@ def audit_budgeted_nominal_feedback_proposal(output_root: Path, *, expected_requ
     """
     from phc2d.data.full_cell_raster import build_full_cell_raster_pyramid
     from phc2d.inverse.feedback.state import restore_feedback
-    from phc2d.inverse.frozen_band_adapter import audit_prediction_archive_against_calls
+    from phc2d.surrogates.inference_budget import audit_prediction_archive_against_calls
     from phc2d.physics.common_gap import common_gap
-    from phc2d.inverse.surrogate_design import audit_nominal_prediction_archive
+    from phc2d.workflows.inverse.surrogate_design.nominal_trials import audit_nominal_prediction_archive
 
     root = Path(output_root)
     raw = (root/'request.json').read_bytes()

@@ -16,7 +16,7 @@ import numpy as np
 
 from phc2d.data.full_cell_spec import FullCellStructureSpec
 from phc2d.replay.comparison import paired_candidate_ranking
-from phc2d.inverse.robust_gap import common_gap
+from phc2d.physics.common_gap import common_gap
 
 
 def _validate_sampled_row(expected: Mapping[str, Any], row: Mapping[str, Any], *,

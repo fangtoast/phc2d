@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 
 from phc2d.inverse import CandidateBatch, candidate_batch_metrics
-from phc2d.inverse.objective import objective_loss_components, quality_weighted_collision_loss
+from phc2d.inverse.objectives.generator_losses import objective_loss_components, quality_weighted_collision_loss
 
 
 def test_quality_weighted_collision_loss_penalizes_exact_duplicates() -> None:

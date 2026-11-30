@@ -15,7 +15,7 @@ import math
 from pathlib import Path
 from typing import Any, Mapping
 
-from phc2d.inverse.feedback_state import restore_feedback, start_feedback
+from phc2d.inverse.feedback.state import restore_feedback, start_feedback
 
 
 def prepare_round_configuration(arm: Mapping[str, Any], *, base: Mapping[str, Any],

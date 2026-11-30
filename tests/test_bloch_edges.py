@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from phc2d.inverse.bloch_edit import refine_binary_interfaces
+from phc2d.inverse.search.binary_interfaces import refine_binary_interfaces
 from phc2d.physics.bloch_edges import BlochEdgeOperator
 
 torch = pytest.importorskip("torch")
