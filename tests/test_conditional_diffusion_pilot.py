@@ -7,7 +7,7 @@ Copyright (c) 2026 fangtoast. All rights reserved.
 import numpy as np
 import pytest
 from phc2d.data.conditional_geometry_pilot import make_dataset
-from phc2d.inverse.conditional_diffusion_pilot import condition_examples
+from phc2d.inverse.generative.conditional_diffusion import condition_examples
 
 
 def test_neighborhood_dataset_reproducible_and_disjoint(tmp_path):

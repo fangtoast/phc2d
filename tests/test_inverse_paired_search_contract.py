@@ -12,7 +12,7 @@ import pytest
 import yaml
 
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-from phc2d.inverse.paired_search_contract import build_nominal_static_request, build_paired_search_requests
+from phc2d.workflows.inverse.paired_search.requests import build_nominal_static_request, build_paired_search_requests
 
 
 def test_nominal_static_request_matches_initial_feedback_region_and_identity():

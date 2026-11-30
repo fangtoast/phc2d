@@ -6,7 +6,7 @@ import pytest
 from phc2d.data.full_cell_hashing import hash_raster_content
 from phc2d.data.full_cell_mixed import file_sha256
 from phc2d.data.verified_gap_geometry_extend import extend
-from phc2d.inverse.verified_conditional_diffusion import load_geometry
+from phc2d.inverse.generative.verified_diffusion import load_geometry
 
 
 def _geometry(folder, masks, splits):

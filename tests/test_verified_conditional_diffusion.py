@@ -8,7 +8,7 @@ import yaml
 from phc2d.data.full_cell_hashing import hash_raster_content
 from phc2d.data.full_cell_mixed import file_sha256
 from phc2d.data.verified_gap_geometry import export
-from phc2d.inverse.verified_conditional_diffusion import condition_arrays, generate, load_geometry, train
+from phc2d.inverse.generative.verified_diffusion import condition_arrays, generate, load_geometry, train
 
 
 def _dataset(tmp_path):

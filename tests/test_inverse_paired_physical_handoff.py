@@ -15,7 +15,7 @@ import pytest
 
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
 from phc2d.workflows.inverse.candidate_audit.candidate_design import local_fourier_audit_candidates
-from phc2d.inverse.paired_physical_handoff import (build_paired_physical_batch, build_nominal_static_physical_request,
+from phc2d.workflows.inverse.paired_search.replay_requests import (build_paired_physical_batch, build_nominal_static_physical_request,
                                                    materialize_nominal_static_physical_request)
 from phc2d.solvers.full_cell import FullCellMpbBandSolverConfig
 
@@ -63,7 +63,7 @@ def fixture_inputs():
 def test_nominal_static_request_keeps_full_roster_and_zero_offset(tmp_path):
     import yaml
     from phc2d.workflows.inverse.candidate_audit.offset_case import run_case
-    from phc2d.inverse.feedback_handoff import validate_robust_observation
+    from phc2d.replay.feedback_results import validate_robust_observation
     sources, locks, old = fixture_inputs()
     protocol_raw = old['protocol_bytes']
     prior = {'protocol_sha256': old['protocol_sha256'], 'raster_resolution': 32,

@@ -9,7 +9,7 @@ import json
 import numpy as np
 import pytest
 
-from phc2d.inverse.generative_mpb import (
+from phc2d.replay.generated_masks import (
     _dataset_hash, _freeze_identity, coarse_masks, extend_refinement, gap_record, refine_mask,
     select_for_refinement, select_reference,
 )
@@ -38,7 +38,7 @@ def test_refinement_preserves_coarse_extrema_and_reports_finite_grid(monkeypatch
         bands = np.tile(np.linspace(.1, 1.0, 10), (len(points), 1))
         return bands, {}
 
-    monkeypatch.setattr("phc2d.inverse.generative_mpb.solve_mask_stage", fake_solver)
+    monkeypatch.setattr("phc2d.replay.generated_masks.solve_mask_stage", fake_solver)
     result = refine_mask(np.ones((8, 8), dtype=np.uint8), tmp_path,
                          lower_band=4, frequency=.45)
     assert len(result["sampled_grids_and_refinement"]) == 5
@@ -53,7 +53,7 @@ def test_refinement_accepts_frozen_high_resolution_protocol(monkeypatch, tmp_pat
     def fake_solver(mask, points, output, *, resolution, stage):
         calls.append(resolution)
         return np.tile(np.linspace(.1, 1.0, 10), (len(points), 1)), {}
-    monkeypatch.setattr("phc2d.inverse.generative_mpb.solve_mask_stage", fake_solver)
+    monkeypatch.setattr("phc2d.replay.generated_masks.solve_mask_stage", fake_solver)
     result = refine_mask(np.ones((8, 8), dtype=np.uint8), tmp_path, lower_band=4,
                          frequency=.45, base_resolution=128,
                          resolution_levels=(160, 192), fine_sampling_gate=True)
@@ -68,7 +68,7 @@ def test_refinement_extension_reuses_completed_spectrum(monkeypatch, tmp_path):
     def fake_solver(mask, points, output, *, resolution, stage):
         calls.append(stage)
         return np.tile(np.linspace(.1, 1.0, 10), (len(points), 1)), {}
-    monkeypatch.setattr("phc2d.inverse.generative_mpb.solve_mask_stage", fake_solver)
+    monkeypatch.setattr("phc2d.replay.generated_masks.solve_mask_stage", fake_solver)
     mask = np.ones((8, 8), dtype=np.uint8)
     prior = tmp_path / "prior"
     refine_mask(mask, prior, lower_band=4, frequency=.45, base_resolution=128,
@@ -117,7 +117,7 @@ def test_reference_selection_excludes_test_split(tmp_path):
 
 
 def test_report_creates_traceable_figures(monkeypatch, tmp_path):
-    from phc2d.inverse.generative_mpb_report import render_report
+    from phc2d.workflows.inverse.diffusion_pilot.replay_report import render_report
 
     mask = tmp_path / "mask.npy"
     np.save(mask, np.ones((8, 8), dtype=np.uint8))
@@ -128,7 +128,7 @@ def test_report_creates_traceable_figures(monkeypatch, tmp_path):
         json.dumps({"frequency": .57, "sampled_grids_and_refinement": records}), encoding="utf-8"
     )
     monkeypatch.setattr(
-        "phc2d.inverse.generative_mpb_report.solve_mask_stage",
+        "phc2d.workflows.inverse.diffusion_pilot.replay_report.solve_mask_stage",
         lambda mask, points, output, **kwargs: (np.ones((len(points), 10)), {"status": "computed"}),
     )
     report = tmp_path / "report"
@@ -140,7 +140,7 @@ def test_report_creates_traceable_figures(monkeypatch, tmp_path):
 
 
 def test_label_summary_retains_failed_cases(tmp_path):
-    from phc2d.inverse.generative_mpb_report import summarize_labels
+    from phc2d.workflows.inverse.diffusion_pilot.replay_report import summarize_labels
 
     path = tmp_path / "labels.json"
     path.write_text(json.dumps([

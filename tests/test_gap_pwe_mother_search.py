@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from phc2d.inverse.gap_pwe_mother_search import optimize
+from phc2d.workflows.inverse.active_learning.pwe_proposals import optimize
 
 
 def test_pwe_search_returns_finite_binary_proposals():
@@ -14,7 +14,7 @@ def test_pwe_search_returns_finite_binary_proposals():
 
 def test_straight_through_uses_binary_forward_and_updates_logits(monkeypatch):
     torch = pytest.importorskip('torch')
-    from phc2d.inverse import gap_pwe_mother_search as search
+    from phc2d.workflows.inverse.active_learning import pwe_proposals as search
 
     active = []
     class ToyOperator:
@@ -47,7 +47,7 @@ def test_frozen_parent_split_is_retained_and_not_inferred(tmp_path):
     import torch
     from phc2d.data.full_cell_hashing import hash_raster_content
     from phc2d.data.full_cell_mixed import file_sha256
-    from phc2d.inverse.gap_pwe_mother_search import generate
+    from phc2d.workflows.inverse.active_learning.pwe_proposals import generate
     pool, parents = tmp_path / 'pool', tmp_path / 'parents'; pool.mkdir(); parents.mkdir()
     masks = np.random.default_rng(7).integers(0, 2, (1, 16, 16), dtype=np.uint8)
     np.savez(pool / 'candidates.npz', binary_mask=masks)
@@ -77,7 +77,7 @@ def test_archived_parent_lineage_is_retained_and_test_split_is_rejected(tmp_path
     import json
     from phc2d.data.full_cell_hashing import hash_raster_content
     from phc2d.data.full_cell_mixed import file_sha256
-    from phc2d.inverse import gap_pwe_mother_search as search
+    from phc2d.workflows.inverse.active_learning import pwe_proposals as search
 
     pool, parents = tmp_path / 'pool', tmp_path / 'parents'
     pool.mkdir(); parents.mkdir()

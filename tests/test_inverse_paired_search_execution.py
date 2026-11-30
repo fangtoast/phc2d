@@ -15,11 +15,11 @@ import pytest
 import torch
 import yaml
 
-from phc2d.inverse.paired_search_contract import build_paired_search_requests
-from phc2d.inverse.paired_search_execution import (execute_paired_search_request, inspect_nominal_static_request,
+from phc2d.workflows.inverse.paired_search.requests import build_paired_search_requests
+from phc2d.workflows.inverse.paired_search.execution import (execute_paired_search_request, inspect_nominal_static_request,
     audit_nominal_static_request, execute_budgeted_nominal_static_request, lock_budgeted_nominal_static_candidates,
     lock_nominal_static_campaign)
-from phc2d.inverse.paired_search_materialization import materialize_paired_search_requests
+from phc2d.workflows.inverse.paired_search.manifests import materialize_paired_search_requests
 from phc2d.inverse.surrogate_design import audit_surrogate_design
 from phc2d.models import build_model
 
@@ -58,7 +58,7 @@ def test_inspect_two_seed_nominal_draft_preserves_identity(tmp_path):
 
 def test_nominal_draft_audit_rejects_rehashed_scientific_change(tmp_path):
     from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-    from phc2d.inverse.paired_search_contract import build_nominal_static_request
+    from phc2d.workflows.inverse.paired_search.requests import build_nominal_static_request
 
     fixture = runpy.run_path(str(Path(__file__).with_name('test_inverse_paired_search_contract.py')))['fixture_contract']
     prior = yaml.safe_load(fixture()['config_bytes'])
@@ -102,7 +102,7 @@ def test_nominal_draft_audit_rejects_rehashed_scientific_change(tmp_path):
 
 def test_budgeted_nominal_request_executes_both_synthetic_trajectories(tmp_path, monkeypatch):
     from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-    from phc2d.inverse.paired_search_contract import build_nominal_static_request
+    from phc2d.workflows.inverse.paired_search.requests import build_nominal_static_request
     from phc2d.inverse.frozen_band_adapter import audit_prediction_archive_against_calls
     monkeypatch.setenv('OMP_NUM_THREADS', '1')
     torch.manual_seed(42)

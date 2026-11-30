@@ -4,8 +4,8 @@ import numpy as np
 import pytest
 
 from phc2d.data.full_cell_mixed import file_sha256
-from phc2d.inverse.gap_active_replay import select_candidates
-from phc2d.inverse.gap_edge_acquisition import prepare
+from phc2d.workflows.inverse.active_learning.edge_comparison import select_candidates
+from phc2d.workflows.inverse.active_learning.edge_acquisition import prepare
 from phc2d.models.band_cnn import build_lifted_cnn
 from phc2d.models.full_cell_convnext import build_convnext_band_v1
 

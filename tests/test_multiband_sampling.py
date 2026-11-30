@@ -12,7 +12,7 @@ import pytest
 
 def test_generates_each_frozen_target_with_trajectory(monkeypatch, tmp_path):
     torch = pytest.importorskip("torch")
-    from phc2d.inverse import multiband_sampling as sampling
+    from phc2d.inverse.generative import band_sampling as sampling
 
     class FakeModule:
         def load_state_dict(self, state):
@@ -60,7 +60,7 @@ def test_generates_each_frozen_target_with_trajectory(monkeypatch, tmp_path):
 def test_sampling_accepts_pair_without_frequency(monkeypatch):
     torch = pytest.importorskip("torch")
     from phc2d.data.target_specs import InverseTargetSpec
-    from phc2d.inverse import multiband_sampling as sampling
+    from phc2d.inverse.generative import band_sampling as sampling
     seen = []
     class FakeSampler:
         def __init__(self, scheduler):

@@ -9,7 +9,7 @@ import json
 
 import pytest
 
-from phc2d.inverse.multiband_evaluation import (
+from phc2d.workflows.inverse.conditional_generation.evaluation import (
     _bounded_solver, evaluation_status, freeze_protocol, reconcile_solver_budget, run_evaluation,
 )
 

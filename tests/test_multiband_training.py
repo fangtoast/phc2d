@@ -7,7 +7,7 @@ Copyright (c) 2026 fangtoast. All rights reserved.
 import numpy as np
 import pytest
 
-from phc2d.inverse.multiband_training import geometry_metrics
+from phc2d.inverse.generative.band_training import geometry_metrics
 
 
 def test_geometry_metrics_counts_toroidal_equivalence():
@@ -51,7 +51,7 @@ def test_target_support_uses_dense_edge_override():
 def test_prior_runs_one_epoch_and_records_no_false_gate(tmp_path):
     pytest.importorskip("torch")
     import json
-    from phc2d.inverse.multiband_training import pretrain
+    from phc2d.inverse.generative.band_training import pretrain
     data = tmp_path / "data"
     data.mkdir()
     masks = np.zeros((3, 64, 64), dtype=np.uint8)
@@ -72,7 +72,7 @@ def test_conditional_inherits_prior_and_respects_minimum_epoch(tmp_path):
     import hashlib
     import json
     from phc2d.inverse.diffusion import DiffusionModel
-    from phc2d.inverse.multiband_training import finetune
+    from phc2d.inverse.generative.band_training import finetune
     data = tmp_path / "data"
     data.mkdir()
     frequencies = np.array([.1, .2, .3, .5, .65, .75, .85, .95, 1.05, 1.15])

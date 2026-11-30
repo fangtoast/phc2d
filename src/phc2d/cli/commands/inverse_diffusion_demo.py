@@ -132,12 +132,12 @@ def run_demo(ns: Any) -> None:
                clip_x0=ns.clip_x0, variance_type=ns.variance_type)
         print(ns.output)
     elif ns.demo_stage == "select":
-        from phc2d.inverse.diffusion_selection import freeze_candidates
+        from phc2d.inverse.generative.mask_selection import freeze_candidates
 
         result = freeze_candidates(ns.source, ns.training_data, ns.output, ns.budget)
         print(f"selected {result['selected_count']} candidates: {ns.output}")
     elif ns.demo_stage == "random":
-        from phc2d.inverse.diffusion_selection import generate_random_baseline
+        from phc2d.inverse.generative.mask_selection import generate_random_baseline
 
         print(generate_random_baseline(ns.output, ns.seed))
     elif ns.demo_stage == "summary":
@@ -156,7 +156,7 @@ def run_demo(ns: Any) -> None:
         print(json.dumps({"status": result["status"], "output": str(ns.output)}))
     elif ns.demo_stage in {"report", "report-selected"}:
         import json
-        from phc2d.inverse.generative_mpb_report import render_report
+        from phc2d.workflows.inverse.diffusion_pilot.replay_report import render_report
 
         if ns.demo_stage == "report":
             print(json.dumps(render_report(ns.mask, ns.refinement_dir, ns.output,
@@ -175,7 +175,7 @@ def run_demo(ns: Any) -> None:
             temporary.replace(ns.output / "summary.json")
     else:
         import json
-        from phc2d.inverse import generative_mpb
+        from phc2d.replay import generated_masks as generative_mpb
 
         if ns.demo_stage == "labels":
             result = generative_mpb.label_dataset(ns.dataset, ns.output, ns.workers, ns.per_family,

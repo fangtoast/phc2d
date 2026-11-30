@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 
 from phc2d.data.full_cell_mixed import file_sha256
-from phc2d.inverse.gap_online_selection import run, select
+from phc2d.workflows.inverse.active_learning.ensemble_selection import run, select
 
 
 def test_selection_disjoint_within_arms_and_capped_by_mother():

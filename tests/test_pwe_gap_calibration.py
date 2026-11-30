@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from phc2d.inverse.pwe_gap_calibration import evaluate
+from phc2d.workflows.inverse.active_learning.pwe_calibration import evaluate
 
 
 def test_pwe_calibration_keeps_candidate_order_across_batches():

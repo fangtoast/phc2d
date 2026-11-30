@@ -2,7 +2,7 @@ import json
 import numpy as np
 import pytest
 from phc2d.data.full_cell_mixed import file_sha256
-from phc2d.inverse.gap_classifier_acquisition import prepare
+from phc2d.workflows.inverse.active_learning.classifier_acquisition import prepare
 from phc2d.models.full_cell_convnext import build_convnext_band_v1
 
 

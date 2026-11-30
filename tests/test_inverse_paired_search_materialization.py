@@ -11,8 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from phc2d.inverse.paired_search_contract import build_paired_search_requests
-from phc2d.inverse.paired_search_materialization import materialize_paired_search_requests, audit_paired_search_requests
+from phc2d.workflows.inverse.paired_search.requests import build_paired_search_requests
+from phc2d.workflows.inverse.paired_search.manifests import materialize_paired_search_requests, audit_paired_search_requests
 
 
 def test_request_materialization_and_complete_byte_audit(tmp_path):

@@ -2,7 +2,7 @@ import json
 import numpy as np
 import pytest
 from phc2d.data.full_cell_mixed import file_sha256
-from phc2d.inverse.gap_active_classifier import run, select
+from phc2d.workflows.inverse.active_learning.classifier_comparison import run, select
 
 
 def test_selection_is_label_free_and_disjoint():

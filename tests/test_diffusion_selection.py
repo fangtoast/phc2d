@@ -8,7 +8,7 @@ import json
 
 import numpy as np
 
-from phc2d.inverse.diffusion_selection import freeze_candidates
+from phc2d.inverse.generative.mask_selection import freeze_candidates
 
 
 def test_candidate_audit_and_frozen_selection(tmp_path):

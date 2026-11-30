@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 from phc2d.data.target_specs import InverseTargetSpec
-from phc2d.inverse.multiband_conditions import encode_bandgap_target, positive_gap_records
+from phc2d.inverse.generative.band_conditions import encode_bandgap_target, positive_gap_records
 
 
 def test_optional_conditions_and_adjacent_bands():
@@ -25,7 +25,7 @@ def test_extracts_all_sampled_bz_gaps():
 
 
 def test_mixed_unconditional_and_multiband_batch():
-    from phc2d.inverse.multiband_conditions import encode_bandgap_targets
+    from phc2d.inverse.generative.band_conditions import encode_bandgap_targets
     target = InverseTargetSpec(target_id='b2', objective_type='target_frequency_gap',
                                band_indices=(2, 3), target_frequency=.42)
     encoded = encode_bandgap_targets([None, target], num_bands=10)
@@ -36,7 +36,7 @@ def test_mixed_unconditional_and_multiband_batch():
 
 
 def test_multiband_sampling_respects_split_and_positive_gap():
-    from phc2d.inverse.multiband_conditions import sample_multiband_conditions
+    from phc2d.inverse.generative.band_conditions import sample_multiband_conditions
     bands = np.array([[[.1, .3, .4], [.2, .31, .5]],
                       [[.1, .2, .3], [.19, .21, .31]],
                       [[.1, .5, .6], [.2, .51, .7]]])
@@ -53,7 +53,7 @@ def test_multiband_sampling_respects_split_and_positive_gap():
 
 def test_multiband_condition_reaches_trainable_model():
     torch = pytest.importorskip('torch')
-    from phc2d.inverse.conditional_diffusion_pilot import multiband_training_step
+    from phc2d.inverse.generative.conditional_diffusion import multiband_training_step
     from phc2d.inverse.diffusion import DiffusionModel, NoiseScheduler
     model = DiffusionModel({'model_params': {'input_shape': [1, 8, 8],
                             'condition_dim': 6, 'base_channels': 8, 'depth': 1,
@@ -71,7 +71,7 @@ def test_multiband_condition_reaches_trainable_model():
 
 
 def test_cached_pool_balances_pairs_and_stays_in_split():
-    from phc2d.inverse.multiband_conditions import BalancedGapPool
+    from phc2d.inverse.generative.band_conditions import BalancedGapPool
     bands = np.array([[[.1, .3, .4], [.2, .31, .5]],
                       [[.1, .2, .3], [.19, .21, .31]],
                       [[.1, .5, .6], [.2, .51, .7]]])
@@ -83,7 +83,7 @@ def test_cached_pool_balances_pairs_and_stays_in_split():
 
 
 def test_cached_pool_balances_seed_neighborhoods():
-    from phc2d.inverse.multiband_conditions import BalancedGapPool
+    from phc2d.inverse.generative.band_conditions import BalancedGapPool
     bands = np.tile(np.array([[[.1, .4], [.2, .41]]]), (100, 1, 1))
     groups = np.array(["a"] * 90 + ["b"] * 10)
     pool = BalancedGapPool(bands, np.arange(100), groups=groups)
@@ -92,7 +92,7 @@ def test_cached_pool_balances_seed_neighborhoods():
 
 
 def test_dense_edge_bounds_prevent_sampling_stale_coarse_gaps():
-    from phc2d.inverse.multiband_conditions import BalancedGapPool
+    from phc2d.inverse.generative.band_conditions import BalancedGapPool
     bands = np.tile(np.array([[[.1, .4], [.2, .41]]]), (2, 1, 1))
     lower = np.array([[.2], [.2]])
     upper = np.array([[.4], [.19]])
@@ -100,7 +100,7 @@ def test_dense_edge_bounds_prevent_sampling_stale_coarse_gaps():
     indices, _ = pool.sample(50, np.random.default_rng(4))
     assert set(indices) == {0}
 def test_frozen_target_sampling_respects_split_and_margin():
-    from phc2d.inverse.multiband_conditions import BalancedGapPool
+    from phc2d.inverse.generative.band_conditions import BalancedGapPool
     bands = np.tile(np.array([.1, .3, .5])[None, None, :], (4, 2, 1))
     pool = BalancedGapPool(bands, np.array([0, 1]), groups=np.array(['a', 'b', 'c', 'd']))
     indices, conditions = pool.sample_targets(100, np.random.default_rng(42), [.2, .4], margin=.001)

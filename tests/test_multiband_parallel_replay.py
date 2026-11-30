@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 
-from phc2d.inverse import multiband_parallel_replay as replay
+from phc2d.workflows.inverse.conditional_generation import band_replay as replay
 
 
 def test_pair_replay_keeps_selected_candidates_and_protocol(tmp_path, monkeypatch):

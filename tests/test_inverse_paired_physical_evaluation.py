@@ -15,10 +15,10 @@ import numpy as np
 import pytest
 
 from phc2d.workflows.inverse.candidate_audit.offset_case import run_case
-from phc2d.inverse.paired_physical_handoff import build_paired_physical_batch
-from phc2d.inverse.paired_physical_evaluation import evaluate_locked_paired_physics
+from phc2d.workflows.inverse.paired_search.replay_requests import build_paired_physical_batch
+from phc2d.workflows.inverse.paired_search.physical_evaluation import evaluate_locked_paired_physics
 from phc2d.inverse.robust_cross_environment import compare_locked_robust_environments
-from phc2d.inverse.paired_development_gate import adjudicate_paired_development
+from phc2d.workflows.inverse.paired_search.development_gate import adjudicate_paired_development
 
 
 def test_locked_comparison_requires_every_physical_gate(tmp_path):

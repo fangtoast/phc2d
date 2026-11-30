@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from phc2d.inverse.gap_refine_pack import run
+from phc2d.workflows.inverse.active_learning.refinement_batch import run
 
 
 def test_pack_executes_every_candidate_and_reports_failure(tmp_path, monkeypatch):
@@ -23,7 +23,7 @@ def test_pack_executes_every_candidate_and_reports_failure(tmp_path, monkeypatch
         commands.append(command)
         return SimpleNamespace(returncode=1 if "candidate_0003.npy" in command[6] else 0)
 
-    monkeypatch.setattr("phc2d.inverse.gap_refine_pack.subprocess.run", fake)
+    monkeypatch.setattr("phc2d.workflows.inverse.active_learning.refinement_batch.subprocess.run", fake)
     result = run(inputs, tmp_path / "out", start=1, stop=5, workers=2, lower_band=7, frequency=.57)
     assert len(commands) == 4
     assert [r["index"] for r in result["candidates"]] == [1, 2, 3, 4]

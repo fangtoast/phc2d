@@ -12,7 +12,7 @@ import time
 
 import pytest
 
-from phc2d.inverse import gap_refine_queue as queue
+from phc2d.workflows.inverse.active_learning import refinement_queue as queue
 
 
 def inputs_at(path, count=20):
