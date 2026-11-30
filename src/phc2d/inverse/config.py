@@ -16,7 +16,8 @@ import yaml
 from phc2d.training import DeviceConfig
 
 
-def _as_mapping(value: Any, *, name: str) -> dict[str, Any]:
+def config_mapping(value: Any, *, name: str = "value") -> dict[str, Any]:
+    """Read an optional mapping section and identify invalid input by name."""
     if value is None:
         return {}
     if not isinstance(value, Mapping):
@@ -241,17 +242,17 @@ def load_inverse_run_config(path: str | Path) -> GenerativeInverseConfig:
 
     source_path = Path(path)
     raw = yaml.safe_load(source_path.read_text(encoding="utf-8")) or {}
-    raw = _as_mapping(raw, name="config")
-    experiment_cfg = _as_mapping(raw.get("experiment"), name="experiment")
-    dataset_cfg = _as_mapping(raw.get("dataset"), name="dataset")
-    model_cfg = _as_mapping(raw.get("model"), name="model")
-    inverse_cfg = _as_mapping(raw.get("inverse"), name="inverse")
-    surrogate_cfg = _as_mapping(raw.get("surrogate"), name="surrogate")
-    replay_cfg = _as_mapping(raw.get("replay"), name="replay")
-    rerank_cfg = _as_mapping(raw.get("rerank"), name="rerank")
-    output_cfg = _as_mapping(raw.get("output"), name="output")
-    metrics_cfg = _as_mapping(raw.get("metrics"), name="metrics")
-    runtime_cfg = _as_mapping(raw.get("runtime"), name="runtime")
+    raw = config_mapping(raw, name="config")
+    experiment_cfg = config_mapping(raw.get("experiment"), name="experiment")
+    dataset_cfg = config_mapping(raw.get("dataset"), name="dataset")
+    model_cfg = config_mapping(raw.get("model"), name="model")
+    inverse_cfg = config_mapping(raw.get("inverse"), name="inverse")
+    surrogate_cfg = config_mapping(raw.get("surrogate"), name="surrogate")
+    replay_cfg = config_mapping(raw.get("replay"), name="replay")
+    rerank_cfg = config_mapping(raw.get("rerank"), name="rerank")
+    output_cfg = config_mapping(raw.get("output"), name="output")
+    metrics_cfg = config_mapping(raw.get("metrics"), name="metrics")
+    runtime_cfg = config_mapping(raw.get("runtime"), name="runtime")
 
     candidate_value_range = inverse_cfg.get("candidate_value_range", (0.0, 1.0))
     if len(candidate_value_range) != 2:
@@ -266,7 +267,7 @@ def load_inverse_run_config(path: str | Path) -> GenerativeInverseConfig:
 
     runs_root = Path(str(output_cfg.get("runs_dir", output_cfg.get("run_dir", "runs"))))
     run_dir = _optional_path(output_cfg.get("run_dir"))
-    metrics_include = tuple(_as_mapping(metrics_cfg, name="metrics").get("include", ()))
+    metrics_include = tuple(config_mapping(metrics_cfg, name="metrics").get("include", ()))
     if not metrics_include:
         metrics_include = (
             "validity_rate",
@@ -341,12 +342,12 @@ def load_inverse_run_config(path: str | Path) -> GenerativeInverseConfig:
         seed=seed,
         candidate_value_range=(float(candidate_value_range[0]), float(candidate_value_range[1])),
         threshold=float(inverse_cfg.get("threshold", 0.5)),
-        morphology_filters=_as_mapping(inverse_cfg.get("morphology_filters"), name="inverse.morphology_filters"),
-        candidate_separation=_as_mapping(
+        morphology_filters=config_mapping(inverse_cfg.get("morphology_filters"), name="inverse.morphology_filters"),
+        candidate_separation=config_mapping(
             inverse_cfg.get("candidate_separation"),
             name="inverse.candidate_separation",
         ),
-        ranking=_as_mapping(inverse_cfg.get("ranking"), name="inverse.ranking"),
+        ranking=config_mapping(inverse_cfg.get("ranking"), name="inverse.ranking"),
         replay_enabled=_coerce_bool(replay_cfg.get("enabled"), default=False),
         allow_mock_generator=_coerce_bool(inverse_cfg.get("allow_mock_generator"), default=True),
         allow_mock_surrogate=_coerce_bool(inverse_cfg.get("allow_mock_surrogate"), default=True),

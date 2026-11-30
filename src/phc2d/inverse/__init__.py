@@ -5,6 +5,13 @@ Email: fangtoast@foxmail.com
 Copyright (c) 2026 fangtoast. All rights reserved.
 """
 
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any, Callable
+
+import numpy as np
+
 from phc2d.inverse.config import DispersionInverseConfig, GenerativeInverseConfig
 from phc2d.inverse.full_cell_codec import (
     FULL_CELL_ANALYTIC_CODEC_VERSION,
@@ -50,24 +57,7 @@ from phc2d.inverse.selection import (
     mean_relative_error,
     rank_candidates,
 )
-import os
-
-if os.environ.get("PHC2D_LIGHT_IMPORT") != "1":
-    from phc2d.inverse.runner import (
-        run_inverse_eval,
-        run_inverse_objective_train,
-        run_inverse_rerank,
-        run_inverse_sample,
-        run_inverse_train,
-    )
-else:
-    run_inverse_eval = None
-    run_inverse_objective_train = None
-    run_inverse_rerank = None
-    run_inverse_sample = None
-    run_inverse_train = None
 from phc2d.inverse.diagnostics import run_inverse_design_diagnostic, run_inverse_diagnose
-from phc2d.inverse.benchmark import run_a2_benchmark
 from phc2d.inverse.target_manifest import TargetManifest
 from phc2d.inverse.diffusion import (
     ConditionSpec,
@@ -84,6 +74,55 @@ from phc2d.inverse.diffusion import (
     vae_loss,
 )
 from phc2d.inverse.flow_matching import euler_sample, flow_matching_loss, linear_probability_path
+
+
+def run_inverse_train(config_path: str | Path) -> Path:
+    """Train an inverse generator using the configured frozen surrogate."""
+    from phc2d.inverse.runner import run_inverse_train as train
+
+    return train(config_path)
+
+
+def run_inverse_objective_train(config_path: str | Path) -> Path:
+    """Fine-tune an inverse generator with the configured surrogate objective."""
+    from phc2d.inverse.runner import run_inverse_objective_train as train
+
+    return train(config_path)
+
+
+def run_inverse_sample(config_path: str | Path) -> Path:
+    """Sample inverse-design candidates and return the run directory."""
+    from phc2d.inverse.runner import run_inverse_sample as sample
+
+    return sample(config_path)
+
+
+def run_inverse_rerank(config_path: str | Path) -> Path:
+    """Rerank existing candidates with the configured surrogate."""
+    from phc2d.inverse.runner import run_inverse_rerank as rerank
+
+    return rerank(config_path)
+
+
+def run_inverse_eval(config_path: str | Path, *, selected_only: bool = True) -> Path:
+    """Evaluate inverse candidates using the configured replay protocol."""
+    from phc2d.inverse.runner import run_inverse_eval as evaluate
+
+    return evaluate(config_path, selected_only=selected_only)
+
+
+def run_a2_benchmark(
+    config_path: str | Path,
+    *,
+    stage: str,
+    run_dir: str | Path | None = None,
+    solver_fn: Callable[..., tuple[np.ndarray, dict[str, Any]]] | None = None,
+) -> Path:
+    """Run a single resumable A2 benchmark stage."""
+    from phc2d.inverse.benchmark import run_a2_benchmark as run
+
+    return run(config_path, stage=stage, run_dir=run_dir, solver_fn=solver_fn)
+
 
 __all__ = [
     "CandidateBatch",

@@ -83,7 +83,7 @@ def propose_corrected_design(source: Any, predictor: Any, observations: Sequence
     if best is not None:
         import torch
         from phc2d.data.differentiable_fourier import fourier_material_weight
-        from phc2d.inverse.differentiable_objective import smooth_band_edges
+        from phc2d.inverse.objectives import smooth_band_edges
         entry = history[best]
         parameters = torch.as_tensor(entry['fourier_parameters'], dtype=torch.float64, device=predictor.device)
         point = torch.as_tensor(entry['parameters'], dtype=torch.float64, device=predictor.device)

@@ -8,13 +8,12 @@ Copyright (c) 2026 fangtoast. All rights reserved.
 from __future__ import annotations
 
 import csv
-import hashlib
 import json
 import math
 import os
 import shutil
 import time
-from dataclasses import asdict, replace
+from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
@@ -23,8 +22,54 @@ import numpy as np
 import yaml
 
 from phc2d.data import load_forward_dataset, recover_k_path
-from phc2d.inverse.config import GenerativeInverseConfig, load_inverse_run_config
-from phc2d.runs import ensure_figures_dir, make_run_dir, setup_logging
+from phc2d.inverse.a2 import stage_configs
+from phc2d.inverse.a2.artifacts import (
+    sha256_json as _sha256_json,
+    write_csv as _write_csv,
+    write_json as _atomic_json,
+)
+from phc2d.inverse.a2.inputs import (
+    EVIDENCE_STATUS,
+    METHODS,
+    SURROGATE_ABLATION_MODELS,
+    SURROGATE_OBJECTIVE_EVIDENCE_STATUS,
+    dataset_config as _dataset_cfg,
+    evidence_status as _evidence_status,
+    is_objective_bridge as _is_objective_bridge,
+    is_objective_bridge_test625 as _is_objective_bridge_test625,
+    is_postrepair_validation as _is_postrepair_validation,
+    is_surrogate_ablation as _is_surrogate_ablation,
+    postrepair_variants as _postrepair_variants,
+    protocol_config as _protocol,
+    read_config as _read_yaml,
+    require_checkpoint_allowed,
+    require_file_hash as _require_hash,
+    selected_training_run as _selected_training_run,
+    sha256_file as _sha256_file,
+    solver_config as _solver_config,
+    surrogate_variants as _surrogate_variants,
+    target_indices as _target_indices,
+)
+from phc2d.inverse.a2.preflight import (
+    ALLOWED_EVIDENCE_STATUSES as ALLOWED_EVIDENCE_STATUSES,
+    BRIDGE_EVIDENCE_STATUS as BRIDGE_EVIDENCE_STATUS,
+    BRIDGE_TEST625_EVIDENCE_STATUS as BRIDGE_TEST625_EVIDENCE_STATUS,
+    SURROGATE_ABLATION_EVIDENCE_STATUSES as SURROGATE_ABLATION_EVIDENCE_STATUSES,
+    SURROGATE_SCREEN_EVIDENCE_STATUS as SURROGATE_SCREEN_EVIDENCE_STATUS,
+    run_a2_postrepair_preflight,
+    run_a2_preflight,
+    run_a2_surrogate_preflight as run_a2_surrogate_preflight,
+)
+from phc2d.inverse.config import (
+    GenerativeInverseConfig,
+    config_mapping as _mapping,
+    load_inverse_run_config,
+)
+from phc2d.inverse.selection import (
+    a2_candidate_band_mre,
+    continuous_candidate_diagnostics,
+    select_separated_binary_candidates,
+)
 from phc2d.solvers.mpb import MpbBandSolverConfig, solve_bands_for_rho_mpb
 from phc2d.solvers.mpb_parallel import (
     MPBParallelConfig,
@@ -33,209 +78,24 @@ from phc2d.solvers.mpb_parallel import (
     run_mpb_worker_jobs,
 )
 
+# Historical A2 imports used by existing callers.
+_require_checkpoint_allowed = require_checkpoint_allowed
+_variant_surrogate_config = stage_configs.surrogate_config
+_method_train_config = stage_configs.method_train_config
+_method_objective_bridge_config = stage_configs.method_objective_bridge_config
+_surrogate_ablation_sample_config = stage_configs.surrogate_ablation_sample_config
+_surrogate_ablation_rerank_config = stage_configs.surrogate_ablation_rerank_config
+_surrogate_pilot_replay_config = stage_configs.surrogate_pilot_replay_config
+_postrepair_checkpoint_eval_config = stage_configs.postrepair_checkpoint_eval_config
+_postrepair_replay_config = stage_configs.postrepair_replay_config
+_surrogate_objective_arm_config = stage_configs.surrogate_objective_arm_config
+_binary_unique_separated = select_separated_binary_candidates
+_continuous_candidate_diagnostics = continuous_candidate_diagnostics
+_bands_mre = a2_candidate_band_mre
+
 SolverFn = Callable[..., tuple[np.ndarray, dict[str, Any]]]
-METHODS = ("retrieval", "direct_inverse", "single_mode_generator", "mixture_generator")
 TRAINABLE_METHODS = METHODS[1:]
-EVIDENCE_STATUS = "single_seed_formal_replay"
-BRIDGE_EVIDENCE_STATUS = "single_seed_adjustment_pilot"
-BRIDGE_TEST625_EVIDENCE_STATUS = "single_seed_adjustment_test625_replay"
-SURROGATE_SCREEN_EVIDENCE_STATUS = "config_ready_surrogate_screen"
-SURROGATE_OBJECTIVE_EVIDENCE_STATUS = "config_ready_surrogate_objective"
 POSTREPAIR_EVIDENCE_STATUS = "single_seed_20_target_pilot"
-ALLOWED_EVIDENCE_STATUSES = (
-    EVIDENCE_STATUS,
-    BRIDGE_EVIDENCE_STATUS,
-    BRIDGE_TEST625_EVIDENCE_STATUS,
-)
-SURROGATE_ABLATION_EVIDENCE_STATUSES = (
-    SURROGATE_SCREEN_EVIDENCE_STATUS,
-    SURROGATE_OBJECTIVE_EVIDENCE_STATUS,
-)
-SURROGATE_ABLATION_MODELS = (
-    "mlp",
-    "res_mlp_wide",
-    "lifted_cnn",
-    "fno2d_band_v2",
-    "mlp_query",
-    "deep_onet_query_v2",
-    "fno2d_query_v2",
-)
-
-
-def _mapping(value: Any, *, name: str = "value") -> dict[str, Any]:
-    if value is None:
-        return {}
-    if not isinstance(value, Mapping):
-        raise TypeError(f"{name} must be a mapping")
-    return dict(value)
-
-
-def _evidence_status(cfg: Mapping[str, Any]) -> str:
-    return str(_protocol(cfg).get("evidence_status", EVIDENCE_STATUS))
-
-
-def _is_objective_bridge(cfg: Mapping[str, Any]) -> bool:
-    training = _mapping(cfg.get("training"), name="training")
-    return str(training.get("mode", "reconstruction")).strip().lower() == "objective_bridge"
-
-
-def _is_objective_bridge_test625(cfg: Mapping[str, Any]) -> bool:
-    evaluation = _mapping(cfg.get("evaluation"), name="evaluation")
-    return _is_objective_bridge(cfg) and str(evaluation.get("scope", "")).strip().lower() == (
-        "full_test625_extension"
-    )
-
-
-def _is_surrogate_ablation(cfg: Mapping[str, Any]) -> bool:
-    matrix = _mapping(cfg.get("surrogate_matrix"), name="surrogate_matrix")
-    return bool(matrix.get("variants") or matrix.get("source_config"))
-
-
-def _is_postrepair_validation(cfg: Mapping[str, Any]) -> bool:
-    """Return whether *cfg* selects the frozen post-repair validation lane."""
-
-    protocol = _protocol(cfg)
-    return str(protocol.get("lane", "")).strip().lower() == "postrepair_validation"
-
-
-def _postrepair_variants(cfg: Mapping[str, Any]) -> list[dict[str, Any]]:
-    """Validate and return the seven post-repair inverse-recipe entries."""
-
-    matrix = _mapping(cfg.get("surrogate_matrix"), name="surrogate_matrix")
-    raw = matrix.get("variants")
-    if not isinstance(raw, list) or not raw:
-        raise ValueError("post-repair surrogate_matrix.variants must be a non-empty list")
-    variants = [
-        _mapping(item, name=f"surrogate_matrix.variants[{index}]")
-        for index, item in enumerate(raw)
-    ]
-    ids = tuple(str(item.get("id", "")).strip() for item in variants)
-    if ids != SURROGATE_ABLATION_MODELS:
-        raise ValueError(
-            "post-repair variants must list the seven approved inverse recipes in order: "
-            f"{list(SURROGATE_ABLATION_MODELS)!r}"
-        )
-    if str(matrix.get("reference_id", "")).strip() != "fno2d_band_v2":
-        raise ValueError("post-repair reference_id must remain fno2d_band_v2")
-    expected_epochs = tuple(
-        int(item)
-        for item in _mapping(cfg.get("checkpoint_selection"), name="checkpoint_selection").get(
-            "epochs", ()
-        )
-    )
-    for variant in variants:
-        variant_id = str(variant["id"])
-        primary = _mapping(variant.get("primary_ranker"), name=f"{variant_id}.primary_ranker")
-        if str(primary.get("model_name", "")).strip() != variant_id:
-            raise ValueError(f"post-repair primary ranker identity mismatch for {variant_id!r}")
-        expected_kind = "query" if variant_id.endswith("_query") or "query_v2" in variant_id else "forward"
-        if str(primary.get("kind", "")).strip().lower() != expected_kind:
-            raise ValueError(f"post-repair primary ranker kind mismatch for {variant_id!r}")
-        checkpoints = variant.get("generator_checkpoints")
-        if not isinstance(checkpoints, list) or tuple(int(item.get("epoch", -1)) for item in checkpoints) != expected_epochs:
-            raise ValueError(
-                f"post-repair generator checkpoints for {variant_id!r} must match epochs "
-                f"{list(expected_epochs)!r}"
-            )
-    return variants
-
-
-def _checkpoint_denylist(cfg: Mapping[str, Any]) -> tuple[set[str], tuple[str, ...]]:
-    denylist = _mapping(
-        cfg.get("withdrawn_checkpoint_denylist"),
-        name="withdrawn_checkpoint_denylist",
-    )
-    hashes = {str(item).strip().lower() for item in denylist.get("sha256", ())}
-    prefixes = tuple(
-        str(Path(str(item))).replace("\\", "/").rstrip("/").lower()
-        for item in denylist.get("path_prefixes", ())
-    )
-    return hashes, prefixes
-
-
-def _require_checkpoint_allowed(
-    cfg: Mapping[str, Any],
-    path: str | Path,
-    expected_hash: str,
-    *,
-    label: str,
-) -> str:
-    """Verify checkpoint lineage and reject withdrawn paths or hashes."""
-
-    actual_hash = _require_hash(path, expected_hash, label=label)
-    denied_hashes, denied_prefixes = _checkpoint_denylist(cfg)
-    normalized_path = str(Path(path)).replace("\\", "/").lower()
-    if actual_hash in denied_hashes:
-        raise ValueError(f"{label} is withdrawn and denied by SHA-256: {actual_hash}")
-    if any(normalized_path == prefix or normalized_path.startswith(f"{prefix}/") for prefix in denied_prefixes):
-        raise ValueError(f"{label} is withdrawn and denied by path: {path}")
-    return actual_hash
-
-
-def _surrogate_variants(cfg: Mapping[str, Any]) -> list[dict[str, Any]]:
-    matrix = _mapping(cfg.get("surrogate_matrix"), name="surrogate_matrix")
-    raw_variants = matrix.get("variants")
-    if not raw_variants and matrix.get("source_config"):
-        source_path = Path(str(matrix["source_config"]))
-        expected_hash = str(matrix.get("source_config_sha256", "")).strip()
-        if expected_hash:
-            _require_hash(source_path, expected_hash, label="surrogate matrix source config")
-        source_cfg = _read_yaml(source_path)
-        source_matrix = _mapping(
-            source_cfg.get("surrogate_matrix"),
-            name=f"{source_path}:surrogate_matrix",
-        )
-        raw_variants = source_matrix.get("variants")
-    if not isinstance(raw_variants, list) or not raw_variants:
-        raise ValueError("surrogate_matrix.variants must be a non-empty list")
-    variants = [
-        _mapping(item, name=f"surrogate_matrix.variants[{index}]")
-        for index, item in enumerate(raw_variants)
-    ]
-    ids = [str(item.get("id", "")).strip() for item in variants]
-    if any(not item for item in ids) or len(ids) != len(set(ids)):
-        raise ValueError("surrogate_matrix variant ids must be non-empty and unique")
-    model_names = [str(item.get("model_name", "")).strip() for item in variants]
-    if tuple(model_names) != SURROGATE_ABLATION_MODELS:
-        raise ValueError(
-            "surrogate_matrix must list the seven frozen A2 variants in the approved order: "
-            f"{list(SURROGATE_ABLATION_MODELS)!r}"
-        )
-    reference_id = str(matrix.get("reference_id", "")).strip()
-    if reference_id != "fno2d_band_v2" or reference_id not in ids:
-        raise ValueError("surrogate_matrix.reference_id must be fno2d_band_v2")
-    for variant in variants:
-        variant_id = str(variant["id"])
-        kind = str(variant.get("kind", "")).strip().lower()
-        expected_kind = (
-            "query"
-            if variant_id in {"mlp_query", "deep_onet_query_v2", "fno2d_query_v2"}
-            else "forward"
-        )
-        if kind != expected_kind:
-            raise ValueError(
-                f"surrogate {variant_id!r} must use kind={expected_kind!r}, got {kind!r}"
-            )
-        if int(variant.get("seed", -1)) != 0:
-            raise ValueError(f"surrogate {variant_id!r} must use validation-selected seed 0")
-        if not str(variant.get("input_repr", "")).strip():
-            raise ValueError(f"surrogate {variant_id!r} requires input_repr")
-        if kind == "query" and str(variant.get("protocol", "")).strip() != "unseen_structure_all_k":
-            raise ValueError(
-                f"query surrogate {variant_id!r} must use protocol=unseen_structure_all_k"
-            )
-    return variants
-
-
-def _variant_surrogate_config(variant: Mapping[str, Any]) -> dict[str, Any]:
-    keys = ("kind", "model_name", "input_repr", "protocol", "seed")
-    result = {
-        key: variant[key]
-        for key in keys
-        if key in variant and variant[key] is not None
-    }
-    result["checkpoint_path"] = str(variant["checkpoint_path"])
-    return result
 
 
 def _read_csv(path: str | Path) -> list[dict[str, str]]:
@@ -243,1036 +103,8 @@ def _read_csv(path: str | Path) -> list[dict[str, str]]:
         return [dict(row) for row in csv.DictReader(handle)]
 
 
-def _selected_training_run(cfg: Mapping[str, Any], *, run: Path) -> Path:
-    evaluation = _mapping(cfg.get("evaluation"), name="evaluation")
-    selected = str(evaluation.get("selected_training_run", "")).strip()
-    return Path(selected) if selected else run
-
-
-def _read_yaml(path: str | Path) -> dict[str, Any]:
-    payload = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
-    return _mapping(payload, name=str(path))
-
-
-def _jsonable(value: Any) -> Any:
-    if isinstance(value, Path):
-        return str(value)
-    if isinstance(value, np.ndarray):
-        return value.tolist()
-    if isinstance(value, (np.integer, np.floating, np.bool_)):
-        return value.item()
-    if isinstance(value, Mapping):
-        return {str(key): _jsonable(item) for key, item in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [_jsonable(item) for item in value]
-    if isinstance(value, float) and not math.isfinite(value):
-        return None
-    return value
-
-
-def _atomic_json(path: Path, payload: Any) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(path.suffix + f".tmp-{os.getpid()}")
-    temporary.write_text(
-        json.dumps(_jsonable(payload), ensure_ascii=False, indent=2, sort_keys=True) + "\n",
-        encoding="utf-8",
-    )
-    os.replace(temporary, path)
-
-
-def _write_csv(path: Path, rows: Sequence[Mapping[str, Any]]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    columns: list[str] = []
-    for row in rows:
-        for key in row:
-            if key not in columns:
-                columns.append(str(key))
-    with path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=columns)
-        writer.writeheader()
-        for row in rows:
-            writer.writerow(_jsonable(dict(row)))
-
-
-def _sha256_file(path: str | Path) -> str:
-    digest = hashlib.sha256()
-    with Path(path).open("rb") as handle:
-        for block in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(block)
-    return digest.hexdigest()
-
-
-def _sha256_json(value: Any) -> str:
-    encoded = json.dumps(_jsonable(value), sort_keys=True, separators=(",", ":")).encode("utf-8")
-    return hashlib.sha256(encoded).hexdigest()
-
-
-def _require_hash(path: str | Path, expected: str, *, label: str) -> str:
-    target = Path(path)
-    if not target.is_file():
-        raise FileNotFoundError(f"{label} not found: {target}")
-    actual = _sha256_file(target)
-    if not expected or actual != str(expected).lower():
-        raise ValueError(f"{label} SHA-256 mismatch: expected={expected!r}, actual={actual}")
-    return actual
-
-
-def _protocol(cfg: Mapping[str, Any]) -> dict[str, Any]:
-    return _mapping(cfg.get("protocol"), name="protocol")
-
-
-def _dataset_cfg(cfg: Mapping[str, Any]) -> dict[str, Any]:
-    return _mapping(cfg.get("dataset"), name="dataset")
-
-
-def _output_cfg(cfg: Mapping[str, Any]) -> dict[str, Any]:
-    return _mapping(cfg.get("output"), name="output")
-
-
-def _target_indices(cfg: Mapping[str, Any]) -> list[int]:
-    manifest_path = Path(str(_dataset_cfg(cfg)["target_manifest_path"]))
-    payload = json.loads(manifest_path.read_text(encoding="utf-8"))
-    indices = payload.get("target_indices")
-    if isinstance(indices, list):
-        return [int(item) for item in indices]
-    index_range = payload.get("target_index_range")
-    if isinstance(index_range, Mapping):
-        start = int(index_range["start"])
-        stop_exclusive = int(index_range["stop_exclusive"])
-        step = int(index_range.get("step", 1))
-        if step <= 0 or stop_exclusive <= start:
-            raise ValueError("target manifest target_index_range must be increasing")
-        return list(range(start, stop_exclusive, step))
-    raise ValueError("target manifest must contain target_indices or target_index_range")
-
-
-def _solver_config(cfg: Mapping[str, Any]) -> MpbBandSolverConfig:
-    raw = _mapping(cfg.get("solver"), name="solver")
-    return MpbBandSolverConfig(
-        num_bands=int(raw["num_bands"]),
-        resolution=int(raw["resolution"]),
-        polarization=str(raw["polarization"]),
-        epsilon_air=float(raw["epsilon_air"]),
-        epsilon_material=float(raw["epsilon_material"]),
-        lattice_constant=float(raw["lattice_constant"]),
-        eigensolver_tolerance=float(raw["eigensolver_tolerance"]),
-        grid_shape=tuple(int(item) for item in raw["grid_shape"]),  # type: ignore[arg-type]
-        band_guard_count=int(raw.get("band_guard_count", 0)),
-        band_order_policy=str(raw.get("band_order_policy", "frequency_ascending")),
-    )
-
-
-def _solver_payload(value: MpbBandSolverConfig) -> dict[str, Any]:
-    payload = {key: item for key, item in asdict(value).items() if item is not None}
-    if payload.get("grid_shape") is not None:
-        payload["grid_shape"] = list(payload["grid_shape"])
-    if payload.get("field_band_indices_one_based") is not None:
-        payload["field_band_indices_one_based"] = list(payload["field_band_indices_one_based"])
-    return payload
-
-
-def _resolve_run_dir(cfg: Mapping[str, Any], run_dir: str | Path | None) -> Path:
-    if run_dir is not None:
-        target = Path(run_dir)
-        target.mkdir(parents=True, exist_ok=True)
-        return target
-    output = _output_cfg(cfg)
-    explicit = output.get("run_dir")
-    if explicit:
-        target = Path(str(explicit))
-        target.mkdir(parents=True, exist_ok=True)
-        return target
-    return make_run_dir(
-        str(_protocol(cfg).get("id", "a2_inverse_single_seed_v1")),
-        runs_dir=Path(str(output.get("runs_dir", "runs"))),
-    )
-
-
-def _write_standard_scaffold(run_dir: Path, cfg: Mapping[str, Any], *, stage: str) -> None:
-    run_dir.mkdir(parents=True, exist_ok=True)
-    ensure_figures_dir(run_dir)
-    (run_dir / "config.resolved.yaml").write_text(
-        yaml.safe_dump(_jsonable(cfg), sort_keys=False, allow_unicode=True),
-        encoding="utf-8",
-    )
-    if not (run_dir / "history.csv").exists():
-        _write_csv(run_dir / "history.csv", [{"stage": stage, "status": "started"}])
-
-
-def run_a2_surrogate_preflight(
-    config_path: str | Path,
-    *,
-    run_dir: str | Path | None = None,
-) -> Path:
-    """Validate the seven-surrogate ablation lineage without training or replay."""
-
-    cfg = _read_yaml(config_path)
-    protocol = _protocol(cfg)
-    evidence_status = _evidence_status(cfg)
-    if evidence_status not in SURROGATE_ABLATION_EVIDENCE_STATUSES:
-        raise ValueError(
-            "surrogate ablation protocol.evidence_status must be one of "
-            f"{list(SURROGATE_ABLATION_EVIDENCE_STATUSES)!r}"
-        )
-    if str(protocol.get("selection_split", "")).strip().lower() not in {"val", "validation"}:
-        raise ValueError("surrogate ablation selection_split must be val")
-    if str(protocol.get("final_evaluation_split", "")).strip().lower() != "test":
-        raise ValueError("surrogate ablation final_evaluation_split must be test")
-    if not bool(protocol.get("forbid_test_driven_selection", False)):
-        raise ValueError("surrogate ablation must set forbid_test_driven_selection=true")
-
-    run = _resolve_run_dir(cfg, run_dir)
-    _write_standard_scaffold(run, cfg, stage="surrogate_preflight")
-    logger = setup_logging(
-        log_file=run / "run.log",
-        run_meta={
-            "script": "phc2d inverse benchmark",
-            "stage": "surrogate_preflight",
-            "pid": os.getpid(),
-        },
-    )
-
-    dataset_cfg = _dataset_cfg(cfg)
-    dataset_path = Path(str(dataset_cfg["path"]))
-    dataset_hash = _require_hash(
-        dataset_path,
-        str(dataset_cfg["expected_sha256"]),
-        label="dataset",
-    )
-    bundle = load_forward_dataset(dataset_path)
-    actual_splits = {
-        "train": int(len(bundle.idx_train)),
-        "val": int(len(bundle.idx_val)),
-        "test": int(len(bundle.idx_test)),
-    }
-    expected_splits = {
-        key: int(value)
-        for key, value in _mapping(
-            dataset_cfg["expected_split_sizes"],
-            name="dataset.expected_split_sizes",
-        ).items()
-    }
-    if actual_splits != expected_splits:
-        raise ValueError(f"dataset split mismatch: expected={expected_splits}, actual={actual_splits}")
-
-    target_manifest_path = Path(str(dataset_cfg["target_manifest_path"]))
-    target_manifest_hash = _require_hash(
-        target_manifest_path,
-        str(dataset_cfg["target_manifest_sha256"]),
-        label="validation target manifest",
-    )
-    target_payload = json.loads(target_manifest_path.read_text(encoding="utf-8"))
-    target_indices = _target_indices(cfg)
-    expected_target_count = int(dataset_cfg["expected_target_count"])
-    if len(target_indices) != expected_target_count or len(set(target_indices)) != len(target_indices):
-        raise ValueError("validation target manifest count/uniqueness check failed")
-    validation_set = {int(item) for item in np.asarray(bundle.idx_val, dtype=np.int64)}
-    if any(int(item) not in validation_set for item in target_indices):
-        raise ValueError("surrogate selection manifest contains an index outside the validation split")
-    if str(target_payload.get("dataset_split", "")).strip().lower() not in {"val", "validation"}:
-        raise ValueError("surrogate selection target manifest must declare dataset_split=val")
-    if str(target_payload.get("dataset_sha256", "")).lower() != dataset_hash:
-        raise ValueError("validation target manifest dataset_sha256 mismatch")
-
-    pilot_cfg = _mapping(cfg.get("pilot"), name="pilot")
-    pilot_positions = [int(item) for item in pilot_cfg.get("target_positions", ())]
-    if len(pilot_positions) != 20 or len(set(pilot_positions)) != len(pilot_positions):
-        raise ValueError("pilot.target_positions must contain 20 unique positions")
-    if any(item < 0 or item >= len(target_indices) for item in pilot_positions):
-        raise ValueError("pilot.target_positions contains an out-of-range position")
-
-    k_path = recover_k_path(bundle)
-    expected_k_hash = str(dataset_cfg["k_path_sha256"]).lower()
-    if not k_path.is_physical or str(k_path.k_path_hash).lower() != expected_k_hash:
-        raise ValueError(
-            f"physical k-path mismatch: expected={expected_k_hash}, actual={k_path.k_path_hash}"
-        )
-    if not k_path.has_segment_metadata:
-        raise ValueError("surrogate ablation requires segment-aware physical k-path metadata")
-    if not k_path.repeated_endpoint_indices:
-        raise ValueError("surrogate ablation requires the preserved repeated endpoint Gamma")
-    if int(k_path.repeated_endpoint_indices[-1]) != int(bundle.nk) - 1:
-        raise ValueError("the repeated endpoint Gamma must remain the final physical k query")
-    if not np.allclose(k_path.coordinates[0], k_path.coordinates[-1]):
-        raise ValueError("the first and final physical k coordinates must preserve Gamma repetition")
-
-    variants = _surrogate_variants(cfg)
-    variant_lineage: list[dict[str, Any]] = []
-    for variant in variants:
-        variant_id = str(variant["id"])
-        checkpoint = Path(str(variant["checkpoint_path"]))
-        checkpoint_hash = _require_hash(
-            checkpoint,
-            str(variant["sha256"]),
-            label=f"{variant_id} checkpoint",
-        )
-        if str(variant["kind"]) == "query":
-            query_k_hash = str(variant.get("k_path_sha256", "")).lower()
-            if query_k_hash != expected_k_hash:
-                raise ValueError(
-                    f"query surrogate {variant_id!r} k-path hash mismatch: "
-                    f"expected={expected_k_hash}, actual={query_k_hash}"
-                )
-        variant_lineage.append(
-            {
-                "id": variant_id,
-                "kind": str(variant["kind"]),
-                "model_name": str(variant["model_name"]),
-                "input_repr": str(variant["input_repr"]),
-                "checkpoint_path": str(checkpoint),
-                "checkpoint_sha256": checkpoint_hash,
-                "seed": int(variant["seed"]),
-                "protocol": variant.get("protocol"),
-                "k_path_sha256": variant.get("k_path_sha256"),
-                "role_group": str(variant.get("role_group", "")),
-            }
-        )
-
-    candidate_generation = _mapping(
-        cfg.get("candidate_generation"),
-        name="candidate_generation",
-    )
-    generator = _mapping(
-        candidate_generation.get("generator_checkpoint"),
-        name="candidate_generation.generator_checkpoint",
-    )
-    generator_path = Path(str(generator["path"]))
-    generator_hash = _require_hash(
-        generator_path,
-        str(generator["sha256"]),
-        label="reconstruction-trained mixture generator checkpoint",
-    )
-    if int(generator.get("seed", -1)) != 0:
-        raise ValueError("surrogate screen generator checkpoint must use seed 0")
-    if int(candidate_generation.get("n_candidates", 0)) != int(protocol.get("requested_k", 0)):
-        raise ValueError("candidate_generation.n_candidates must equal protocol.requested_k")
-    if str(candidate_generation.get("source_training_mode", "")).strip() != "reconstruction":
-        raise ValueError(
-            "candidate generation must use a reconstruction-trained checkpoint, not an objective-tuned one"
-        )
-
-    boundaries = _mapping(cfg.get("boundaries"), name="boundaries")
-    for key in ("pino_status", "field_inverse_status", "physics_aware_rerank_status"):
-        if str(boundaries.get(key, "")).strip().lower() != "blocked":
-            raise ValueError(f"boundaries.{key} must remain blocked")
-    if bool(boundaries.get("b4_checkpoint_allowed", False)):
-        raise ValueError("B4 field/PINO checkpoints are not allowed in the A2 surrogate ablation")
-
-    solver = _solver_config(cfg)
-    solver_hash = _sha256_json(_solver_payload(solver))
-    expected_solver_hash = str(_mapping(cfg.get("solver"), name="solver")["protocol_sha256"]).lower()
-    if solver_hash != expected_solver_hash:
-        raise ValueError(f"solver protocol hash mismatch: expected={expected_solver_hash}, actual={solver_hash}")
-
-    surrogate_manifest = {
-        "version": 1,
-        "status": "frozen",
-        "reference_id": "fno2d_band_v2",
-        "variant_count": len(variant_lineage),
-        "variants": variant_lineage,
-        "field_models_excluded": ["unet_field_v2", "fno_field_v2", "adapted_pino"],
-        "field_inverse_status": "blocked_not_in_a2_surrogate_matrix",
-    }
-    lineage = {
-        "protocol_config_path": str(config_path),
-        "protocol_config_sha256": _sha256_file(config_path),
-        "dataset_path": str(dataset_path),
-        "dataset_sha256": dataset_hash,
-        "split_sizes": actual_splits,
-        "target_manifest_path": str(target_manifest_path),
-        "target_manifest_sha256": target_manifest_hash,
-        "target_indices_sha256": _sha256_json(target_indices),
-        "target_count": len(target_indices),
-        "pilot_target_positions": pilot_positions,
-        "generator_checkpoint_path": str(generator_path),
-        "generator_checkpoint_sha256": generator_hash,
-        "surrogate_manifest_sha256": _sha256_json(surrogate_manifest),
-        "k_path_id": k_path.k_path_id,
-        "k_path_sha256": k_path.k_path_hash,
-        "k_path_source": k_path.source,
-        "k_query_mode": "physical_coordinates_only_no_index_fallback",
-        "k_point_count": int(bundle.nk),
-        "repeated_endpoint_indices": [int(item) for item in k_path.repeated_endpoint_indices],
-        "solver_protocol_sha256": solver_hash,
-        "code_revision": _git_revision(),
-        "evidence_status": evidence_status,
-    }
-    shutil.copyfile(target_manifest_path, run / "target_manifest_copy.json")
-    _atomic_json(run / "surrogate_manifest.json", surrogate_manifest)
-    _atomic_json(run / "lineage.json", lineage)
-    _atomic_json(
-        run / "preflight_decision.json",
-        {
-            "status": "pass",
-            "next_status": "frozen_candidate_sampling",
-            "evidence_status": evidence_status,
-            "training_authorized": evidence_status == SURROGATE_OBJECTIVE_EVIDENCE_STATUS,
-            "sampling_authorized": True,
-            "surrogate_screen_authorized": True,
-            "real_mpb_pilot_authorized_after_screen": True,
-            "formal_replay_authorized": False,
-            "test_split_access_authorized": False,
-            "cross_seed_claims_authorized": False,
-            "pino_or_physics_rerank_authorized": False,
-        },
-    )
-    _atomic_json(
-        run / "metrics.json",
-        {
-            "preflight_pass": True,
-            "target_count": len(target_indices),
-            "pilot_target_count": len(pilot_positions),
-            "surrogate_variant_count": len(variant_lineage),
-        },
-    )
-    _atomic_json(
-        run / "results.json",
-        {
-            "status": "preflight_passed",
-            "evidence_status": evidence_status,
-            "validation_boundary": "config_and_lineage_only_no_training_no_mpb",
-        },
-    )
-    _atomic_json(
-        run / "run.meta.json",
-        {
-            "script": "phc2d inverse benchmark",
-            "stage": "surrogate_preflight",
-            "status": "completed",
-            "pid": os.getpid(),
-            "end_timestamp": datetime.now().astimezone().isoformat(),
-        },
-    )
-    logger.info("A2 surrogate-ablation preflight passed: %s", run)
-    return run
-
-
-def run_a2_postrepair_preflight(
-    config_path: str | Path,
-    *,
-    run_dir: str | Path | None = None,
-) -> Path:
-    """Validate frozen post-repair checkpoints, rankers, targets, and physical k lineage."""
-
-    cfg = _read_yaml(config_path)
-    if not _is_postrepair_validation(cfg):
-        raise ValueError("post-repair preflight requires protocol.lane=postrepair_validation")
-    protocol = _protocol(cfg)
-    dataset_cfg = _dataset_cfg(cfg)
-    run = _resolve_run_dir(cfg, run_dir)
-    _write_standard_scaffold(run, cfg, stage="postrepair_preflight")
-
-    dataset_path = Path(str(dataset_cfg["path"]))
-    dataset_hash = _require_hash(
-        dataset_path,
-        str(dataset_cfg["expected_sha256"]),
-        label="post-repair dataset",
-    )
-    bundle = load_forward_dataset(dataset_path)
-    expected_splits = {
-        key: int(value)
-        for key, value in _mapping(
-            dataset_cfg["expected_split_sizes"],
-            name="dataset.expected_split_sizes",
-        ).items()
-    }
-    actual_splits = {
-        "train": int(len(bundle.idx_train)),
-        "val": int(len(bundle.idx_val)),
-        "test": int(len(bundle.idx_test)),
-    }
-    if actual_splits != expected_splits:
-        raise ValueError(f"dataset split mismatch: expected={expected_splits}, actual={actual_splits}")
-
-    target_manifest_path = Path(str(dataset_cfg["target_manifest_path"]))
-    target_manifest_hash = _require_hash(
-        target_manifest_path,
-        str(dataset_cfg["target_manifest_sha256"]),
-        label="post-repair validation target manifest",
-    )
-    target_payload = json.loads(target_manifest_path.read_text(encoding="utf-8"))
-    target_indices = _target_indices(cfg)
-    if len(target_indices) != int(dataset_cfg["expected_target_count"]):
-        raise ValueError("post-repair target manifest count mismatch")
-    if len(set(target_indices)) != len(target_indices):
-        raise ValueError("post-repair target manifest contains duplicate target IDs")
-    val_set = {int(item) for item in np.asarray(bundle.idx_val, dtype=np.int64)}
-    if any(int(item) not in val_set for item in target_indices):
-        raise ValueError("post-repair target manifest accesses a non-validation target")
-    if str(target_payload.get("dataset_split", "")).strip().lower() not in {"val", "validation"}:
-        raise ValueError("post-repair target manifest must declare dataset_split=val")
-    if str(target_payload.get("dataset_sha256", "")).lower() != dataset_hash:
-        raise ValueError("post-repair target manifest dataset SHA-256 mismatch")
-
-    k_path = recover_k_path(bundle)
-    expected_k_hash = str(dataset_cfg["k_path_sha256"]).lower()
-    if not k_path.is_physical or str(k_path.k_path_hash).lower() != expected_k_hash:
-        raise ValueError(
-            f"physical k-path mismatch: expected={expected_k_hash}, actual={k_path.k_path_hash}"
-        )
-    if not k_path.has_segment_metadata:
-        raise ValueError("post-repair query rankers require segment-aware physical k metadata")
-    if tuple(k_path.repeated_endpoint_indices) != (int(bundle.nk) - 1,):
-        raise ValueError("post-repair k path must preserve exactly the final repeated Gamma endpoint")
-    if not np.allclose(k_path.coordinates[0], k_path.coordinates[-1]):
-        raise ValueError("post-repair k path must preserve the first/final Gamma coordinates")
-    if bool(dataset_cfg.get("allow_index_query_fallback", True)):
-        raise ValueError("post-repair validation must explicitly prohibit index-query fallback")
-
-    common = _mapping(cfg.get("common_diagnostic_ranker"), name="common_diagnostic_ranker")
-    common_hash = _require_checkpoint_allowed(
-        cfg,
-        str(common["checkpoint_path"]),
-        str(common["sha256"]),
-        label="common FNO diagnostic ranker",
-    )
-    variants_manifest: list[dict[str, Any]] = []
-    for variant in _postrepair_variants(cfg):
-        variant_id = str(variant["id"])
-        training_path = Path(str(variant["training_config_path"]))
-        training_hash = _require_hash(
-            training_path,
-            str(variant["training_config_sha256"]),
-            label=f"{variant_id} training config",
-        )
-        primary = _mapping(variant["primary_ranker"], name=f"{variant_id}.primary_ranker")
-        primary_hash = _require_checkpoint_allowed(
-            cfg,
-            str(primary["checkpoint_path"]),
-            str(primary["sha256"]),
-            label=f"{variant_id} primary ranker",
-        )
-        if str(primary.get("kind")) == "query" and str(primary.get("k_path_sha256", "")).lower() != expected_k_hash:
-            raise ValueError(f"query primary ranker {variant_id!r} k-path hash mismatch")
-        checkpoint_rows: list[dict[str, Any]] = []
-        for checkpoint in variant["generator_checkpoints"]:
-            entry = _mapping(checkpoint, name=f"{variant_id}.generator_checkpoint")
-            checkpoint_hash = _require_checkpoint_allowed(
-                cfg,
-                str(entry["path"]),
-                str(entry["sha256"]),
-                label=f"{variant_id} epoch-{int(entry['epoch'])} generator checkpoint",
-            )
-            checkpoint_rows.append(
-                {
-                    "epoch": int(entry["epoch"]),
-                    "path": str(entry["path"]),
-                    "sha256": checkpoint_hash,
-                }
-            )
-        variants_manifest.append(
-            {
-                "id": variant_id,
-                "role_group": str(variant["role_group"]),
-                "source_lane": str(variant["source_lane"]),
-                "training_config_path": str(training_path),
-                "training_config_sha256": training_hash,
-                "primary_ranker": {
-                    **primary,
-                    "sha256": primary_hash,
-                },
-                "generator_checkpoints": checkpoint_rows,
-            }
-        )
-
-    manifest = {
-        "version": 2,
-        "status": "frozen",
-        "protocol_id": str(protocol["id"]),
-        "comparison_interpretation": "seven_inverse_recipes_not_pure_surrogate_architecture_ablation",
-        "dataset_path": str(dataset_path),
-        "dataset_sha256": dataset_hash,
-        "target_manifest_path": str(target_manifest_path),
-        "target_manifest_sha256": target_manifest_hash,
-        "target_indices_sha256": _sha256_json(target_indices),
-        "target_count": len(target_indices),
-        "latent_seed": int(_mapping(cfg["candidate_protocol"], name="candidate_protocol")["latent_seed"]),
-        "k_query_mode": "physical_coordinates_only_no_index_fallback",
-        "k_path_sha256": expected_k_hash,
-        "repeated_gamma_endpoint_indices": [int(item) for item in k_path.repeated_endpoint_indices],
-        "common_diagnostic_ranker": {**common, "sha256": common_hash},
-        "variants": variants_manifest,
-        "withdrawn_checkpoint_denylist": cfg["withdrawn_checkpoint_denylist"],
-        "test100_accessed": False,
-        "test625_accessed": False,
-        "field_pino_accessed": False,
-    }
-    shutil.copyfile(target_manifest_path, run / "target_manifest_copy.json")
-    _atomic_json(run / "postrepair_surrogate_manifest.json", manifest)
-    decision = {
-        "status": "pass",
-        "next_status": "validation_checkpoint_selection",
-        "selection_authorized": True,
-        "real_mpb_smoke_authorized": False,
-        "pilot_replay_authorized": False,
-        "formal_or_multiseed_authorized": False,
-        "evidence_status": "config_and_lineage_ready_no_candidate_sampling_no_mpb",
-    }
-    _atomic_json(run / "preflight_decision.json", decision)
-    _atomic_json(run / "results.json", decision)
-    _atomic_json(
-        run / "metrics.json",
-        {
-            "status": "ok",
-            "variant_count": len(variants_manifest),
-            "generator_checkpoint_count": sum(
-                len(item["generator_checkpoints"]) for item in variants_manifest
-            ),
-            "target_count": len(target_indices),
-            "physical_k_path_verified": True,
-            "withdrawn_checkpoint_rejected_by_default": True,
-        },
-    )
-    return run
-
-
-def run_a2_preflight(config_path: str | Path, *, run_dir: str | Path | None = None) -> Path:
-    """Validate all frozen A2 inputs and write a reject-by-default lineage decision."""
-
-    cfg = _read_yaml(config_path)
-    if _is_postrepair_validation(cfg):
-        return run_a2_postrepair_preflight(config_path, run_dir=run_dir)
-    if _is_surrogate_ablation(cfg):
-        return run_a2_surrogate_preflight(config_path, run_dir=run_dir)
-    protocol = _protocol(cfg)
-    evidence_status = _evidence_status(cfg)
-    if evidence_status not in ALLOWED_EVIDENCE_STATUSES:
-        raise ValueError(f"protocol.evidence_status must be one of {list(ALLOWED_EVIDENCE_STATUSES)!r}")
-    if [int(item) for item in protocol.get("seeds", [])] != [0]:
-        raise ValueError("A2 single-seed protocol requires exactly seeds: [0]")
-    if tuple(protocol.get("methods", ())) != METHODS:
-        raise ValueError(f"A2 methods must be exactly {list(METHODS)}")
-
-    run = _resolve_run_dir(cfg, run_dir)
-    _write_standard_scaffold(run, cfg, stage="preflight")
-    logger = setup_logging(
-        log_file=run / "run.log",
-        run_meta={"script": "phc2d inverse benchmark", "stage": "preflight", "pid": os.getpid()},
-    )
-    dataset_cfg = _dataset_cfg(cfg)
-    dataset_path = Path(str(dataset_cfg["path"]))
-    dataset_hash = _require_hash(dataset_path, str(dataset_cfg["expected_sha256"]), label="dataset")
-    bundle = load_forward_dataset(dataset_path)
-    actual_splits = {
-        "train": int(len(bundle.idx_train)),
-        "val": int(len(bundle.idx_val)),
-        "test": int(len(bundle.idx_test)),
-    }
-    expected_splits = {key: int(value) for key, value in _mapping(dataset_cfg["expected_split_sizes"]).items()}
-    if actual_splits != expected_splits:
-        raise ValueError(f"dataset split mismatch: expected={expected_splits}, actual={actual_splits}")
-
-    target_manifest_path = Path(str(dataset_cfg["target_manifest_path"]))
-    target_manifest_hash = _require_hash(
-        target_manifest_path,
-        str(dataset_cfg["target_manifest_sha256"]),
-        label="target manifest",
-    )
-    target_payload = json.loads(target_manifest_path.read_text(encoding="utf-8"))
-    target_indices = _target_indices(cfg)
-    if len(target_indices) != int(dataset_cfg["expected_target_count"]) or len(set(target_indices)) != len(target_indices):
-        raise ValueError("target manifest count/uniqueness check failed")
-    test_set = {int(item) for item in np.asarray(bundle.idx_test, dtype=np.int64)}
-    if any(index not in test_set for index in target_indices):
-        raise ValueError("target manifest contains an index outside the test split")
-    if str(target_payload.get("dataset_sha256", "")).lower() != dataset_hash:
-        raise ValueError("target manifest dataset_sha256 does not match the frozen dataset")
-
-    checkpoints = _mapping(cfg.get("checkpoints"), name="checkpoints")
-    checkpoint_lineage: dict[str, Any] = {}
-    for key in ("ranking_forward", "diagnostic_query"):
-        entry = _mapping(checkpoints.get(key), name=f"checkpoints.{key}")
-        path = Path(str(entry["path"]))
-        checkpoint_lineage[key] = {
-            "path": str(path),
-            "sha256": _require_hash(path, str(entry["sha256"]), label=f"{key} checkpoint"),
-            "model_name": str(entry["model_name"]),
-            "seed": int(entry["seed"]),
-            "role": str(entry["role"]),
-        }
-        if int(entry["seed"]) != 0:
-            raise ValueError(f"{key} must use seed 0")
-    training_cfg = _mapping(cfg.get("training"), name="training")
-    warm_start_lineage: dict[str, Any] = {}
-    if _is_objective_bridge(cfg):
-        methods_to_train = tuple(str(item) for item in training_cfg.get("methods_to_train", ()))
-        if methods_to_train != ("single_mode_generator", "mixture_generator"):
-            raise ValueError(
-                "objective bridge requires methods_to_train: [single_mode_generator, mixture_generator]"
-            )
-        warm_starts = _mapping(training_cfg.get("warm_start"), name="training.warm_start")
-        for method in (*methods_to_train, "direct_inverse"):
-            entry = _mapping(warm_starts.get(method), name=f"training.warm_start.{method}")
-            path = Path(str(entry["path"]))
-            warm_start_lineage[method] = {
-                "path": str(path),
-                "sha256": _require_hash(path, str(entry["sha256"]), label=f"{method} warm-start checkpoint"),
-            }
-
-    baseline = _mapping(cfg.get("baseline_protocol"), name="baseline_protocol")
-    baseline_hash = _require_hash(
-        Path(str(baseline["path"])),
-        str(baseline["sha256"]),
-        label="baseline protocol",
-    )
-    parent_protocol_lineage: dict[str, Any] = {}
-    parent_path_value = protocol.get("parent_protocol")
-    parent_hash_value = protocol.get("parent_protocol_sha256")
-    if parent_path_value and parent_hash_value:
-        parent_path = Path(str(parent_path_value))
-        parent_protocol_lineage = {
-            "path": str(parent_path),
-            "sha256": _require_hash(
-                parent_path,
-                str(parent_hash_value),
-                label="parent A2 protocol",
-            ),
-        }
-    if _is_objective_bridge(cfg) and not _is_objective_bridge_test625(cfg):
-        pilot_cfg = _mapping(cfg.get("pilot"), name="pilot")
-        for key in ("baseline_per_target_metrics_path", "baseline_main_table_path"):
-            baseline_artifact = Path(str(pilot_cfg[key]))
-            if not baseline_artifact.is_file():
-                raise FileNotFoundError(f"missing frozen A2 baseline artifact: {baseline_artifact}")
-    evaluation_lineage: dict[str, Any] = {}
-    if _is_objective_bridge_test625(cfg):
-        if int(dataset_cfg["expected_target_count"]) != int(actual_splits["test"]):
-            raise ValueError("test625 extension must cover the complete frozen test split")
-        evaluation_cfg = _mapping(cfg.get("evaluation"), name="evaluation")
-        selected_run = _selected_training_run(cfg, run=run)
-        if not selected_run.is_dir():
-            raise FileNotFoundError(f"selected bridge training run not found: {selected_run}")
-        parent_results = Path(str(evaluation_cfg["parent_aggregate_results_path"]))
-        parent_results_hash = _require_hash(
-            parent_results,
-            str(evaluation_cfg["parent_aggregate_results_sha256"]),
-            label="parent bridge aggregate results",
-        )
-        parent_payload = json.loads(parent_results.read_text(encoding="utf-8"))
-        if str(parent_payload.get("status")) != "adjustment_pilot_full_100_completed":
-            raise ValueError("test625 extension requires a completed 100-target bridge parent")
-        parent_replay_metrics = Path(str(evaluation_cfg["parent_replay_metrics_path"]))
-        parent_replay_metrics_hash = _require_hash(
-            parent_replay_metrics,
-            str(evaluation_cfg["parent_replay_metrics_sha256"]),
-            label="parent bridge replay metrics",
-        )
-        parent_replay_payload = json.loads(parent_replay_metrics.read_text(encoding="utf-8"))
-        if int(parent_replay_payload.get("failed_count", -1)) != 0:
-            raise ValueError("test625 cache seed requires a zero-failure parent replay")
-        historical_path = Path(str(evaluation_cfg["historical_baseline_per_target_path"]))
-        historical_hash = _require_hash(
-            historical_path,
-            str(evaluation_cfg["historical_baseline_per_target_sha256"]),
-            label="historical test625 baseline",
-        )
-        selected_checkpoints = _mapping(
-            evaluation_cfg.get("selected_checkpoints"),
-            name="evaluation.selected_checkpoints",
-        )
-        selected_lineage: dict[str, Any] = {}
-        for method in [str(item) for item in training_cfg["methods_to_train"]]:
-            expected = _mapping(
-                selected_checkpoints.get(method),
-                name=f"evaluation.selected_checkpoints.{method}",
-            )
-            selected_manifest = selected_run / "train" / method / "selected_checkpoint.json"
-            if not selected_manifest.is_file():
-                raise FileNotFoundError(
-                    f"selected bridge checkpoint manifest not found for {method}: {selected_manifest}"
-                )
-            selected_payload = json.loads(selected_manifest.read_text(encoding="utf-8"))
-            checkpoint = Path(str(selected_payload["checkpoint_path"]))
-            checkpoint_hash = _require_hash(
-                checkpoint,
-                str(expected["sha256"]),
-                label=f"{method} selected bridge checkpoint",
-            )
-            if checkpoint != Path(str(expected["path"])):
-                raise ValueError(
-                    f"{method} selected checkpoint path mismatch: "
-                    f"manifest={checkpoint}, config={expected['path']}"
-                )
-            selected_lineage[method] = {
-                "path": str(checkpoint),
-                "sha256": checkpoint_hash,
-                "selected_manifest_path": str(selected_manifest),
-                "selected_manifest_sha256": _sha256_file(selected_manifest),
-            }
-        evaluation_lineage = {
-            "scope": "full_test625_extension",
-            "selected_training_run": str(selected_run),
-            "selected_checkpoints": selected_lineage,
-            "parent_aggregate_results_path": str(parent_results),
-            "parent_aggregate_results_sha256": parent_results_hash,
-            "parent_replay_metrics_path": str(parent_replay_metrics),
-            "parent_replay_metrics_sha256": parent_replay_metrics_hash,
-            "historical_baseline_per_target_path": str(historical_path),
-            "historical_baseline_per_target_sha256": historical_hash,
-        }
-    k_path = recover_k_path(bundle)
-    if not k_path.is_physical or not k_path.k_path_hash:
-        raise ValueError("A2 requires a physically verified k-path with a stable hash")
-    if str(dataset_cfg["k_path_sha256"]).lower() != str(k_path.k_path_hash).lower():
-        raise ValueError(
-            f"k-path hash mismatch: expected={dataset_cfg['k_path_sha256']}, actual={k_path.k_path_hash}"
-        )
-
-    solver = _solver_config(cfg)
-    solver_hash = _sha256_json(_solver_payload(solver))
-    expected_solver_hash = str(_mapping(cfg.get("solver"), name="solver")["protocol_sha256"]).lower()
-    if solver_hash != expected_solver_hash:
-        raise ValueError(f"solver protocol hash mismatch: expected={expected_solver_hash}, actual={solver_hash}")
-
-    lineage = {
-        "protocol_config_path": str(config_path),
-        "protocol_config_sha256": _sha256_file(config_path),
-        "baseline_protocol_path": str(baseline["path"]),
-        "baseline_protocol_sha256": baseline_hash,
-        "parent_protocol": parent_protocol_lineage,
-        "dataset_path": str(dataset_path),
-        "dataset_sha256": dataset_hash,
-        "split_sizes": actual_splits,
-        "target_manifest_path": str(target_manifest_path),
-        "target_manifest_sha256": target_manifest_hash,
-        "target_indices_sha256": _sha256_json(target_indices),
-        "target_count": len(target_indices),
-        "checkpoints": checkpoint_lineage,
-        "warm_start_checkpoints": warm_start_lineage,
-        "evaluation": evaluation_lineage,
-        "k_path_id": k_path.k_path_id,
-        "k_path_sha256": k_path.k_path_hash,
-        "k_path_source": k_path.source,
-        "solver_protocol_sha256": solver_hash,
-        "solver": _solver_payload(solver),
-        "code_revision": _git_revision(),
-        "seed": 0,
-        "evidence_status": evidence_status,
-        "pino_inverse_status": "blocked_not_in_a2",
-    }
-    shutil.copyfile(target_manifest_path, run / "target_manifest_copy.json")
-    _atomic_json(run / "lineage.json", lineage)
-    decision = {
-        "status": "pass",
-        "next_status": "candidate_sampling"
-        if _is_objective_bridge_test625(cfg)
-        else "a2_0_smoke_required",
-        "evidence_status": evidence_status,
-        "training_authorized": not _is_objective_bridge_test625(cfg),
-        "sampling_authorized": True,
-        "real_mpb_smoke_authorized": True,
-        "formal_replay_authorized_after_smoke": True,
-        "cross_seed_claims_authorized": False,
-        "pino_or_physics_rerank_authorized": False,
-    }
-    _atomic_json(run / "preflight_decision.json", decision)
-    _atomic_json(run / "metrics.json", {"preflight_pass": True, "target_count": len(target_indices)})
-    _atomic_json(run / "results.json", {"status": "preflight_passed", "evidence_status": evidence_status})
-    _atomic_json(
-        run / "run.meta.json",
-        {
-            "script": "phc2d inverse benchmark",
-            "stage": "preflight",
-            "status": "completed",
-            "pid": os.getpid(),
-            "end_timestamp": datetime.now().astimezone().isoformat(),
-        },
-    )
-    logger.info("A2 preflight passed: %s", run)
-    return run
-
-
-def _git_revision() -> str:
-    try:
-        import subprocess
-
-        result = subprocess.run(
-            ["git", "rev-parse", "HEAD"],
-            check=True,
-            capture_output=True,
-            text=True,
-        )
-        return result.stdout.strip()
-    except Exception:
-        return "unknown"
-
-
-def _method_train_config(
-    cfg: Mapping[str, Any],
-    method: str,
-    *,
-    run_dir: Path,
-) -> dict[str, Any]:
-    training = _mapping(cfg.get("training"), name="training")
-    method_cfg = _mapping(_mapping(cfg.get("methods"), name="methods")[method], name=f"methods.{method}")
-    checkpoint = _mapping(cfg.get("checkpoints"), name="checkpoints")["ranking_forward"]
-    return {
-        "experiment": {
-            "experiment_id": f"{_protocol(cfg)['id']}_{method}_train",
-            "family": "research",
-            "stage": "a2_single_seed_validation_selection",
-        },
-        "dataset": {
-            "path": str(_dataset_cfg(cfg)["path"]),
-            "condition_target": "Wh",
-            "output_repr": "rho_wedge",
-            "target_split": "val",
-        },
-        "model": {
-            "name": method_cfg["model_name"],
-            "seed": 0,
-            "seeds": [0],
-            "mode_count": int(method_cfg.get("mode_count", 1)),
-            "latent_dim": int(method_cfg.get("latent_dim", 32)),
-            "hidden_dim": int(method_cfg.get("hidden_dim", 256)),
-            "depth": int(method_cfg.get("depth", 4)),
-        },
-        "surrogate": {
-            "kind": "forward",
-            "checkpoint_path": str(checkpoint["path"]),
-            "model_name": str(checkpoint["model_name"]),
-            "input_repr": str(checkpoint.get("input_repr", "epsilon_grid")),
-        },
-        "runtime": dict(_mapping(cfg.get("runtime"), name="runtime")),
-        "inverse": {
-            "train_epochs": int(training["epochs"]),
-            "checkpoint_epochs": [int(item) for item in training["checkpoint_epochs"]],
-            "train_batch_size": int(training["batch_size"]),
-            "learning_rates": [float(item) for item in training["learning_rates"]],
-            "learning_rate": float(training["learning_rates"][0]),
-            "optimizer": str(training.get("optimizer", "adamw")),
-            "weight_decay": float(training.get("weight_decay", 1.0e-5)),
-            "n_candidates": int(_protocol(cfg)["requested_k"]),
-            "surrogate_top_m": int(_protocol(cfg)["replay_top_m"]),
-            "threshold": float(_protocol(cfg)["threshold"]),
-            "candidate_separation": {
-                "enabled": True,
-                "deduplicate_binary": True,
-                "min_hamming": str(_protocol(cfg)["minimum_normalized_hamming"]),
-            },
-            "allow_mock_generator": False,
-            "allow_mock_surrogate": False,
-        },
-        "replay": {"enabled": False},
-        "output": {"runs_dir": "runs", "run_dir": str(run_dir)},
-    }
-
-
-def _method_objective_bridge_config(
-    cfg: Mapping[str, Any],
-    method: str,
-    *,
-    run_dir: Path,
-) -> dict[str, Any]:
-    training = _mapping(cfg.get("training"), name="training")
-    objective = dict(_mapping(training.get("objective"), name="training.objective"))
-    diagnostic = _mapping(_mapping(cfg.get("checkpoints"), name="checkpoints")["diagnostic_query"])
-    objective["secondary_surrogate"] = {
-        "kind": "query",
-        "checkpoint_path": str(diagnostic["path"]),
-        "model_name": str(diagnostic["model_name"]),
-        "input_repr": str(diagnostic.get("input_repr", "epsilon_grid")),
-        "protocol": str(diagnostic.get("protocol", "unseen_structure_all_k")),
-    }
-    stage_cfg = _method_train_config(cfg, method, run_dir=run_dir)
-    inverse = _mapping(stage_cfg["inverse"], name="inverse")
-    warm_start = _mapping(
-        _mapping(training.get("warm_start"), name="training.warm_start")[method],
-        name=f"training.warm_start.{method}",
-    )
-    learning_rate = float(training["learning_rate"])
-    inverse.update(
-        {
-            "train_epochs": int(training["epochs"]),
-            "checkpoint_epochs": [int(item) for item in training["checkpoint_epochs"]],
-            "learning_rate": learning_rate,
-            "learning_rates": [learning_rate],
-            "generator_checkpoint_path": str(warm_start["path"]),
-            "ranking": {
-                "error_metric": "bands_2_10_mre",
-                "objective": objective,
-            },
-        }
-    )
-    stage_cfg["experiment"]["stage"] = "a2_single_seed_objective_bridge"
-    stage_cfg["inverse"] = inverse
-    return stage_cfg
-
-
 def _lr_label(value: float) -> str:
     return f"lr{float(value):.0e}".replace("+", "").replace("-", "m")
-
-
-def _binary_unique_separated(
-    candidates: np.ndarray,
-    *,
-    threshold: float,
-    minimum_hamming: float,
-) -> tuple[np.ndarray, dict[str, float]]:
-    raw = np.asarray(candidates, dtype=np.float32).reshape(int(candidates.shape[0]), -1)
-    valid_mask = np.isfinite(raw).all(axis=1) & (raw >= 0.0).all(axis=1) & (raw <= 1.0).all(axis=1)
-    valid = raw[valid_mask]
-    binary = (valid >= float(threshold)).astype(np.float32)
-    unique: list[np.ndarray] = []
-    seen: set[bytes] = set()
-    for row in binary:
-        key = np.ascontiguousarray(row, dtype=np.uint8).tobytes()
-        if key in seen:
-            continue
-        seen.add(key)
-        if unique and min(float(np.mean(row != old)) for old in unique) < float(minimum_hamming):
-            continue
-        unique.append(row)
-    selected = np.stack(unique, axis=0) if unique else np.empty((0, raw.shape[1]), dtype=np.float32)
-    pairwise: list[float] = []
-    for left in range(len(unique)):
-        for right in range(left + 1, len(unique)):
-            pairwise.append(float(np.mean(unique[left] != unique[right])))
-    return selected, {
-        "raw_k": int(raw.shape[0]),
-        "valid_k": int(valid.shape[0]),
-        "effective_unique_k": int(selected.shape[0]),
-        "validity_rate": float(valid.shape[0] / max(raw.shape[0], 1)),
-        "unique_rate": float(selected.shape[0] / max(valid.shape[0], 1)),
-        "hamming_mean": float(np.mean(pairwise)) if pairwise else 0.0,
-        "hamming_min": float(np.min(pairwise)) if pairwise else 0.0,
-    }
-
-
-def _continuous_candidate_diagnostics(
-    candidates: np.ndarray,
-    *,
-    threshold: float,
-    mode_count: int,
-) -> dict[str, float]:
-    flat = np.asarray(candidates, dtype=np.float32).reshape(int(candidates.shape[0]), -1)
-    resolved_modes = max(1, int(mode_count))
-    mode_separation = 0.0
-    if resolved_modes > 1:
-        centers = [
-            np.mean(flat[np.arange(len(flat)) % resolved_modes == mode], axis=0)
-            for mode in range(resolved_modes)
-        ]
-        pairwise = [
-            float(np.mean(np.abs(centers[left] - centers[right])))
-            for left in range(resolved_modes)
-            for right in range(left + 1, resolved_modes)
-        ]
-        mode_separation = float(np.mean(pairwise)) if pairwise else 0.0
-    return {
-        "continuous_candidate_std": float(np.std(flat, axis=0).mean()),
-        "threshold_margin_fraction": float(np.mean(np.abs(flat - float(threshold)) < 0.05)),
-        "mode_center_separation": mode_separation,
-    }
-
-
-def _bands_mre(prediction: np.ndarray, target: np.ndarray) -> np.ndarray:
-    pred = np.asarray(prediction, dtype=np.float64).reshape(int(prediction.shape[0]), *target.shape)
-    tgt = np.asarray(target, dtype=np.float64)
-    band_start = 1 if int(tgt.shape[-1]) >= 2 else 0
-    delta = np.abs(pred[:, :, band_start:] - tgt[None, :, band_start:])
-    denom = np.maximum(np.abs(tgt[None, :, band_start:]), 1.0e-8)
-    return np.mean(delta / denom, axis=(1, 2))
 
 
 def _evaluate_checkpoint(
@@ -1344,13 +176,13 @@ def _evaluate_checkpoint(
         synchronize_device(device, torch_module=torch)
         sampling_times.append(float(time.perf_counter() - sample_started))
         raw_array = raw.detach().cpu().numpy()
-        candidates, metrics = _binary_unique_separated(
+        candidates, metrics = select_separated_binary_candidates(
             raw_array,
             threshold=float(inverse_cfg.threshold),
             minimum_hamming=minimum_hamming,
         )
         mode_count = max(1, int(getattr(generator.net, "mode_count", 1)))
-        continuous = _continuous_candidate_diagnostics(
+        continuous = continuous_candidate_diagnostics(
             raw_array,
             threshold=float(inverse_cfg.threshold),
             mode_count=mode_count,
@@ -1368,7 +200,7 @@ def _evaluate_checkpoint(
             prediction = surrogate.predict_tensor(candidate_tensor)
             synchronize_device(device, torch_module=torch)
             primary_ranking_times.append(float(time.perf_counter() - primary_started))
-            primary_errors = _bands_mre(prediction.detach().cpu().numpy(), target)
+            primary_errors = a2_candidate_band_mre(prediction.detach().cpu().numpy(), target)
             best_index = int(np.argmin(primary_errors))
             synchronize_device(device, torch_module=torch)
             errors.append(float(primary_errors[best_index]))
@@ -1380,7 +212,7 @@ def _evaluate_checkpoint(
                 diagnostic_prediction = diagnostic_surrogate.predict_tensor(candidate_tensor)
                 synchronize_device(device, torch_module=torch)
                 diagnostic_ranking_times.append(float(time.perf_counter() - diagnostic_started))
-                common_errors = _bands_mre(
+                common_errors = a2_candidate_band_mre(
                     diagnostic_prediction.detach().cpu().numpy(),
                     target,
                 )
@@ -1532,7 +364,7 @@ def _run_a2_objective_bridge_train(
 
     direct_dir = training_root / "direct_inverse"
     direct_dir.mkdir(parents=True, exist_ok=True)
-    direct_cfg = _method_train_config(cfg, "direct_inverse", run_dir=direct_dir)
+    direct_cfg = stage_configs.method_train_config(cfg, "direct_inverse", run_dir=direct_dir)
     direct_cfg_path = training_root / "direct_inverse.yaml"
     direct_cfg_path.write_text(yaml.safe_dump(direct_cfg, sort_keys=False), encoding="utf-8")
     direct_warm = _mapping(
@@ -1551,7 +383,7 @@ def _run_a2_objective_bridge_train(
 
     for method in methods_to_train:
         method_dir = training_root / method
-        stage_cfg = _method_objective_bridge_config(cfg, method, run_dir=method_dir)
+        stage_cfg = stage_configs.method_objective_bridge_config(cfg, method, run_dir=method_dir)
         method_cfg_path = training_root / f"{method}.yaml"
         method_cfg_path.write_text(yaml.safe_dump(stage_cfg, sort_keys=False), encoding="utf-8")
         if not (method_dir / "results.json").is_file():
@@ -1676,7 +508,7 @@ def run_a2_train(config_path: str | Path, *, run_dir: str | Path) -> Path:
     validation_limit = _mapping(cfg.get("training"), name="training").get("validation_target_limit")
     for method in TRAINABLE_METHODS:
         method_dir = training_root / method
-        stage_cfg = _method_train_config(cfg, method, run_dir=method_dir)
+        stage_cfg = stage_configs.method_train_config(cfg, method, run_dir=method_dir)
         config_out = training_root / f"{method}.yaml"
         config_out.write_text(yaml.safe_dump(stage_cfg, sort_keys=False), encoding="utf-8")
         if not (method_dir / "results.json").is_file():
@@ -1933,7 +765,7 @@ def run_a2_sample(
                 )
                 sampling_time = time.perf_counter() - started
             elif method == "retrieval":
-                errors = _bands_mre(train_targets, target)
+                errors = a2_candidate_band_mre(train_targets, target)
                 nearest_train_local = np.argsort(errors, kind="stable")[:requested_k]
                 raw = train_rho[np.asarray(nearest_train_local, dtype=np.int64)].reshape(
                     len(nearest_train_local),
@@ -1960,12 +792,12 @@ def run_a2_sample(
                 if method in generators
                 else 1
             )
-            continuous_diagnostics = _continuous_candidate_diagnostics(
+            continuous_diagnostics = continuous_candidate_diagnostics(
                 raw,
                 threshold=threshold,
                 mode_count=mode_count,
             )
-            candidates, uniqueness = _binary_unique_separated(
+            candidates, uniqueness = select_separated_binary_candidates(
                 raw,
                 threshold=threshold,
                 minimum_hamming=min_hamming,
@@ -1989,8 +821,8 @@ def run_a2_sample(
                 synchronize_device(device_info.torch_device, torch_module=torch)
             if fake_models:
                 diagnostic_predictions = predictions.copy()
-            errors = _bands_mre(predictions, target)
-            diagnostic_errors = _bands_mre(diagnostic_predictions, target)
+            errors = a2_candidate_band_mre(predictions, target)
+            diagnostic_errors = a2_candidate_band_mre(diagnostic_predictions, target)
             cross_surrogate_gap = np.mean(
                 np.abs(
                     np.asarray(predictions, dtype=np.float64)[:, :, 1:10]
@@ -2378,7 +1210,7 @@ def run_a2_replay(
                 bands = np.empty((0, 0), dtype=np.float32)
         else:
             bands = np.asarray(result.bands, dtype=np.float32)
-        error = float(_bands_mre(bands[None, :, :], target)[0]) if bands.size else None
+        error = float(a2_candidate_band_mre(bands[None, :, :], target)[0]) if bands.size else None
         replay_rows.append(
             {
                 **reference,
@@ -3466,71 +2298,6 @@ def run_a2_aggregate(config_path: str | Path, *, run_dir: str | Path) -> Path:
     return run / "aggregate"
 
 
-def _surrogate_ablation_sample_config(
-    cfg: Mapping[str, Any],
-    *,
-    run_dir: Path,
-) -> dict[str, Any]:
-    protocol = _protocol(cfg)
-    dataset = _dataset_cfg(cfg)
-    candidate_generation = _mapping(
-        cfg.get("candidate_generation"),
-        name="candidate_generation",
-    )
-    generator = _mapping(
-        candidate_generation.get("generator_checkpoint"),
-        name="candidate_generation.generator_checkpoint",
-    )
-    generator_model = _mapping(
-        candidate_generation.get("model"),
-        name="candidate_generation.model",
-    )
-    variants = {str(item["id"]): item for item in _surrogate_variants(cfg)}
-    reference_id = str(_mapping(cfg["surrogate_matrix"], name="surrogate_matrix")["reference_id"])
-    reference = variants[reference_id]
-    return {
-        "experiment": {
-            "experiment_id": f"{protocol['id']}_frozen_candidate_pool",
-            "family": "research",
-            "stage": "a2_surrogate_ablation_frozen_candidate_sampling",
-        },
-        "dataset": {
-            "path": str(dataset["path"]),
-            "condition_target": "Wh",
-            "output_repr": "rho_wedge",
-            "target_split": "val",
-            "target_manifest_path": str(dataset["target_manifest_path"]),
-        },
-        "model": {
-            "name": str(generator_model.get("name", "mixture_conditional_generator")),
-            "seed": int(generator.get("seed", 0)),
-            "seeds": [int(generator.get("seed", 0))],
-            "mode_count": int(generator_model.get("mode_count", 4)),
-            "latent_dim": int(generator_model.get("latent_dim", 32)),
-            "hidden_dim": int(generator_model.get("hidden_dim", 256)),
-            "depth": int(generator_model.get("depth", 4)),
-        },
-        "surrogate": _variant_surrogate_config(reference),
-        "runtime": dict(_mapping(cfg.get("runtime"), name="runtime")),
-        "inverse": {
-            "generator_checkpoint_path": str(generator["path"]),
-            "n_candidates": int(candidate_generation["n_candidates"]),
-            "surrogate_top_m": int(protocol["replay_top_m"]),
-            "threshold": float(protocol["threshold"]),
-            "candidate_separation": {
-                "enabled": True,
-                "deduplicate_binary": True,
-                "min_hamming": str(protocol["minimum_normalized_hamming"]),
-            },
-            "allow_mock_generator": False,
-            "allow_mock_surrogate": False,
-            "ranking": {"error_metric": "bands_2_10_mre"},
-        },
-        "replay": {"enabled": False},
-        "output": {"runs_dir": "runs", "run_dir": str(run_dir)},
-    }
-
-
 def run_a2_surrogate_sample(config_path: str | Path, *, run_dir: str | Path) -> Path:
     """Freeze one reconstruction-generator candidate pool for all seven rankers."""
 
@@ -3546,7 +2313,7 @@ def run_a2_surrogate_sample(config_path: str | Path, *, run_dir: str | Path) -> 
         raise RuntimeError("surrogate sampling is not authorized by preflight_decision.json")
 
     candidate_dir = run / "candidates"
-    derived_config = _surrogate_ablation_sample_config(cfg, run_dir=candidate_dir)
+    derived_config = stage_configs.surrogate_ablation_sample_config(cfg, run_dir=candidate_dir)
     config_out = run / "candidate_generation.yaml"
     config_out.write_text(
         yaml.safe_dump(derived_config, sort_keys=False, allow_unicode=True),
@@ -3645,66 +2412,6 @@ def run_a2_surrogate_sample(config_path: str | Path, *, run_dir: str | Path) -> 
     return candidate_dir
 
 
-def _surrogate_ablation_rerank_config(
-    cfg: Mapping[str, Any],
-    *,
-    candidates_path: Path,
-    run_dir: Path,
-) -> dict[str, Any]:
-    protocol = _protocol(cfg)
-    variants = _surrogate_variants(cfg)
-    reference_id = str(_mapping(cfg["surrogate_matrix"], name="surrogate_matrix")["reference_id"])
-    strategies = [
-        {"id": str(variant["id"]), **_variant_surrogate_config(variant)}
-        for variant in variants
-    ]
-    return {
-        "experiment": {
-            "experiment_id": f"{protocol['id']}_seven_surrogate_rerank",
-            "family": "research",
-            "stage": "inverse_surrogate_rerank_no_mpb_meep",
-        },
-        "dataset": {
-            "path": str(_dataset_cfg(cfg)["path"]),
-            "condition_target": "Wh",
-            "output_repr": "rho_wedge",
-            "target_split": "val",
-            "target_manifest_path": str(_dataset_cfg(cfg)["target_manifest_path"]),
-        },
-        "model": {"name": "mixture_conditional_generator", "seed": 0, "seeds": [0]},
-        "surrogate": _variant_surrogate_config(
-            next(item for item in variants if str(item["id"]) == reference_id)
-        ),
-        "runtime": dict(_mapping(cfg.get("runtime"), name="runtime")),
-        "inverse": {
-            "n_candidates": int(protocol["requested_k"]),
-            "surrogate_top_m": int(protocol["replay_top_m"]),
-            "threshold": float(protocol["threshold"]),
-            "allow_mock_generator": False,
-            "allow_mock_surrogate": False,
-            "ranking": {"error_metric": "bands_2_10_mre"},
-        },
-        "rerank": {
-            "candidates_path": str(candidates_path),
-            "top_m": int(protocol["replay_top_m"]),
-            "primary_strategy": reference_id,
-            "strategies": strategies,
-        },
-        "replay": {"enabled": False},
-        "metrics": {
-            "include": [
-                "best_of_k_surrogate_mre_bands_2_10_pct",
-                "selection_overlap_with_primary",
-                "surrogate_ranking_time_s",
-                "inference_time_per_sample_ms",
-                "wall_time_total_s",
-                "peak_gpu_memory_mb",
-            ]
-        },
-        "output": {"runs_dir": "runs", "run_dir": str(run_dir)},
-    }
-
-
 def _spearman_permutation(left: Sequence[int], right: Sequence[int]) -> float:
     if len(left) != len(right) or set(left) != set(right):
         raise ValueError("rank permutations must contain the same candidate indices")
@@ -3797,7 +2504,7 @@ def run_a2_surrogate_screen(config_path: str | Path, *, run_dir: str | Path) -> 
         label="frozen candidate pool",
     )
     screen_dir = run / "screen"
-    derived_config = _surrogate_ablation_rerank_config(
+    derived_config = stage_configs.surrogate_ablation_rerank_config(
         cfg,
         candidates_path=candidates_path,
         run_dir=screen_dir,
@@ -3816,59 +2523,6 @@ def run_a2_surrogate_screen(config_path: str | Path, *, run_dir: str | Path) -> 
 
 def _is_wsl_meep_env() -> bool:
     return bool(os.environ.get("WSL_DISTRO_NAME")) and os.environ.get("CONDA_DEFAULT_ENV") == "meep_env"
-
-
-def _surrogate_pilot_replay_config(
-    cfg: Mapping[str, Any],
-    *,
-    strategy_candidates_path: Path,
-    target_indices_path: Path,
-    run_dir: Path,
-) -> dict[str, Any]:
-    protocol = _protocol(cfg)
-    pilot = _mapping(cfg.get("pilot"), name="pilot")
-    bundle = load_forward_dataset(_dataset_cfg(cfg)["path"])
-    first_primary_band = 2 if int(bundle.nb) >= 2 else 1
-    return {
-        "experiment": {
-            "experiment_id": f"{protocol['id']}_pilot_replay",
-            "family": "research",
-            "stage": "inverse_strategy_candidate_mpb_pilot",
-        },
-        "dataset": {
-            "path": str(_dataset_cfg(cfg)["path"]),
-            "condition_target": "Wh",
-            "output_repr": "rho_wedge",
-            "target_split": "val",
-        },
-        "model": {"name": "mixture_conditional_generator", "seed": 0, "seeds": [0]},
-        "inverse": {
-            "n_candidates": int(protocol["requested_k"]),
-            "surrogate_top_m": int(protocol["replay_top_m"]),
-            "threshold": float(protocol["threshold"]),
-        },
-        "replay": {
-            "enabled": True,
-            "backend": str(pilot.get("backend", "real_mpb")),
-            "require_real_mpb": True,
-            "environment": "WSL Ubuntu + conda meep_env",
-            "candidates_path": str(strategy_candidates_path),
-            "target_indices_path": str(target_indices_path),
-            "n_targets": len(pilot["target_positions"]),
-            "selection_unit": "target_index",
-            "replay_top_m": int(protocol["replay_top_m"]),
-            "primary_band_range": [first_primary_band, int(bundle.nb)],
-            "timeout_seconds": float(pilot.get("timeout_seconds", 900.0)),
-        },
-        "solver": dict(_mapping(cfg.get("solver"), name="solver")),
-        "metrics": {
-            "band_ranges": {
-                "bands_1_10": [1, int(bundle.nb)],
-                "bands_2_10": [first_primary_band, int(bundle.nb)],
-            }
-        },
-        "output": {"runs_dir": "runs", "run_dir": str(run_dir)},
-    }
 
 
 def run_a2_surrogate_pilot_replay(
@@ -3934,7 +2588,7 @@ def run_a2_surrogate_pilot_replay(
         },
     )
     replay_dir = run / "pilot_replay"
-    replay_config = _surrogate_pilot_replay_config(
+    replay_config = stage_configs.surrogate_pilot_replay_config(
         cfg,
         strategy_candidates_path=strategy_candidates_path,
         target_indices_path=pilot_manifest_path,
@@ -3987,7 +2641,7 @@ def run_a2_surrogate_smoke_replay(
         },
     )
     smoke_dir = run / smoke_name
-    replay_config = _surrogate_pilot_replay_config(
+    replay_config = stage_configs.surrogate_pilot_replay_config(
         cfg,
         strategy_candidates_path=strategy_candidates_path,
         target_indices_path=smoke_manifest_path,
@@ -4168,67 +2822,6 @@ def run_a2_surrogate_promote(config_path: str | Path, *, run_dir: str | Path) ->
     return run
 
 
-def _postrepair_checkpoint_eval_config(
-    cfg: Mapping[str, Any],
-    *,
-    variant: Mapping[str, Any],
-    checkpoint: Mapping[str, Any],
-    run_dir: Path,
-) -> dict[str, Any]:
-    """Build one private validation config without changing the public CLI."""
-
-    training_path = Path(str(variant["training_config_path"]))
-    resolved = _read_yaml(training_path)
-    protocol = _protocol(cfg)
-    dataset = dict(_mapping(resolved.get("dataset"), name="training.dataset"))
-    dataset.update(
-        {
-            "path": str(_dataset_cfg(cfg)["path"]),
-            "target_split": "val",
-            "target_limit": None,
-            "target_selection_seed": None,
-            "target_manifest_path": str(_dataset_cfg(cfg)["target_manifest_path"]),
-        }
-    )
-    inverse = dict(_mapping(resolved.get("inverse"), name="training.inverse"))
-    inverse.update(
-        {
-            "generator_checkpoint_path": str(checkpoint["path"]),
-            "n_candidates": int(protocol["requested_k"]),
-            "surrogate_top_m": int(protocol["replay_top_m"]),
-            "seed": int(protocol["seed"]),
-            "seeds": [int(protocol["seed"])],
-            "candidate_seed_offset": 0,
-            "surrogate_seed_offset": 0,
-            "replay_seed_offset": 0,
-            "allow_mock_generator": False,
-            "allow_mock_surrogate": False,
-        }
-    )
-    primary = {
-        key: value
-        for key, value in _mapping(
-            variant["primary_ranker"],
-            name=f"{variant['id']}.primary_ranker",
-        ).items()
-        if key not in {"sha256", "k_path_sha256", "read_only", "id"}
-    }
-    return {
-        **resolved,
-        "experiment": {
-            "experiment_id": f"{protocol['id']}_{variant['id']}_epoch{int(checkpoint['epoch'])}_validation",
-            "family": "research",
-            "stage": "postrepair_validation_checkpoint_selection",
-        },
-        "dataset": dataset,
-        "inverse": inverse,
-        "surrogate": primary,
-        "runtime": dict(_mapping(cfg.get("runtime"), name="runtime")),
-        "replay": {"enabled": False},
-        "output": {"runs_dir": "runs", "run_dir": str(run_dir)},
-    }
-
-
 def _postrepair_gate_failures(
     row: Mapping[str, Any],
     *,
@@ -4337,7 +2930,7 @@ def run_a2_postrepair_select(config_path: str | Path, *, run_dir: str | Path) ->
         for checkpoint in variant["generator_checkpoints"]:
             entry = _mapping(checkpoint, name=f"{variant_id}.generator_checkpoint")
             epoch = int(entry["epoch"])
-            eval_config = _postrepair_checkpoint_eval_config(
+            eval_config = stage_configs.postrepair_checkpoint_eval_config(
                 cfg,
                 variant=variant,
                 checkpoint=entry,
@@ -4466,7 +3059,7 @@ def run_a2_postrepair_screen(config_path: str | Path, *, run_dir: str | Path) ->
             "sha256": str(selected["selected_checkpoint_sha256"]),
         }
         arm_dir = run / "candidate_pools" / variant_id
-        sample_cfg = _postrepair_checkpoint_eval_config(
+        sample_cfg = stage_configs.postrepair_checkpoint_eval_config(
             cfg,
             variant=variant,
             checkpoint=checkpoint,
@@ -4639,62 +3232,6 @@ def run_a2_postrepair_screen(config_path: str | Path, *, run_dir: str | Path) ->
     return screen_dir
 
 
-def _postrepair_replay_config(
-    cfg: Mapping[str, Any],
-    *,
-    candidates_path: Path,
-    target_manifest_path: Path,
-    run_dir: Path,
-    top_m: int,
-    n_targets: int,
-    stage: str,
-) -> dict[str, Any]:
-    bundle = load_forward_dataset(str(_dataset_cfg(cfg)["path"]))
-    first_primary_band = 2 if int(bundle.nb) >= 2 else 1
-    return {
-        "experiment": {
-            "experiment_id": f"{_protocol(cfg)['id']}_{stage}",
-            "family": "research",
-            "stage": stage,
-        },
-        "dataset": {
-            "path": str(_dataset_cfg(cfg)["path"]),
-            "condition_target": "Wh",
-            "output_repr": "rho_wedge",
-            "target_split": "val",
-        },
-        "model": {"name": "mixture_conditional_generator", "seed": 0, "seeds": [0]},
-        "inverse": {
-            "n_candidates": int(_protocol(cfg)["requested_k"]),
-            "surrogate_top_m": int(top_m),
-            "threshold": float(_protocol(cfg)["threshold"]),
-        },
-        "replay": {
-            "enabled": True,
-            "backend": "real_mpb",
-            "require_real_mpb": True,
-            "environment": "WSL Ubuntu + conda meep_env",
-            "strategy_candidates_path": str(candidates_path),
-            "target_indices_path": str(target_manifest_path),
-            "n_targets": int(n_targets),
-            "selection_unit": "target_index",
-            "replay_top_m": int(top_m),
-            "primary_band_range": [first_primary_band, int(bundle.nb)],
-            "timeout_seconds": float(
-                _mapping(cfg.get("pilot"), name="pilot").get("timeout_seconds", 900.0)
-            ),
-        },
-        "solver": dict(_mapping(cfg.get("solver"), name="solver")),
-        "metrics": {
-            "band_ranges": {
-                "bands_1_10": [1, int(bundle.nb)],
-                "bands_2_10": [first_primary_band, int(bundle.nb)],
-            }
-        },
-        "output": {"runs_dir": "runs", "run_dir": str(run_dir)},
-    }
-
-
 def _postrepair_fixed_manifest(
     cfg: Mapping[str, Any],
     *,
@@ -4750,7 +3287,7 @@ def run_a2_postrepair_smoke_replay(
         policy="fixed_two_target_postrepair_smoke",
     )
     replay_dir = run / "real_mpb_smoke"
-    replay_cfg = _postrepair_replay_config(
+    replay_cfg = stage_configs.postrepair_replay_config(
         cfg,
         candidates_path=candidates_path,
         target_manifest_path=target_manifest,
@@ -4839,7 +3376,7 @@ def run_a2_postrepair_pilot_replay(
         policy="fixed_four_strata_20_target_postrepair_pilot",
     )
     replay_dir = run / "pilot_replay"
-    replay_cfg = _postrepair_replay_config(
+    replay_cfg = stage_configs.postrepair_replay_config(
         cfg,
         candidates_path=candidates_path,
         target_manifest_path=target_manifest,
@@ -4903,7 +3440,7 @@ def run_a2_postrepair_promote(config_path: str | Path, *, run_dir: str | Path) -
         "epoch": int(selected_rows[0]["epoch"]),
         "path": str(selected_rows[0]["selected_checkpoint_path"]),
     }
-    common_config_payload = _postrepair_checkpoint_eval_config(
+    common_config_payload = stage_configs.postrepair_checkpoint_eval_config(
         cfg,
         variant=first_variant,
         checkpoint=first_checkpoint,
@@ -4952,7 +3489,7 @@ def run_a2_postrepair_promote(config_path: str | Path, *, run_dir: str | Path) -
         pool_tensor = torch.as_tensor(pool, dtype=torch.float32, device=device_info.torch_device)
         common_prediction = common_surrogate.predict_tensor(pool_tensor).detach().cpu().numpy()
         target_matrix = np.asarray(bundle.Wh[target_index], dtype=np.float32)
-        common_errors = _bands_mre(common_prediction, target_matrix)
+        common_errors = a2_candidate_band_mre(common_prediction, target_matrix)
         for variant_id in selected_ids:
             ranking = _mapping(
                 target["strategy_rankings"][variant_id],
@@ -4963,7 +3500,7 @@ def run_a2_postrepair_promote(config_path: str | Path, *, run_dir: str | Path) -
                 ranking["selected_surrogate_predictions"],
                 dtype=np.float32,
             )
-            primary_errors = _bands_mre(primary_predictions, target_matrix)
+            primary_errors = a2_candidate_band_mre(primary_predictions, target_matrix)
             common_selected_errors = common_errors[np.asarray(selected_indices, dtype=np.int64)]
             replay = replay_by_key[(variant_id, target_index)]
             replay_mre = float(replay["best_of_k_replay_mre_bands_2_10_pct"])
@@ -5147,77 +3684,6 @@ def run_a2_postrepair_promote(config_path: str | Path, *, run_dir: str | Path) -
     return run
 
 
-def _surrogate_objective_arm_config(
-    cfg: Mapping[str, Any],
-    *,
-    variant: Mapping[str, Any],
-    run_dir: Path,
-) -> dict[str, Any]:
-    training = _mapping(cfg.get("training"), name="training")
-    objective = dict(_mapping(training.get("objective"), name="training.objective"))
-    objective["cross_surrogate_weight"] = 0.0
-    objective.pop("secondary_surrogate", None)
-    warm_start = _mapping(training.get("warm_start"), name="training.warm_start")
-    model = _mapping(training.get("model"), name="training.model")
-    dataset = _dataset_cfg(cfg)
-    return {
-        "experiment": {
-            "experiment_id": f"{_protocol(cfg)['id']}_{variant['id']}_seed0",
-            "family": "research",
-            "stage": "a2_surrogate_primary_only_objective_bridge",
-        },
-        "dataset": {
-            "path": str(dataset["path"]),
-            "condition_target": "Wh",
-            "output_repr": "rho_wedge",
-            "target_split": "val",
-            "target_manifest_path": str(dataset["target_manifest_path"]),
-        },
-        "model": {
-            "name": str(model.get("name", "mixture_conditional_generator")),
-            "seed": 0,
-            "seeds": [0],
-            "mode_count": int(model.get("mode_count", 4)),
-            "latent_dim": int(model.get("latent_dim", 32)),
-            "hidden_dim": int(model.get("hidden_dim", 256)),
-            "depth": int(model.get("depth", 4)),
-        },
-        "surrogate": _variant_surrogate_config(variant),
-        "runtime": dict(_mapping(cfg.get("runtime"), name="runtime")),
-        "inverse": {
-            "train_epochs": int(training["epochs"]),
-            "checkpoint_epochs": [int(item) for item in training["checkpoint_epochs"]],
-            "train_batch_size": int(training["batch_size"]),
-            "learning_rate": float(training["learning_rate"]),
-            "learning_rates": [float(training["learning_rate"])],
-            "optimizer": str(training.get("optimizer", "adamw")),
-            "weight_decay": float(training.get("weight_decay", 1.0e-5)),
-            "generator_checkpoint_path": str(warm_start["path"]),
-            "n_candidates": int(_protocol(cfg)["requested_k"]),
-            "surrogate_top_m": int(_protocol(cfg)["replay_top_m"]),
-            "threshold": float(_protocol(cfg)["threshold"]),
-            "candidate_separation": {
-                "enabled": True,
-                "deduplicate_binary": True,
-                "min_hamming": str(_protocol(cfg)["minimum_normalized_hamming"]),
-            },
-            "allow_mock_generator": False,
-            "allow_mock_surrogate": False,
-            "ranking": {
-                "error_metric": "bands_2_10_mre",
-                "objective": objective,
-            },
-        },
-        "evaluation": {
-            "selection_split": "val",
-            "target_manifest_path": str(dataset["target_manifest_path"]),
-            "other_surrogates_role": "read_only_diagnostic_no_backpropagation",
-        },
-        "replay": {"enabled": False},
-        "output": {"runs_dir": "runs", "run_dir": str(run_dir)},
-    }
-
-
 def run_a2_surrogate_derive_objective(
     config_path: str | Path,
     *,
@@ -5257,7 +3723,7 @@ def run_a2_surrogate_derive_objective(
     for variant_id in promoted_ids:
         variant = variants[variant_id]
         arm_dir = objective_root / variant_id
-        arm_cfg = _surrogate_objective_arm_config(cfg, variant=variant, run_dir=arm_dir)
+        arm_cfg = stage_configs.surrogate_objective_arm_config(cfg, variant=variant, run_dir=arm_dir)
         arm_config_path = config_root / f"{variant_id}.yaml"
         arm_config_path.write_text(
             yaml.safe_dump(arm_cfg, sort_keys=False, allow_unicode=True),

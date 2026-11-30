@@ -64,7 +64,7 @@ def propose_corrected_robust_design(source: Any, predictor: Any, observations: S
         import torch
         from phc2d.data.differentiable_fourier import fourier_material_weight
         from phc2d.inverse.differentiable_morphology import periodic_soft_offset
-        from phc2d.inverse.differentiable_objective import smooth_band_edges
+        from phc2d.inverse.objectives import smooth_band_edges
 
         entry = history[best]
         parameters = torch.as_tensor(entry['fourier_parameters'], dtype=torch.float64, device=predictor.device)

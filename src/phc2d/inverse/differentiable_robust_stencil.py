@@ -25,7 +25,7 @@ def predict_stencil_scenarios(stencil: Mapping[str, Any], source: Any, predictor
     import torch
     from phc2d.data.differentiable_fourier import fourier_material_weight
     from phc2d.inverse.differentiable_morphology import periodic_soft_offset
-    from phc2d.inverse.differentiable_objective import smooth_band_edges
+    from phc2d.inverse.objectives import smooth_band_edges
 
     values = tuple(float(value) for value in offsets)
     if (len(values) != 3 or len(set(values)) != 3 or 0.0 not in values or not np.isfinite(values).all()
