@@ -43,6 +43,7 @@ jobs:
             tests/test_repository_hygiene.py \
             tests/test_data_catalog.py \
             tests/test_public_api_contracts.py \
+            tests/test_physics_bandgaps.py \
             tests/test_phc2d_cli_architecture.py \
             tests/test_phc2d_cli_and_profiles.py \
             tests/test_phc2d_docs_audit.py \
@@ -53,7 +54,7 @@ jobs:
         run: python -m mkdocs build --clean --strict
 
   synthetic-smoke:
-    name: Synthetic data and forward training smoke
+    name: Synthetic forward and inverse contracts
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -62,11 +63,19 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: pyproject.toml
-      - name: Install training dependencies
+      - name: Install training and test dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -e ".[train]"
+          python -m pip install -e ".[train,dev]"
       - name: Generate a non-physical synthetic dataset
         run: python -m phc2d.cli data make-smoke --config configs/smoke/synthetic_dataset.yaml
       - name: Run the minimal forward training workflow
         run: python -m phc2d.cli forward train --config configs/smoke/forward_synthetic_res_mlp.yaml
+      - name: Check frozen predictions and candidate selection
+        run: |
+          python -m pytest -q \
+            tests/test_phc2d_forward_runner.py::test_forward_eval_loads_train_checkpoint \
+            tests/test_inverse_frozen_band_adapter.py::test_prediction_and_gradient \
+            tests/test_inverse_frozen_band_adapter.py::test_rejects_wrong_hash_and_shape \
+            tests/test_inverse_surrogate_prediction.py \
+            tests/test_a2_inverse_benchmark.py::test_binary_candidates_are_deduplicated_and_hamming_separated
