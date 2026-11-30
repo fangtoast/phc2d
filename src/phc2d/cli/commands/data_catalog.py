@@ -11,8 +11,6 @@ import json
 from pathlib import Path
 from typing import Any
 
-from phc2d.data.catalog import audit_data_catalog
-
 
 def configure_catalog_audit(sub: Any) -> None:
     """Register the data-catalog audit command."""
@@ -41,6 +39,8 @@ def run_catalog_audit(ns: Any) -> bool:
 
     if ns.command != "data audit-catalog":
         return False
+    from phc2d.data.catalog import audit_data_catalog
+
     result = audit_data_catalog(
         ns.catalog, check_local=ns.check_local, repository_root=ns.repository_root
     )

@@ -1,4 +1,4 @@
-﻿"""Replay helpers for formal validation paths.
+"""Replay helpers for formal validation paths.
 
 Author: fangtoast
 Email: fangtoast@foxmail.com

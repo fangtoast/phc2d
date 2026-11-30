@@ -13,7 +13,6 @@ from typing import Any
 
 from phc2d.cli.commands.data_catalog import configure_catalog_audit, run_catalog_audit
 from phc2d.cli.commands.data_pairing import configure_pairing_audit, run_pairing_audit
-from phc2d.data import infer_dataset_schema
 
 
 def configure(sub: Any) -> None:
@@ -138,6 +137,8 @@ def run(ns: Any) -> bool:
     if run_catalog_audit(ns):
         return True
     if ns.command == "data inspect":
+        from phc2d.data import infer_dataset_schema
+
         print(json.dumps(infer_dataset_schema(ns.path), ensure_ascii=False, indent=2))
         return True
     if ns.command == "data make-smoke":

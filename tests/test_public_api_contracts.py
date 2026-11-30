@@ -80,12 +80,20 @@ def test_stable_api_required_parameters_are_preserved(api: object) -> None:
             assert parameters[name].kind is not inspect.Parameter.VAR_KEYWORD
 
 
-def test_cli_parser_does_not_import_optional_training_or_solver_stacks() -> None:
+def test_cli_help_does_not_import_scientific_stacks() -> None:
     code = """
 import sys
-from phc2d.cli import build_parser
-build_parser()
-for name in ('torch', 'h5py', 'mpb', 'meep'):
+from phc2d.cli import main
+
+for args in (['--help'], ['plot', '--help'], ['plot', 'bands', '--help']):
+    try:
+        main(args)
+    except SystemExit as exc:
+        assert exc.code == 0, args
+    else:
+        raise AssertionError(args)
+
+for name in ('numpy', 'scipy', 'matplotlib', 'torch', 'h5py', 'mpb', 'meep'):
     assert name not in sys.modules, name
 """
     env = os.environ.copy()

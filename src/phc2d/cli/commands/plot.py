@@ -13,11 +13,6 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-import numpy as np
-
-from phc2d.data import load_forward_dataset
-from phc2d.plot import plot_band_overlay, plot_field_map, plot_medium_map, plot_metric_report
-
 
 def run_plot(argv: Sequence[str]) -> None:
     parser = argparse.ArgumentParser(
@@ -135,15 +130,28 @@ def run_plot(argv: Sequence[str]) -> None:
 
     ns = parser.parse_args(list(argv))
     if ns.kind == "medium":
+        from phc2d.data import load_forward_dataset
+        from phc2d.plot import plot_medium_map
+
         bundle = load_forward_dataset(ns.data)
         result = plot_medium_map(bundle.rho[int(ns.index)], ns.output, mode=ns.mode, title=ns.title)
     elif ns.kind == "bands":
+        import numpy as np
+
+        from phc2d.plot import plot_band_overlay
+
         pred = np.load(ns.prediction) if ns.prediction is not None else None
         result = plot_band_overlay(np.load(ns.target), ns.output, prediction=pred, title=ns.title)
     elif ns.kind == "metrics":
+        from phc2d.plot import plot_metric_report
+
         payload: dict[str, Any] = json.loads(ns.json.read_text(encoding="utf-8"))
         result = plot_metric_report(payload, ns.output, title=ns.title)
     elif ns.kind == "field":
+        import numpy as np
+
+        from phc2d.plot import plot_field_map
+
         result = plot_field_map(np.load(ns.array), ns.output, title=ns.title)
     elif ns.kind == "learning-curves":
         from phc2d.plot.training_curves import build_learning_curve_package

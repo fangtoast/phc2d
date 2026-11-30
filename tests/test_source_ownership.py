@@ -9,8 +9,35 @@ ALGORITHMS = (
     "models", "forward/training", "forward/evaluation", "forward/field_prediction",
     "forward/losses", "inverse/feedback", "inverse/parameterizations",
     "inverse/objectives", "inverse/search", "inverse/diagnostics", "inverse/generative",
-    "surrogates", "physics", "training",
+    "surrogates", "physics", "training", "plot", "replay",
 )
+
+# Pre-migration exports that still point at their canonical owners.
+LEGACY_IMPORTS = {
+    "inverse/diagnostics/__init__.py": {
+        "phc2d.workflows.inverse.design_diagnostics.candidate_gates.run_inverse_diagnose",
+        "phc2d.workflows.inverse.design_diagnostics.design_trace.run_inverse_design_diagnostic",
+    },
+    "plot/full_cell_gallery.py": {
+        "phc2d.workflows.physics.eigenfield_gallery.GalleryDataset",
+        "phc2d.workflows.physics.eigenfield_gallery.GapEdgeSelection",
+        "phc2d.workflows.physics.eigenfield_gallery.build_full_cell_sample_gallery",
+        "phc2d.workflows.physics.eigenfield_gallery.infer_full_cell_stratum",
+        "phc2d.workflows.physics.eigenfield_gallery.select_largest_gap_edge",
+        "phc2d.workflows.physics.eigenfield_gallery.select_stratified_test_indices",
+    },
+    "plot/full_cell_scattering.py": {
+        "phc2d.workflows.physics.scattering_gallery.build_full_cell_scattering_gallery",
+    },
+    "plot/full_cell_surrogate_physics.py": {
+        "phc2d.workflows.physics.surrogate_response.build_full_cell_surrogate_physics",
+        "phc2d.workflows.physics.surrogate_response.paired_bootstrap_mean_difference",
+        "phc2d.workflows.physics.surrogate_response.response_difference_metrics",
+        "phc2d.workflows.physics.surrogate_response.select_quantile_positions",
+    },
+    "training/__init__.py": {"phc2d.forward.training.config.ForwardTrainingConfig"},
+    "training/config.py": {"phc2d.forward.training.config.ForwardTrainingConfig"},
+}
 
 
 def imports(path):
@@ -27,22 +54,20 @@ def imports(path):
                 yield base + "." + alias.name, alias.name
 
 
-# These two pre-migration public calls live in the diagnostics package facade.
-LEGACY_DIAGNOSTICS = {
-    "phc2d.workflows.inverse.design_diagnostics.candidate_gates.run_inverse_diagnose",
-    "phc2d.workflows.inverse.design_diagnostics.design_trace.run_inverse_design_diagnostic",
-}
-
-
-def test_algorithms_do_not_depend_on_experiment_workflows():
+def test_domain_modules_do_not_depend_on_experiment_workflows_or_forward_training():
     violations = []
     for directory in ALGORITHMS:
+        forbidden = ("phc2d.workflows",)
+        if directory == "training":
+            forbidden += ("phc2d.forward.training",)
         for path in (SOURCE / directory).rglob("*.py"):
+            relative_path = path.relative_to(SOURCE).as_posix()
+            allowed = LEGACY_IMPORTS.get(relative_path, ())
             for target, _ in imports(path):
-                if path == SOURCE / "inverse/diagnostics/__init__.py" and target in LEGACY_DIAGNOSTICS:
-                    continue
-                if target == "phc2d.workflows" or target.startswith("phc2d.workflows."):
-                    violations.append((path.relative_to(SOURCE), target))
+                if target not in allowed and any(
+                    target == prefix or target.startswith(prefix + ".") for prefix in forbidden
+                ):
+                    violations.append((relative_path, target))
     assert not violations, violations
 
 
