@@ -98,7 +98,7 @@ def test_frozen_test_submitter_uses_51_single_gpu_tasks_and_fail_closed_gates() 
     assert '--array="${array_start}-${array_end}%8"' in text
     assert "--gres=gpu:1" in text
     assert "-c 6" in text
-    assert "full_cell_upgrade_test plan" in text
+    assert "phc2d.workflows.forward.model_upgrades.held_out plan" in text
     assert "previous test task $task_index missing results.json" in text
     assert "test wave $test_wave was already submitted" in text
     assert "row=\"${row%$'\\r'}\"" in text
@@ -109,7 +109,7 @@ def test_frozen_test_worker_profiles_gpu_and_runs_only_manifest_task() -> None:
     assert "SLURM_ARRAY_TASK_ID" in text
     assert "nvidia-smi" in text
     assert "sample_interval_s\": 10" in text
-    assert "full_cell_upgrade_test run-task" in text
+    assert "phc2d.workflows.forward.model_upgrades.held_out run-task" in text
     assert "PHC2D_UPGRADE_TEST_MANIFEST" in text
     assert "row=\"${row%$'\\r'}\"" in text
 
@@ -125,7 +125,7 @@ def test_50k_submitter_is_dry_run_gated_and_uses_four_preregistered_waves() -> N
     assert "50K-W4) previous_end=23" in text
     assert '--array="${indices}%8"' in text
     assert "--gres=gpu:1" in text and "-c 6" in text
-    assert "full_cell_upgrade_50k" in text
+    assert "phc2d.workflows.forward.model_upgrades.confirmation" in text
     assert 'wave_key="${submit_wave//-/_}"' in text
 
 
@@ -157,7 +157,7 @@ def test_50k_evaluation_worker_profiles_gpu_and_runs_one_shard() -> None:
     assert "SLURM_ARRAY_TASK_ID" in text
     assert "nvidia-smi" in text
     assert "n40_profile.json" in text
-    assert "full_cell_upgrade_50k_evaluation run-shard" in text
+    assert "phc2d.workflows.forward.model_upgrades.evaluation run-shard" in text
 
 
 def test_50k_threshold_submitter_runs_only_three_winner_seed_shards() -> None:

@@ -105,7 +105,7 @@ def test_jobs_enforce_fixed_array_afterok_and_no_explicit_memory() -> None:
     assert "SLURM_ARRAY_TASK_ID" in worker
     assert "n40_profile.csv" in worker
     assert "preflight" in preflight and "SLURM_JOB_ID" not in preflight
-    assert "full_cell_cross_domain_n40 finalize" in finalizer
+    assert "phc2d.workflows.forward.multidomain.cross_domain finalize" in finalizer
 
 
 def test_config_excludes_p4m_and_has_exact_domain_shard_contract() -> None:
