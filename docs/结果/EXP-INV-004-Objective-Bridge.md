@@ -1,6 +1,6 @@
 ---
 title: EXP-INV-004｜Objective-Bridge seed0 100/625 replay
-summary: Objective-Bridge 已完成 seed0 real-MPB replay 并缩小 surrogate–replay gap，但尚不能证明跨 seed 或严格同协议优越性。
+summary: Test625 回放中，seed 0 的单模式和混合生成平均 MRE 分别为 2.2614% 和 2.3916%。
 page_type: evidence
 status: draft
 audience: 导师、研究生、论文作者与 inverse 研究者
@@ -9,6 +9,8 @@ last_reviewed: 2026-08-21
 reading_time: 3 minutes
 primary_layer: L3
 experiment_id: EXP-INV-004
+planning_sync: completed
+planning_ref: docs/inverse/planning/README.md
 evidence_date: 2026-07-28
 evidence_scope: V2 10k seed0 Objective-Bridge 的 100-target pilot 与完整 Test625 real-MPB replay。
 dataset_scope: v2_10k_wh31x10
@@ -28,6 +30,8 @@ source_artifacts:
 -->
 
 # EXP-INV-004｜Objective-Bridge seed0 100/625 replay
+
+已核对[逆向规划中的对应事项](../inverse/planning/README.md)。
 
 ## 一句话结论
 

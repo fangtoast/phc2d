@@ -74,9 +74,16 @@ class RepositoryLinkTree(Treeprocessor):
             if url.scheme or url.netloc or not path or path.startswith(("/", "\\")):
                 continue
             target = posixpath.normpath(posixpath.join(page_dir, path))
+            relative = posixpath.normpath(posixpath.join(self.sources.docs, target))
+            if relative == self.sources.docs + "/README.md" and self.sources.files.get_file_from_path("index.md"):
+                # The repository Markdown index and the site homepage share index.html.
+                readme = self.sources.files.get_file_from_path("README.md")
+                if readme is None or readme.inclusion.is_excluded():
+                    site_path = posixpath.relpath("index.md", page_dir)
+                    element.set(key, urlunsplit(("", "", site_path, url.query, url.fragment)))
+                continue
             if not (target == ".." or target.startswith("../")):
                 continue
-            relative = posixpath.normpath(posixpath.join(self.sources.docs, target))
             if relative == ".." or relative.startswith("../"):
                 continue
             if relative.startswith(self.sources.docs + "/"):

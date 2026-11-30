@@ -62,6 +62,7 @@ EXPECTED_COMMANDS = {
     "report",
     "report build",
     "report docs-audit",
+    "report evidence-index",
     "report model-audit",
 }
 

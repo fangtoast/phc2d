@@ -1,7 +1,10 @@
 ---
 title: EXP-INV-014 物理反馈与残差校正对照
-summary: 三来源配对比较轨迹反馈、局部带边残差与纯代理设计。
+summary: 三个开发来源上，残差校正降低了新观测点的带边误差，各来源设计裕量的变化方向不一致。
 page_type: evidence
+experiment_id: EXP-INV-014
+planning_sync: completed
+planning_ref: docs/inverse/planning/README.md
 status: draft
 audience: 逆向设计研究者与证据审阅者
 owner: fangtoast，导师审阅
@@ -26,6 +29,8 @@ source_artifacts:
 -->
 
 # EXP-INV-014 物理反馈与残差校正对照
+
+已核对[逆向规划中的对应事项](../../inverse/planning/README.md)。
 
 **三来源开发批中，残差校正明显降低拟合前新观测的带边误差，但尚未显示稳定的设计质量优势。** 相对纯代理 Adam，仅轨迹反馈的真实裕量平均变化为 −0.000620；加入残差校正后，相对仅轨迹反馈的平均变化为 +0.000980。三个来源的表现不同，不能据此认定普遍收益。27个反馈终点角色的 M9 数值门均通过；六个预选角色的 WSL 独立复核全部通过。
 

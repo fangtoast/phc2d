@@ -13,6 +13,7 @@ dependencies = [
     "scipy>=1.11",
     "matplotlib>=3.7",
     "PyYAML>=6.0",
+    "pathspec>=0.11.1,<2",
 ]
 
 [project.scripts]
@@ -25,6 +26,9 @@ official = ["neuraloperator==2.0.0", "tensorly==0.9.0", "tensorly-torch==0.5.0",
 docs = [
     "mkdocs==1.6.1",
     "pymdown-extensions==11.0.1",
+    "mkdocs-material==9.8.2",
+    "jieba==0.42.1",
+    "mkdocstrings-python==2.0.9",
 ]
 
 [tool.setuptools.packages.find]

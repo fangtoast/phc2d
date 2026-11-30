@@ -1,7 +1,10 @@
 ---
 title: EXP-INV-013 三来源纯代理对照
-summary: 三来源配对初值的纯代理设计及锁定后的 MPB 复核。
+summary: 27 个锁定终点中，Adam 有 3 个在加密 MPB 中覆盖 0.57，均来自开发来源 8，DE 和随机各为 0 个。
 page_type: evidence
+experiment_id: EXP-INV-013
+planning_sync: completed
+planning_ref: docs/inverse/planning/README.md
 status: draft
 audience: 逆向设计研究者与证据审阅者
 owner: fangtoast，导师审阅
@@ -26,6 +29,8 @@ source_artifacts:
 -->
 
 # EXP-INV-013 三来源纯代理对照
+
+已核对[逆向规划中的对应事项](../../inverse/planning/README.md)。
 
 **27 次纯代理设计的锁定 Top-1 中，Adam 有 3 个、DE 和 Random 各有 0 个在 MPB 加密带边口径下覆盖 0.57；3 个成功角色均来自来源8。** 三来源是方法开发样本，三个初值不是三个独立来源；本结果用于方法比较，不代表独立泛化性能。
 

@@ -23,15 +23,18 @@ def test_standalone_links_preserve_sources_and_validate_unknown_targets(tmp_path
         "[Trace](../../runs/20261123/run/metrics.json)\n\n"
         "[Scratch](../../.codex_tmp/analysis.json)\n\n"
         "[Guide](../../docs/usage.md#section)\n\n"
+        "[Home](../README.md)\n\n[Directory](../../docs/README.md)\n\n"
         "[Paper](https://example.org/reference)\n\n"
         "`[literal](../../missing.md)`\n",
         encoding="utf-8",
     )
     (repo / "docs" / "usage.md").write_text("# Section\n", encoding="utf-8")
+    (repo / "docs" / "README.md").write_text("# GitHub directory\n", encoding="utf-8")
+    (repo / "docs" / "index.md").write_text("# Home\n", encoding="utf-8")
     hook = Path(__file__).resolve().parents[1] / "src/phc2d/reporting/site_links.py"
     config_file = repo / "mkdocs.yml"
     config_file.write_text(
-        f"site_name: Test\nstrict: true\nuse_directory_urls: false\n"
+        f"site_name: Test\nstrict: true\nuse_directory_urls: false\nexclude_docs: |\n  /README.md\n"
         f"hooks:\n  - '{hook.as_posix()}'\nvalidation:\n  links:\n    anchors: warn\n",
         encoding="utf-8",
     )
@@ -45,6 +48,8 @@ def test_standalone_links_preserve_sources_and_validate_unknown_targets(tmp_path
     assert "<code>runs/20261123/run/metrics.json</code>" in html
     assert "<code>.codex_tmp/analysis.json</code>" in html
     assert 'href="../usage.html#section"' in html
+    assert 'href="../index.html">Home</a>' in html
+    assert 'href="../index.html">Directory</a>' in html
     assert 'href="https://example.org/reference"' in html
     assert "[literal](../../missing.md)" in html
     assert not (site / "runs").exists()

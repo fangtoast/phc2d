@@ -1,6 +1,6 @@
 ---
 title: Bloch 引导的投影检验与物理残差排序
-summary: 固定周期 U-Net 的连续引导、二值界面修正和 Q01 几何残差排序试验。
+summary: 二值界面梯度排序在两个种子上分别得到 5/12 和 6/12 对同时覆盖两个目标窗口的候选。
 page_type: evidence
 status: draft
 owner: fangtoast
@@ -9,6 +9,8 @@ last_reviewed: 2026-11-18
 reading_time: 4 minutes
 primary_layer: L3
 experiment_id: EXP-INV-018
+planning_sync: completed
+planning_ref: docs/inverse/planning/README.md
 evidence_level: solver_replay
 evidence_date: 2026-11-18
 evidence_scope: B4–B5 两个请求、两个共享噪声种子、M9 MPB 粗筛及部分 WSL 高分辨率复算
@@ -21,6 +23,8 @@ source_artifacts:
 ---
 
 # Bloch 引导的投影检验与物理残差排序
+
+已核对[逆向规划中的对应事项](../../inverse/planning/README.md)。
 
 这轮试验得到两个决定方法主线的结果。连续介质上的 Bloch 引导能够降低缩减平面波目标，但阈值化后几乎不改变生成晶胞。把材料界面作为优化变量后，梯度排序在两个种子上得到 5/12 和 6/12 个同时覆盖两个目标窗口的成对候选。Q01 几何库的物理残差校准在固定候选预算下提高了一个种子的严格区分率，并在第一个种子的独立多分辨率复算中保持稳定。
 

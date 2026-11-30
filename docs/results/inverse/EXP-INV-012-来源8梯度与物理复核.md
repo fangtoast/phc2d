@@ -1,7 +1,10 @@
 ---
 title: EXP-INV-012 来源8梯度与物理复核
-summary: 固定 Global–Local 代理优化与锁定候选的 M9 MPB 复核及预选 WSL 独立对照。
+summary: 开发来源 8 在两个预设正梯度步长下的 MPB 目标裕量均高于初值，Adam 终点没有超过初值。
 page_type: evidence
+experiment_id: EXP-INV-012
+planning_sync: completed
+planning_ref: docs/inverse/planning/README.md
 status: draft
 audience: 逆向设计研究者与证据审阅者
 owner: fangtoast，导师审阅
@@ -26,6 +29,8 @@ source_artifacts:
 -->
 
 # EXP-INV-012 来源8梯度与物理复核
+
+已核对[逆向规划中的对应事项](../../inverse/planning/README.md)。
 
 **M9 的 11 个唯一硬结构均通过本协议的局部加密和分辨率数值门；正梯度方向的真实目标裕量在两个预定步长均高于初始结构，但 Adam 的最终结构数值上未超过初始裕量，DE／Random 共同选中的结构没有覆盖目标频率。** 六个预选角色的 WSL 独立复核全部通过。来源8已参与开发，本结果用于机制判断。
 

@@ -1,0 +1,70 @@
+---
+title: 逆向设计结果
+summary: 区分九带对特定目标的可行性、整批生成的调频响应，以及已有晶胞优化的物理结果。
+page_type: landing
+status: draft
+audience: 光子晶体研究者与实验复现者
+owner: 研究生维护，导师审阅科学判断
+last_reviewed: 2026-11-30
+reading_time: 2 minutes
+primary_layer: L3
+---
+
+<!--
+  Author: fangtoast
+  Email: fangtoast@foxmail.com
+  Copyright (c) 2026 fangtoast. All rights reserved.
+-->
+
+# 逆向设计结果
+
+1. **九个指定目标都曾找到可行晶胞。** EXP-INV-022 用同一扩散检查点分多批采样，九个带对各至少有一个晶胞通过加密 MPB 复核。另一次固定预算批次中，B7–B8 和 B9–B10 未通过，余下部分任务因预算耗尽停止。[多批次与固定预算复核](../results/inverse/EXP-INV-022-单模型九带对验证.md)
+2. **连续调频尚未显示一致收益。** EXP-INV-025 的四个条件、三个训练种子各直接生成 64 个晶胞，每组确认命中 0–4 个。增加 626 个开发晶胞后，B4–B5 / 0.57 三个种子的命中分别从 0、4、0 变为 0、1、1。切换输入频率的收益也随种子变化。粗筛阴性未全部加密，以上计数是已确认下界。[基线](../results/inverse/EXP-INV-025-连续频率生成粗筛.md) · [同噪声配对与物理复核](../results/inverse/EXP-INV-026-扩充开发数据对照.md)
+3. **物理反馈降低了带边误差，五个独立来源的优化终点仍未命中。** EXP-INV-016 用相同起点比较纯代理与三种反馈方法，三个目标频率为 0.55、0.57、0.60。各路线均未取得覆盖目标的名义或三场景共同带隙。[独立来源比较](../results/inverse/EXP-INV-016-独立来源与物理反馈结果.md)
+
+[回到规划](planning/README.md) · [按实验查证据](evidence/README.md)
+
+<a id="inverse-evidence-index"></a>
+
+## 按实验编号查结果
+
+<!-- evidence-index:start -->
+
+<details markdown="1">
+<summary>全部实验记录（18 条）</summary>
+
+| 证据日期 | 实验与记录 | 结论 | 证据层级与状态 | 规划同步 |
+|---|---|---|---|---|
+| 2026-11-23 | [EXP-INV-025 连续频率生成粗筛](../results/inverse/EXP-INV-025-连续频率生成粗筛.md) | 768 个原始输出完成 81 点 MPB，每个条件和种子的 64 个输出有 0–4 个密集复核确认命中，粗阴性未全部加密。 | solver_replay / pilot | [completed](planning/README.md) |
+| 2026-11-23 | [EXP-INV-026 扩充开发数据对照](../results/inverse/EXP-INV-026-扩充开发数据对照.md) | 加入 626 个开发晶胞后，四个条件、三个匹配种子的已确认命中数有增有减，粗阴性未全部加密。 | solver_replay / pilot | [completed](planning/README.md) |
+| 2026-11-20 | [EXP-INV-023 远程多带对续作](../results/inverse/EXP-INV-023-远程多带对续作.md) | 远程续作的 M9 密网格 MPB 复核覆盖 8/9 个带对，B7–B8 未通过。 | solver_replay / blocked | [completed](planning/README.md) |
+| 2026-11-20 | [EXP-INV-024 训练、采样与 MPB 结果](../results/inverse/EXP-INV-024-训练采样与MPB结果.md) | 三个弱条件模型的 72 个无引导候选和 72 个 PWE 引导候选，在 9×9 MPB 上均未覆盖指定频率。 | solver_replay / blocked | [completed](planning/README.md) |
+| 2026-11-18 | [EXP-INV-018 Bloch 引导的投影检验与物理残差排序](../results/inverse/EXP-INV-018-Bloch投影与残差排序.md) | 二值界面梯度排序在两个种子上分别得到 5/12 和 6/12 对同时覆盖两个目标窗口的候选。 | solver_replay / pilot | [completed](planning/README.md) |
+| 2026-11-18 | [EXP-INV-018 DiT 和孔布局能否生成指定阻带](../results/inverse/EXP-INV-018-DiT与孔布局.md) | 在同一插值器筛选 16 个候选时，均匀提议与布局 DiT 的严格命中分别为 8/24 对和 7/24 对。 | solver_replay / pilot | [completed](planning/README.md) |
+| 2026-11-18 | [EXP-INV-022 单模型九带对验证](../results/inverse/EXP-INV-022-单模型九带对验证.md) | 同一检查点经多批采样在九个指定带对各获得一个 MPB 通过样本，单次固定预算批次未达 9/9。 | solver_replay / pilot | [completed](planning/README.md) |
+| 2026-11-18 | [EXP-INV-022 多带对首轮验证](../results/inverse/EXP-INV-022-多带对首轮验证.md) | 九个冻结目标中，首轮仅 B1–B2、B2–B3 和 B3–B4 各有生成晶胞通过 MPB 复核。 | solver_replay / pilot | [completed](planning/README.md) |
+| 2026-11-17 | [EXP-INV-019 扩散生成与物理复核](../results/inverse/EXP-INV-019-扩散生成物理闭环.md) | B4–B5 目标 0.57 上，DDPM 和随机对照在 81 点 MPB 均为 0/20，每组加密的两个候选均未命中。 | solver_replay / pilot | [completed](planning/README.md) |
+| 2026-11-17 | [EXP-INV-020 条件扩散与 MPB 验证](../results/inverse/EXP-INV-020-条件扩散与物理复核.md) | 最佳扩散候选在 r192 的有限 BZ 复核中覆盖 0.57，原 r64/96/128 分辨率门未通过。 | solver_replay / pilot | [completed](planning/README.md) |
+| 2026-11-17 | [EXP-INV-022 带边采样校准](../results/inverse/EXP-INV-022-带边采样校准.md) | 一个 B3–B4 开发晶胞在 9×9 网格上覆盖 0.471，加密采样和局部细化后上带边降至 0.469357。 | solver_replay / pilot | [completed](planning/README.md) |
+| 2026-11-05 | [EXP-INV-012 来源8梯度与物理复核](../results/inverse/EXP-INV-012-来源8梯度与物理复核.md) | 开发来源 8 在两个预设正梯度步长下的 MPB 目标裕量均高于初值，Adam 终点没有超过初值。 | solver_replay / completed | [completed](planning/README.md) |
+| 2026-11-05 | [EXP-INV-013 三来源纯代理对照](../results/inverse/EXP-INV-013-三来源纯代理对照.md) | 27 个锁定终点中，Adam 有 3 个在加密 MPB 中覆盖 0.57，均来自开发来源 8，DE 和随机各为 0 个。 | solver_replay / completed | [completed](planning/README.md) |
+| 2026-11-05 | [EXP-INV-014 物理反馈与残差校正对照](../results/inverse/EXP-INV-014-物理反馈对照.md) | 三个开发来源上，残差校正降低了新观测点的带边误差，各来源设计裕量的变化方向不一致。 | solver_replay / completed | [completed](planning/README.md) |
+| 2026-11-05 | [EXP-INV-015 制造鲁棒逆向对照](../results/inverse/EXP-INV-015-制造鲁棒对照.md) | 两条路线各 27 个锁定终点，均未在名义及 ±1/512 几何偏移下保留覆盖 0.57 的共同带隙。 | solver_replay / completed | [completed](planning/README.md) |
+| 2026-11-05 | [EXP-INV-016 独立来源与物理反馈结果](../results/inverse/EXP-INV-016-独立来源与物理反馈结果.md) | 五个独立来源上，纯代理和三种反馈路线的终点均未覆盖指定目标，残差校正降低了在线候选的带边误差。 | solver_replay / completed | [completed](planning/README.md) |
+| 2026-11-05 | [EXP-INV-016 独立来源纯代理结果](../results/inverse/EXP-INV-016-独立来源纯代理结果.md) | 五个独立来源的纯代理终点，同 k 全谱相对误差约 0.44%–0.80%，没有终点覆盖本批指定目标。 | solver_replay / pilot | [completed](planning/README.md) |
+| 2026-07-28 | [EXP-INV-004｜Objective-Bridge seed0 100/625 replay](../结果/EXP-INV-004-Objective-Bridge.md) | Test625 回放中，seed 0 的单模式和混合生成平均 MRE 分别为 2.2614% 和 2.3916%。 | solver_replay / completed | [completed](planning/README.md) |
+
+</details>
+
+<details markdown="1">
+<summary>预检与参考（1 条）</summary>
+
+| 审阅日期 | 实验与记录 | 摘要 |
+|---|---|---|
+| 2026-11-20 | [EXP-INV-024 远程训练环境预检](../results/inverse/EXP-INV-024-远程环境预检.md) | 参数化 DiT 在 N56 的 4090 分区完成 1 轮 GPU 预检，记录了设备、训练环境与提交方式。 |
+
+</details>
+
+<!-- evidence-index:end -->
+
+环境与训练设施的检查单列在[运行环境与历史记录](evidence/README.md)。

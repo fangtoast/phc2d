@@ -5,7 +5,7 @@ page_type: landing
 status: draft
 audience: 研究使用者、导师与结果审阅者
 owner: 研究生维护，导师审阅研究主张
-last_reviewed: 2026-10-21
+last_reviewed: 2026-11-30
 reading_time: 5 minutes
 primary_layer: L3
 ---
@@ -19,9 +19,11 @@ primary_layer: L3
 
 # 当前结果
 
-本页只保留需要被人快速理解的当前结论。普通结果按[人类可读实验结果规范](实验结果规范.md)控制在 1–3 屏；配置、日志、checkpoint、raw metrics 和求解器产物继续下沉到[实验与证据库](../results/README.md)与 `runs/`。
+各领域的当前结论：[正向预测](../forward/results.md) · [逆向设计](../inverse/results.md) · [数据建设](../data/results.md) · [工程维护](../engineering/results.md)。
 
-下表“状态”指实验或证据状态；页面本身仍是等待人类审阅的 Draft。
+按领域查看最近核对的结论。此前维护的项目总表保留在下方，表内状态反映各条记录整理时的进展。[实验与证据库](../results/README.md) · [结果写作规范](实验结果规范.md)
+
+<details markdown="1"><summary>展开历史结果总表</summary>
 
 ## 主要实验
 
@@ -50,7 +52,9 @@ primary_layer: L3
 | `EXP-PHY-003` | admission gate | blocked | Field/adapted PINO 三项准入未通过，不进入当前正式 inverse 主线 | [详细证据](../results/field-physics/field_eigen_te_b4_dense_k_admission_20260722.md) |
 | `EXP-PHY-004` | physical sensitivity | completed | K5 全量 MRE 较低，但代表样本最大带隙选择失配可显著改变真实 Meep 响应 | [详细证据](../results/field-physics/代理选频与真实响应差异_20260825.md) |
 
-## 当前结论
+<a id="当前结论"></a>
+
+## 编表时的结论
 
 1. 当前证据支持推荐全胞 MPB `resolution=64`；新结构分布仍需自己的数据质量门。
 2. 全胞正向模型在本域已有稳定候选，但 K 截断、路线与样本分布改变会造成明显域偏移。
@@ -71,3 +75,5 @@ primary_layer: L3
 | 当前 full-cell inverse 协议 | [全胞逆向索引](../planning/全胞逆向索引.md) |
 
 以上 ID 来自统一 Experiment Registry。历史制品不因建立短结果页而追溯改名；短结果负责结论和决策，详细证据页负责可复核边界，raw runs 不进入人类结果正文。
+
+</details>

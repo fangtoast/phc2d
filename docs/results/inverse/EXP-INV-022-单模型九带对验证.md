@@ -1,6 +1,6 @@
 ---
 title: EXP-INV-022 单模型九带对验证
-summary: 同一条件扩散检查点生成的九带对晶胞及真实 MPB 复核。
+summary: 同一检查点经多批采样在九个指定带对各获得一个 MPB 通过样本，单次固定预算批次未达 9/9。
 page_type: evidence
 status: draft
 audience: 逆向设计研究者、实验执行者
@@ -9,6 +9,8 @@ last_reviewed: 2026-11-18
 reading_time: 5 minutes
 primary_layer: L3
 experiment_id: EXP-INV-022
+planning_sync: completed
+planning_ref: docs/inverse/planning/README.md
 evidence_level: solver_replay
 evidence_date: 2026-11-18
 evidence_scope: 单检查点、多批次搜索、九个冻结目标的本机 MPB 复核
@@ -27,6 +29,8 @@ source_artifacts:
 -->
 
 # EXP-INV-022 单模型九带对验证
+
+已核对[逆向规划中的对应事项](../../inverse/planning/README.md)。
 
 **同一条件 Diffusion 检查点在九个相邻带对各生成了至少一个通过本机 MPB 复核的晶胞，其中 B4–B5 覆盖 0.57。** 这些成功样本来自多个独立采样批次；B7–B8 和 B9–B10 经过追加搜索，因此这不是单次每目标 64 个候选预算下的 9/9 成功率。统一新批次的固定预算检查需单独读取其运行结果。[结构与频谱图](../../../runs/20261117/EXP-INV-022_multiband_202611172130/figures/single_checkpoint_nine_bands.png)。
 

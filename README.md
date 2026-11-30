@@ -77,7 +77,7 @@ python -m phc2d.cli forward train --config configs/smoke/forward_synthetic_res_m
 
 
 
-`src/phc2d/` 按数据、模型、任务、求解器和运行服务组织。现行边界见[系统架构](docs/参考/系统架构.md)，目标目录见 [Draft 迁移计划](docs/planning/项目代码结构重构/架构调整与迁移计划.md)。
+`src/phc2d/` 按数据、模型、任务、求解器和运行服务组织。在 `ba63fd9a` 基线上，正向训练、正向评估、逆向提案和物理回放已有各自的实现入口。见[系统架构](docs/参考/系统架构.md)和[核心代码导航](docs/参考/核心代码导航.md)。
 
 ## 项目组成
 
@@ -97,6 +97,8 @@ tests/        单元测试与合约测试
 完整数据集、模型权重和原始运行目录不随 Git 仓库发布。
 
 ## 文档
+
+[正向预测](docs/forward/README.md) · [逆向设计](docs/inverse/README.md) · [数据建设](docs/data/README.md) · [工程维护](docs/engineering/README.md)
 
 - [快速上手](docs/getting-started.md)：安装、环境和最小训练。
 - [项目地图](PROJECT_MAP.md)：当前主线、结论、阻塞项与下一步。

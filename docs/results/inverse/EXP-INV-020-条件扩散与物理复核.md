@@ -1,6 +1,6 @@
 ---
 title: EXP-INV-020 条件扩散与 MPB 验证
-summary: 邻域隔离几何、条件扩散训练及 0.57 目标的 MPB 复核结果。
+summary: 最佳扩散候选在 r192 的有限 BZ 复核中覆盖 0.57，原 r64/96/128 分辨率门未通过。
 page_type: evidence
 status: draft
 audience: 逆向设计研究者、实验执行者
@@ -9,6 +9,8 @@ last_reviewed: 2026-11-17
 reading_time: 6 minutes
 primary_layer: L3
 experiment_id: EXP-INV-020
+planning_sync: completed
+planning_ref: docs/inverse/planning/README.md
 evidence_level: solver_replay
 evidence_date: 2026-11-17
 evidence_scope: 单种子、160 个硬像素几何、条件 DDPM 与小预算 MPB replay
@@ -27,6 +29,8 @@ source_artifacts:
 -->
 
 # EXP-INV-020 条件扩散与 MPB 验证
+
+已核对[逆向规划中的对应事项](../../inverse/planning/README.md)。
 
 条件 DDPM 从新几何的硬像素 MPB 正带隙样本学习频率条件，冻结的 16 个生成候选中 13 个在 81 点全 BZ 上覆盖 TE B4–B5 的 0.57。相同 MPB 粗筛次数下随机参数对照为 7/16；扩散从 64 个候选按多样性选择 16 个，随机组为 16 次独立抽样，候选池和筛选规则不同，此结果不构成公平算法优势结论。
 

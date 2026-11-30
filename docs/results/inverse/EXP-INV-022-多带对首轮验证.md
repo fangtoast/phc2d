@@ -1,6 +1,6 @@
 ---
 title: EXP-INV-022 多带对首轮验证
-summary: 两阶段条件扩散的九带对首轮 MPB 验证与目标分布诊断。
+summary: 九个冻结目标中，首轮仅 B1–B2、B2–B3 和 B3–B4 各有生成晶胞通过 MPB 复核。
 page_type: evidence
 status: draft
 audience: 逆向设计研究者、实验执行者
@@ -9,6 +9,8 @@ last_reviewed: 2026-11-18
 reading_time: 4 minutes
 primary_layer: L3
 experiment_id: EXP-INV-022
+planning_sync: completed
+planning_ref: docs/inverse/planning/README.md
 evidence_level: solver_replay
 evidence_date: 2026-11-18
 evidence_scope: 单种子、多带对条件扩散、每目标 64 个候选和最多 16 个 MPB 粗筛
@@ -27,6 +29,8 @@ source_artifacts:
 -->
 
 # EXP-INV-022 多带对首轮验证
+
+已核对[逆向规划中的对应事项](../../inverse/planning/README.md)。
 
 **九个相邻带对中，B1–B2、B2–B3 和 B3–B4 各至少有一个生成晶胞通过 MPB 复核；另外六个目标未通过。** B4–B5 的目标 0.57 在首轮的 16 个粗筛候选中没有命中。结果属于单种子 Pilot，不能代表任意频率或所有带对的设计能力。[完整机器记录](../../../runs/20261117/EXP-INV-022_multiband_202611172130/evaluation/results.json)。
 

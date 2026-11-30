@@ -1,6 +1,6 @@
 ---
 title: EXP-INV-025 连续频率生成粗筛
-summary: v51条件扩散三个种子的原始生成样本经81点MPB粗筛及粗命中密集复核。
+summary: 768 个原始输出完成 81 点 MPB，每个条件和种子的 64 个输出有 0–4 个密集复核确认命中，粗阴性未全部加密。
 page_type: evidence
 status: draft
 audience: 逆向设计与数据研究者
@@ -9,6 +9,8 @@ last_reviewed: 2026-11-23
 reading_time: 3 minutes
 primary_layer: L3
 experiment_id: EXP-INV-025
+planning_sync: completed
+planning_ref: docs/inverse/planning/README.md
 evidence_level: solver_replay
 evidence_date: 2026-11-23
 evidence_scope: 三种子四条件未筛选样本的81点全布里渊区MPB粗筛
@@ -27,6 +29,8 @@ source_artifacts:
 -->
 
 # EXP-INV-025 连续频率生成粗筛
+
+已核对[逆向规划中的对应事项](../../inverse/planning/README.md)。
 
 三个训练种子的768个原始输出均已完成81点、十条能带的真实 MPB 粗筛，所有粗命中及跨条件粗命中已密集复核。四个条件每64个原始输出的已确认命中为0–4个，随训练种子变化；相同噪声下的频率切换尚未表现出一致的目标覆盖提升。粗阴性未全部密集复核，确认比例是下界。[实验方案](../../../experiments/research/EXP-INV-025-v51连续频率条件生成试点.md) · [运行身份](../../../runs/20261123/EXP-INV-025_202611232330/run.meta.json)
 

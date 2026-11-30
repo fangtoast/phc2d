@@ -1,6 +1,6 @@
 ---
 title: EXP-INV-022 带边采样校准
-summary: B3–B4 与 B4–B5 开发结构的密 BZ 和分辨率校准。
+summary: 一个 B3–B4 开发晶胞在 9×9 网格上覆盖 0.471，加密采样和局部细化后上带边降至 0.469357。
 page_type: evidence
 status: draft
 audience: 逆向设计研究者、实验执行者
@@ -9,6 +9,8 @@ last_reviewed: 2026-11-17
 reading_time: 3 minutes
 primary_layer: L3
 experiment_id: EXP-INV-022
+planning_sync: completed
+planning_ref: docs/inverse/planning/README.md
 evidence_level: solver_replay
 evidence_date: 2026-11-17
 evidence_scope: 两个开发结构的带边采样与分辨率校准
@@ -27,6 +29,8 @@ source_artifacts:
 -->
 
 # EXP-INV-022 带边采样校准
+
+已核对[逆向规划中的对应事项](../../inverse/planning/README.md)。
 
 **B3–B4 的 81 点训练标签不能直接判定目标频率 0.471 的物理成功。** 在一个开发结构上，同一 MPB resolution 128 下，9×9 采样得到带边 0.457475–0.474371，而加入 17×17、25×25 网格及局部细化后得到 0.458159–0.469357；0.471 不再位于采样带隙内。17×17 到 25×25 的最大带边变化约 0.001422，超过预设 0.0005 门。[B3–B4 原始校准](../../../runs/20261117/EXP-INV-022_multiband_202611172130/calibration_b3/refinement.json)。
 

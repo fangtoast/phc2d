@@ -7,7 +7,6 @@ Copyright (c) 2026 fangtoast. All rights reserved.
 
 from __future__ import annotations
 
-import fnmatch
 import re
 import subprocess
 from collections import Counter
@@ -17,6 +16,7 @@ from pathlib import Path
 from urllib.parse import unquote
 
 import yaml
+from pathspec import GitIgnoreSpec
 
 
 _MARKDOWN_LINK = re.compile(r"!?\[[^\]]*]\(([^)]+)\)")
@@ -93,7 +93,8 @@ def _github_slug(value: str) -> str:
     return re.sub(r"[\s\-]+", "-", text).strip("-")
 
 
-def _anchors(text: str) -> tuple[set[str], list[str]]:
+def markdown_anchors(text: str) -> tuple[set[str], list[str]]:
+    """Return the recognized anchor names and any duplicate explicit names."""
     explicit = _EXPLICIT_ANCHOR.findall(text)
     headings = {_github_slug(value) for value in _HEADING.findall(text)}
     duplicates = sorted({value for value in explicit if explicit.count(value) > 1})
@@ -128,7 +129,8 @@ def _is_artifact_path(relative: str) -> bool:
     return normalized.startswith(_ARTIFACT_NAMESPACES)
 
 
-def _front_matter(text: str) -> dict[str, object] | None:
+def markdown_front_matter(text: str) -> dict[str, object] | None:
+    """Read a page's YAML mapping, or return None for invalid or absent metadata."""
     match = _FRONT_MATTER.search(text)
     if match is None:
         return None
@@ -173,8 +175,16 @@ def _patterns(value: object) -> list[str]:
     return []
 
 
-def _matches_any(relative: str, patterns: Sequence[str]) -> bool:
-    return any(fnmatch.fnmatch(relative, pattern.lstrip("/")) for pattern in patterns)
+def _reachable_pages(graph: dict[str, set[str]], roots: Sequence[str], allowed: set[str]) -> set[str]:
+    reachable: set[str] = set()
+    queue = deque(roots)
+    while queue:
+        current = queue.popleft()
+        if current not in allowed or current in reachable:
+            continue
+        reachable.add(current)
+        queue.extend(graph[current] - reachable)
+    return reachable
 
 
 def audit_documentation(
@@ -208,7 +218,7 @@ def audit_documentation(
             failures.append(f"tracked Markdown is missing: {relative}")
             continue
         text = path.read_text(encoding="utf-8")
-        anchor_cache[relative], duplicates = _anchors(text)
+        anchor_cache[relative], duplicates = markdown_anchors(text)
         if duplicates:
             duplicate_anchors[relative] = duplicates
             failures.append(f"duplicate explicit anchors in {relative}: {duplicates}")
@@ -238,7 +248,7 @@ def audit_documentation(
                 if fragment and target_rel != relative:
                     if target_rel not in anchor_cache:
                         target_text = target.read_text(encoding="utf-8")
-                        anchor_cache[target_rel], _ = _anchors(target_text)
+                        anchor_cache[target_rel], _ = markdown_anchors(target_text)
                     if fragment not in anchor_cache[target_rel]:
                         row = {"source": relative, "target": target_rel, "anchor": fragment}
                         missing_anchors.append(row)
@@ -246,14 +256,7 @@ def audit_documentation(
                             f"missing Markdown anchor: {relative} -> {target_rel}#{fragment}"
                         )
 
-    reachable: set[str] = set()
-    queue: deque[str] = deque([root_rel])
-    while queue:
-        current = queue.popleft()
-        if current in reachable or current not in graph:
-            continue
-        reachable.add(current)
-        queue.extend(sorted(graph[current] - reachable))
+    reachable = _reachable_pages(graph, [root_rel], active)
     orphan_documents = sorted(active - reachable)
     for relative in orphan_documents:
         failures.append(f"unreachable tracked Markdown: {relative}")
@@ -268,7 +271,7 @@ def audit_documentation(
             failures.append(f"required entry document is missing: {relative}")
             continue
         text = path.read_text(encoding="utf-8")
-        if relative not in _ENTRY_METADATA_EXEMPT and _front_matter(text) is None:
+        if relative not in _ENTRY_METADATA_EXEMPT and markdown_front_matter(text) is None:
             missing = [field for field in _ENTRY_METADATA if field not in text]
             if missing:
                 metadata_failures[relative] = missing
@@ -282,7 +285,7 @@ def audit_documentation(
     docs_pages = sorted(value for value in active if value.startswith("docs/") and value.endswith(".md"))
     for relative in docs_pages:
         text = (repo / relative).read_text(encoding="utf-8")
-        metadata = _front_matter(text)
+        metadata = markdown_front_matter(text)
         if metadata is None:
             front_matter_failures[relative] = ["valid YAML front matter"]
             failures.append(f"documentation front matter missing or invalid: {relative}")
@@ -329,8 +332,11 @@ def audit_documentation(
     mkdocs_rel = Path(mkdocs_config).as_posix()
     mkdocs_path = repo / mkdocs_rel
     navigated_documents: list[str] = []
-    intentionally_hidden_documents: list[str] = []
-    unnavigated_documents: list[str] = []
+    excluded_documents: list[str] = []
+    linked_documents: list[str] = []
+    site_orphans: list[str] = []
+    hidden_documents: list[str] = []
+    unlisted_documents: list[str] = []
     mkdocs_failures: list[str] = []
     if mkdocs_path.is_file():
         try:
@@ -339,18 +345,37 @@ def audit_documentation(
             mkdocs_value = {}
             mkdocs_failures.append(f"invalid YAML: {exc}")
         docs_dir = str(mkdocs_value.get("docs_dir", "docs")).strip("/\\")
-        nav_paths = _flatten_nav(mkdocs_value.get("nav", []))
-        hidden_patterns = _patterns(mkdocs_value.get("not_in_nav", ""))
-        for relative in docs_pages:
-            site_relative = Path(relative).relative_to(docs_dir).as_posix()
-            if site_relative in nav_paths:
-                navigated_documents.append(relative)
-            elif _matches_any(site_relative, hidden_patterns):
-                intentionally_hidden_documents.append(relative)
+        # MkDocs 1.6 applies exclude_docs (including its defaults), then draft_docs.
+        exclude = GitIgnoreSpec.from_lines([".*", "/templates/", *_patterns(mkdocs_value.get("exclude_docs"))])
+        drafts = GitIgnoreSpec.from_lines(_patterns(mkdocs_value.get("draft_docs")))
+        published = set()
+        for relative in sorted(active):
+            if not relative.startswith(docs_dir + "/"):
+                continue
+            site_relative = relative[len(docs_dir) + 1:]
+            if exclude.match_file(site_relative) or drafts.match_file(site_relative):
+                excluded_documents.append(relative)
             else:
-                unnavigated_documents.append(relative)
-        if unnavigated_documents:
-            mkdocs_failures.append(f"published pages missing from nav/not_in_nav: {unnavigated_documents}")
+                published.add(relative)
+        if "nav" in mkdocs_value:
+            entries = {f"{docs_dir}/{path}" for path in _flatten_nav(mkdocs_value["nav"])}
+            for missing in sorted(entries - published):
+                mkdocs_failures.append(f"navigation entry is missing or excluded: {missing}")
+        else:
+            entries = published
+        navigated_documents = sorted(published & entries)
+        reachable_from_site = _reachable_pages(graph, navigated_documents, published)
+        linked_documents = sorted(reachable_from_site - entries)
+        site_orphans = sorted(published - reachable_from_site)
+        # Keep historical report fields descriptive. Reachability determines failure.
+        old_exemptions = GitIgnoreSpec.from_lines(_patterns(mkdocs_value.get("not_in_nav")))
+        for page in sorted(published - entries):
+            if old_exemptions.match_file(page[len(docs_dir) + 1:]):
+                hidden_documents.append(page)
+            else:
+                unlisted_documents.append(page)
+        for missing in site_orphans:
+            mkdocs_failures.append(f"published page unreachable from site navigation: {missing}")
         for message in mkdocs_failures:
             failures.append(f"MkDocs contract failure: {message}")
 
@@ -372,8 +397,11 @@ def audit_documentation(
         "page_type_counts": dict(sorted(page_type_counts.items())),
         "mkdocs_config": mkdocs_rel if mkdocs_path.is_file() else None,
         "navigated_documents": navigated_documents,
-        "intentionally_hidden_documents": intentionally_hidden_documents,
-        "unnavigated_documents": unnavigated_documents,
+        "intentionally_hidden_documents": hidden_documents,
+        "unnavigated_documents": unlisted_documents,
+        "linked_documents": linked_documents,
+        "excluded_documents": excluded_documents,
+        "site_orphan_documents": site_orphans,
         "mkdocs_failures": mkdocs_failures,
         "failures": failures,
     }

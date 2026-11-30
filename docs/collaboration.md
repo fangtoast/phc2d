@@ -62,7 +62,7 @@ primary_layer: L4
 | [`docs/index.md`](index.md) | 发布站首页与受众入口 |
 | [`docs/README.md`](index.md) | 完整站点地图与维护入口 |
 | [`docs/概念/`](概念/README.md) | 跨实验稳定的解释与证据等级 |
-| [`docs/方法/`](方法/README.md) | 方法架构及各模块关系 |
+| [领域入口](README.md)与[共用方法](方法/README.md) | 四个领域各维护方法、规划与结论；物理概念及求解器说明跨领域共用 |
 | [`docs/指南/`](指南/README.md) | 面向任务的可执行步骤 |
 | [`docs/参考/`](参考/README.md) | CLI、schema、模型和指标契约 |
 | [`planning/README.md`](planning/README.md) | 规划与协议路由 |

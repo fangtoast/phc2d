@@ -1,6 +1,6 @@
 ---
 title: EXP-INV-024 训练、采样与 MPB 结果
-summary: 三个带对弱条件模型的同预算训练、匹配噪声采样和 M9 MPB 复核。
+summary: 三个弱条件模型的 72 个无引导候选和 72 个 PWE 引导候选，在 9×9 MPB 上均未覆盖指定频率。
 page_type: evidence
 status: draft
 owner: fangxiao
@@ -9,6 +9,8 @@ last_reviewed: 2026-11-20
 reading_time: 4 minutes
 primary_layer: L3
 experiment_id: EXP-INV-024
+planning_sync: completed
+planning_ref: docs/inverse/planning/README.md
 evidence_level: solver_replay
 evidence_date: 2026-11-20
 evidence_scope: N56 条件训练及 M9 对 72 个无引导和 72 个 PWE 引导候选的 9×9 采样复核，物理指标晋级门未通过
@@ -24,6 +26,8 @@ source_jobs:
 ---
 
 # EXP-INV-024 训练、采样与 MPB 结果
+
+已核对[逆向规划中的对应事项](../../inverse/planning/README.md)。
 
 ## 结论
 

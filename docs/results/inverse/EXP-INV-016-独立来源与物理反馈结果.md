@@ -1,7 +1,10 @@
 ---
 title: EXP-INV-016 独立来源与物理反馈结果
-summary: 五个独立来源、多目标下纯代理与物理反馈终点的同口径物理比较。
+summary: 五个独立来源上，纯代理和三种反馈路线的终点均未覆盖指定目标，残差校正降低了在线候选的带边误差。
 page_type: evidence
+experiment_id: EXP-INV-016
+planning_sync: completed
+planning_ref: docs/inverse/planning/README.md
 status: draft
 audience: 逆向设计研究者与证据审阅者
 owner: fangtoast，导师审阅
@@ -26,6 +29,8 @@ source_artifacts:
 -->
 
 # EXP-INV-016 独立来源与物理反馈结果
+
+已核对[逆向规划中的对应事项](../../inverse/planning/README.md)。
 
 **五个独立测试来源上，纯代理和三种物理反馈路线均未获得覆盖指定目标的名义或三场景共同带隙。** 残差校正降低了在线候选的双带边误差，但本批没有显示目标覆盖或共同裕量优于纯代理 Adam 的整体收益。结果保留失败设计，是所测来源和目标下的实证比较。
 

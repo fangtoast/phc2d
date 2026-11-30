@@ -61,7 +61,7 @@
 
 ## 工程与维护入口
 
-源码迁移基线为 `777ec252`。冻结权重评估、反馈提案、逐轮回放和候选审计分别有源码入口。EXP-FWD-007 的三个历史权重已核对固定输入的 CPU 输出。EXP-FWD-026 的 K5-Graded seed 0 仍待取回指定 SHA 的权重。详见[归属清单与验收](docs/planning/项目代码结构重构/架构调整与迁移计划.md)。
+当前源码基线为 `ba63fd9a`，主干训练、评估和物理回放已有独立入口。冻结权重评估、反馈提案、逐轮回放和候选审计分别有源码入口。EXP-FWD-007 的三个历史权重已核对固定输入的 CPU 输出。EXP-FWD-026 的 K5-Graded seed 0 仍待取回指定 SHA 的权重。详见[归属清单与验收](docs/planning/项目代码结构重构/架构调整与迁移计划.md)。
 
 - [系统架构](docs/参考/系统架构.md) · [核心代码导航](docs/参考/核心代码导航.md) · [公共 API 与兼容性](docs/参考/公共API与兼容性.md)
 - [数据目录](data/README.md) · [实验与配置](experiments/README.md) · [工程约定](docs/conventions.md)
@@ -69,4 +69,4 @@
 
 ## 历史与详细内容
 
-当前实验先读[当前结果](docs/结果/README.md)，需要 run、manifest 或 solver 证据时进入[实验与证据库](docs/results/README.md)。被取代计划、旧综合报告和执行快照由[历史档案](docs/历史档案.md)路由；历史内容不覆盖当前代码、配置和实际运行证据。
+从[领域结论与证据索引](docs/results/README.md)查找实验，逆向批次可在[逆向结论](docs/inverse/results.md)页底按编号追溯。被取代计划、旧综合报告和执行快照由[历史档案](docs/历史档案.md)路由；历史内容不覆盖当前代码、配置和实际运行证据。

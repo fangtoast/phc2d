@@ -1,7 +1,10 @@
 ---
 title: EXP-INV-016 独立来源纯代理结果
-summary: 五个独立测试来源上纯代理终点的同 k 频谱误差与 MPB 三场景结果。
+summary: 五个独立来源的纯代理终点，同 k 全谱相对误差约 0.44%–0.80%，没有终点覆盖本批指定目标。
 page_type: evidence
+experiment_id: EXP-INV-016
+planning_sync: completed
+planning_ref: docs/inverse/planning/README.md
 status: draft
 audience: 逆向设计研究者与证据审阅者
 owner: fangtoast，导师审阅
@@ -26,6 +29,8 @@ source_artifacts:
 -->
 
 # EXP-INV-016 独立来源纯代理结果
+
+已核对[逆向规划中的对应事项](../../inverse/planning/README.md)。
 
 **五个独立测试来源上的纯代理终点，同 k 全谱相对误差约为 0.44%–0.80%，但在本批目标和三场景口径下没有角色覆盖目标。** 这是纯代理阶段结果；完整的[物理反馈配对比较](EXP-INV-016-独立来源与物理反馈结果.md)另行报告。[实验协议](../../../experiments/research/EXP-INV-016-独立来源与效率验证.md)记录来源选择、目标和测试数据使用边界。
 

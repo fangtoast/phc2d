@@ -12,11 +12,8 @@ from pathlib import Path
 from typing import Any, Mapping
 
 import numpy as np
-from matplotlib.colors import ListedColormap
 
 from phc2d.data import epsilon_from_rho, lift_rho_to_grid
-
-_BINARY_CMAP = ListedColormap(["white", "#173f7a"])
 
 
 @dataclass(frozen=True)
@@ -71,8 +68,11 @@ def plot_medium_map(
     out.parent.mkdir(parents=True, exist_ok=True)
     fig, ax = plt.subplots(figsize=(4.8, 4.8))
     if mode == "binary":
+        from matplotlib.colors import ListedColormap
+
         img = (_as_square_grid(rho) >= threshold).astype(np.int8)
-        ax.imshow(img, cmap=_BINARY_CMAP, origin="lower", interpolation="nearest", vmin=0, vmax=1)
+        ax.imshow(img, cmap=ListedColormap(["white", "#173f7a"]), origin="lower",
+                  interpolation="nearest", vmin=0, vmax=1)
     elif mode == "epsilon":
         img = epsilon_from_rho(np.asarray(rho), eps_air=eps_air, eps_alum=eps_alum)
         im = ax.imshow(img, cmap="Blues", origin="lower", interpolation="nearest", vmin=eps_air, vmax=eps_alum)

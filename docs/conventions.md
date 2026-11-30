@@ -87,7 +87,7 @@ Windows `.venv` 只作为编辑期临时调试便利，不再作为测试验收�
 - 根 README 是面向外部读者的项目首页，只保留稳定定义、主要能力、最小 quick start 和文档入口；易变化状态进入 [`../PROJECT_MAP.md`](https://github.com/fangtoast/phc2d/blob/main/PROJECT_MAP.md)。
 - 一个文档只承担一种主要角色；长细节通过链接下沉，不在多个权威文件中复制。
 - 日期化报告、计划与历史记录的原正文只增补元数据、状态、导航和回链，不因重构而改写成当前结论。
-- 新建或重命名正式文档后，更新 `mkdocs.yml` 或 `not_in_nav`，并运行文档审计和 MkDocs strict build。
+- 新建或重命名正式文档后，从所属领域的页面链接过去；常用入口同时加入站点菜单。运行文档审计和 MkDocs 严格构建，核对发布页面的站内可达性。
 
 ## Files and Headers
 
@@ -99,7 +99,7 @@ Windows `.venv` 只作为编辑期临时调试便利，不再作为测试验收�
 
 ## CI 与人工验收
 
-GitHub Actions 的 `contracts` job 在 Python 3.10/3.12 上检查严重 Ruff 错误、仓库卫生、数据 catalog、公共 API、CLI 和文档；`synthetic-smoke` job 实际运行非物理合成数据与最小 forward 训练。它们属于轻量工程门禁，不是完整测试或物理验收。
+GitHub Actions 的 `contracts` job 在 Python 3.10/3.12 上检查严重 Ruff 错误、仓库卫生、数据 catalog、公共 API 与 CLI；文档依赖与构建使用 Python 3.12。`synthetic-smoke` job 实际运行非物理合成数据与最小 forward 训练。它们属于轻量工程门禁，不是完整测试或物理验收。
 
 CI 不访问本机大型数据，也不运行 MPB/Meep。完整回归与正式求解仍在 WSL `Ubuntu` + conda `meep_env` 中执行并单独报告。新增重型测试应使用已注册的 `slow` marker；不得以 CI smoke、文档构建或导入成功替代科学结论。
 

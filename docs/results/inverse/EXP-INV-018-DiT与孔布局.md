@@ -1,6 +1,6 @@
 ---
 title: DiT 和孔布局能否生成指定阻带
-summary: 两个 TE B4–B5 请求上的冷启动骨干、几何参数生成与候选筛选对照。
+summary: 在同一插值器筛选 16 个候选时，均匀提议与布局 DiT 的严格命中分别为 8/24 对和 7/24 对。
 page_type: evidence
 status: draft
 owner: fangtoast
@@ -9,6 +9,8 @@ last_reviewed: 2026-11-18
 reading_time: 3 minutes
 primary_layer: L3
 experiment_id: EXP-INV-018
+planning_sync: completed
+planning_ref: docs/inverse/planning/README.md
 evidence_level: solver_replay
 evidence_date: 2026-11-18
 evidence_scope: 两种子生成架构比较、三个附加目标窗口和预选孔布局的有限布里渊区 MPB 复核
@@ -20,6 +22,8 @@ source_artifacts:
 ---
 
 # DiT 和孔布局能否生成指定阻带
+
+已核对[逆向规划中的对应事项](../../inverse/planning/README.md)。
 
 在两个方晶格 TE B4–B5 请求上，直接生成孔布局参数的 DiT 产生了一对通过独立 MPB 复算的晶胞。把同类 Transformer 用于像素图块时，两个种子均未得到覆盖请求区间的结构。使用同一带边插值器筛选 16 个候选时，均匀提议与 DiT 提议分别有 8/24 和 7/24 对严格命中。当前证据支持在有限几何族内学习或搜索布局，学习型提议分布的额外收益仍待验证。
 

@@ -1,6 +1,6 @@
 ---
 title: EXP-INV-023 远程多带对续作
-summary: 远程 N40 两阶段 Diffusion、候选采样和 M9 MPB replay 的当前证据与未通过带对。
+summary: 远程续作的 M9 密网格 MPB 复核覆盖 8/9 个带对，B7–B8 未通过。
 page_type: evidence
 status: draft
 audience: 研究负责人、实验复核者
@@ -9,6 +9,8 @@ last_reviewed: 2026-11-23
 reading_time: 3 minutes
 primary_layer: L3
 experiment_id: EXP-INV-023
+planning_sync: completed
+planning_ref: docs/inverse/planning/README.md
 evidence_level: solver_replay
 evidence_date: 2026-11-20
 evidence_scope: N40 多批次采样与 M9 密网格 MPB 复核，九带对目标中八个通过
@@ -20,6 +22,8 @@ source_artifacts:
 ---
 
 # EXP-INV-023：远程多带对续作
+
+已核对[逆向规划中的对应事项](../../inverse/planning/README.md)。
 
 ## 结论
 

@@ -1,6 +1,6 @@
 ---
 title: EXP-INV-026 扩充开发数据对照
-summary: 增加626个开发晶胞后，三种子条件扩散生成的已确认MPB命中未一致改善。
+summary: 加入 626 个开发晶胞后，四个条件、三个匹配种子的已确认命中数有增有减，粗阴性未全部加密。
 page_type: evidence
 status: draft
 audience: 逆向设计与数据研究者
@@ -9,6 +9,8 @@ last_reviewed: 2026-11-23
 reading_time: 3 minutes
 primary_layer: L3
 experiment_id: EXP-INV-026
+planning_sync: completed
+planning_ref: docs/inverse/planning/README.md
 evidence_level: solver_replay
 evidence_date: 2026-11-23
 evidence_scope: 三种子四条件原始生成结果的81点MPB及粗命中密集复核
@@ -27,6 +29,8 @@ source_artifacts:
 -->
 
 # EXP-INV-026 扩充开发数据对照
+
+已核对[逆向规划中的对应事项](../../inverse/planning/README.md)。
 
 增加626个开发晶胞后，四个条件、三个匹配训练种子的**已确认目标命中数有增有减，没有一致提升**。两组每条件各直接生成64个原始晶胞，均完成81点真实 MPB；所有粗命中和跨条件粗命中完成密集复核。粗阴性未全部密集复核，表中是已确认下界。[试点方案](../../../experiments/research/EXP-INV-026-扩充开发数据配对试点.md) · [基线结果](EXP-INV-025-连续频率生成粗筛.md)
 

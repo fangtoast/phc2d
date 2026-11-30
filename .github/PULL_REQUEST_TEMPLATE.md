@@ -19,6 +19,7 @@
 ## 验证
 
 - [ ] 已运行与本改动对应的定向测试。
+- [ ] 涉及逆向证据时已核对关联规划、已关闭待办的证据链接，并通过 `phc2d report evidence-index --domain inverse --check`。
 - [ ] 文档改动已通过 `phc2d report docs-audit --root README.md --strict` 和 `mkdocs build --clean --strict`，或不适用。
 - [ ] WSL `Ubuntu` + conda `meep_env` 全量回归已完成，或说明为何不适用。
 - [ ] MPB/Meep 物理验收已单独记录，或明确未执行。

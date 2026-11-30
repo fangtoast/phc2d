@@ -1,6 +1,6 @@
 ---
 title: EXP-INV-024 远程训练环境预检
-summary: N56 GPU smoke、运行时兼容性和当前 5090 队列状态记录。
+summary: 参数化 DiT 在 N56 的 4090 分区完成 1 轮 GPU 预检，记录了设备、训练环境与提交方式。
 page_type: reference
 status: draft
 owner: fangxiao
@@ -12,6 +12,8 @@ experiment_id: EXP-INV-024
 ---
 
 # EXP-INV-024 远程训练环境预检
+
+本页记录运行环境。三种模型的训练和物理复核见[同一实验的 MPB 结果](EXP-INV-024-训练采样与MPB结果.md)。
 
 ## 结论
 

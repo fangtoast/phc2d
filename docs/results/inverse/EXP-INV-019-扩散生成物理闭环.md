@@ -1,6 +1,6 @@
 ---
 title: EXP-INV-019 扩散生成与物理复核
-summary: 三族晶胞训练和 MPB 复核完成，DDPM 与随机候选均未覆盖首个目标频率。
+summary: B4–B5 目标 0.57 上，DDPM 和随机对照在 81 点 MPB 均为 0/20，每组加密的两个候选均未命中。
 page_type: evidence
 status: draft
 audience: 逆向设计研究者、实验执行者与结果审阅者
@@ -9,6 +9,8 @@ last_reviewed: 2026-11-17
 reading_time: 5 minutes
 primary_layer: L3
 experiment_id: EXP-INV-019
+planning_sync: completed
+planning_ref: docs/inverse/planning/README.md
 evidence_level: solver_replay
 evidence_date: 2026-11-17
 evidence_scope: 单种子三族几何、DDPM与随机各20候选的有限BZ MPB评价
@@ -27,6 +29,8 @@ source_artifacts:
 -->
 
 # EXP-INV-019 扩散生成与物理复核
+
+已核对[逆向规划中的对应事项](../../inverse/planning/README.md)。
 
 **生成、筛选和真实 MPB 复核链条已完成。** 首个目标为 TE、B4–B5、频率 0.57。DDPM 与随机对照各 20 个锁定候选均完成 81 点 MPB 求解，两组均为 0/20 覆盖目标。每组预定的两个候选完成 9/17/25 网格、局部加密和分辨率检查，均未覆盖目标。证据为单种子 Pilot。
 

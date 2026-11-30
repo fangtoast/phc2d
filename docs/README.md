@@ -19,7 +19,11 @@ primary_layer: L4
 
 # 文档目录
 
-本页只服务于从仓库浏览 `docs/` 的读者。项目的唯一五分钟入口是[文档首页](index.md)。
+按研究方向查看方法、阶段安排、当前结论与负责实现。
+
+[正向预测](forward/README.md) · [逆向设计](inverse/README.md) · [数据建设](data/README.md) · [工程维护](engineering/README.md)
+
+第一次使用请从[文档首页](index.md)开始。
 
 | 阅读目标 | 入口 |
 |---|---|

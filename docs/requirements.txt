@@ -3,5 +3,6 @@
 # Email: fangtoast@foxmail.com
 # Copyright (c) 2026 fangtoast. All rights reserved.
 
-mkdocs==1.6.1
-pymdown-extensions==11.0.1
+# Build from the repository root with Python 3.11+:
+# python -m pip install -r docs/requirements.txt
+.[docs]

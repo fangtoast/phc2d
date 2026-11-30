@@ -15,20 +15,24 @@ use_directory_urls: false
 strict: true
 
 theme:
-  name: readthedocs
-  locale: zh_CN
-  highlightjs: false
-  hljs_languages:
-    - bash
-    - json
-    - powershell
-    - python
-    - yaml
+  name: material
+  language: zh
+  font: false
+  features:
+    - navigation.tabs
+    - navigation.indexes
+    - search.highlight
 
 plugins:
   - search:
-      lang:
-        - en
+      lang: [zh, en]
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+          options:
+            allow_inspection: false
+            show_source: false
 
 hooks:
   - src/phc2d/reporting/site_links.py
@@ -55,16 +59,17 @@ markdown_extensions:
 extra_css:
   - assets/stylesheets/extra.css
 extra_javascript:
-  - assets/javascripts/navigation.js
+  - assets/javascripts/redirect.js
+  - assets/javascripts/search-input.js
   - assets/javascripts/mathjax.js
   - assets/javascripts/mathjax-vendor/tex-svg-full.js
-  - https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js
+  - assets/javascripts/mermaid-vendor/mermaid.min.js
   - assets/javascripts/mermaid.js
 
 validation:
   nav:
-    omitted_files: warn
-    not_found: info
+    omitted_files: info
+    not_found: warn
     absolute_links: warn
   links:
     not_found: info
@@ -73,6 +78,7 @@ validation:
     unrecognized_links: info
 
 exclude_docs: |
+  **/debug.log
   /README.md
   # Publish only the snapshots cited by the curated history in results/README.md.
   results/representation_benchmark_*.md
@@ -84,113 +90,41 @@ exclude_docs: |
   !results/representation_benchmark_20260821.md
   !results/representation_benchmark_20260825.md
 
-not_in_nav: |
-  README.md
-  getting-started.md
-  reproducibility.md
-  architecture.md
-  hpc_physics_campaigns.md
-  results/representation_benchmark_*.md
-  results/forward/*.md
-  results/inverse/*.md
-  results/data-provenance/*.md
-  results/field-physics/*.md
-  results/query/*.md
-  reports/*.md
-  reports/**/*.md
-  reports/assets/*/figure_index.md
-  planning/*.md
-  planning/**/*.md
-  reports/图件索引.md
-
 nav:
-  - 首页: index.md
-  - 研究路线:
-      - 项目全景: 概念/项目全景.md
-      - 从晶胞预测能带: 方法/正向与查询代理.md
-      - 按目标频率生成晶胞: planning/生成式逆向/逆向设计研究方案.md
-      - 用代理模型优化已有晶胞: planning/鲁棒带隙逆向/研究总方案.md
-      - 研究方案与协作方法: collaboration.md
-  - 开始使用:
+  - 快速开始:
+      - index.md
       - 阅读路线: 开始/README.md
-      - 安装与环境: 开始/安装与环境.md
+      - 安装环境: 开始/安装与环境.md
       - 快速上手: 开始/快速上手.md
       - 第一次正向预测: 开始/第一次正向预测.md
-  - 项目与物理基础:
-      - 项目与物理总览: 概念/README.md
-      - 研究主线与证据等级: 概念/研究主线与证据等级.md
-      - 光子晶体任务: 概念/光子晶体任务.md
-      - 二维光子晶体与 Maxwell 方程: 概念/物理基础.md
-      - Bloch、布里渊区与 MPB: 概念/MPB与布里渊区.md
-      - Meep 有限阵列与散射: 概念/Meep有限阵列与散射.md
-      - 科学动机与证据链: reports/phc2d_bandgap_field_inverse_design_rationale_20260806.md
-  - 数据与方法:
-      - 方法总览: 方法/README.md
-      - 数据合同与两代数据集: 概念/数据与表征.md
-      - 全胞双路线: 方法/全胞双路线.md
-      - 本征场与 PINO: 方法/本征场与PINO.md
-      - 逆向设计与物理回放: 方法/逆向设计与物理回放.md
-  - 操作指南:
-      - 指南总览: 指南/README.md
-      - 分级复现: 指南/分级复现.md
-      - 数据生成: 指南/数据生成.md
-      - 训练与评估: 指南/训练与评估.md
-      - 逆向候选与回放: 指南/逆向候选与回放.md
-      - 超算物理任务: 指南/超算物理任务.md
-      - 维护与发布: 指南/维护与发布.md
-  - 参考手册:
-      - 参考总览: 参考/README.md
-      - 系统架构: 参考/系统架构.md
-      - CLI 与配置: 参考/CLI与配置.md
-      - 公共 API 与兼容性: 参考/公共API与兼容性.md
-      - 数据模式与运行产物: 参考/数据模式与运行产物.md
-      - 模型目录: 参考/模型目录.md
+      - 操作指南: 指南/README.md
+  - 概念与方法:
+      - 概念/README.md
+      - 项目全景: 概念/项目全景.md
+      - 方法索引: 方法/README.md
+      - 正向预测: forward/README.md
+      - 逆向设计: inverse/README.md
+      - 数据: data/README.md
+      - 工程维护: engineering/README.md
+  - 核心参考:
+      - 参考/README.md
       - 核心代码导航: 参考/核心代码导航.md
-      - 大型项目维护经验: 参考/大型科学计算项目维护经验.md
-      - 文档元数据: 参考/文档元数据.md
-      - 频谱多指标合同: 参考/频谱多指标合同.md
-      - 公式与指标:
-          - 公式索引: 参考/公式与指标/README.md
-          - 符号与单位: 参考/公式与指标/符号与单位.md
-          - 结构与 MPB: 参考/公式与指标/结构与MPB.md
-          - 本征场与 PINO: 参考/公式与指标/本征场与PINO.md
-          - 正向与逆向指标: 参考/公式与指标/正向与逆向指标.md
-  - 当前结果:
-      - 当前结果总览: 结果/README.md
-      - 实验结果规范: 结果/实验结果规范.md
-      - 代表性短结果:
-          - EXP-FWD-004 全胞升级模型: 结果/EXP-FWD-004-全胞升级模型.md
-          - EXP-INV-004 Objective-Bridge: 结果/EXP-INV-004-Objective-Bridge.md
-          - EXP-PHY-001 MPB 分辨率: 结果/EXP-PHY-001-MPB分辨率.md
-  - 实验与证据库:
-      - 证据库总览: results/README.md
-      - 正向证据索引: results/forward/README.md
-      - 逆向证据索引: results/inverse/README.md
-      - 数据来源与部署索引: results/data-provenance/README.md
-      - Field 与物理证据索引: results/field-physics/README.md
-      - V2 10k 证据集合: results/V2-10k正式结果.md
-      - 全胞数据证据集合: results/全胞数据正式结果.md
-      - 当前代表性证据:
-          - 单域全局局部分支消融: results/forward/EXP-FWD-032-单域分支消融.md
-          - 七种训练制度十二域结果: results/forward/EXP-FWD-023-七种训练制度十二域完整结果.md
-          - 独立来源与物理反馈: results/inverse/EXP-INV-016-独立来源与物理反馈结果.md
-          - 条件扩散与物理复核: results/inverse/EXP-INV-020-条件扩散与物理复核.md
-          - validation 带隙标签门: results/field-physics/EXP-PHY-007-validation带隙标签门.md
-  - 计划与治理:
-      - 规划索引: planning/README.md
-      - 仓库治理与维护: planning/仓库治理与维护.md
-      - 专题与时间线: planning/时间线.md
-      - 早期研究索引: planning/早期研究索引.md
-      - 全胞数据与正向: planning/full_cell_forward_inverse_training/README.md
-      - 数据验证: planning/数据验证/README.md
-      - 项目代码结构重构: planning/项目代码结构重构/README.md
-      - 全胞逆向设计: planning/全胞逆向索引.md
-      - 生成式逆向: planning/生成式逆向/README.md
-      - 规划参考: planning/reference/README.md
-      - 工程约定: conventions.md
-  - 历史档案:
-      - 档案说明: 历史档案.md
-      - 项目地图历史快照: reports/项目地图历史快照_20261126.md
-      - Query 旧索引: results/query/README.md
-      - 综合报告与快照: reports/README.md
-      - 历史计划索引: planning/历史计划索引.md
+      - 公共 API: 参考/公共API与兼容性.md
+      - TargetSpec: 参考/TargetSpec.md
+      - CLI 与配置: 参考/CLI与配置.md
+      - 公式与指标: 参考/公式与指标/README.md
+  - 研究规划:
+      - planning/README.md
+      - 正向研究: forward/planning/README.md
+      - 逆向研究: inverse/planning/README.md
+      - 数据规划: data/planning/README.md
+      - 工程规划: engineering/planning/README.md
+      - 历史计划: planning/历史计划索引.md
+  - 实验结果:
+      - results/README.md
+      - 正向结果: forward/results.md
+      - 逆向结果: inverse/results.md
+      - 数据结果: data/results.md
+      - 工程结果: engineering/results.md
+      - 物理验证: results/field-physics/README.md
+      - 历史档案: 历史档案.md

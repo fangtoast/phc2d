@@ -1,7 +1,10 @@
 ---
 title: EXP-INV-015 制造鲁棒逆向对照
-summary: 比较三场景下纯代理与物理校正代理的共同带隙和成本。
+summary: 两条路线各 27 个锁定终点，均未在名义及 ±1/512 几何偏移下保留覆盖 0.57 的共同带隙。
 page_type: evidence
+experiment_id: EXP-INV-015
+planning_sync: completed
+planning_ref: docs/inverse/planning/README.md
 status: draft
 audience: 逆向设计研究者与证据审阅者
 owner: fangtoast，导师审阅
@@ -26,6 +29,8 @@ source_artifacts:
 -->
 
 # EXP-INV-015 制造鲁棒逆向对照
+
+已核对[逆向规划中的对应事项](../../inverse/planning/README.md)。
 
 **纯代理和物理残差校正路线各27个锁定终点均通过三场景数值门，但没有一个在名义及 $\pm1/512$ 几何偏移下保留覆盖0.57的共同带隙。** 校正路线三种目标的平均共同裕量分别比纯代理高0.005094、0.002847、0.003295，仍未达到鲁棒设计目标。更大未见扰动的六个预选角色同样未覆盖目标。
 

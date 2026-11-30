@@ -180,7 +180,38 @@ def test_docs_audit_checks_front_matter_and_mkdocs_navigation(tmp_path: Path) ->
     assert result["status"] == "fail"
     assert result["unnavigated_documents"] == ["docs/guide.md"]
     assert result["intentionally_hidden_documents"] == ["docs/hidden/asset.md"]
+    assert result["linked_documents"] == ["docs/guide.md", "docs/hidden/asset.md"]
+    assert result["site_orphan_documents"] == []
     assert "docs/guide.md" in result["front_matter_failures"]
+
+
+def test_site_reachability_respects_exclusions_and_restored_snapshots(tmp_path: Path) -> None:
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    bodies = {
+        "index.md": "[Summary](summary.md) [Old](snapshot-old.md)",
+        "summary.md": "[Kept snapshot](snapshot-keep.md)",
+        "snapshot-old.md": "[Only linked through an excluded file](orphan.md)",
+        "snapshot-keep.md": "# Kept",
+        "orphan.md": "# Orphan",
+    }
+    for name, body in bodies.items():
+        (docs / name).write_text(_FRONT_MATTER + body, encoding="utf-8")
+    (tmp_path / "README.md").write_text("[Home](docs/index.md)", encoding="utf-8")
+    (tmp_path / "mkdocs.yml").write_text(
+        "nav:\n  - Home: index.md\nexclude_docs: |\n  snapshot-*.md\n  !snapshot-keep.md\n",
+        encoding="utf-8",
+    )
+    report = audit_documentation(
+        repo_root=tmp_path,
+        tracked_markdown=["README.md", *(f"docs/{name}" for name in bodies)],
+        entry_documents=[],
+    )
+    assert report["orphan_documents"] == []
+    assert report["linked_documents"] == ["docs/snapshot-keep.md", "docs/summary.md"]
+    assert report["excluded_documents"] == ["docs/snapshot-old.md"]
+    assert report["site_orphan_documents"] == ["docs/orphan.md"]
+    assert report["status"] == "fail"
 
 
 def test_docs_audit_reads_mkdocs_python_name_tags_without_constructing_them(

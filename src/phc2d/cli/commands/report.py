@@ -50,6 +50,12 @@ def configure(sub: Any) -> None:
         help="Exit non-zero when documentation contract failures are found.",
     )
     report_docs_audit.set_defaults(command="report docs-audit")
+    index = report_sub.add_parser(
+        "evidence-index", help="Update or check the evidence table on a domain's results page."
+    )
+    index.add_argument("--domain", dest="evidence_domain", choices=["inverse"], required=True)
+    index.add_argument("--check", action="store_true", help="Validate without writing changes.")
+    index.set_defaults(command="report evidence-index")
     report.set_defaults(command="report")
 
 
@@ -78,5 +84,13 @@ def run(ns: Any) -> bool:
         print(json.dumps(payload, ensure_ascii=False, indent=2))
         if ns.strict and payload["status"] != "pass":
             raise SystemExit(1)
+        return True
+    if ns.command == "report evidence-index":
+        from phc2d.reporting.evidence_index import update_evidence_index
+
+        try:
+            print(update_evidence_index(Path.cwd(), ns.evidence_domain, check=ns.check))
+        except (OSError, ValueError) as error:
+            raise SystemExit(str(error)) from error
         return True
     return False
