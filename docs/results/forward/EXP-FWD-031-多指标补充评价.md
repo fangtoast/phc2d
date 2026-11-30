@@ -47,7 +47,7 @@ source_artifacts:
 
 本轮核对已下载 18 个单元的预测、真值和样本索引文件 SHA、冻结 split 顺序、样本数，并读取对应数据文件的 k 点身份。全部通过原 Band 1–10 MRE 的绝对差不超过 `1e-5` 个百分点回归门，未重训或重选 checkpoint。每域每 checkpoint 使用 1,000 个 frozen test 结构。
 
-公式和单位见[频谱多指标合同](../../参考/频谱多指标合同.md)，范围与失败门见[补充评价协议](https://github.com/fangtoast/phc2d/blob/master/experiments/research/EXP-FWD-031-多指标补充评价.md)。原 MRE 证据见[四域完整报告](../../reports/EXP-FWD-031四域完整测试结果_20261029.md)。
+公式和单位见[频谱多指标合同](../../参考/频谱多指标合同.md)，范围与失败门见[补充评价协议](https://github.com/fangtoast/phc2d/blob/main/experiments/research/EXP-FWD-031-多指标补充评价.md)。原 MRE 证据见[四域完整报告](../../reports/EXP-FWD-031四域完整测试结果_20261029.md)。
 
 ## 相对 L² 与尾部误差
 
