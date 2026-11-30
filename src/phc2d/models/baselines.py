@@ -8,9 +8,9 @@ Email: fangtoast@foxmail.com
 Copyright (c) 2026 fangtoast. All rights reserved.
 """
 
-from phc2d.models.band_cnn import build_lifted_cnn
-from phc2d.models.band_mlp import build_mlp, build_pod_res_mlp, build_res_mlp
-from phc2d.models.band_operators import build_fno2d_band, build_fno_lite
+from phc2d.models.band.cnn import build_lifted_cnn
+from phc2d.models.band.mlp import build_mlp, build_pod_res_mlp, build_res_mlp
+from phc2d.models.band.fourier import build_fno2d_band, build_fno_lite
 from phc2d.models.query import build_deep_onet_query, build_fno2d_query, build_mlp_query
 
 __all__ = [

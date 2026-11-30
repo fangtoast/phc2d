@@ -13,31 +13,31 @@ from phc2d.models.registry import ModelFactory, ModelSpec
 
 
 def _build_global_local_band_operator_v1(**kwargs: Any) -> Any:
-    from phc2d.models.full_cell_operators import build_global_local_band_operator_v1
+    from phc2d.models.band.factorized_operator import build_global_local_band_operator_v1
 
     return build_global_local_band_operator_v1(**kwargs)
 
 
 def _build_fno2d_band_component_v1(**kwargs: Any) -> Any:
-    from phc2d.models.band_operators import build_fno2d_band
+    from phc2d.models.band.fourier import build_fno2d_band
 
     return build_fno2d_band(**kwargs)
 
 
 def _build_tfno2d_band_component_v1(**kwargs: Any) -> Any:
-    from phc2d.models.full_cell_operators import build_tfno2d_band_v3
+    from phc2d.models.band.factorized_operator import build_tfno2d_band_v3
 
     return build_tfno2d_band_v3(**kwargs)
 
 
 def _build_convnext_band_component_v1(**kwargs: Any) -> Any:
-    from phc2d.models.full_cell_convnext import build_convnext_band_v1
+    from phc2d.models.band.convnext import build_convnext_band_v1
 
     return build_convnext_band_v1(**kwargs)
 
 
 def _build_dual_lane_band_component_v1(**kwargs: Any) -> Any:
-    from phc2d.models.full_cell_operators import build_dual_lane_band_operator_v1
+    from phc2d.models.band.factorized_operator import build_dual_lane_band_operator_v1
 
     return build_dual_lane_band_operator_v1(**kwargs)
 

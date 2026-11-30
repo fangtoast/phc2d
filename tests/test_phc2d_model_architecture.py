@@ -23,9 +23,9 @@ from phc2d.models import (
 )
 from phc2d.models import _builtin_models, torch_support
 from phc2d.models import registry
-from phc2d.models.band_cnn import build_lifted_cnn
-from phc2d.models.band_mlp import build_mlp, build_pod_res_mlp, build_res_mlp
-from phc2d.models.band_operators import build_fno2d_band, build_fno_lite
+from phc2d.models.band.cnn import build_lifted_cnn
+from phc2d.models.band.mlp import build_mlp, build_pod_res_mlp, build_res_mlp
+from phc2d.models.band.fourier import build_fno2d_band, build_fno_lite
 from phc2d.models.baselines import (
     build_fno2d_band as compatibility_build_fno2d_band,
 )
@@ -34,13 +34,13 @@ from phc2d.models.baselines import build_lifted_cnn as compatibility_build_lifte
 from phc2d.models.baselines import build_mlp as compatibility_build_mlp
 from phc2d.models.baselines import build_pod_res_mlp as compatibility_build_pod_res_mlp
 from phc2d.models.baselines import build_res_mlp as compatibility_build_res_mlp
-from phc2d.models.full_cell_convnext import build_convnext_band_v1
-from phc2d.models.full_cell_mixer import build_mlp_mixer_band_v1
-from phc2d.models.full_cell_operators import (
+from phc2d.models.band.convnext import build_convnext_band_v1
+from phc2d.models.band.mixer import build_mlp_mixer_band_v1
+from phc2d.models.band.factorized_operator import (
     build_dual_lane_band_operator_v1,
     build_tfno2d_band_v3,
 )
-from phc2d.models.full_cell_resmlp import build_res_mlp_gated_v2
+from phc2d.models.band.gated_mlp import build_res_mlp_gated_v2
 from phc2d.models.full_cell_upgrades import (
     build_convnext_band_v1 as compatibility_build_convnext_band_v1,
 )
@@ -73,7 +73,7 @@ def test_legacy_model_modules_are_thin_identity_preserving_facades() -> None:
 
     model_dir = Path(inspect.getsourcefile(registry)).parent
     assert len((model_dir / "baselines.py").read_text(encoding="utf-8").splitlines()) <= 40
-    assert len((model_dir / "field.py").read_text(encoding="utf-8").splitlines()) <= 40
+    assert len((model_dir / "field" / "__init__.py").read_text(encoding="utf-8").splitlines()) <= 40
     assert len((model_dir / "full_cell_upgrades.py").read_text(encoding="utf-8").splitlines()) <= 40
 
 
@@ -131,13 +131,13 @@ def test_model_builders_share_one_public_torch_support_module() -> None:
         (
             "res_mlp",
             {"input_shape": (7,), "output_shape": (4, 2), "hidden_dim": 11, "depth": 2},
-            "phc2d.models.band_mlp",
+            "phc2d.models.band.mlp",
             "16cb15ca8729e6a33505f4d370fbcf4e2d0d21b1b0107f0ed09e925a4065df46",
         ),
         (
             "lifted_cnn",
             {"input_shape": (1, 11, 13), "output_shape": (4, 2), "channels": 6},
-            "phc2d.models.band_cnn",
+            "phc2d.models.band.cnn",
             "0f940e33efb2198f1e645055b10d0f5b921ced88ff9551afc409fa3a8d66da08",
         ),
         (
@@ -151,7 +151,7 @@ def test_model_builders_share_one_public_torch_support_module() -> None:
                 "band_modes": (3, 4),
                 "fourier_rank": 4,
             },
-            "phc2d.models.band_operators",
+            "phc2d.models.band.fourier",
             "922e0b4b3f825b7616ee097ec131d6123263913c9fcea14004c1603757c51510",
         ),
         (
@@ -165,7 +165,7 @@ def test_model_builders_share_one_public_torch_support_module() -> None:
                 "latent_dim": 8,
                 "depth": 2,
             },
-            "phc2d.models.query",
+            "phc2d.models.query.branch_trunk",
             "afaf8f9b552cb337b10138e75c28ce5b2263dd9b82dae79786b776f084594c79",
         ),
         (
@@ -176,7 +176,7 @@ def test_model_builders_share_one_public_torch_support_module() -> None:
                 "stage_dims": (8, 16, 32),
                 "stage_depths": (1, 1, 1),
             },
-            "phc2d.models.full_cell_convnext",
+            "phc2d.models.band.convnext",
             "1383f505714a8fb2c575fd339176a5ab20c949580edd241aa322e3dd58d19202",
         ),
         (
@@ -189,7 +189,7 @@ def test_model_builders_share_one_public_torch_support_module() -> None:
                 "modes": (4, 4),
                 "norm_groups": 2,
             },
-            "phc2d.models.full_cell_operators",
+            "phc2d.models.band.factorized_operator",
             "0010e61b171a0ab51a969bf36b5f1f88397dff016a9d7eeee50e722d34211df7",
         ),
         (
@@ -201,7 +201,7 @@ def test_model_builders_share_one_public_torch_support_module() -> None:
                 "width": 8,
                 "depth": 2,
             },
-            "phc2d.models.field_conditioned",
+            "phc2d.models.field.conditioned",
             "2253afb0ab538f86a461dce9aab20961e8933588f5fdc30d2f3ce35f9e53c386",
         ),
     ],

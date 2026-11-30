@@ -346,9 +346,9 @@ def test_model_identity_payload_fields_for_forward_baselines() -> None:
 
         assert get_model_spec(name).canonical_name == get_canonical_model_name(name)
         assert model.__class__.__module__ in {
-            "phc2d.models.band_cnn",
-            "phc2d.models.band_mlp",
-            "phc2d.models.band_operators",
+            "phc2d.models.band.cnn",
+            "phc2d.models.band.mlp",
+            "phc2d.models.band.fourier",
         }
         assert model.__class__.__name__ != ""
         assert callable(factory)

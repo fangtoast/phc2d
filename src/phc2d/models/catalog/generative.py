@@ -20,13 +20,13 @@ def _build_periodic_conditional_ddpm_grid(**kwargs: Any) -> Any:
 
 
 def _build_patch_dit(**kwargs: Any) -> Any:
-    from phc2d.models.diffusion_transformer import ConditionalPatchDiT
+    from phc2d.models.generative.transformer import ConditionalPatchDiT
 
     return ConditionalPatchDiT(lattice=False, **kwargs)
 
 
 def _build_lattice_relative_dit(**kwargs: Any) -> Any:
-    from phc2d.models.diffusion_transformer import ConditionalPatchDiT
+    from phc2d.models.generative.transformer import ConditionalPatchDiT
 
     return ConditionalPatchDiT(lattice=True, **kwargs)
 

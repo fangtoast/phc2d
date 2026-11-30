@@ -13,25 +13,25 @@ from phc2d.models.registry import ModelFactory, ModelSpec
 
 
 def _build_unet_field(**kwargs: Any) -> Any:
-    from phc2d.models.field_baselines import build_unet_field
+    from phc2d.models.field.baselines import build_unet_field
 
     return build_unet_field(**kwargs)
 
 
 def _build_fno_field(**kwargs: Any) -> Any:
-    from phc2d.models.field_baselines import build_fno_field
+    from phc2d.models.field.baselines import build_fno_field
 
     return build_fno_field(**kwargs)
 
 
 def _build_unet_field_v2(**kwargs: Any) -> Any:
-    from phc2d.models.field_conditioned import build_unet_field_v2
+    from phc2d.models.field.conditioned import build_unet_field_v2
 
     return build_unet_field_v2(**kwargs)
 
 
 def _build_fno_field_v2(**kwargs: Any) -> Any:
-    from phc2d.models.field_conditioned import build_fno_field_v2
+    from phc2d.models.field.conditioned import build_fno_field_v2
 
     return build_fno_field_v2(**kwargs)
 

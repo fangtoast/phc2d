@@ -23,7 +23,8 @@ def _catalog_providers() -> tuple[CatalogProvider, ...]:
         model_specs as full_cell_experimental_specs,
     )
     from phc2d.models.catalog.query import model_specs as query_specs
-    from phc2d.models.catalog.official_comparison import model_specs as official_specs
+    from phc2d.models.catalog.neuraloperator import model_specs as official_specs
+    from phc2d.models.catalog.channel_gate import model_specs as channel_gate_specs
 
     return (
         field_specs,
@@ -33,6 +34,7 @@ def _catalog_providers() -> tuple[CatalogProvider, ...]:
         full_cell_specs,
         full_cell_experimental_specs,
         official_specs,
+        channel_gate_specs,
     )
 
 
