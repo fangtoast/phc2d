@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+from phc2d.models import list_models
 from phc2d.plot import model_architecture_atlas
 
 
@@ -16,7 +17,7 @@ def test_model_architecture_atlas_covers_live_registry() -> None:
     coverage = model_architecture_atlas.registry_coverage()
     assert coverage["missing"] == []
     assert coverage["extra"] == []
-    assert len(coverage["registered"]) == 36
+    assert set(coverage["registered"]) == set(list_models())
     assert "global_local_band_operator_v1" in coverage["registered"]
 
 
@@ -38,7 +39,7 @@ def test_model_architecture_atlas_renders_eight_figures(monkeypatch, tmp_path: P
 
     assert result["status"] == "model_architecture_atlas_completed"
     assert result["figure_count"] == 8
-    assert result["registered_model_count"] == 36
+    assert result["registered_model_count"] == len(list_models())
     assert result["artifact_count"] == 17
     assert (tmp_path / "atlas_manifest.json").is_file()
 

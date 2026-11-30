@@ -30,6 +30,9 @@ def test_project_inventory_matches_registered_models_and_manual_methods() -> Non
         entry["id"] for entry in entries if entry["registry_status"] == "registered"
     }
     assert registered == set(AUDITED_REGISTERED_MODELS)
+    for entry in entries:
+        if entry["id"] in registered:
+            assert (REPO_ROOT / entry["implementation"]).is_file(), entry["id"]
     entry_ids = {entry["id"] for entry in entries}
     assert REQUIRED_NON_REGISTRY_ENTRIES <= entry_ids
 

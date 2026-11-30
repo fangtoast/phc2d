@@ -80,6 +80,8 @@ REGISTERED_MODEL_GROUPS: dict[str, tuple[str, ...]] = {
         "dual_lane_band_component_v1",
         "standard_conditional_ddpm_grid",
         "periodic_conditional_ddpm_grid",
+        "conditional_patch_dit",
+        "lattice_relative_dit",
         "conditional_vae_grid",
         "conditional_gan_grid",
         "mdn_parametric",
@@ -319,7 +321,7 @@ def _plot_registry_overview(output_base: Path, formats: Sequence[str]) -> list[P
     specs = _registry_specs()
     figure, axis = _canvas(
         "phc2d model architecture atlas: live registry overview",
-        "36 registered identities grouped by prediction contract. Component and generative identities are models; inverse recipes and adapted PINO are shown separately.",
+        f"{len(specs)} registered models grouped by prediction contract. The method panels also cover inverse recipes and adapted PINO.",
         (20.0, 12.5),
     )
     layouts = {

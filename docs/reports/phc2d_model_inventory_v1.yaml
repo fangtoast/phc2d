@@ -29,7 +29,7 @@ entries:
     evidence_status: formal
     report_scope: main
     report_tokens: ["`mlp`"]
-    implementation: src/phc2d/models/baselines.py
+    implementation: src/phc2d/models/band/mlp.py
     configs: [configs/research/a1_forward_mlp_ablation_v1.yaml]
     result_report: docs/results/forward/a1_forward_query_fair_v1_20260726.md
     data: {records: 10000, split: "6875/2500/625", seeds: [0, 1, 2]}
@@ -49,7 +49,7 @@ entries:
     evidence_status: historical
     report_scope: appendix
     report_tokens: ["`res_mlp`"]
-    implementation: src/phc2d/models/baselines.py
+    implementation: src/phc2d/models/band/mlp.py
     configs: [configs/research/forward_band_benchmark_v2_10000.yaml]
     result_report: docs/results/forward/forward_benchmark_v2_10000_20260629.md
     data: {records: 10000, split: "6875/2500/625", seeds: [0, 1, 2]}
@@ -69,7 +69,7 @@ entries:
     evidence_status: formal
     report_scope: main
     report_tokens: ["`res_mlp_wide`"]
-    implementation: src/phc2d/models/baselines.py
+    implementation: src/phc2d/models/band/mlp.py
     configs: [configs/research/a1_forward_fair_v1.yaml]
     result_report: docs/results/forward/a1_forward_query_fair_v1_20260726.md
     data: {records: 10000, split: "6875/2500/625", seeds: [0, 1, 2]}
@@ -89,7 +89,7 @@ entries:
     evidence_status: no_result
     report_scope: appendix
     report_tokens: ["`pod_res_mlp`"]
-    implementation: src/phc2d/models/baselines.py
+    implementation: src/phc2d/models/band/mlp.py
     configs: []
     result_report:
     data: {}
@@ -108,7 +108,7 @@ entries:
     evidence_status: formal
     report_scope: main
     report_tokens: ["`lifted_cnn`", "Lifted CNN"]
-    implementation: src/phc2d/models/baselines.py
+    implementation: src/phc2d/models/band/cnn.py
     configs: [configs/research/a1_forward_fair_v1.yaml]
     result_report: docs/results/forward/a1_forward_query_fair_v1_20260726.md
     data: {records: 10000, split: "6875/2500/625", seeds: [0, 1, 2]}
@@ -128,7 +128,7 @@ entries:
     evidence_status: historical
     report_scope: appendix
     report_tokens: ["`fno_lite`"]
-    implementation: src/phc2d/models/baselines.py
+    implementation: src/phc2d/models/band/fourier.py
     configs: [configs/research/forward_band_benchmark_v2_10000.yaml]
     result_report: docs/results/forward/forward_benchmark_v2_10000_20260629.md
     data: {records: 10000, split: "6875/2500/625", seeds: [0, 1, 2]}
@@ -148,7 +148,7 @@ entries:
     evidence_status: historical
     report_scope: appendix
     report_tokens: ["`fno2d_band`"]
-    implementation: src/phc2d/models/baselines.py
+    implementation: src/phc2d/models/band/fourier.py
     configs: [configs/research/forward_band_benchmark_v2_10000.yaml]
     result_report: docs/results/forward/forward_benchmark_v2_10000_20260629.md
     data: {records: 10000, split: "6875/2500/625", seeds: [0, 1, 2]}
@@ -168,7 +168,7 @@ entries:
     evidence_status: formal
     report_scope: main
     report_tokens: ["`fno2d_band_v2`"]
-    implementation: src/phc2d/models/baselines.py
+    implementation: src/phc2d/models/band/fourier.py
     configs: [configs/research/a1_forward_fair_v1.yaml]
     result_report: docs/results/forward/a1_forward_query_fair_v1_20260726.md
     data: {records: 10000, split: "6875/2500/625", seeds: [0, 1, 2]}
@@ -188,7 +188,7 @@ entries:
     evidence_status: formal
     report_scope: main
     report_tokens: ["`mlp_query`"]
-    implementation: src/phc2d/models/baselines.py
+    implementation: src/phc2d/models/query/mlp.py
     configs: [configs/research/a1_query_fair_v1.yaml]
     result_report: docs/results/forward/a1_forward_query_fair_v1_20260726.md
     data: {records: 10000, split: "6875/2500/625", seeds: [0, 1, 2]}
@@ -208,7 +208,7 @@ entries:
     evidence_status: historical
     report_scope: appendix
     report_tokens: ["`deep_onet_query`"]
-    implementation: src/phc2d/models/baselines.py
+    implementation: src/phc2d/models/query/branch_trunk.py
     configs: [configs/research/query_band_benchmark_gpu_v2.yaml]
     result_report: docs/results/query/query_benchmark_gpu_v2_20260619.md
     data: {records: 64, seeds: [0]}
@@ -228,7 +228,7 @@ entries:
     evidence_status: formal
     report_scope: main
     report_tokens: ["`deep_onet_query_v2`"]
-    implementation: src/phc2d/models/baselines.py
+    implementation: src/phc2d/models/query/branch_trunk.py
     configs: [configs/research/a1_query_fair_v1.yaml]
     result_report: docs/results/forward/a1_forward_query_fair_v1_20260726.md
     data: {records: 10000, split: "6875/2500/625", seeds: [0, 1, 2]}
@@ -248,7 +248,7 @@ entries:
     evidence_status: historical
     report_scope: appendix
     report_tokens: ["`fno2d_query`"]
-    implementation: src/phc2d/models/baselines.py
+    implementation: src/phc2d/models/query/fourier.py
     configs: [configs/research/query_band_benchmark_gpu_v2.yaml]
     result_report: docs/results/query/query_benchmark_gpu_v2_20260619.md
     data: {records: 64, seeds: [0]}
@@ -268,7 +268,7 @@ entries:
     evidence_status: formal
     report_scope: main
     report_tokens: ["`fno2d_query_v2`"]
-    implementation: src/phc2d/models/baselines.py
+    implementation: src/phc2d/models/query/fourier.py
     configs: [configs/research/a1_query_fair_v1.yaml]
     result_report: docs/results/forward/a1_forward_query_fair_v1_20260726.md
     data: {records: 10000, split: "6875/2500/625", seeds: [0, 1, 2]}
@@ -288,7 +288,7 @@ entries:
     evidence_status: historical
     report_scope: appendix
     report_tokens: ["`unet_field`"]
-    implementation: src/phc2d/models/field.py
+    implementation: src/phc2d/models/field/baselines.py
     configs: [configs/research/near_field_surrogate.yaml]
     result_report: docs/results/field-physics/field_eigen_te_supervised_baseline_20260720.md
     data: {records: 1000, split: "750/125/125", seeds: [0, 1, 2]}
@@ -308,7 +308,7 @@ entries:
     evidence_status: formal
     report_scope: main
     report_tokens: ["`unet_field_v2`"]
-    implementation: src/phc2d/models/field.py
+    implementation: src/phc2d/models/field/conditioned.py
     configs: [configs/research/field_eigen_te_v2_baseline_9216.yaml]
     result_report: docs/results/field-physics/field_eigen_te_b3_v2_pino_20260720.md
     data: {records: 9216, split: "6912/1152/1152", seeds: [0, 1, 2]}
@@ -328,7 +328,7 @@ entries:
     evidence_status: historical
     report_scope: appendix
     report_tokens: ["`fno_field`"]
-    implementation: src/phc2d/models/field.py
+    implementation: src/phc2d/models/field/baselines.py
     configs: [configs/research/near_field_surrogate.yaml]
     result_report: docs/results/field-physics/field_eigen_te_supervised_baseline_20260720.md
     data: {records: 1000, split: "750/125/125", seeds: [0, 1, 2]}
@@ -348,7 +348,7 @@ entries:
     evidence_status: formal
     report_scope: main
     report_tokens: ["`fno_field_v2`"]
-    implementation: src/phc2d/models/field.py
+    implementation: src/phc2d/models/field/conditioned.py
     configs: [configs/research/field_eigen_te_v2_baseline_9216.yaml]
     result_report: docs/results/field-physics/field_eigen_te_b3_v2_pino_20260720.md
     data: {records: 9216, split: "6912/1152/1152", seeds: [0, 1, 2]}
@@ -368,7 +368,7 @@ entries:
     evidence_status: formal
     report_scope: main
     report_tokens: ["`mlp_mixer_band_v1`"]
-    implementation: src/phc2d/models/full_cell_upgrades.py
+    implementation: src/phc2d/models/band/mixer.py
     configs: [configs/research/full_cell_forward_upgrade_binary_50k_v1.yaml, configs/research/full_cell_forward_upgrade_graded_50k_v1.yaml]
     result_report: docs/results/forward/full_cell_forward_model_upgrade_50k_evaluation_20260810.md
     data: {records_per_lane: 50000, split_per_lane: "40000/5000/5000", seeds: [0, 1, 2], selected_head: dense}
@@ -389,7 +389,7 @@ entries:
     evidence_status: formal
     report_scope: main
     report_tokens: ["`res_mlp_gated_v2`"]
-    implementation: src/phc2d/models/full_cell_upgrades.py
+    implementation: src/phc2d/models/band/gated_mlp.py
     configs: [configs/research/full_cell_forward_upgrade_binary_50k_v1.yaml, configs/research/full_cell_forward_upgrade_graded_50k_v1.yaml]
     result_report: docs/results/forward/full_cell_forward_model_upgrade_50k_evaluation_20260810.md
     data: {records_per_lane: 50000, split_per_lane: "40000/5000/5000", seeds: [0, 1, 2], selected_head: dense}
@@ -410,7 +410,7 @@ entries:
     evidence_status: formal
     report_scope: main
     report_tokens: ["`convnext_band_v1`"]
-    implementation: src/phc2d/models/full_cell_upgrades.py
+    implementation: src/phc2d/models/band/convnext.py
     configs: [configs/research/full_cell_forward_upgrade_binary_50k_v1.yaml, configs/research/full_cell_forward_upgrade_graded_50k_v1.yaml]
     result_report: docs/results/forward/full_cell_forward_model_upgrade_50k_evaluation_20260810.md
     data: {records_per_lane: 50000, split_per_lane: "40000/5000/5000", seeds: [0, 1, 2], selected_head: dense}
@@ -431,7 +431,7 @@ entries:
     evidence_status: formal
     report_scope: main
     report_tokens: ["`tfno2d_band_v3`"]
-    implementation: src/phc2d/models/full_cell_upgrades.py
+    implementation: src/phc2d/models/band/factorized_operator.py
     configs: [configs/research/full_cell_forward_upgrade_binary_50k_v1.yaml, configs/research/full_cell_forward_upgrade_graded_50k_v1.yaml]
     result_report: docs/results/forward/full_cell_forward_model_upgrade_50k_evaluation_20260810.md
     data: {records_per_lane: 50000, split_per_lane: "40000/5000/5000", seeds: [0, 1, 2], selected_head: dense}
@@ -452,7 +452,7 @@ entries:
     evidence_status: formal
     report_scope: main
     report_tokens: ["`dual_lane_band_operator_v1`"]
-    implementation: src/phc2d/models/full_cell_upgrades.py
+    implementation: src/phc2d/models/band/factorized_operator.py
     configs: [configs/research/full_cell_forward_upgrade_dual_lane_50k_v1.yaml]
     result_report: docs/results/forward/full_cell_forward_model_upgrade_50k_evaluation_20260810.md
     data: {records_per_lane: 50000, split_per_lane: "40000/5000/5000", seeds: [0, 1, 2], selected_head: dense}
@@ -473,7 +473,7 @@ entries:
     evidence_status: historical
     report_scope: appendix
     report_tokens: ["`global_local_band_operator_v1`"]
-    implementation: src/phc2d/models/full_cell_operators.py
+    implementation: src/phc2d/models/band/factorized_operator.py
     configs: [configs/research/full_cell_global_local_bridge_exp_fwd_020_v1.yaml]
     result_report: docs/results/forward/EXP-FWD-020-全局局部带隙算子六域交叉评估.md
     data: {dataset_scope: "K5/K20/F50 Binary/Graded with source-specific sample and split contracts", seeds: [0, 1, 2], local_kernels: [3, 7]}
@@ -496,7 +496,7 @@ entries:
     evidence_status: no_result
     report_scope: future
     report_tokens: ["`official_fno_band_v1`"]
-    implementation: src/phc2d/models/official_band_operators.py
+    implementation: src/phc2d/models/band/neuraloperator.py
     configs: [configs/research/official_comparison_exp_fwd_031_v1.yaml]
     result_report: null
     data: {records_per_domain: [10000, 50000], seeds: []}
@@ -515,7 +515,7 @@ entries:
     evidence_status: no_result
     report_scope: future
     report_tokens: ["`official_tucker_tfno_band_v1`"]
-    implementation: src/phc2d/models/official_band_operators.py
+    implementation: src/phc2d/models/band/neuraloperator.py
     configs: [configs/research/official_comparison_exp_fwd_031_v1.yaml]
     result_report: null
     data: {records_per_domain: [10000, 50000], seeds: []}
@@ -534,7 +534,7 @@ entries:
     evidence_status: no_result
     report_scope: future
     report_tokens: ["`global_local_channel_gate_v1`"]
-    implementation: src/phc2d/models/global_local_channel_gate.py
+    implementation: src/phc2d/models/band/channel_gate.py
     configs: [configs/research/official_comparison_exp_fwd_031_v1.yaml]
     result_report: null
     data: {records_per_domain: [10000, 50000], seeds: []}
@@ -553,7 +553,7 @@ entries:
     evidence_status: formal
     report_scope: future
     report_tokens: ["`fno2d_band_component_v1`"]
-    implementation: src/phc2d/models/band_operators.py
+    implementation: src/phc2d/models/band/fourier.py
     configs: [configs/research/full_cell_component_attribution_exp_fwd_019_v1.yaml]
     result_report: docs/results/forward/EXP-FWD-019-组件归因三种子确认.md
     data: {records_per_lane: 50000, split_per_lane: "40000/5000/5000", seeds: [0, 1, 2]}
@@ -572,7 +572,7 @@ entries:
     evidence_status: formal
     report_scope: future
     report_tokens: ["`tfno2d_band_component_v1`"]
-    implementation: src/phc2d/models/full_cell_operators.py
+    implementation: src/phc2d/models/band/factorized_operator.py
     configs: [configs/research/full_cell_component_attribution_exp_fwd_019_v1.yaml]
     result_report: docs/results/forward/EXP-FWD-019-组件归因三种子确认.md
     data: {records_per_lane: 50000, split_per_lane: "40000/5000/5000", seeds: [0, 1, 2]}
@@ -591,7 +591,7 @@ entries:
     evidence_status: formal
     report_scope: future
     report_tokens: ["`convnext_band_component_v1`"]
-    implementation: src/phc2d/models/full_cell_convnext.py
+    implementation: src/phc2d/models/band/convnext.py
     configs: [configs/research/full_cell_component_attribution_exp_fwd_019_v1.yaml]
     result_report: docs/results/forward/EXP-FWD-019-组件归因三种子确认.md
     data: {records_per_lane: 50000, split_per_lane: "40000/5000/5000", seeds: [0, 1, 2]}
@@ -610,7 +610,7 @@ entries:
     evidence_status: formal
     report_scope: future
     report_tokens: ["`dual_lane_band_component_v1`"]
-    implementation: src/phc2d/models/full_cell_operators.py
+    implementation: src/phc2d/models/band/factorized_operator.py
     configs: [configs/research/full_cell_component_attribution_exp_fwd_019_v1.yaml]
     result_report: docs/results/forward/EXP-FWD-019-组件归因三种子确认.md
     data: {records_per_lane: 50000, split_per_lane: "40000/5000/5000", seeds: [0, 1, 2]}
@@ -875,7 +875,7 @@ entries:
     evidence_status: smoke_only
     report_scope: appendix
     report_tokens: ["standard_conditional_ddpm_grid"]
-    implementation: src/phc2d/models/generative.py
+    implementation: src/phc2d/models/generative/diffusion_unet.py
     configs: [configs/smoke/inv_gen_001_models.yaml, configs/research/exp_inv_018_generative_models_v1.yaml]
     result_report:
     data: {}
@@ -894,7 +894,7 @@ entries:
     evidence_status: pilot
     report_scope: appendix
     report_tokens: ["periodic_conditional_ddpm_grid"]
-    implementation: src/phc2d/models/generative.py
+    implementation: src/phc2d/models/generative/diffusion_unet.py
     configs: [configs/smoke/inv_gen_001_models.yaml, configs/research/exp_inv_018_generative_models_v1.yaml, configs/research/exp_inv_018_dit_layout_pilot.yaml]
     result_report: docs/results/inverse/EXP-INV-018-DiT与孔布局.md
     data: {}
@@ -913,7 +913,7 @@ entries:
     evidence_status: pilot
     report_scope: appendix
     report_tokens: ["conditional_patch_dit"]
-    implementation: src/phc2d/models/diffusion_transformer.py
+    implementation: src/phc2d/models/generative/transformer.py
     configs: [configs/research/exp_inv_018_dit_layout_pilot.yaml]
     result_report: docs/results/inverse/EXP-INV-018-DiT与孔布局.md
     data: {}
@@ -932,7 +932,7 @@ entries:
     evidence_status: pilot
     report_scope: appendix
     report_tokens: ["lattice_relative_dit"]
-    implementation: src/phc2d/models/diffusion_transformer.py
+    implementation: src/phc2d/models/generative/transformer.py
     configs: [configs/research/exp_inv_018_dit_layout_pilot.yaml]
     result_report: docs/results/inverse/EXP-INV-018-DiT与孔布局.md
     data: {}
@@ -951,7 +951,7 @@ entries:
     evidence_status: smoke_only
     report_scope: appendix
     report_tokens: ["conditional_vae_grid"]
-    implementation: src/phc2d/models/generative.py
+    implementation: src/phc2d/models/generative/latent_grid.py
     configs: [configs/smoke/inv_gen_001_models.yaml, configs/research/exp_inv_018_generative_models_v1.yaml]
     result_report:
     data: {}
@@ -970,7 +970,7 @@ entries:
     evidence_status: smoke_only
     report_scope: appendix
     report_tokens: ["conditional_gan_grid"]
-    implementation: src/phc2d/models/generative.py
+    implementation: src/phc2d/models/generative/latent_grid.py
     configs: [configs/smoke/inv_gen_001_models.yaml, configs/research/exp_inv_018_generative_models_v1.yaml]
     result_report:
     data: {}
@@ -989,7 +989,7 @@ entries:
     evidence_status: smoke_only
     report_scope: appendix
     report_tokens: ["mdn_parametric"]
-    implementation: src/phc2d/models/generative.py
+    implementation: src/phc2d/models/generative/parametric.py
     configs: [configs/smoke/inv_gen_001_models.yaml, configs/research/exp_inv_018_generative_models_v1.yaml]
     result_report:
     data: {}
@@ -1008,7 +1008,7 @@ entries:
     evidence_status: smoke_only
     report_scope: appendix
     report_tokens: ["cinn_parametric"]
-    implementation: src/phc2d/models/generative.py
+    implementation: src/phc2d/models/generative/parametric.py
     configs: [configs/smoke/inv_gen_001_models.yaml, configs/research/exp_inv_018_generative_models_v1.yaml]
     result_report:
     data: {}
