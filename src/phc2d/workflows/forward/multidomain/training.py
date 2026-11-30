@@ -11,7 +11,8 @@ import json
 import os
 import random
 import time
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -208,6 +209,111 @@ def _convergence(history: Sequence[Mapping[str, Any]], threshold: float) -> dict
     }
 
 
+def _source_validation_metrics(domain_metrics: Mapping[str, Mapping[str, Any]]) -> dict[str, float]:
+    """Weight each source domain equally when selecting the best checkpoint."""
+    macro = {
+        key: float(np.mean([values[key] for values in domain_metrics.values()]))
+        for key in ("normalized_mse", "band1_mre_pct", "bands_2_10_mre_pct", "bands_1_10_mre_pct")
+    }
+    return {
+        "val_loss": macro["normalized_mse"],
+        "val_band1_mre_pct": macro["band1_mre_pct"],
+        "val_bands_2_10_mre_pct": macro["bands_2_10_mre_pct"],
+        "val_bands_1_10_mre_pct": macro["bands_1_10_mre_pct"],
+    }
+
+
+def _resolved_training_config(
+    profile: Mapping[str, Any],
+    task: Mapping[str, Any],
+    *,
+    admission_probe: bool,
+    device_override: str | None,
+) -> dict[str, Any]:
+    """Freeze the executed epoch count and device policy alongside the original task."""
+    runtime = dict(profile["runtime"])
+    if device_override is not None:
+        runtime["device"] = device_override
+        runtime["require_accelerator"] = str(device_override).startswith("cuda")
+        if str(device_override) == "cpu":
+            runtime["num_workers"] = 0
+            runtime["pin_memory"] = False
+    training = dict(profile["training"])
+    training_epochs = 1 if admission_probe else int(training["max_epochs"])
+    return {
+        **profile,
+        "runtime": runtime,
+        "active_task": dict(task),
+        "admission_probe": bool(admission_probe),
+        "training": {**training, "executed_epochs": training_epochs},
+    }
+
+
+def _run_pooled_epoch(
+    model: Any,
+    train_loader: Any,
+    validation_loaders: Mapping[str, Any],
+    *,
+    epoch: int,
+    optimizer: Any,
+    loss_fn: Any,
+    device: Any,
+    torch: Any,
+    predict_batch: Callable[[Any, Any], Any],
+    evaluate_domain: Callable[[Any, Any], dict[str, Any]],
+    max_train_batches: int | None,
+    optimizer_steps: int,
+    samples_seen: int,
+    learning_rate: float,
+    wall_start: float,
+) -> dict[str, Any]:
+    """Train one pooled epoch and evaluate its weights on each frozen source domain."""
+    epoch_start = time.perf_counter()
+    model.train()
+    train_sum = 0.0
+    train_count = 0
+    for batch_index, (inputs, targets) in enumerate(train_loader, start=1):
+        inputs = inputs.to(device, non_blocking=True)
+        targets = targets.to(device, non_blocking=True)
+        optimizer.zero_grad(set_to_none=True)
+        prediction = predict_batch(model, inputs)
+        loss = loss_fn(prediction, targets)
+        if not bool(torch.isfinite(loss).item()):
+            raise RuntimeError(f"non-finite loss at epoch {epoch}, batch {batch_index}")
+        loss.backward()
+        if any(
+            parameter.grad is not None
+            and not bool(torch.isfinite(parameter.grad).all().item())
+            for parameter in model.parameters()
+        ):
+            raise RuntimeError(f"non-finite gradient at epoch {epoch}, batch {batch_index}")
+        optimizer.step()
+        optimizer_steps += 1
+        batch_size = int(inputs.shape[0])
+        samples_seen += batch_size
+        train_count += batch_size
+        train_sum += float(loss.detach().cpu()) * batch_size
+        if max_train_batches is not None and batch_index >= int(max_train_batches):
+            break
+    domain_metrics: dict[str, dict[str, Any]] = {}
+    for domain, loader in validation_loaders.items():
+        domain_metrics[domain] = evaluate_domain(model, loader)
+    validation_metrics = _source_validation_metrics(domain_metrics)
+    row: dict[str, Any] = {
+        "epoch": epoch,
+        "train_loss": train_sum / max(train_count, 1),
+        **validation_metrics,
+        "learning_rate": learning_rate,
+        "epoch_time_s": time.perf_counter() - epoch_start,
+        "wall_time_s": time.perf_counter() - wall_start,
+        "optimizer_steps": optimizer_steps,
+        "samples_seen": samples_seen,
+    }
+    for domain, values in domain_metrics.items():
+        row[f"{domain}_val_bands_2_10_mre_pct"] = values["bands_2_10_mre_pct"]
+    return row
+
+
 def run_training_task(
     campaign_dir: str | Path,
     task_index: int,
@@ -246,22 +352,12 @@ def run_training_task(
             "slurm_node": os.environ.get("SLURM_JOB_NODELIST"),
         },
     )
-    runtime = dict(profile["runtime"])
-    if device_override is not None:
-        runtime["device"] = device_override
-        runtime["require_accelerator"] = str(device_override).startswith("cuda")
-        if str(device_override) == "cpu":
-            runtime["num_workers"] = 0
-            runtime["pin_memory"] = False
-    training = dict(profile["training"])
-    training_epochs = 1 if admission_probe else int(training["max_epochs"])
-    resolved = {
-        **profile,
-        "runtime": runtime,
-        "active_task": dict(task),
-        "admission_probe": bool(admission_probe),
-        "training": {**training, "executed_epochs": training_epochs},
-    }
+    resolved = _resolved_training_config(
+        profile, task, admission_probe=admission_probe, device_override=device_override
+    )
+    runtime = resolved["runtime"]
+    training = resolved["training"]
+    training_epochs = training["executed_epochs"]
     write_resolved_config(output, yaml.safe_dump(resolved, sort_keys=False, allow_unicode=True))
 
     import h5py
@@ -370,109 +466,8 @@ def run_training_task(
         "target_std_sha256": normalizer_row["target_std_sha256"],
         "test_executed": False,
     }
-    history: list[dict[str, Any]] = []
-    best_mre = float("inf")
-    best_epoch = 0
-    optimizer_steps = 0
-    samples_seen = 0
-    wall_start = time.perf_counter()
-    for epoch in range(1, training_epochs + 1):
-        epoch_start = time.perf_counter()
-        model.train()
-        train_sum = 0.0
-        train_count = 0
-        for batch_index, (inputs, targets) in enumerate(train_loader, start=1):
-            inputs = inputs.to(device, non_blocking=True)
-            targets = targets.to(device, non_blocking=True)
-            optimizer.zero_grad(set_to_none=True)
-            prediction = forward_full_wh(
-                model,
-                inputs,
-                model_spec=model_spec,
-                k_points=k_points_t,
-                lane_index=None,
-                torch=torch,
-            )
-            loss = loss_fn(prediction, targets)
-            if not bool(torch.isfinite(loss).item()):
-                raise RuntimeError(f"non-finite loss at epoch {epoch}, batch {batch_index}")
-            loss.backward()
-            if any(
-                parameter.grad is not None
-                and not bool(torch.isfinite(parameter.grad).all().item())
-                for parameter in model.parameters()
-            ):
-                raise RuntimeError(f"non-finite gradient at epoch {epoch}, batch {batch_index}")
-            optimizer.step()
-            optimizer_steps += 1
-            batch_size = int(inputs.shape[0])
-            samples_seen += batch_size
-            train_count += batch_size
-            train_sum += float(loss.detach().cpu()) * batch_size
-            if max_train_batches is not None and batch_index >= int(max_train_batches):
-                break
-        domain_metrics: dict[str, dict[str, Any]] = {}
-        for domain, loader in validation_loaders.items():
-            domain_metrics[domain] = evaluate_full_cell(
-                model,
-                loader,
-                device=device,
-                mean=mean_t,
-                std=std_t,
-                model_spec=model_spec,
-                k_points=k_points_t,
-                lane_index=None,
-                torch_module=torch,
-                forward_model=forward_full_wh,
-            )
-        macro = {
-            key: float(np.mean([values[key] for values in domain_metrics.values()]))
-            for key in ("normalized_mse", "band1_mre_pct", "bands_2_10_mre_pct", "bands_1_10_mre_pct")
-        }
-        row: dict[str, Any] = {
-            "epoch": epoch,
-            "train_loss": train_sum / max(train_count, 1),
-            "val_loss": macro["normalized_mse"],
-            "val_band1_mre_pct": macro["band1_mre_pct"],
-            "val_bands_2_10_mre_pct": macro["bands_2_10_mre_pct"],
-            "val_bands_1_10_mre_pct": macro["bands_1_10_mre_pct"],
-            "learning_rate": float(task["learning_rate"]),
-            "epoch_time_s": time.perf_counter() - epoch_start,
-            "wall_time_s": time.perf_counter() - wall_start,
-            "optimizer_steps": optimizer_steps,
-            "samples_seen": samples_seen,
-        }
-        for domain, values in domain_metrics.items():
-            row[f"{domain}_val_bands_2_10_mre_pct"] = values["bands_2_10_mre_pct"]
-        history.append(row)
-        logger.info(
-            "epoch=%d train_loss=%.6g source_macro_mre=%.6g%%",
-            epoch,
-            row["train_loss"],
-            row["val_bands_2_10_mre_pct"],
-        )
-        if row["val_bands_2_10_mre_pct"] < best_mre:
-            best_mre = float(row["val_bands_2_10_mre_pct"])
-            best_epoch = epoch
-            payload = _checkpoint_payload(
-                model=model,
-                model_name=model_name,
-                model_params=model_params,
-                model_spec=model_spec,
-                input_shape=input_shape,
-                output_shape=output_shape,
-                k_points=k_points_t,
-                k_points_sha256=next(iter(datasets.values()))["k_points_sha256"],
-                mean=mean_t,
-                std=std_t,
-                epoch=epoch,
-                selection_mre=best_mre,
-                task=task,
-                provenance=provenance,
-            )
-            _atomic_torch_save(torch, payload, output / "model.pt")
-        write_csv(output / "history.csv", history)
-    terminal = _checkpoint_payload(
+    checkpoint_for_epoch = partial(
+        _checkpoint_payload,
         model=model,
         model_name=model_name,
         model_params=model_params,
@@ -483,10 +478,48 @@ def run_training_task(
         k_points_sha256=next(iter(datasets.values()))["k_points_sha256"],
         mean=mean_t,
         std=std_t,
-        epoch=training_epochs,
-        selection_mre=float(history[-1]["val_bands_2_10_mre_pct"]),
         task=task,
         provenance=provenance,
+    )
+    predict_batch = partial(
+        forward_full_wh, model_spec=model_spec, k_points=k_points_t, lane_index=None, torch=torch,
+    )
+    evaluate_domain = partial(
+        evaluate_full_cell, device=device, mean=mean_t, std=std_t, model_spec=model_spec,
+        k_points=k_points_t, lane_index=None, torch_module=torch, forward_model=forward_full_wh,
+    )
+    history: list[dict[str, Any]] = []
+    best_mre = float("inf")
+    best_epoch = 0
+    optimizer_steps = 0
+    samples_seen = 0
+    wall_start = time.perf_counter()
+    for epoch in range(1, training_epochs + 1):
+        row = _run_pooled_epoch(
+            model, train_loader, validation_loaders, epoch=epoch,
+            optimizer=optimizer, loss_fn=loss_fn, device=device, torch=torch,
+            predict_batch=predict_batch, evaluate_domain=evaluate_domain,
+            max_train_batches=max_train_batches, optimizer_steps=optimizer_steps,
+            samples_seen=samples_seen, learning_rate=float(task["learning_rate"]),
+            wall_start=wall_start,
+        )
+        optimizer_steps = row["optimizer_steps"]
+        samples_seen = row["samples_seen"]
+        history.append(row)
+        logger.info(
+            "epoch=%d train_loss=%.6g source_macro_mre=%.6g%%",
+            epoch,
+            row["train_loss"],
+            row["val_bands_2_10_mre_pct"],
+        )
+        if row["val_bands_2_10_mre_pct"] < best_mre:
+            best_mre = float(row["val_bands_2_10_mre_pct"])
+            best_epoch = epoch
+            payload = checkpoint_for_epoch(epoch=epoch, selection_mre=best_mre)
+            _atomic_torch_save(torch, payload, output / "model.pt")
+        write_csv(output / "history.csv", history)
+    terminal = checkpoint_for_epoch(
+        epoch=training_epochs, selection_mre=float(history[-1]["val_bands_2_10_mre_pct"])
     )
     terminal["checkpoint_role"] = "admission_terminal" if admission_probe else "terminal_epoch"
     terminal_path = output / ("admission_epoch1.pt" if admission_probe else "epoch200.pt")
