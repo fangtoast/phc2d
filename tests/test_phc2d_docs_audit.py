@@ -85,6 +85,16 @@ def test_docs_audit_reports_broken_orphan_metadata_and_local_path(tmp_path: Path
     ]
 
 
+def test_docs_audit_checks_reference_style_link_targets(tmp_path: Path) -> None:
+    (tmp_path / "README.md").write_text("# Root\n\n[Guide][guide]\n\n[guide]: missing.md\n", encoding="utf-8")
+    result = audit_documentation(
+        repo_root=tmp_path,
+        tracked_markdown=["README.md"],
+        entry_documents=["README.md"],
+    )
+    assert {"source": "README.md", "target": "missing.md"} in result["broken_links"]
+
+
 def test_docs_audit_ignores_untracked_markdown_and_missing_artifacts(tmp_path: Path) -> None:
     (tmp_path / "README.md").write_text(
         "# Root\n\n[Run](runs/missing/report.md)\n",

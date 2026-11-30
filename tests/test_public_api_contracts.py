@@ -62,6 +62,21 @@ REQUIRED_PARAMETERS = {
 }
 
 
+def test_generated_reference_covers_stable_exports() -> None:
+    import re
+
+    pages = (
+        REPOSITORY_ROOT / "docs/参考/API.md",
+        REPOSITORY_ROOT / "docs/参考/TargetSpec.md",
+    )
+    directives = []
+    for page in pages:
+        directives.extend(re.findall(r"^::: (phc2d\.[\w.]+)$", page.read_text(encoding="utf-8"), re.MULTILINE))
+    expected = {f"{module.__name__}.{name}" for module, names in STABLE_EXPORTS.items() for name in names}
+    assert len(directives) == len(set(directives))
+    assert set(directives) == expected
+
+
 @pytest.mark.parametrize(
     ("module", "name"),
     [(module, name) for module, names in STABLE_EXPORTS.items() for name in names],

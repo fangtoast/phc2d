@@ -19,7 +19,19 @@ primary_layer: L3
 
 # 当前结果
 
-各领域的当前结论：[正向预测](../forward/results.md) · [逆向设计](../inverse/results.md) · [数据建设](../data/results.md) · [工程维护](../engineering/results.md)。
+各领域的当前结论：[正向预测](../forward/results.md) · [逆向设计](../inverse/results.md) · [数据建设](../data/results.md) · [物理验证](../physics/results.md) · [工程维护](../engineering/results.md)。
+
+<!-- result-overview:start -->
+
+| 领域 | 结论与条件 | 比较或验收门 | 决定与证据 |
+|---|---|---|---|
+| [正向](../forward/results.md) | 单域分支消融中，普通完整模型的原域均值优于普通单支 | 容量对照改变排序，组件收益需结合模型规模 | 继续核对容量对照 [证据](../results/forward/EXP-FWD-032-单域分支消融.md) |
+| [逆向](../inverse/results.md) | 连续调频尚未显示一致收益，四个条件各有三个训练种子 | B4–B5 / 0.57 增加 626 个开发晶胞后，三个种子命中从 0、4、0 变为 0、1、1，粗筛阴性未全部加密 | 继续核查目标条件和物理复算 [证据](../results/inverse/EXP-INV-026-扩充开发数据对照.md) |
+| [数据](../data/results.md) | v51 候选库有 10,102 个不同晶胞，均衡集有 9,000 个 | 九个主带对达到数量配额，带对内频率覆盖仍有差异 | 继续核查各频段 [证据](../results/data-provenance/EXP-DAT-195-均衡集v51审计.md) |
+| [物理](../physics/results.md) | EXP-PHY-007 的 64 个验证结构中，18 个同时满足带边与分辨率稳定条件 | 标签验收门失败 | 暂停依赖该标签的损失训练。[结果](../results/field-physics/EXP-PHY-007-validation带隙标签门.md) |
+| [工程](../engineering/results.md) | EXP-FWD-007 三个历史模型的固定 CPU 输出逐字节一致 | EXP-FWD-026 的 K5-Graded seed 0 缺少指定 SHA 权重 | 取回权重后核验 [证据](../planning/项目代码结构重构/架构调整与迁移计划.md) |
+
+<!-- result-overview:end -->
 
 按领域查看最近核对的结论。此前维护的项目总表保留在下方，表内状态反映各条记录整理时的进展。[实验与证据库](../results/README.md) · [结果写作规范](实验结果规范.md)
 

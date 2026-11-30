@@ -106,11 +106,14 @@ nav:
       - 逆向设计: inverse/README.md
       - 数据: data/README.md
       - 工程维护: engineering/README.md
+      - 物理验证: physics/README.md
   - 核心参考:
       - 参考/README.md
       - 核心代码导航: 参考/核心代码导航.md
       - 公共 API: 参考/公共API与兼容性.md
       - TargetSpec: 参考/TargetSpec.md
+      - 稳定 Python API: 参考/API.md
+      - 参考文献: 参考/参考文献.md
       - CLI 与配置: 参考/CLI与配置.md
       - 公式与指标: 参考/公式与指标/README.md
   - 研究规划:
@@ -119,12 +122,14 @@ nav:
       - 逆向研究: inverse/planning/README.md
       - 数据规划: data/planning/README.md
       - 工程规划: engineering/planning/README.md
+      - 物理验证: physics/planning/README.md
       - 历史计划: planning/历史计划索引.md
   - 实验结果:
-      - results/README.md
+      - 当前结果: 结果/README.md
+      - 实验证据库: results/README.md
       - 正向结果: forward/results.md
       - 逆向结果: inverse/results.md
       - 数据结果: data/results.md
       - 工程结果: engineering/results.md
-      - 物理验证: results/field-physics/README.md
+      - 物理验证: physics/results.md
       - 历史档案: 历史档案.md

@@ -21,7 +21,7 @@ primary_layer: L4
 
 按研究方向查看方法、阶段安排、当前结论与负责实现。
 
-[正向预测](forward/README.md) · [逆向设计](inverse/README.md) · [数据建设](data/README.md) · [工程维护](engineering/README.md)
+[正向预测](forward/README.md) · [逆向设计](inverse/README.md) · [数据建设](data/README.md) · [物理验证](physics/README.md) · [工程维护](engineering/README.md)
 
 第一次使用请从[文档首页](index.md)开始。
 

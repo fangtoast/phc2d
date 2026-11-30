@@ -21,9 +21,9 @@ primary_layer: L3
 
 # 实验与证据库
 
-各领域的当前结论及其依据：[正向预测](../forward/results.md) · [逆向设计](../inverse/results.md) · [数据建设](../data/results.md) · [工程维护](../engineering/results.md)。
+各领域的当前结论及其依据：[正向预测](../forward/results.md) · [逆向设计](../inverse/results.md) · [数据建设](../data/results.md) · [工程维护](../engineering/results.md) · [物理验证](../physics/results.md)。
 
-按领域读当前结论，按下表查找特定数据集的早期评估。旧版[结果总表](../结果/README.md)保留既有实验入口。
+按领域读当前结论，按下表查找特定数据集的早期评估。[当前结果](../结果/README.md)汇总各领域结论。
 
 > **证据边界：** 完整 `run.log`、`metrics.json`、checkpoint 和原始图件位于 Git 之外的 `runs/`。报告存在不等于实验完成；surrogate、solver replay 与 physical validation 不可互相替代。
 

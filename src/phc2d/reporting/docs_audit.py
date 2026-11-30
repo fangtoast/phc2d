@@ -11,6 +11,7 @@ import re
 import subprocess
 from collections import Counter
 from collections import deque
+from itertools import chain
 from collections.abc import Sequence
 from pathlib import Path
 from urllib.parse import unquote
@@ -20,6 +21,7 @@ from pathspec import GitIgnoreSpec
 
 
 _MARKDOWN_LINK = re.compile(r"!?\[[^\]]*]\(([^)]+)\)")
+_REFERENCE_DEFINITION = re.compile(r"^\s{0,3}\[[^\]\n]+\]:\s*(<[^>\n]+>|\S+)", re.MULTILINE)
 _EXPLICIT_ANCHOR = re.compile(r"<a\s+(?:id|name)=[\"']([^\"']+)[\"'][^>]*>", re.IGNORECASE)
 _HEADING = re.compile(r"^#{1,6}\s+(.+?)\s*$", re.MULTILINE)
 _LOCAL_ABSOLUTE_PATH = re.compile(r"(?:\b[A-Za-z]:[\\/]|/mnt/[A-Za-z]/)")
@@ -222,7 +224,7 @@ def audit_documentation(
         if duplicates:
             duplicate_anchors[relative] = duplicates
             failures.append(f"duplicate explicit anchors in {relative}: {duplicates}")
-        for match in _MARKDOWN_LINK.finditer(text):
+        for match in chain(_MARKDOWN_LINK.finditer(text), _REFERENCE_DEFINITION.finditer(text)):
             raw_path, fragment = _link_target(match.group(1))
             if not raw_path and not fragment:
                 continue

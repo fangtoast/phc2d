@@ -192,3 +192,15 @@ flush();
 assert.equal(queries, 3);
 """, encoding="utf-8")
     subprocess.run([node, str(check), str(script)], check=True)
+
+
+def test_core_navigation_module_names_exist() -> None:
+    import re
+
+    root = Path(__file__).resolve().parents[1]
+    page = root / "docs/参考/核心代码导航.md"
+    names = re.findall(r"`(phc2d(?:\.[a-zA-Z_][a-zA-Z_0-9]*)+)`", page.read_text(encoding="utf-8"))
+    assert names
+    for name in names:
+        path = root / "src" / Path(*name.split("."))
+        assert path.with_suffix(".py").is_file() or (path / "__init__.py").is_file(), name

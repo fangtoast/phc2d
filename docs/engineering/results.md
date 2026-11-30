@@ -19,7 +19,10 @@ primary_layer: L4
 
 # 工程核验结果
 
-1. 在 `ba63fd9a`，CLI 的绘图和数据子命令按调用加载科学依赖；公共入口及其依赖方向已有[接口合约测试](../../tests/test_public_api_contracts.py)和[源码归属测试](../../tests/test_source_ownership.py)。
-2. EXP-FWD-007 的三个历史权重已有固定输入的 CPU 输出核对记录；EXP-FWD-026 的 K5-Graded seed 0 仍缺指定 SHA 的权重。[迁移与验收记录](../planning/项目代码结构重构/架构调整与迁移计划.md)
+
+| 结论与条件 | 比较或验收门 | 决定与证据 |
+|---|---|---|
+| EXP-FWD-007 三个历史模型的固定 CPU 输出逐字节一致 | EXP-FWD-026 的 K5-Graded seed 0 缺少指定 SHA 权重 | 取回权重后核验 [证据](../planning/项目代码结构重构/架构调整与迁移计划.md) |
+| CLI 绘图和数据子命令按调用加载科学依赖 | 公共入口与依赖方向已有合约测试 | 维护现有合约 [测试](../../tests/test_public_api_contracts.py) |
 
 [工程总体计划](planning/README.md) · [公共接口](../参考/公共API与兼容性.md)

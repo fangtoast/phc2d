@@ -53,10 +53,13 @@ jobs:
             tests/test_phc2d_cli_and_profiles.py \
             tests/test_phc2d_docs_audit.py \
             tests/test_evidence_index.py \
+            tests/test_result_overview.py \
             tests/test_docs_navigation.py \
             tests/test_phc2d_site_links.py
       - name: Audit the documentation graph
         run: python -m phc2d.cli report docs-audit --root README.md --strict
+      - name: Check the result overview
+        run: python -m phc2d.cli report result-overview --check
       - name: Check the inverse experiment index
         run: python -m phc2d.cli report evidence-index --domain inverse --check
       - name: Build the documentation site

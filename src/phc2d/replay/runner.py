@@ -1072,6 +1072,12 @@ def _run_strategy_replay_payload(
 
 
 def run_replay_mpb(config_path: str | Path, *, solver_fn: BandSolver | None = None) -> Path:
+    """Run candidate replay from a configuration and return its run directory.
+
+    ``solver_fn`` accepts a material array, k points and MPB solver configuration,
+    returning bands and solver metadata. The real MPB backend requires the
+    project's WSL ``meep_env`` for formal validation.
+    """
     cfg = load_inverse_run_config(config_path)
     raw = yaml.safe_load(Path(config_path).read_text(encoding="utf-8")) or {}
     if not isinstance(raw, dict):

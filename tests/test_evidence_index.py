@@ -80,7 +80,8 @@ def test_writes_deterministic_tables_without_touching_prose_or_check_mode(tree):
     assert "../结果/EXP-INV-004-早期.md" in table
     assert "旧批次" not in table and "正向" not in table
     assert "2026-11-30" not in table
-    assert table.index("2026-11-01") < table.index("2026-10-30")
+    assert table.index("EXP-INV-004") < table.index("EXP-INV-022")
+    assert table.index("EXP-INV-022-首次") < table.index("EXP-INV-022-复验")
     assert "solver_replay / blocked" in table
     assert "比较 &#124; 复验" in table and "[pending](planning/README.md#gate)" in table
     assert "预检.md" not in table and "预检.md" in reference

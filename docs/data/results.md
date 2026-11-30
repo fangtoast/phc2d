@@ -19,7 +19,10 @@ primary_layer: L3
 
 # 晶胞数据结果
 
-1. v51 候选库有 10,102 个不同晶胞，均衡集包含 9,000 个。九个主带对达到数量配额后，带对内部的频率覆盖仍有差异。[均衡集审计](../results/data-provenance/EXP-DAT-195-均衡集v51审计.md)
-2. 在 B4 / 0.57 的前瞻对照中，主动回灌相对随机回灌没有表现出稳定优势。其他目标的选样收益应分别验证。[B4 回灌对照](../results/data-provenance/EXP-DAT-199-B4回灌前瞻对照.md)
+
+| 结论与条件 | 比较或验收门 | 决定与证据 |
+|---|---|---|
+| v51 候选库有 10,102 个不同晶胞，均衡集有 9,000 个 | 九个主带对达到数量配额，带对内频率覆盖仍有差异 | 继续核查各频段 [证据](../results/data-provenance/EXP-DAT-195-均衡集v51审计.md) |
+| B4 / 0.57 前瞻对照中主动回灌无稳定优势 | 比较对象为随机回灌 | 其他目标分别验证 [证据](../results/data-provenance/EXP-DAT-199-B4回灌前瞻对照.md) |
 
 [按批次查数据来源与验证记录](../results/data-provenance/README.md) · [数据总体计划](planning/README.md)

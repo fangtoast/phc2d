@@ -196,7 +196,7 @@ def _table(output: Path, records: list[Record], *, reference: bool = False) -> l
     if not reference:
         headers += ["证据层级与状态", "规划同步"]
     lines = ["| " + " | ".join(headers) + " |", "|" + "---|" * len(headers)]
-    for record in sorted(records, key=lambda row: (-row.day.toordinal(), row.page.as_posix())):
+    for record in sorted(records, key=lambda row: (int(row.identifier.rsplit('-', 1)[1]), row.day, row.page.as_posix())):
         label = (
             record.title
             if record.identifier in record.title

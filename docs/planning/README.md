@@ -19,9 +19,21 @@ primary_layer: L4
 
 # 实验协议与决策记录
 
-各方向的总体目标、阶段顺序和当前进展：[正向预测](../forward/planning/README.md) · [逆向设计](../inverse/planning/README.md) · [数据建设](../data/planning/README.md) · [工程维护](../engineering/planning/README.md)。
+各方向的总体目标、阶段顺序和当前进展：[正向预测](../forward/planning/README.md) · [逆向设计](../inverse/planning/README.md) · [数据建设](../data/planning/README.md) · [工程维护](../engineering/planning/README.md) · [物理验证](../physics/planning/README.md)。
 
-四个方向的总计划分别记录推进阶段。下方保留实验原始协议和历史决策；最新项目状态见[项目地图](https://github.com/fangtoast/phc2d/blob/main/PROJECT_MAP.md)。
+五个方向的总计划分别记录推进阶段。下方保留实验原始协议和历史决策；最新项目状态见[项目地图](https://github.com/fangtoast/phc2d/blob/main/PROJECT_MAP.md)。
+
+## 跨领域研究主线
+
+| 阶段 | 工作 | 下一道检查 |
+|---|---|---|
+| 数据 | 建设晶胞和频谱数据，核查目标频段覆盖 | 数据分布及数值质量验收 |
+| 正向 | 训练代理并评估冻结测试集 | 带对、k 点和带隙选择一致性 |
+| 逆向 | 根据目标生成或优化候选晶胞 | 按实验协议筛选与冻结候选 |
+| 物理验证 | 用 MPB 独立复算候选，按问题需要计算有限阵列 Meep 响应 | 带边采样、分辨率和目标覆盖 |
+| 工程 | 维护接口、运行记录和复现环境 | 在各阶段核对合同与制品来源 |
+
+当前决策和待完成的门槛以[项目地图](https://github.com/fangtoast/phc2d/blob/main/PROJECT_MAP.md)为准。
 
 <a id="截稿前补充实验"></a>
 

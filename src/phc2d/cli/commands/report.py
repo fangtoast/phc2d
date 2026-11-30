@@ -56,6 +56,9 @@ def configure(sub: Any) -> None:
     index.add_argument("--domain", dest="evidence_domain", choices=["inverse"], required=True)
     index.add_argument("--check", action="store_true", help="Validate without writing changes.")
     index.set_defaults(command="report evidence-index")
+    overview = report_sub.add_parser("result-overview", help="Update or check the current result overview.")
+    overview.add_argument("--check", action="store_true", help="Validate without writing changes.")
+    overview.set_defaults(command="report result-overview")
     report.set_defaults(command="report")
 
 
@@ -84,6 +87,14 @@ def run(ns: Any) -> bool:
         print(json.dumps(payload, ensure_ascii=False, indent=2))
         if ns.strict and payload["status"] != "pass":
             raise SystemExit(1)
+        return True
+    if ns.command == "report result-overview":
+        from phc2d.reporting.result_overview import update_result_overview
+
+        try:
+            print(update_result_overview(Path.cwd(), check=ns.check))
+        except (OSError, ValueError) as error:
+            raise SystemExit(str(error)) from error
         return True
     if ns.command == "report evidence-index":
         from phc2d.reporting.evidence_index import update_evidence_index

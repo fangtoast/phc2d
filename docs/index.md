@@ -19,7 +19,9 @@ primary_layer: L4
 
 # phc2d 文档
 
-[正向预测](forward/README.md) · [逆向设计](inverse/README.md) · [数据建设](data/README.md) · [工程维护](engineering/README.md)
+[开发入口：核心代码导航](参考/核心代码导航.md)
+
+[正向预测](forward/README.md) · [逆向设计](inverse/README.md) · [数据建设](data/README.md) · [工程维护](engineering/README.md) · [物理验证](physics/README.md)
 
 phc2d 用模型预测二维光子晶体的能带，也能从目标频谱生成候选晶胞，再用 MPB 复算。请选择与你手头任务相符的入口。
 
