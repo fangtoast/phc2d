@@ -16,5 +16,5 @@ export PHC2D_DEFER_CUDA_CHECK_TO_RUNNER=1
 source "$PHC2D_ROOT/jobs/paracloud_gpu_common.sh"
 : "${PHC2D_TRANSFER_CAMPAIGN:?Set the frozen transfer campaign}"
 : "${SLURM_ARRAY_TASK_ID:?Run as a Slurm array}"
-python -m phc2d.forward.full_cell_multidomain_campaign run-evaluation-task \
+python -m phc2d.workflows.forward.multidomain.campaign run-evaluation-task \
   --campaign "$PHC2D_TRANSFER_CAMPAIGN" --cell-index "$SLURM_ARRAY_TASK_ID"

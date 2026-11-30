@@ -17,7 +17,7 @@ while IFS=, read -r label manifest; do
   wave_args+=(--wave "$label=$manifest")
 done < "$PHC2D_CROSS_WAVES_FILE"
 
-python -m phc2d.forward.full_cell_cross_eval \
+python -m phc2d.workflows.forward.full_cell_study.cross_evaluation \
   "${wave_args[@]}" \
   --binary-dataset data/full_cell_binary_bz9_10000_xingyi_v1.h5 \
   --graded-dataset data/full_cell_graded_bz9_10000_paracloud_m9_v1.h5 \

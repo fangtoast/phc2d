@@ -34,10 +34,10 @@ case "$stage" in
     printf 'authorization_id=%s\ndeployed_git_commit=%s\njob_id=%s\narray=0-7%%8\nstage=evaluation\n' "$PHC2D_FWD020_AUTHORIZATION_ID" "$PHC2D_EXPECTED_COMMIT" "$job_id" > "$campaign/array_submission.env"
     ;;
   status)
-    "$PHC2D_ENV/bin/python" -m phc2d.forward.global_local_bridge_campaign status-g3 --campaign-dir "$campaign" --repository-root "$PHC2D_ROOT"
+    "$PHC2D_ENV/bin/python" -m phc2d.workflows.forward.training_studies.bridge status-g3 --campaign-dir "$campaign" --repository-root "$PHC2D_ROOT"
     ;;
   finalize)
-    "$PHC2D_ENV/bin/python" -m phc2d.forward.global_local_bridge_campaign finalize-g3 --campaign-dir "$campaign" --repository-root "$PHC2D_ROOT"
+    "$PHC2D_ENV/bin/python" -m phc2d.workflows.forward.training_studies.bridge finalize-g3 --campaign-dir "$campaign" --repository-root "$PHC2D_ROOT"
     ;;
   *) echo "usage: $0 preflight|submit|status|finalize CAMPAIGN_DIR" >&2; exit 2 ;;
 esac

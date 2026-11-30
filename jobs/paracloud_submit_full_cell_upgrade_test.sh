@@ -37,7 +37,7 @@ if [[ "$mode" == "dry-run" ]]; then
   test -f "$head_lock" || { echo "missing head-selection lock: $head_lock" >&2; exit 3; }
   timestamp="$(date +%Y%m%d%H%M%S)"
   campaign_dir="runs/$(date +%Y%m%d)/full_cell_upgrade_10k_frozen_test_dry-run_${timestamp}"
-  python -m phc2d.forward.full_cell_upgrade_test plan \
+  python -m phc2d.workflows.forward.model_upgrades.held_out plan \
     --head-lock "$head_lock" \
     --baseline-binary-manifest runs/20260806/full_cell_forward_binary_native_v1_wave_aggregation_20260806/run_manifest.csv \
     --baseline-graded-manifest runs/20260806/full_cell_forward_graded_continuous_v1_wave_aggregation_20260806/run_manifest.csv \

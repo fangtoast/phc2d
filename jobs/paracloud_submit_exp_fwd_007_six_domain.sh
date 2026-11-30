@@ -12,7 +12,7 @@ require_authorization() {
   [[ "${PHC2D_AUTHORIZE_EXP_FWD_007:-}" == "YES" && -n "$authorization_id" ]] || { echo "explicit EXP-FWD-007 authorization required" >&2; exit 4; }
 }
 case "$mode" in
-  freeze) PYTHONPATH=src "$PY" -m phc2d.forward.full_cell_six_domain_n40 freeze --campaign-dir "$campaign" --repository-root "$PHC2D_ROOT" --config "$config" ;;
+  freeze) PYTHONPATH=src "$PY" -m phc2d.workflows.forward.multidomain.six_domains freeze --campaign-dir "$campaign" --repository-root "$PHC2D_ROOT" --config "$config" ;;
   preflight)
     require_authorization
     [[ ! -f "$campaign/preflight_submission.env" ]] || { echo "preflight was already submitted; no retry is permitted" >&2; exit 6; }

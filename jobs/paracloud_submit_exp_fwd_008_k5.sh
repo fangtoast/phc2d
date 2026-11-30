@@ -14,7 +14,7 @@ campaign="${PHC2D_FWD008_CAMPAIGN_DIR:-$PHC2D_ROOT/runs/$(date +%Y%m%d)/EXP-FWD-
 profile="${PHC2D_FWD008_PROFILE:-configs/research/exp_fwd_008_k5_campaign_profile_v1.yaml}"
 cd "$PHC2D_ROOT"
 if [[ "$mode" == "freeze" ]]; then
-  PYTHONPATH=src "$PHC2D_PYTHON" -m phc2d.forward.full_cell_training_campaign freeze --profile "$profile" --campaign-dir "$campaign" --repository-root "$PHC2D_ROOT"
+  PYTHONPATH=src "$PHC2D_PYTHON" -m phc2d.workflows.forward.training_studies.dual_lane_campaign freeze --profile "$profile" --campaign-dir "$campaign" --repository-root "$PHC2D_ROOT"
   exit 0
 fi
 [[ "$mode" == "dry-run" || "$mode" == "submit" ]] || { echo "usage: $0 freeze|dry-run|submit ADMISSION_A|ADMISSION_B|W1|W2|W3 AUTHORIZATION_ID" >&2; exit 2; }

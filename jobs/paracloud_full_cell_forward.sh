@@ -41,4 +41,4 @@ fi
 if [[ -n "${PHC2D_FORWARD_HEAD_KIND:-}" ]]; then
   args+=(--head-kind "$PHC2D_FORWARD_HEAD_KIND")
 fi
-python -m phc2d.forward.full_cell "${args[@]}"
+python -m phc2d.forward.training.full_cell "${args[@]}"

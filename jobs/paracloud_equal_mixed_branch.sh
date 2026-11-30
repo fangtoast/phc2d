@@ -18,8 +18,8 @@ nvidia-smi --query-gpu=timestamp,index,uuid,utilization.gpu,memory.used,memory.t
 monitor_pid=$!
 trap 'kill "$monitor_pid" 2>/dev/null || true; rm -rf -- "$task_root"' EXIT
 case "$PHC2D_STAGE" in
-  admission|train) module=phc2d.forward.equal_mixed_branch_campaign ;;
-  validation|test) module=phc2d.forward.single_domain_branch_test ;;
+  admission|train) module=phc2d.workflows.forward.branch_ablation.mixed_sources ;;
+  validation|test) module=phc2d.workflows.forward.branch_ablation.held_out ;;
   *) echo "Unsupported EXP-FWD-033 stage" >&2; exit 2 ;;
 esac
 python -u -m "$module" "$PHC2D_STAGE" --suite "$PHC2D_SUITE"

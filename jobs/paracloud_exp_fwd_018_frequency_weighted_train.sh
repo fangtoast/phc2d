@@ -18,7 +18,7 @@ case "${SLURM_ARRAY_TASK_ID:?SLURM_ARRAY_TASK_ID is required}" in
   5) arm="weighted"; seed=2 ;;
   *) echo "unexpected EXP-FWD-018 task index: $SLURM_ARRAY_TASK_ID" >&2; exit 2 ;;
 esac
-PYTHONPATH="$PHC2D_ROOT/src" python -m phc2d.forward.full_cell_dual_lane \
+PYTHONPATH="$PHC2D_ROOT/src" python -m phc2d.forward.training.dual_lane \
   --config "$PHC2D_FWD018_CAMPAIGN_DIR/config_${arm}.frozen.yaml" \
   --seed "$seed" --head-kind dense \
   --run-dir "$PHC2D_FWD018_CAMPAIGN_DIR/train_${arm}_seed${seed}"

@@ -38,7 +38,7 @@ finalizer_job_id="$(sbatch --parsable -p gpu_4090 --gres=gpu:1 -c 6 -t 00:30:00 
   -o "$campaign_dir/slurm/finalizer_%j.out" -e "$campaign_dir/slurm/finalizer_%j.err" \
   --export="ALL,PHC2D_EVALUATION_CAMPAIGN_DIR=$campaign_dir,PHC2D_EVALUATION_AUTHORIZATION_ID=$authorization_id" \
   jobs/paracloud_full_cell_50k_evaluation_finalize.sh)"
-PYTHONPATH="${PHC2D_ROOT:-$HOME/run/phc2d}/src" "$PHC2D_ENV/bin/python" -m phc2d.forward.full_cell_50k_evaluation record-submission \
+PYTHONPATH="${PHC2D_ROOT:-$HOME/run/phc2d}/src" "$PHC2D_ENV/bin/python" -m phc2d.workflows.forward.full_cell_study.scale_evaluation record-submission \
   --campaign-dir "$campaign_dir" \
   --shard-job-id "$shard_job_id" \
   --finalizer-job-id "$finalizer_job_id"

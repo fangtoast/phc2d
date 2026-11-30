@@ -10,5 +10,5 @@ PHC2D_ROOT="${PHC2D_ROOT:-$HOME/run/phc2d}"
 source "$PHC2D_ROOT/jobs/paracloud_gpu_common.sh"
 : "${PHC2D_EVALUATION_CAMPAIGN_DIR:?Set PHC2D_EVALUATION_CAMPAIGN_DIR.}"
 
-python -m phc2d.forward.full_cell_50k_evaluation finalize \
+python -m phc2d.workflows.forward.full_cell_study.scale_evaluation finalize \
   --campaign-dir "$PHC2D_EVALUATION_CAMPAIGN_DIR"

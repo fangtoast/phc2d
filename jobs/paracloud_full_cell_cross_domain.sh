@@ -23,4 +23,4 @@ printf 'timestamp,gpu_uuid,gpu_name,utilization_gpu_pct,memory_used_mib,memory_t
 ) &
 profile_pid=$!
 trap 'kill "$profile_pid" 2>/dev/null || true; wait "$profile_pid" 2>/dev/null || true' EXIT
-PYTHONPATH="$PHC2D_ROOT/src" python -m phc2d.forward.full_cell_cross_domain_n40 run-shard --campaign-dir "$campaign" --shard-id "$SLURM_ARRAY_TASK_ID" --repository-root "$PHC2D_ROOT" --device cuda:0
+PYTHONPATH="$PHC2D_ROOT/src" python -m phc2d.workflows.forward.multidomain.cross_domain run-shard --campaign-dir "$campaign" --shard-id "$SLURM_ARRAY_TASK_ID" --repository-root "$PHC2D_ROOT" --device cuda:0

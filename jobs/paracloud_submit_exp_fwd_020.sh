@@ -17,7 +17,7 @@ stage="${1:?usage: $0 preflight|g1|g2|continuation-preflight|continuation-wave1|
 mkdir -p "$PHC2D_RUN_ROOT"
 if [[ "$stage" == preflight ]]; then
   campaign="$PHC2D_RUN_ROOT/$(date +%Y%m%d)/EXP-FWD-020_preflight_freeze_$(date +%Y%m%d%H%M%S)"
-  "$PHC2D_ENV/bin/python" -m phc2d.forward.global_local_bridge_campaign freeze-g1 --config configs/research/full_cell_global_local_bridge_exp_fwd_020_v1.yaml --output-dir "$campaign" --repository-root "$PHC2D_ROOT"
+  "$PHC2D_ENV/bin/python" -m phc2d.workflows.forward.training_studies.bridge freeze-g1 --config configs/research/full_cell_global_local_bridge_exp_fwd_020_v1.yaml --output-dir "$campaign" --repository-root "$PHC2D_ROOT"
   preflight_run="$PHC2D_RUN_ROOT/$(date +%Y%m%d)/EXP-FWD-020_preflight_$(date +%Y%m%d%H%M%S)"
   job_id="$(sbatch --parsable -p gpu_5090 --gres=gpu:1 -c 8 -t 01:00:00 -J fwd020_preflight -o "$campaign/slurm_%j.out" -e "$campaign/slurm_%j.err" --export="ALL,PHC2D_ROOT=$PHC2D_ROOT,PHC2D_FWD020_MANIFEST=$campaign/task_manifest.csv,PHC2D_FWD020_TASK_INDEX=0,PHC2D_PREFLIGHT_RUN_DIR=$preflight_run,PHC2D_ENV=$PHC2D_ENV" jobs/paracloud_exp_fwd_020_preflight.sh)"
   printf 'authorization_id=%s\ndeployed_git_commit=%s\nmanifest=%s\nmanifest_sha256=%s\npreflight_task_index=0\npreflight_run=%s\njob_id=%s\nstage=preflight\n' "$PHC2D_FWD020_AUTHORIZATION_ID" "$PHC2D_EXPECTED_COMMIT" "$campaign/task_manifest.csv" "$(sha256sum "$campaign/task_manifest.csv" | cut -d' ' -f1)" "$preflight_run" "$job_id" > "$campaign/submission.env"
@@ -28,11 +28,11 @@ elif [[ "$stage" == g1 ]]; then
   grep -q 'full_cell_forward_admission_probe_pass' "$preflight_run/results.json" || { echo "preflight did not pass" >&2; exit 5; }
   grep -q '2.7.1' "$preflight_run/run.meta.json" || { echo "required PyTorch 2.7.1 evidence missing" >&2; exit 5; }
   campaign="$PHC2D_RUN_ROOT/$(date +%Y%m%d)/EXP-FWD-020_g1_$(date +%Y%m%d%H%M%S)"
-  "$PHC2D_ENV/bin/python" -m phc2d.forward.global_local_bridge_campaign freeze-g1 --config configs/research/full_cell_global_local_bridge_exp_fwd_020_v1.yaml --output-dir "$campaign" --repository-root "$PHC2D_ROOT"
+  "$PHC2D_ENV/bin/python" -m phc2d.workflows.forward.training_studies.bridge freeze-g1 --config configs/research/full_cell_global_local_bridge_exp_fwd_020_v1.yaml --output-dir "$campaign" --repository-root "$PHC2D_ROOT"
 elif [[ "$stage" == continuation-preflight ]]; then
   g2_source="${2:?continuation-preflight requires the frozen 36-run G2 source campaign}"
   campaign="$PHC2D_RUN_ROOT/$(date +%Y%m%d)/EXP-FWD-020_epoch300_continuations_$(date +%Y%m%d%H%M%S)"
-  "$PHC2D_ENV/bin/python" -m phc2d.forward.global_local_bridge_campaign freeze-continuations --source-campaign "$g2_source" --output-dir "$campaign" --repository-root "$PHC2D_ROOT"
+  "$PHC2D_ENV/bin/python" -m phc2d.workflows.forward.training_studies.bridge freeze-continuations --source-campaign "$g2_source" --output-dir "$campaign" --repository-root "$PHC2D_ROOT"
   probe_index="$($PHC2D_ENV/bin/python - "$campaign/task_manifest.csv" <<'PY'
 import csv, sys
 with open(sys.argv[1], encoding="utf-8", newline="") as handle:
@@ -60,7 +60,7 @@ elif [[ "$stage" == continuation-wave1 || "$stage" == continuation-wave2 ]]; the
     start=0; end=15; marker="$campaign/wave1_submission.env"
   else
     [[ -s "$campaign/wave1_submission.env" ]] || { echo "wave 1 was not submitted" >&2; exit 5; }
-    "$PHC2D_ENV/bin/python" -m phc2d.forward.global_local_bridge_campaign audit-training-manifest --manifest "$manifest" --start-index 0 --end-index 15 --repository-root "$PHC2D_ROOT"
+    "$PHC2D_ENV/bin/python" -m phc2d.workflows.forward.training_studies.bridge audit-training-manifest --manifest "$manifest" --start-index 0 --end-index 15 --repository-root "$PHC2D_ROOT"
     start=16; end=28; marker="$campaign/wave2_submission.env"
   fi
   [[ ! -e "$marker" ]] || { echo "continuation wave already submitted; no retry is permitted" >&2; exit 5; }
@@ -70,7 +70,7 @@ elif [[ "$stage" == continuation-wave1 || "$stage" == continuation-wave2 ]]; the
 elif [[ "$stage" == g2 && -n "$campaign" ]]; then
   g1="${3:?g2 requires G1 campaign directory}"
   next="$PHC2D_RUN_ROOT/$(date +%Y%m%d)/EXP-FWD-020_g2_$(date +%Y%m%d%H%M%S)"
-  "$PHC2D_ENV/bin/python" -m phc2d.forward.global_local_bridge_campaign freeze-g2 --config configs/research/full_cell_global_local_bridge_exp_fwd_020_v1.yaml --g1-dir "$g1" --output-dir "$next" --repository-root "$PHC2D_ROOT"; campaign="$next"
+  "$PHC2D_ENV/bin/python" -m phc2d.workflows.forward.training_studies.bridge freeze-g2 --config configs/research/full_cell_global_local_bridge_exp_fwd_020_v1.yaml --g1-dir "$g1" --output-dir "$next" --repository-root "$PHC2D_ROOT"; campaign="$next"
 else
   echo "invalid stage invocation" >&2; exit 2
 fi

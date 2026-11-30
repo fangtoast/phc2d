@@ -54,7 +54,7 @@ PY
 }
 trap cleanup_profile EXIT
 
-python -m phc2d.forward.full_cell_upgrade_50k_evaluation run-shard \
+python -m phc2d.workflows.forward.model_upgrades.evaluation run-shard \
   --campaign-dir "$campaign_dir" \
   --shard-id "$SLURM_ARRAY_TASK_ID" \
   --repository-root "$PHC2D_ROOT"

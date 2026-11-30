@@ -48,6 +48,8 @@ else
   echo "Missing deployed Git commit provenance." >&2
   exit 2
 fi
+bash "$PHC2D_ROOT/jobs/worker_identity.sh" "${BASH_SOURCE[-1]}" "$PHC2D_ROOT" "$PHC2D_DEPLOYED_GIT_COMMIT"
+unset PHC2D_SUBMITTED_WORKER_SHA256
 
 module purge >/dev/null 2>&1 || true
 mkdir -p "$PHC2D_ENV"

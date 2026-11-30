@@ -17,7 +17,7 @@ cd "$PHC2D_ROOT"
 if [[ "$mode" == "freeze" ]]; then
   mkdir -p "$(dirname "$PHC2D_CAMPAIGN_DIR")"
   [[ -x "$PHC2D_PYTHON" ]] || { echo "missing Python 3 runtime: $PHC2D_PYTHON" >&2; exit 3; }
-  PYTHONPATH=src "$PHC2D_PYTHON" -m phc2d.forward.full_cell_k20_campaign freeze --campaign-dir "$PHC2D_CAMPAIGN_DIR" --repository-root "$PHC2D_ROOT"
+  PYTHONPATH=src "$PHC2D_PYTHON" -m phc2d.workflows.forward.training_studies.cutoff_study freeze --campaign-dir "$PHC2D_CAMPAIGN_DIR" --repository-root "$PHC2D_ROOT"
   exit 0
 fi
 if [[ "$mode" != "dry-run" && "$mode" != "submit" ]]; then

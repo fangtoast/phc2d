@@ -195,7 +195,7 @@ def test_seed0_submitter_uses_three_way_n40_concurrency() -> None:
     assert "--gres=gpu:1" in chunk_lib and "-c 6" in chunk_lib
     assert "--mem=" not in chunk_lib
     assert "PHC2D_AUTHORIZE_EXP_FWD_019" in submitter
-    assert "full_cell_dual_lane" in worker and "full_cell --config" in worker
+    assert "training.dual_lane" in worker and "training.full_cell --config" in worker
     confirmation = (ROOT / "jobs/paracloud_submit_exp_fwd_019_confirmation.sh").read_text(encoding="utf-8")
     assert 'phc2d_fwd019_submit_chunk "$campaign" "$start" "$end" "$count"' in confirmation
     assert "three_seed_validation_only_no_test" in confirmation

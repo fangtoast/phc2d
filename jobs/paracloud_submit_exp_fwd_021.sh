@@ -22,7 +22,7 @@ case "$command_name" in
   freeze)
     mkdir -p "$PHC2D_RUN_ROOT/$(date +%Y%m%d)"
     campaign="$PHC2D_RUN_ROOT/$(date +%Y%m%d)/EXP-FWD-021_$(date +%Y%m%d%H%M%S)"
-    python -m phc2d.forward.full_cell_multidomain_campaign freeze \
+    python -m phc2d.workflows.forward.multidomain.campaign freeze \
       --config configs/research/full_cell_multidomain_exp_fwd_021_v1.yaml \
       --output "$campaign" --repository-root "$PHC2D_ROOT" --dataset-path-key n56_path
     printf '%s\n' "$campaign" > "$PHC2D_RUN_ROOT/EXP-FWD-021_active.txt"
@@ -69,7 +69,7 @@ PY
     [[ ! -e "$marker" ]] || { echo "training batch already submitted; no retry permitted" >&2; exit 5; }
     if (( batch > 0 )); then
       previous=$((batch - 1)); previous_start="${starts[$previous]}"; previous_end="${ends[$previous]}"
-      python -m phc2d.forward.full_cell_multidomain_campaign audit-training \
+      python -m phc2d.workflows.forward.multidomain.campaign audit-training \
         --campaign "$campaign" --start-index "$previous_start" --end-index "$previous_end"
     fi
     job_id="$(sbatch --parsable --array="$start-$end%7" -J "fwd021_train_b${batch}" \
@@ -81,8 +81,8 @@ PY
     ;;
   freeze-evaluation)
     : "${campaign:?freeze-evaluation requires the frozen campaign}"
-    python -m phc2d.forward.full_cell_multidomain_campaign audit-training --campaign "$campaign" --start-index 0 --end-index 62
-    python -m phc2d.forward.full_cell_multidomain_campaign freeze-evaluation --campaign "$campaign"
+    python -m phc2d.workflows.forward.multidomain.campaign audit-training --campaign "$campaign" --start-index 0 --end-index 62
+    python -m phc2d.workflows.forward.multidomain.campaign freeze-evaluation --campaign "$campaign"
     ;;
   evaluation-batch)
     : "${campaign:?evaluation-batch requires the frozen campaign}"
@@ -93,7 +93,7 @@ PY
     [[ ! -e "$marker" ]] || { echo "evaluation batch already submitted; no retry permitted" >&2; exit 5; }
     if (( batch > 0 )); then
       previous_start=$(((batch - 1) * 16)); previous_end=$((previous_start + 15))
-      python -m phc2d.forward.full_cell_multidomain_campaign audit-evaluation \
+      python -m phc2d.workflows.forward.multidomain.campaign audit-evaluation \
         --campaign "$campaign" --start-index "$previous_start" --end-index "$previous_end"
     fi
     job_id="$(sbatch --parsable --array="$start-$end%7" -J "fwd021_eval_b${batch}" \
@@ -126,11 +126,11 @@ PY
     ;;
   status)
     : "${campaign:?status requires the frozen campaign}"
-    python -m phc2d.forward.full_cell_multidomain_campaign status --campaign "$campaign"
+    python -m phc2d.workflows.forward.multidomain.campaign status --campaign "$campaign"
     ;;
   finalize)
     : "${campaign:?finalize requires the frozen campaign}"
-    python -m phc2d.forward.full_cell_multidomain_campaign finalize --campaign "$campaign"
+    python -m phc2d.workflows.forward.multidomain.campaign finalize --campaign "$campaign"
     ;;
   *) echo "unknown command: $command_name" >&2; exit 2 ;;
 esac

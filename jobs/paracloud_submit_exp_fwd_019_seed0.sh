@@ -21,7 +21,7 @@ if [[ "$mode" == "--existing-screen" ]]; then
 else
   c0_dir="$mode"
   screen="runs/$(date +%Y%m%d)/EXP-FWD-019_seed0_$(date +%Y%m%d%H%M%S)"
-  "${PHC2D_ENV:-$HOME/run/envs/phc2d_gpu_cu118}/bin/python" -m phc2d.forward.component_campaign --c0-dir "$c0_dir" --output-dir "$screen" --repository-root "$PHC2D_ROOT"
+  "${PHC2D_ENV:-$HOME/run/envs/phc2d_gpu_cu118}/bin/python" -m phc2d.workflows.forward.training_studies.component_ablation --c0-dir "$c0_dir" --output-dir "$screen" --repository-root "$PHC2D_ROOT"
   printf 'c0_dir=%s\ndeployed_git_commit=%s\n' "$c0_dir" "$PHC2D_EXPECTED_COMMIT" > "$screen/freeze.env"
   start=0
   end=15

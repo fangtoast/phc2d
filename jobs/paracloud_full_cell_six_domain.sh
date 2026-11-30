@@ -8,4 +8,4 @@ set -euo pipefail
 PHC2D_ROOT="${PHC2D_ROOT:-$HOME/run/phc2d}"; export PHC2D_DEFER_CUDA_CHECK_TO_RUNNER=1
 source "$PHC2D_ROOT/jobs/paracloud_gpu_common.sh"
 : "${PHC2D_FWD007_SIX_DOMAIN_CAMPAIGN:?campaign path required}"; : "${SLURM_ARRAY_TASK_ID:?array task id required}"
-PYTHONPATH="$PHC2D_ROOT/src" python -m phc2d.forward.full_cell_six_domain_n40 run-shard --campaign-dir "$PHC2D_FWD007_SIX_DOMAIN_CAMPAIGN" --shard-id "$SLURM_ARRAY_TASK_ID" --repository-root "$PHC2D_ROOT" --device cuda:0
+PYTHONPATH="$PHC2D_ROOT/src" python -m phc2d.workflows.forward.multidomain.six_domains run-shard --campaign-dir "$PHC2D_FWD007_SIX_DOMAIN_CAMPAIGN" --shard-id "$SLURM_ARRAY_TASK_ID" --repository-root "$PHC2D_ROOT" --device cuda:0

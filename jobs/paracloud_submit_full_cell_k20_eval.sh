@@ -15,7 +15,7 @@ cd "$PHC2D_ROOT"
 
 case "$mode" in
   plan)
-    PYTHONPATH=src "$PHC2D_PYTHON" -m phc2d.forward.full_cell_k20_campaign plan-eval --campaign-dir "$PHC2D_CAMPAIGN_DIR"
+    PYTHONPATH=src "$PHC2D_PYTHON" -m phc2d.workflows.forward.training_studies.cutoff_study plan-eval --campaign-dir "$PHC2D_CAMPAIGN_DIR"
     ;;
   dry-run)
     [[ -f "$PHC2D_CAMPAIGN_DIR/evaluation_cells_plan.csv" ]] || { echo "plan-eval is required" >&2; exit 3; }
@@ -30,7 +30,7 @@ case "$mode" in
     echo "wave=EVAL job_id=$job_id campaign_dir=$PHC2D_CAMPAIGN_DIR"
     ;;
   finalize)
-    PYTHONPATH=src "$PHC2D_PYTHON" -m phc2d.forward.full_cell_k20_campaign finalize --campaign-dir "$PHC2D_CAMPAIGN_DIR" --repository-root "$PHC2D_ROOT"
+    PYTHONPATH=src "$PHC2D_PYTHON" -m phc2d.workflows.forward.training_studies.cutoff_study finalize --campaign-dir "$PHC2D_CAMPAIGN_DIR" --repository-root "$PHC2D_ROOT"
     ;;
   *)
     echo "usage: $0 plan|dry-run|submit|finalize" >&2

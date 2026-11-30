@@ -15,11 +15,11 @@ source "$PHC2D_ROOT/jobs/paracloud_gpu_common.sh"
 : "${PHC2D_G3_STAGE:?Set preflight or shard stage.}"
 
 if [[ "$PHC2D_G3_STAGE" == preflight ]]; then
-  python -m phc2d.forward.global_local_bridge_campaign preflight-g3 \
+  python -m phc2d.workflows.forward.training_studies.bridge preflight-g3 \
     --campaign-dir "$PHC2D_G3_CAMPAIGN" --repository-root "$PHC2D_ROOT" --device cuda:0
 elif [[ "$PHC2D_G3_STAGE" == shard ]]; then
   : "${SLURM_ARRAY_TASK_ID:?G3 shard stage requires Slurm array task id.}"
-  python -m phc2d.forward.global_local_bridge_campaign run-g3-shard \
+  python -m phc2d.workflows.forward.training_studies.bridge run-g3-shard \
     --campaign-dir "$PHC2D_G3_CAMPAIGN" --repository-root "$PHC2D_ROOT" \
     --shard-id "$SLURM_ARRAY_TASK_ID" --device cuda:0
   test -s "$PHC2D_G3_CAMPAIGN/shards/shard_$(printf '%02d' "$SLURM_ARRAY_TASK_ID")/evaluation_cells.csv"

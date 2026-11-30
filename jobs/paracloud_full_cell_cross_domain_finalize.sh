@@ -8,4 +8,4 @@ set -euo pipefail
 PHC2D_ROOT="${PHC2D_ROOT:-$HOME/run/phc2d}"
 source "$PHC2D_ROOT/jobs/paracloud_gpu_common.sh"
 : "${PHC2D_CROSS_DOMAIN_CAMPAIGN:?Set PHC2D_CROSS_DOMAIN_CAMPAIGN.}"
-PYTHONPATH="$PHC2D_ROOT/src" python -m phc2d.forward.full_cell_cross_domain_n40 finalize --campaign-dir "$PHC2D_CROSS_DOMAIN_CAMPAIGN" --repository-root "$PHC2D_ROOT"
+PYTHONPATH="$PHC2D_ROOT/src" python -m phc2d.workflows.forward.multidomain.cross_domain finalize --campaign-dir "$PHC2D_CROSS_DOMAIN_CAMPAIGN" --repository-root "$PHC2D_ROOT"

@@ -16,7 +16,7 @@ cd "$PHC2D_ROOT"
 
 case "$mode" in
   freeze)
-    PYTHONPATH=src "$PHC2D_PYTHON" -m phc2d.forward.full_cell_cross_domain_n40 freeze --campaign-dir "$campaign_dir" --repository-root "$PHC2D_ROOT" ;;
+    PYTHONPATH=src "$PHC2D_PYTHON" -m phc2d.workflows.forward.multidomain.cross_domain freeze --campaign-dir "$campaign_dir" --repository-root "$PHC2D_ROOT" ;;
   preflight)
     mkdir -p "$campaign_dir/slurm"
     preflight_job_id="$(sbatch --parsable -p gpu_4090 --gres=gpu:1 -c 6 -t 00:30:00 -J fc_cross_preflight -o "$campaign_dir/slurm/preflight_%j.out" -e "$campaign_dir/slurm/preflight_%j.err" --export="ALL,PHC2D_CROSS_DOMAIN_CAMPAIGN=$campaign_dir" jobs/paracloud_full_cell_cross_domain_preflight.sh)"
@@ -51,10 +51,10 @@ case "$mode" in
     PYTHONPATH=src "$PHC2D_PYTHON" -c 'import json,pathlib,sys; p=pathlib.Path(sys.argv[1]); s=json.loads((p/"campaign_status.json").read_text()); s.update({"status":"evaluation_submitted","shard_job_id":sys.argv[2],"finalizer_job_id":sys.argv[3],"next_gate":"8_shards_and_afterok_finalizer"}); (p/"campaign_status.json").write_text(json.dumps(s,indent=2)+"\n")' "$campaign_dir" "$shard_job_id" "$finalizer_job_id"
     printf 'shard_job_id=%s\nfinalizer_job_id=%s\n' "$shard_job_id" "$finalizer_job_id" ;;
   status)
-    PYTHONPATH=src "$PHC2D_PYTHON" -m phc2d.forward.full_cell_cross_domain_n40 status --campaign-dir "$campaign_dir" --repository-root "$PHC2D_ROOT"
+    PYTHONPATH=src "$PHC2D_PYTHON" -m phc2d.workflows.forward.multidomain.cross_domain status --campaign-dir "$campaign_dir" --repository-root "$PHC2D_ROOT"
     command -v squeue >/dev/null 2>&1 && squeue -u "$USER" -o '%.18i %.12P %.24j %.10T %.12M %.12l %.8D %R' || true
     if command -v sacct >/dev/null 2>&1 && [[ -f "$campaign_dir/submission.env" ]]; then . "$campaign_dir/submission.env"; sacct -j "$shard_job_id,$finalizer_job_id" --format=JobID,State,ExitCode,Elapsed,MaxRSS -P || true; fi ;;
   finalize)
-    PYTHONPATH=src "$PHC2D_PYTHON" -m phc2d.forward.full_cell_cross_domain_n40 finalize --campaign-dir "$campaign_dir" --repository-root "$PHC2D_ROOT" ;;
+    PYTHONPATH=src "$PHC2D_PYTHON" -m phc2d.workflows.forward.multidomain.cross_domain finalize --campaign-dir "$campaign_dir" --repository-root "$PHC2D_ROOT" ;;
   *) echo "usage: $0 freeze|preflight|dry-run|submit|status|finalize CAMPAIGN_DIR [AUTHORIZATION_ID]" >&2; exit 2 ;;
 esac

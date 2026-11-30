@@ -23,5 +23,5 @@ correction_args=()
 if [[ "${PHC2D_FWD021_LOG_CORRECTION:-0}" == 1 ]]; then
   correction_args=(--log-correction)
 fi
-python -m phc2d.forward.full_cell_multidomain_campaign run-evaluation-task \
+python -m phc2d.workflows.forward.multidomain.campaign run-evaluation-task \
   --campaign "$PHC2D_FWD021_CAMPAIGN" --cell-index "$SLURM_ARRAY_TASK_ID" "${correction_args[@]}"

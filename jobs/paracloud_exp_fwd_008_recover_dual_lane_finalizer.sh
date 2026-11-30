@@ -10,6 +10,6 @@ PHC2D_ROOT="${PHC2D_ROOT:-$HOME/run/phc2d}"
 : "${PHC2D_SOURCE_SLURM_JOB_ID:?PHC2D_SOURCE_SLURM_JOB_ID is required}"
 export PHC2D_DEFER_CUDA_CHECK_TO_RUNNER=1
 source "$PHC2D_ROOT/jobs/paracloud_gpu_common.sh"
-python -m phc2d.forward.full_cell_training_campaign recover-dual-lane-finalizer \
+python -m phc2d.workflows.forward.training_studies.dual_lane_campaign recover-dual-lane-finalizer \
   --run-dir "$PHC2D_RECOVERY_RUN" \
   --source-slurm-job-id "$PHC2D_SOURCE_SLURM_JOB_ID"

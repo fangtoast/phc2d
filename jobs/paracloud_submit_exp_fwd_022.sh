@@ -52,7 +52,7 @@ PY
       jobs/paracloud_exp_fwd_022.sh
     ;;
   status)
-    "$PHC2D_ENV/bin/python" -m phc2d.forward.global_local_branch_attribution status \
+    "$PHC2D_ENV/bin/python" -m phc2d.workflows.forward.training_studies.branch_attribution status \
       --campaign-dir "$PHC2D_FWD022_CAMPAIGN" --repository-root "$PHC2D_ROOT"
     ;;
   *)

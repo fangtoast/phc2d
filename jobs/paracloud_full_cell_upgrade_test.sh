@@ -65,7 +65,7 @@ PY
 }
 trap cleanup_profile EXIT
 
-python -m phc2d.forward.full_cell_upgrade_test run-task \
+python -m phc2d.workflows.forward.model_upgrades.held_out run-task \
   --manifest "$PHC2D_UPGRADE_TEST_MANIFEST" \
   --task-index "$SLURM_ARRAY_TASK_ID" \
   --repository-root "$PHC2D_ROOT"

@@ -27,7 +27,7 @@ if [[ -n "${PHC2D_OFFICIAL_OVERLAY:-}" ]]; then
   export PYTHONPATH="$PHC2D_OFFICIAL_OVERLAY:$PYTHONPATH"
   python -c 'import importlib.metadata as m; assert m.version("neuraloperator") == "2.0.0"; assert m.version("tensorly") == "0.9.0"'
 fi
-python -m phc2d.inverse.checkpoint_validation_replay --dataset "$PHC2D_DATASET" \
+python -m phc2d.workflows.forward.checkpoint_validation --dataset "$PHC2D_DATASET" \
   --dataset-sha256 "$PHC2D_DATASET_SHA256" --grid-field "$PHC2D_GRID_FIELD" \
   --checkpoint "$PHC2D_CHECKPOINT" --checkpoint-sha256 "$PHC2D_CHECKPOINT_SHA256" \
   --expected-model "$PHC2D_EXPECTED_MODEL" --tolerance-pct-points 0.001 \

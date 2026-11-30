@@ -21,7 +21,7 @@ if [[ "$mode" == "--existing-campaign" ]]; then
 else
   screen_dir="$mode"
   campaign="runs/$(date +%Y%m%d)/EXP-FWD-019_confirmation_$(date +%Y%m%d%H%M%S)"
-  "${PHC2D_ENV:-$HOME/run/envs/phc2d_gpu_cu118}/bin/python" -m phc2d.forward.component_campaign --screen-dir "$screen_dir" --output-dir "$campaign" --repository-root "$PHC2D_ROOT"
+  "${PHC2D_ENV:-$HOME/run/envs/phc2d_gpu_cu118}/bin/python" -m phc2d.workflows.forward.training_studies.component_ablation --screen-dir "$screen_dir" --output-dir "$campaign" --repository-root "$PHC2D_ROOT"
   printf 'screen_dir=%s\ndeployed_git_commit=%s\n' "$screen_dir" "$PHC2D_EXPECTED_COMMIT" > "$campaign/freeze.env"
   count="$(($(wc -l < "$campaign/task_manifest.csv") - 1))"
   if (( count == 0 )); then printf 'campaign=%s\nstatus=all_families_stopped_at_seed0\n' "$campaign"; exit 0; fi

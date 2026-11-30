@@ -15,7 +15,7 @@ PHC2D_ENV="${PHC2D_ENV:-$HOME/run/envs/phc2d_gpu_cu118}"
 cd "$PHC2D_ROOT"
 if [[ "$mode" == "freeze" ]]; then
   [[ -x "$PHC2D_ENV/bin/python" ]] || { echo "N40 Python runtime missing" >&2; exit 3; }
-  PYTHONPATH="$PHC2D_ROOT/src" "$PHC2D_ENV/bin/python" -m phc2d.forward.full_cell_joint_fair_evaluation freeze \
+  PYTHONPATH="$PHC2D_ROOT/src" "$PHC2D_ENV/bin/python" -m phc2d.workflows.forward.multidomain.joint_evaluation freeze \
     --config configs/research/full_cell_k5_joint_4k_epoch300_six_domain_exp_fwd_011_n40_v1.yaml \
     --checkpoint "$PHC2D_FWD011_TRAIN_DIR/model.pt" --campaign-dir "$PHC2D_FWD011_EVAL_DIR" \
     --repository-root "$PHC2D_ROOT"

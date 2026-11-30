@@ -17,7 +17,7 @@ command_name="${1:?usage: freeze|evaluation-batch|status|finalize campaign [batc
 campaign="${2:?Set the campaign path}"
 case "$command_name" in
   freeze)
-    python -m phc2d.forward.full_cell_transfer_campaign freeze \
+    python -m phc2d.workflows.forward.multidomain.transfer freeze \
       --config configs/research/full_cell_transfer_exp_fwd_023_v1.yaml \
       --output "$campaign" --repository-root "$PHC2D_ROOT"
     ;;
@@ -40,7 +40,7 @@ PY
     start=$((batch * 16)); end=$((start + 15)); (( end < 378 )) || end=377
     if (( batch > 0 )); then
       previous_start=$(((batch - 1) * 16)); previous_end=$((previous_start + 15))
-      python -m phc2d.forward.full_cell_multidomain_campaign audit-evaluation \
+      python -m phc2d.workflows.forward.multidomain.campaign audit-evaluation \
         --campaign "$campaign" --start-index "$previous_start" --end-index "$previous_end"
     fi
     job_id="$(sbatch --parsable --array="$start-$end%7" -J "fwd023_eval_b${batch}" \
@@ -51,11 +51,11 @@ PY
     printf 'job_id=%s\n' "$job_id"
     ;;
   status)
-    python -m phc2d.forward.full_cell_multidomain_campaign status --campaign "$campaign"
+    python -m phc2d.workflows.forward.multidomain.campaign status --campaign "$campaign"
     ;;
   finalize)
-    python -m phc2d.forward.full_cell_transfer_campaign finalize --campaign "$campaign"
-    python -m phc2d.forward.full_cell_transfer_campaign render-report --campaign "$campaign"
+    python -m phc2d.workflows.forward.multidomain.transfer finalize --campaign "$campaign"
+    python -m phc2d.workflows.forward.multidomain.transfer render-report --campaign "$campaign"
     ;;
   *) echo "unknown command: $command_name" >&2; exit 2 ;;
 esac

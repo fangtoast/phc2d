@@ -13,6 +13,6 @@ export PHC2D_DEFER_CUDA_CHECK_TO_RUNNER=1
 source "$PHC2D_ROOT/jobs/paracloud_gpu_common.sh"
 : "${PHC2D_FWD020_MANIFEST:?Set frozen task manifest.}"
 : "${SLURM_ARRAY_TASK_ID:?Run as a Slurm array task.}"
-python -m phc2d.forward.global_local_bridge_campaign run-training-task \
+python -m phc2d.workflows.forward.training_studies.bridge run-training-task \
   --manifest "$PHC2D_FWD020_MANIFEST" --task-index "$SLURM_ARRAY_TASK_ID" \
   --repository-root "$PHC2D_ROOT"

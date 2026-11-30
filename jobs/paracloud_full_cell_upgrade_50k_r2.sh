@@ -54,14 +54,14 @@ PY
 }
 trap collect_profile EXIT
 
-python -m phc2d.forward.full_cell_upgrade_50k_evaluation run-r2 \
+python -m phc2d.workflows.forward.model_upgrades.evaluation run-r2 \
   --campaign-dir "$campaign_dir" \
   --repository-root "$PHC2D_ROOT"
 
 collect_profile
 trap - EXIT
 
-python -m phc2d.forward.full_cell_upgrade_50k_evaluation finalize-r2 \
+python -m phc2d.workflows.forward.model_upgrades.evaluation finalize-r2 \
   --campaign-dir "$campaign_dir" \
   --repository-root "$PHC2D_ROOT"
 

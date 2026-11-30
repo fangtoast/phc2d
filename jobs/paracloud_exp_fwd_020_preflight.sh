@@ -15,7 +15,7 @@ source "$PHC2D_ROOT/jobs/paracloud_gpu_common.sh"
 : "${PHC2D_FWD020_TASK_INDEX:?Set the frozen G1 representative index.}"
 : "${PHC2D_PREFLIGHT_RUN_DIR:?Set standard preflight run directory.}"
 python -c 'import h5py, torch; assert torch.cuda.is_available(); assert torch.__version__.startswith("2.7.1"), torch.__version__; assert torch.version.cuda and torch.version.cuda.startswith("12.8"), torch.version.cuda; print(torch.__version__, torch.version.cuda, h5py.__version__)'
-python -m phc2d.forward.global_local_bridge_campaign run-training-task \
+python -m phc2d.workflows.forward.training_studies.bridge run-training-task \
   --manifest "$PHC2D_FWD020_MANIFEST" --task-index "$PHC2D_FWD020_TASK_INDEX" \
   --repository-root "$PHC2D_ROOT" --admission-probe --run-dir-override "$PHC2D_PREFLIGHT_RUN_DIR"
 for artifact in run.log run.meta.json config.resolved.yaml metrics.json results.json history.csv model.pt model_summary.json; do test -s "$PHC2D_PREFLIGHT_RUN_DIR/$artifact"; done

@@ -16,17 +16,17 @@ source "$PHC2D_ROOT/jobs/paracloud_gpu_common.sh"
 
 case "$PHC2D_FWD022_STAGE" in
   preflight)
-    "$PHC2D_ENV/bin/python" -m phc2d.forward.global_local_branch_attribution preflight \
+    "$PHC2D_ENV/bin/python" -m phc2d.workflows.forward.training_studies.branch_attribution preflight \
       --campaign-dir "$PHC2D_FWD022_CAMPAIGN" --repository-root "$PHC2D_ROOT"
     ;;
   shard)
     : "${SLURM_ARRAY_TASK_ID:?SLURM_ARRAY_TASK_ID is required}"
-    "$PHC2D_ENV/bin/python" -m phc2d.forward.global_local_branch_attribution run-shard \
+    "$PHC2D_ENV/bin/python" -m phc2d.workflows.forward.training_studies.branch_attribution run-shard \
       --campaign-dir "$PHC2D_FWD022_CAMPAIGN" --shard-id "$SLURM_ARRAY_TASK_ID" \
       --repository-root "$PHC2D_ROOT"
     ;;
   finalize)
-    "$PHC2D_ENV/bin/python" -m phc2d.forward.global_local_branch_attribution finalize \
+    "$PHC2D_ENV/bin/python" -m phc2d.workflows.forward.training_studies.branch_attribution finalize \
       --campaign-dir "$PHC2D_FWD022_CAMPAIGN" --repository-root "$PHC2D_ROOT"
     ;;
   *)

@@ -49,4 +49,4 @@ def test_exp_fwd_016_submitter_requires_explicit_authorization_and_has_no_retry(
     assert "no automatic retry" in submitter
     assert "--array" not in submitter
     assert "full_cell_k5_gap_ranked_exp_fwd_016_seed0_v2.yaml" in submitter
-    assert "python -m phc2d.forward.full_cell_dual_lane" in worker
+    assert "python -m phc2d.forward.training.dual_lane" in worker

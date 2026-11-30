@@ -11,7 +11,7 @@ PHC2D_ROOT="${PHC2D_ROOT:-$HOME/run/phc2d}"
 : "${SLURM_ARRAY_TASK_ID:?SLURM_ARRAY_TASK_ID is required}"
 export PHC2D_DEFER_CUDA_CHECK_TO_RUNNER=1
 source "$PHC2D_ROOT/jobs/paracloud_gpu_common.sh"
-python -m phc2d.forward.full_cell_continuation_campaign "${PHC2D_FWD009_MODE}-task" \
+python -m phc2d.workflows.forward.full_cell_study.continuation "${PHC2D_FWD009_MODE}-task" \
   --manifest "$PHC2D_FWD009_MANIFEST" \
   --task-index "$SLURM_ARRAY_TASK_ID" \
   --repository-root "$PHC2D_ROOT"

@@ -14,6 +14,6 @@ source "$PHC2D_ROOT/jobs/paracloud_gpu_common.sh"
 
 case_index="$((SLURM_ARRAY_TASK_ID + ${PHC2D_PARAMETER_INDEX_OFFSET:-0}))"
 
-python -m phc2d.forward.full_cell_parameter_ablation run-case \
+python -m phc2d.workflows.forward.training_studies.parameter_ablation run-case \
   --manifest "$PHC2D_PARAMETER_MANIFEST" \
   --index "$case_index"

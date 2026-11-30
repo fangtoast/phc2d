@@ -85,7 +85,7 @@ def test_exp_fwd_020_submitter_requires_and_propagates_versioned_environment() -
     submitter = (ROOT / "jobs/paracloud_submit_exp_fwd_020.sh").read_text(encoding="utf-8")
     preflight = (ROOT / "jobs/paracloud_exp_fwd_020_preflight.sh").read_text(encoding="utf-8")
     assert ': "${PHC2D_ENV:?Set the versioned runtime environment directory.}"' in submitter
-    assert '"$PHC2D_ENV/bin/python" -m phc2d.forward.global_local_bridge_campaign' in submitter
+    assert '"$PHC2D_ENV/bin/python" -m phc2d.workflows.forward.training_studies.bridge' in submitter
     assert 'PHC2D_ENV=$PHC2D_ENV' in submitter
     assert "required PyTorch 2.7.1 evidence missing" in submitter
     assert "-p gpu_5090 --gres=gpu:1 -c 8" in submitter

@@ -10,7 +10,6 @@ set -euo pipefail
 : "${PHC2D_DATASET:?}"
 : "${PHC2D_DATASET_SHA256:?}"
 : "${PHC2D_GRID_FIELD:?}"
-: "${PHC2D_TEST_SOURCE:?}"
 : "${PHC2D_DEPLOY_ROOT:?}"
 : "${PHC2D_ARCHIVE_SHA256:?}"
 : "${PHC2D_GPU_PLATFORM:?}"
@@ -19,8 +18,21 @@ task_root=$(mktemp -d "${SLURM_TMPDIR:-/tmp}/phc2d-031-test-${SLURM_JOB_ID}.XXXX
 trap 'rm -rf -- "$task_root"' EXIT
 tar -xzf "$PHC2D_DEPLOY_ROOT/deployment.tar.gz" -C "$task_root"
 cp "$PHC2D_DEPLOY_ROOT/DEPLOYED_GIT_COMMIT" "$task_root/DEPLOYED_GIT_COMMIT"
-cp "$PHC2D_TEST_SOURCE" "$task_root/src/phc2d/forward/official_comparison_test.py"
-sha256sum "$task_root/src/phc2d/forward/official_comparison_test.py"
+if [[ -n "${PHC2D_EXPECTED_COMMIT:-}" ]]; then
+  [[ "$(tr -d '[:space:]' < "$task_root/DEPLOYED_GIT_COMMIT")" == "$PHC2D_EXPECTED_COMMIT" ]] || { echo 'deployment mismatch' >&2; exit 2; }
+fi
+evaluator=phc2d.workflows.forward.operator_comparison.evaluate
+if [[ -n "${PHC2D_TEST_SOURCE:-}" ]]; then
+  override="$task_root/src/phc2d/forward/_submitted_evaluator.py"
+  cp "$PHC2D_TEST_SOURCE" "$override"
+  if [[ -n "${PHC2D_TEST_SOURCE_SHA256:-}" ]]; then
+    printf '%s  %s\n' "$PHC2D_TEST_SOURCE_SHA256" "$override" | sha256sum -c -
+  fi
+  evaluator=phc2d.forward._submitted_evaluator
+elif [[ ! -f "$task_root/src/phc2d/workflows/forward/operator_comparison/evaluate.py" ]]; then
+  # An archived deployment can still supply its original, self-contained evaluator.
+  evaluator=phc2d.forward.official_comparison_test
+fi
 case "$PHC2D_GPU_PLATFORM" in
   n40)
     export PHC2D_ENV=/HOME/scw6g7a/run/envs/phc2d_gpu_cu118
@@ -39,4 +51,4 @@ python -c 'import importlib.metadata as m; assert m.version("neuraloperator")=="
 claim="$PHC2D_SUITE/train_claims/$(basename "$PHC2D_SUITE")_${PHC2D_CASE}/completed.json"
 args=(--run "$PHC2D_SUITE/training/$PHC2D_CASE" --completed "$claim" --dataset "$PHC2D_DATASET" --dataset-sha256 "$PHC2D_DATASET_SHA256" --grid-field "$PHC2D_GRID_FIELD" --output "$PHC2D_SUITE/test/$PHC2D_CASE/$PHC2D_TARGET")
 if [[ "$PHC2D_TARGET" == dat* ]]; then args+=(--external); fi
-python -u -m phc2d.forward.official_comparison_test "${args[@]}"
+python -u -m "$evaluator" "${args[@]}"

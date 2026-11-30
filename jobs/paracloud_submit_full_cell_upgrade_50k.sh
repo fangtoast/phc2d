@@ -47,7 +47,7 @@ if [[ "$mode" == "dry-run" ]]; then
   authorization_id="$fourth"
   timestamp="$(date +%Y%m%d%H%M%S)"
   campaign_dir="runs/$(date +%Y%m%d)/full_cell_upgrade_50k_dry-run_${timestamp}"
-  python -m phc2d.forward.full_cell_upgrade_50k \
+  python -m phc2d.workflows.forward.model_upgrades.confirmation \
     --head-lock "$head_lock" \
     --admission-lock "$admission_lock" \
     --output-dir "$campaign_dir" \

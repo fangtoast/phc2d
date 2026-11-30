@@ -16,8 +16,8 @@ from pathlib import Path
 
 import yaml
 
-from phc2d.forward.budget_confirmation import file_digest
-from phc2d.forward.single_domain_branch_campaign import AUTHORIZATION
+from phc2d.workflows.forward.training_studies.budget_confirmation import file_digest
+from phc2d.workflows.forward.branch_ablation.campaign import AUTHORIZATION
 
 ENVIRONMENTS = {"n40": "/HOME/scw6g7a/run/envs/phc2d_gpu_cu118",
                 "n56": "/data/run01/scxl892/envs/phc2d_gpu_cu128_torch271_r1"}
@@ -31,14 +31,14 @@ def submit(root: Path, suite: Path, stage: str, *, recovery_id: str | None = Non
             or profile["execution"]["authorization_id"] != AUTHORIZATION or stage not in {"admission", "train", "validation", "test"}):
         raise ValueError("unregistered submission contract")
     if stage == "train":
-        from phc2d.forward.single_domain_branch_campaign import audit_release
+        from phc2d.workflows.forward.branch_ablation.campaign import audit_release
         audit_release(suite)
     if stage in {"validation", "test"}:
         audit = json.loads((suite / "training_audit.json").read_text())
         if audit.get("task_count") != 36 or audit.get("status") != "training_artifacts_complete_pending_independent_review":
             raise ValueError("all local training must be audited first")
         if stage == "test":
-            from phc2d.forward.single_domain_branch_test import test_rows
+            from phc2d.workflows.forward.branch_ablation.held_out import test_rows
             test_rows(suite)
         submissions = [suite / "submission_train.json", *suite.glob("submission_train_recovery_*.json")]
         accepted = [json.loads(path.read_text()) for path in submissions if path.is_file()]

@@ -15,4 +15,4 @@ if [[ "$PHC2D_FWD022_CAP_STAGE" == "train" ]]; then
   : "${SLURM_ARRAY_TASK_ID:?SLURM_ARRAY_TASK_ID is required}"
   args+=(--task-index "$SLURM_ARRAY_TASK_ID")
 fi
-python -m phc2d.forward.global_local_branch_capability "${args[@]}"
+python -m phc2d.workflows.forward.training_studies.branch_capability "${args[@]}"

@@ -12,7 +12,7 @@ source "$PHC2D_ROOT/jobs/paracloud_gpu_common.sh"
 : "${PHC2D_EVALUATION_CAMPAIGN_DIR:?Set PHC2D_EVALUATION_CAMPAIGN_DIR.}"
 : "${SLURM_ARRAY_TASK_ID:?This job must be submitted as an array.}"
 
-python -m phc2d.forward.full_cell_50k_evaluation run-shard \
+python -m phc2d.workflows.forward.full_cell_study.scale_evaluation run-shard \
   --campaign-dir "$PHC2D_EVALUATION_CAMPAIGN_DIR" \
   --shard-id "$SLURM_ARRAY_TASK_ID" \
   --device cuda:0

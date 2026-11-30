@@ -14,8 +14,8 @@ row="$(sed -n "$((SLURM_ARRAY_TASK_ID + 2))p" "$PHC2D_FWD019_SCREEN_MANIFEST")";
 IFS=, read -r task_index case_id family lane variant model seed config run_dir <<< "$row"
 [[ "$task_index" == "$SLURM_ARRAY_TASK_ID" ]] || { echo "manifest identity mismatch" >&2; exit 2; }
 if [[ "$lane" == "joint" ]]; then
-  python -m phc2d.forward.full_cell_dual_lane --config "$config" --seed "$seed" --head-kind dense --run-dir "$run_dir"
+  python -m phc2d.forward.training.dual_lane --config "$config" --seed "$seed" --head-kind dense --run-dir "$run_dir"
 else
-  python -m phc2d.forward.full_cell --config "$config" --model "$model" --seed "$seed" --run-dir "$run_dir"
+  python -m phc2d.forward.training.full_cell --config "$config" --model "$model" --seed "$seed" --run-dir "$run_dir"
 fi
 test -s "$run_dir/results.json"; test -s "$run_dir/metrics.json"; test -s "$run_dir/model.pt"

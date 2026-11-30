@@ -25,9 +25,9 @@ require_authorization() {
 }
 case "$mode" in
   freeze)
-    PYTHONPATH=src "$PY" -m phc2d.forward.full_cell_continuation_campaign finalize-evaluation-inventory \
+    PYTHONPATH=src "$PY" -m phc2d.workflows.forward.full_cell_study.continuation finalize-evaluation-inventory \
       --source-campaign "$source_campaign" --continuation-campaign "$continuation_campaign"
-    PYTHONPATH=src "$PY" -m phc2d.forward.full_cell_six_domain_n40 freeze \
+    PYTHONPATH=src "$PY" -m phc2d.workflows.forward.multidomain.six_domains freeze \
       --campaign-dir "$campaign" --repository-root "$PHC2D_ROOT" --config "$config" --k5-inventory "$inventory"
     ;;
   preflight)

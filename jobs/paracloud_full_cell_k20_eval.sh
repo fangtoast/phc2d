@@ -9,7 +9,7 @@ PHC2D_ROOT="${PHC2D_K20_ROOT:-$HOME/run/phc2d}"
 source "$PHC2D_ROOT/jobs/paracloud_gpu_common.sh"
 : "${PHC2D_K20_CAMPAIGN_DIR:?PHC2D_K20_CAMPAIGN_DIR is required}"
 : "${SLURM_ARRAY_TASK_ID:?array task id is required}"
-PYTHONPATH="$PHC2D_ROOT/src" python -m phc2d.forward.full_cell_k20_campaign run-eval-shard \
+PYTHONPATH="$PHC2D_ROOT/src" python -m phc2d.workflows.forward.training_studies.cutoff_study run-eval-shard \
   --campaign-dir "$PHC2D_K20_CAMPAIGN_DIR" \
   --shard-id "$SLURM_ARRAY_TASK_ID" \
   --repository-root "$PHC2D_ROOT"

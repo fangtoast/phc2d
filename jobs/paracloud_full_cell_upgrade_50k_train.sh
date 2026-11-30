@@ -62,9 +62,9 @@ trap cleanup_profile EXIT
 
 args=(--config "$config" --seed "$seed" --head-kind "$head" --run-dir "$run_dir")
 if [[ "$lane" == "J" ]]; then
-  python -m phc2d.forward.full_cell_dual_lane "${args[@]}"
+  python -m phc2d.forward.training.dual_lane "${args[@]}"
 else
-  python -m phc2d.forward.full_cell --model "$model" "${args[@]}"
+  python -m phc2d.forward.training.full_cell --model "$model" "${args[@]}"
 fi
 test -f "$run_dir/model.pt"
 test -f "$run_dir/epoch100.pt"

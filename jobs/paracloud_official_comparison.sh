@@ -39,4 +39,4 @@ nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
 nvidia-smi --query-gpu=timestamp,index,uuid,utilization.gpu,memory.used,memory.total,power.draw --format=csv -l 10 > "$PHC2D_SUITE/gpu_${SLURM_JOB_ID}_${SLURM_ARRAY_TASK_ID}.csv" &
 monitor_pid=$!
 trap 'kill "$monitor_pid" 2>/dev/null || true; rm -rf -- "$task_root"' EXIT
-python -u -m phc2d.forward.official_comparison_campaign "$PHC2D_STAGE" --suite "$PHC2D_SUITE"
+python -u -m phc2d.workflows.forward.operator_comparison.campaign "$PHC2D_STAGE" --suite "$PHC2D_SUITE"

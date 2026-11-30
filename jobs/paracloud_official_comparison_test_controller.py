@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import os
 import subprocess
@@ -49,7 +50,24 @@ def targets(profile: dict, external_root: Path) -> list[tuple[str, Path, str, st
     return cells
 
 
-def scan(suite: Path, worker: Path, source: Path, deployment: Path,
+def snapshot_submission(claim: Path, worker: Path, source: Path | None, deployment: Path) -> dict:
+    """Bind a new submission to the exact worker, optional evaluator and deployed revision."""
+    snapshot = {
+        "deployment_commit": (deployment / "DEPLOYED_GIT_COMMIT").read_text().strip(),
+    }
+    for label, original, filename in (("worker", worker, "worker.sh"), ("source", source, "evaluator.py")):
+        if original is None:
+            continue
+        content = original.read_bytes()
+        frozen = claim / filename
+        with frozen.open("xb") as stream:
+            stream.write(content)
+        snapshot[label] = str(frozen.resolve())
+        snapshot[label + "_sha256"] = hashlib.sha256(content).hexdigest()
+    return snapshot
+
+
+def scan(suite: Path, worker: Path, source: Path | None, deployment: Path,
          archive_sha256: str, external_root: Path) -> dict:
     profile = yaml.safe_load((suite / "config.resolved.yaml").read_text(encoding="utf-8"))
     if profile["experiment_id"] != "EXP-FWD-031" or profile["gpu_limit"] != 8:
@@ -102,18 +120,26 @@ def scan(suite: Path, worker: Path, source: Path, deployment: Path,
             blocked += 1
             continue
         claim.mkdir(parents=True, exist_ok=False)
+        try:
+            snapshot = snapshot_submission(claim, worker, source, deployment)
+        except OSError as error:
+            (claim / "failure.json").write_text(json.dumps({"reason": str(error)}) + "\n", encoding="utf-8")
+            raise
         env = ",".join(f"{key}={value}" for key, value in {
             "PHC2D_SUITE": suite, "PHC2D_CASE": case, "PHC2D_TARGET": name,
             "PHC2D_DATASET": data, "PHC2D_DATASET_SHA256": digest,
-            "PHC2D_GRID_FIELD": grid, "PHC2D_TEST_SOURCE": source,
+            "PHC2D_GRID_FIELD": grid, "PHC2D_TEST_SOURCE": snapshot.get("source", ""),
+            "PHC2D_TEST_SOURCE_SHA256": snapshot.get("source_sha256", ""),
+            "PHC2D_EXPECTED_COMMIT": snapshot["deployment_commit"],
+            "PHC2D_SUBMITTED_WORKER_SHA256": snapshot["worker_sha256"],
             "PHC2D_DEPLOY_ROOT": deployment, "PHC2D_ARCHIVE_SHA256": archive_sha256,
             "PHC2D_GPU_PLATFORM": platform}.items())
         command = ["sbatch", "--parsable", "--no-requeue", "-p", profile["partition"],
                    "--gres=gpu:1", "-c", str(profile["cpus_per_gpu"]), "--time=04:00:00",
                    "-J", f"phc2d031_test_{platform}", f"--export=ALL,{env}",
-                   f"--output={claim / 'job_%j.out'}", f"--error={claim / 'job_%j.err'}", str(worker)]
+                   f"--output={claim / 'job_%j.out'}", f"--error={claim / 'job_%j.err'}", snapshot["worker"]]
         submission = subprocess.run(command, capture_output=True, text=True)
-        record = dict(command=command, returncode=submission.returncode,
+        record = dict(**snapshot, archive_sha256=archive_sha256, command=command, returncode=submission.returncode,
                       stdout=submission.stdout, stderr=submission.stderr)
         (claim / ("submission.json" if submission.returncode == 0 else "failure.json")).write_text(
             json.dumps(record, indent=2) + "\n", encoding="utf-8")
@@ -128,8 +154,9 @@ def scan(suite: Path, worker: Path, source: Path, deployment: Path,
 
 def main() -> None:
     parser = argparse.ArgumentParser(__doc__)
-    for name in ("suite", "worker", "source", "deployment", "external-root"):
+    for name in ("suite", "worker", "deployment", "external-root"):
         parser.add_argument(f"--{name}", required=True, type=Path)
+    parser.add_argument("--source", type=Path, help="Optional evaluator override frozen for each submission")
     parser.add_argument("--archive-sha256", required=True)
     parser.add_argument("--watch", action="store_true")
     args = parser.parse_args()

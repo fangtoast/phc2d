@@ -23,4 +23,4 @@ arguments=(--campaign "$PHC2D_FWD021_CAMPAIGN" --task-index "$SLURM_ARRAY_TASK_I
 if [[ "${PHC2D_FWD021_ADMISSION:-0}" == 1 ]]; then
   arguments+=(--admission-probe --max-train-batches 1 --max-validation-samples 64)
 fi
-python -m phc2d.forward.full_cell_multidomain_campaign run-training-task "${arguments[@]}"
+python -m phc2d.workflows.forward.multidomain.campaign run-training-task "${arguments[@]}"

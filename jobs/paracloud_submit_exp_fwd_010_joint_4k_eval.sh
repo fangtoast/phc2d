@@ -13,7 +13,7 @@ PHC2D_ROOT="${PHC2D_ROOT:-$HOME/run/phc2d}"
 : "${PHC2D_FWD010_EVAL_DIR:?PHC2D_FWD010_EVAL_DIR is required}"
 cd "$PHC2D_ROOT"
 if [[ "$mode" == "freeze" ]]; then
-  PYTHONPATH="$PHC2D_ROOT/src" python -m phc2d.forward.full_cell_joint_fair_evaluation freeze \
+  PYTHONPATH="$PHC2D_ROOT/src" python -m phc2d.workflows.forward.multidomain.joint_evaluation freeze \
     --config configs/research/full_cell_k5_joint_4k_six_domain_exp_fwd_010_n40_v1.yaml \
     --checkpoint "$PHC2D_FWD010_TRAIN_DIR/model.pt" --campaign-dir "$PHC2D_FWD010_EVAL_DIR" \
     --repository-root "$PHC2D_ROOT"

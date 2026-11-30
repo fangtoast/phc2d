@@ -30,4 +30,4 @@ cleanup() { kill "$profile_pid" 2>/dev/null || true; wait "$profile_pid" 2>/dev/
 trap cleanup EXIT
 args=(--manifest "$PHC2D_K20_MANIFEST" --task-index "$SLURM_ARRAY_TASK_ID" --stage "$stage" --repository-root "$PHC2D_ROOT")
 [[ "$stage" == "admission" ]] && args+=(--admission-probe)
-PYTHONPATH="$PHC2D_ROOT/src" python -m phc2d.forward.full_cell_k20_campaign _run-one "${args[@]}"
+PYTHONPATH="$PHC2D_ROOT/src" python -m phc2d.workflows.forward.training_studies.cutoff_study _run-one "${args[@]}"

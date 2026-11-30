@@ -13,7 +13,7 @@ source "$PHC2D_ROOT/jobs/paracloud_gpu_common.sh"
 : "${PHC2D_ABLATION_MANIFEST:?Set PHC2D_ABLATION_MANIFEST.}"
 : "${PHC2D_FINAL_TEST_OUTPUT_DIR:?Set PHC2D_FINAL_TEST_OUTPUT_DIR.}"
 
-python -m phc2d.forward.full_cell_final_test \
+python -m phc2d.workflows.forward.full_cell_study.final_evaluation \
   --final-selection "$PHC2D_FINAL_SELECTION" \
   --main-matrix-manifest "$PHC2D_MAIN_MANIFEST" \
   --ablation-manifest "$PHC2D_ABLATION_MANIFEST" \

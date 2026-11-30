@@ -10,5 +10,5 @@ set -euo pipefail
 : "${PHC2D_BUNDLE_SLOTS:?Set number of disjoint slots}"
 : "${SLURM_ARRAY_TASK_ID:?Run as a Slurm array}"
 source "$PHC2D_ROOT/jobs/paracloud_gpu_common.sh"
-python -m phc2d.forward.budget_confirmation "$PHC2D_STAGE" \
+python -m phc2d.workflows.forward.training_studies.budget_confirmation "$PHC2D_STAGE" \
   --campaign "$PHC2D_CAMPAIGN" --slot "$SLURM_ARRAY_TASK_ID" --slots "$PHC2D_BUNDLE_SLOTS"

@@ -22,7 +22,7 @@ for source_index in "${requested[@]}"; do
   [[ "$state" == "FAILED" ]] || { echo "source task ${source_index} is not FAILED: $state" >&2; exit 6; }
 done
 campaign="runs/$(date +%Y%m%d)/EXP-FWD-019_recovery_$(date +%Y%m%d%H%M%S)"
-"${PHC2D_ENV:-$HOME/run/envs/phc2d_gpu_cu118}/bin/python" -m phc2d.forward.component_campaign \
+"${PHC2D_ENV:-$HOME/run/envs/phc2d_gpu_cu118}/bin/python" -m phc2d.workflows.forward.training_studies.component_ablation \
   --recovery-screen-dir "$source_screen" --task-indices "$task_indices" \
   --output-dir "$campaign" --repository-root "$PHC2D_ROOT"
 source jobs/paracloud_exp_fwd_019_chunk_lib.sh

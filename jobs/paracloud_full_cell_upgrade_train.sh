@@ -62,7 +62,7 @@ if [[ "$admission" == "1" ]]; then
   args+=(--admission-probe)
 fi
 if [[ "$lane" == "J" ]]; then
-  python -m phc2d.forward.full_cell_dual_lane "${args[@]}"
+  python -m phc2d.forward.training.dual_lane "${args[@]}"
 else
-  python -m phc2d.forward.full_cell --model "$model" "${args[@]}"
+  python -m phc2d.forward.training.full_cell --model "$model" "${args[@]}"
 fi
