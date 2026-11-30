@@ -51,3 +51,18 @@ def _read_csv_rows(path: Path) -> list[dict[str, str]]:
         return []
     with path.open("r", newline="", encoding="utf-8") as handle:
         return [dict(row) for row in csv.DictReader(handle)]
+
+
+def require_torch() -> Any:
+    try:
+        import torch
+    except ImportError as exc:
+        raise ImportError(
+            "Inverse neural sampling/ranking requires optional dependency 'torch'. "
+            "Install the train extra or run in WSL Ubuntu conda meep_env."
+        ) from exc
+    return torch
+
+
+def learning_rate_label(value: float) -> str:
+    return f"lr{float(value):.0e}".replace("+", "").replace("-", "m")

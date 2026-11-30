@@ -16,20 +16,25 @@ import pytest
 import yaml
 
 from phc2d.data import load_forward_dataset
-from phc2d.inverse.benchmark import (
-    SURROGATE_ABLATION_MODELS,
-    _promotion_choice,
-    _spearman_permutation,
-    _surrogate_ablation_rerank_config,
-    _surrogate_ablation_sample_config,
-    _surrogate_objective_arm_config,
-    _surrogate_variants,
+from phc2d.workflows.inverse.generator_comparison.derive_configs import (
     run_a2_surrogate_derive_objective,
+)
+from phc2d.workflows.inverse.generator_comparison.inputs import (
+    SURROGATE_ABLATION_MODELS,
+    surrogate_variants as _surrogate_variants,
+)
+from phc2d.workflows.inverse.generator_comparison.stage_configs import surrogate_ablation_rerank_config as _surrogate_ablation_rerank_config, surrogate_ablation_sample_config as _surrogate_ablation_sample_config, surrogate_objective_arm_config as _surrogate_objective_arm_config
+from phc2d.workflows.inverse.generator_comparison.statistics import _spearman_permutation
+from phc2d.workflows.inverse.generator_comparison.surrogate_preflight import (
     run_a2_surrogate_preflight,
+)
+from phc2d.workflows.inverse.generator_comparison.surrogate_promotion import (
+    _promotion_choice,
     run_a2_surrogate_promote,
 )
 from phc2d.inverse.config import GenerativeInverseConfig, load_inverse_run_config
-from phc2d.inverse.runner import _build_surrogate, _load_targets
+from phc2d.inverse.generative.targets import load_targets as _load_targets
+from phc2d.inverse.surrogate_runtime import build_surrogate as _build_surrogate
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]

@@ -119,7 +119,7 @@ def run_a2_benchmark(
     solver_fn: Callable[..., tuple[np.ndarray, dict[str, Any]]] | None = None,
 ) -> Path:
     """Run a single resumable A2 benchmark stage."""
-    from phc2d.inverse.benchmark import run_a2_benchmark as run
+    from phc2d.workflows.inverse.generator_comparison.run import run_a2_benchmark as run
 
     return run(config_path, stage=stage, run_dir=run_dir, solver_fn=solver_fn)
 

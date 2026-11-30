@@ -15,7 +15,7 @@ import pytest
 
 from phc2d.inverse import generator_models
 from phc2d.inverse import generator_runtime
-from phc2d.inverse import benchmark
+from phc2d.workflows.inverse.generator_comparison import sampling, training
 from phc2d.inverse import runner
 from phc2d.inverse import surrogate_runtime
 
@@ -62,11 +62,10 @@ def test_runtime_modules_expose_public_adapters_with_legacy_aliases() -> None:
 
 
 def test_benchmark_imports_runtime_adapters_from_owner_modules() -> None:
-    benchmark_path = Path(inspect.getsourcefile(benchmark) or "")
-    tree = ast.parse(benchmark_path.read_text(encoding="utf-8-sig"))
     imported = {
         (node.module, alias.name)
-        for node in ast.walk(tree)
+        for stage in (sampling, training)
+        for node in ast.walk(ast.parse(Path(inspect.getfile(stage)).read_text(encoding="utf-8")))
         if isinstance(node, ast.ImportFrom) and node.module is not None
         for alias in node.names
     }

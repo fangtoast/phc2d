@@ -1,4 +1,4 @@
-﻿"""Generative inverse CLI runtime for smoke sampling, ranking, and replay."""
+"""Generative inverse CLI runtime for smoke sampling, ranking, and replay."""
 
 from __future__ import annotations
 
@@ -19,6 +19,11 @@ import yaml
 
 from phc2d.data import load_forward_dataset
 from phc2d.inverse.candidates import CandidateBatch, candidate_batch_metrics, separated_candidate_indices
+from phc2d.inverse.surrogate_runtime import build_surrogate as _build_surrogate
+from phc2d.inverse.candidates import candidate_pool_from_record as _candidate_pool_from_record
+from phc2d.inverse.runtime_support import learning_rate_label as _learning_rate_label
+from phc2d.inverse.generative.targets import load_targets as _load_targets
+from phc2d.inverse.runtime_support import require_torch as _require_torch
 from phc2d.inverse.config import GenerativeInverseConfig, load_inverse_run_config
 from phc2d.inverse.generator_models import (
     _ConditionalGenerator as _ConditionalGenerator,
@@ -83,23 +88,8 @@ def _stable_seed(base_seed: int, *parts: Any) -> int:
     return int.from_bytes(digest[:4], "little", signed=False)
 
 
-def _require_torch() -> Any:
-    try:
-        import torch
-    except ImportError as exc:
-        raise ImportError(
-            "Inverse neural sampling/ranking requires optional dependency 'torch'. "
-            "Install the train extra or run in WSL Ubuntu conda meep_env."
-        ) from exc
-    return torch
-
-
 def _configured_learning_rates(cfg: GenerativeInverseConfig) -> tuple[float, ...]:
     return tuple(float(item) for item in cfg.learning_rates) or (float(cfg.learning_rate),)
-
-
-def _learning_rate_label(value: float) -> str:
-    return f"lr{float(value):.0e}".replace("+", "").replace("-", "m")
 
 
 def _seed_lr_suffix(cfg: GenerativeInverseConfig, seed: int) -> str:
@@ -158,71 +148,6 @@ def _torch_save_atomic(payload: Mapping[str, Any], path: Path, *, torch: Any) ->
     temporary = path.with_name(f".{path.name}.{os.getpid()}.tmp")
     torch.save(dict(payload), temporary)
     os.replace(temporary, path)
-
-
-def _load_targets(
-    cfg: GenerativeInverseConfig,
-) -> tuple[np.ndarray, np.ndarray, int, list[dict[str, Any]]]:
-    bundle = load_forward_dataset(cfg.dataset_path)
-    split = str(cfg.target_split).strip().lower()
-    if split in {"train", "idx_train"}:
-        indices = bundle.idx_train
-    elif split in {"val", "validation", "idx_val"}:
-        indices = bundle.idx_val
-    elif split in {"test", "idx_test"}:
-        indices = bundle.idx_test
-    else:
-        raise ValueError(f"Unknown target split '{cfg.target_split}'")
-    if len(indices) == 0:
-        raise ValueError(f"No data for split '{split}' in {cfg.dataset_path}")
-    indices = np.asarray(indices, dtype=np.int64)
-    split_indices = indices.copy()
-    if cfg.target_manifest_path is not None:
-        manifest_path = Path(cfg.target_manifest_path)
-        payload = json.loads(manifest_path.read_text(encoding="utf-8"))
-        manifest_indices = payload.get("target_indices")
-        if not isinstance(manifest_indices, list) or not manifest_indices:
-            raise ValueError(f"target manifest has no target_indices: {manifest_path}")
-        indices = np.asarray([int(item) for item in manifest_indices], dtype=np.int64)
-        if int(np.unique(indices).size) != int(indices.size):
-            raise ValueError(f"target manifest contains duplicate indices: {manifest_path}")
-        split_set = {int(item) for item in split_indices}
-        if any(int(item) not in split_set for item in indices):
-            raise ValueError(
-                f"target manifest contains an index outside split '{split}': {manifest_path}"
-            )
-        manifest_split = str(payload.get("dataset_split", "")).strip().lower()
-        if manifest_split and manifest_split not in {split, "validation" if split == "val" else split}:
-            raise ValueError(
-                f"target manifest split mismatch: manifest={manifest_split!r}, config={split!r}"
-            )
-    elif cfg.target_limit is not None and int(cfg.target_limit) < int(indices.size):
-        limit = int(cfg.target_limit)
-        if cfg.target_selection_seed is None:
-            indices = indices[:limit]
-        else:
-            rng = np.random.default_rng(int(cfg.target_selection_seed))
-            selected = rng.choice(indices, size=limit, replace=False)
-            indices = np.asarray(sorted(int(item) for item in selected), dtype=np.int64)
-    if cfg.target_limit is not None and int(indices.size) > int(cfg.target_limit):
-        raise ValueError(
-            "target_limit cannot truncate an explicit target manifest; "
-            "use a manifest with the intended target count"
-        )
-    candidate_dim = int(np.asarray(bundle.rho, dtype=np.float32).reshape(int(bundle.rho.shape[0]), -1).shape[1])
-    dataset_id = Path(cfg.dataset_path).stem
-    target_metadata: list[dict[str, Any]] = []
-    for index in indices:
-        idx = int(index)
-        metadata = dict(bundle.metadata[idx]) if idx < len(bundle.metadata) and isinstance(bundle.metadata[idx], dict) else {}
-        metadata.setdefault("dataset_id", dataset_id)
-        target_metadata.append(metadata)
-    return (
-        np.asarray(indices, dtype=np.int64),
-        np.asarray(bundle.Wh, dtype=np.float32),
-        int(candidate_dim),
-        target_metadata,
-    )
 
 
 def _condition_seed(cfg: GenerativeInverseConfig, target_id: str, index: int) -> int:
@@ -483,33 +408,6 @@ def _build_generator(cfg: GenerativeInverseConfig, *, candidate_dim: int, torch:
     )
 
 
-def _build_surrogate(
-    cfg: GenerativeInverseConfig,
-    *,
-    input_dim: int,
-    target_shape: tuple[int, ...],
-    torch: Any,
-    device: Any,
-) -> Any:
-    surrogate_kind = _as_mapping(cfg.surrogate).get("kind")
-    if surrogate_kind == "query":
-        return QueryFrozenSurrogate(cfg, torch=torch, device=device)
-    if surrogate_kind == "forward":
-        return ForwardFrozenSurrogate(cfg, torch=torch, device=device)
-    if not cfg.allow_mock_surrogate:
-        raise ValueError(
-            "Formal inverse ranking requires surrogate.kind=query or surrogate.kind=forward with a frozen checkpoint. "
-            "Mock surrogate ranking is disabled by inverse.allow_mock_surrogate=false."
-        )
-    return MockSurrogate(
-        input_dim=input_dim,
-        target_shape=target_shape,
-        seed=int(cfg.seed),
-        torch=torch,
-        device=device,
-    )
-
-
 def _objective_secondary_surrogate_config(cfg: GenerativeInverseConfig, objective: Mapping[str, Any]) -> dict[str, Any]:
     secondary = _as_mapping(objective.get("secondary_surrogate"))
     if not secondary:
@@ -593,20 +491,6 @@ def _rank_candidates_on_device(
         "best_per_band_rmse": torch.sqrt(torch.square(best_delta)).detach().cpu().numpy().astype(np.float64),
     }
     return payload, metrics
-
-
-def _candidate_pool_from_record(target_record: Mapping[str, Any]) -> np.ndarray:
-    raw = np.asarray(target_record.get("candidates", []), dtype=np.float32)
-    fallback = np.asarray(target_record.get("raw_candidates", []), dtype=np.float32)
-    if raw.ndim == 1 and raw.size:
-        raw = raw.reshape(1, -1)
-    if fallback.ndim == 1 and fallback.size:
-        fallback = fallback.reshape(1, -1)
-    if raw.size == 0 and fallback.size:
-        raw = fallback
-    if raw.size == 0:
-        raise ValueError(f"Target {target_record.get('target_id', '<unknown>')} has no candidates to rerank")
-    return np.asarray(raw, dtype=np.float32)
 
 
 def _target_matrix_from_record(

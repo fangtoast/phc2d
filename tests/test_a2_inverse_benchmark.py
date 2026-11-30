@@ -16,22 +16,18 @@ import numpy as np
 import pytest
 import yaml
 
-from phc2d.inverse.benchmark import (
-    _binary_unique_separated,
-    _bridge_gate_failures,
-    _candidate_manifest_arrays,
-    _continuous_candidate_diagnostics,
-    _holm_adjust,
-    _is_objective_bridge_test625,
+from phc2d.workflows.inverse.generator_comparison.bridge_test_summary import (
     _run_a2_objective_bridge_test625_aggregate,
-    _sign_test_paired,
-    _target_indices,
 )
-from phc2d.inverse.runner import (
-    _MixtureConditionalGenerator,
-    _latent_input_gradient_norm,
-    _objective_training_candidates,
+from phc2d.workflows.inverse.generator_comparison.inputs import (
+    is_objective_bridge_test625 as _is_objective_bridge_test625,
+    target_indices as _target_indices,
 )
+from phc2d.inverse.selection import select_separated_binary_candidates as _binary_unique_separated, continuous_candidate_diagnostics as _continuous_candidate_diagnostics
+from phc2d.workflows.inverse.generator_comparison.sampling import _candidate_manifest_arrays
+from phc2d.workflows.inverse.generator_comparison.statistics import _holm_adjust, _sign_test_paired
+from phc2d.workflows.inverse.generator_comparison.training import _bridge_gate_failures
+from phc2d.inverse.runner import _MixtureConditionalGenerator, _latent_input_gradient_norm, _objective_training_candidates
 
 
 def test_binary_candidates_are_deduplicated_and_hamming_separated() -> None:

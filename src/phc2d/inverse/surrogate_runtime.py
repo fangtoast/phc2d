@@ -364,6 +364,33 @@ ForwardFrozenSurrogate = _ForwardFrozenSurrogate
 resolve_query_surrogate_checkpoint = _resolve_query_surrogate_checkpoint
 resolve_forward_surrogate_checkpoint = _resolve_forward_surrogate_checkpoint
 
+
+def build_surrogate(
+    cfg: GenerativeInverseConfig,
+    *,
+    input_dim: int,
+    target_shape: tuple[int, ...],
+    torch: Any,
+    device: Any,
+) -> Any:
+    surrogate_kind = _as_mapping(cfg.surrogate).get("kind")
+    if surrogate_kind == "query":
+        return QueryFrozenSurrogate(cfg, torch=torch, device=device)
+    if surrogate_kind == "forward":
+        return ForwardFrozenSurrogate(cfg, torch=torch, device=device)
+    if not cfg.allow_mock_surrogate:
+        raise ValueError(
+            "Formal inverse ranking requires surrogate.kind=query or surrogate.kind=forward with a frozen checkpoint. "
+            "Mock surrogate ranking is disabled by inverse.allow_mock_surrogate=false."
+        )
+    return MockSurrogate(
+        input_dim=input_dim,
+        target_shape=target_shape,
+        seed=int(cfg.seed),
+        torch=torch,
+        device=device,
+    )
+
 __all__ = [
     "ForwardFrozenSurrogate",
     "MockSurrogate",

@@ -14,16 +14,22 @@ from pathlib import Path
 import pytest
 import yaml
 
-from phc2d.inverse.benchmark import (
-    POSTREPAIR_EVIDENCE_STATUS,
-    SURROGATE_ABLATION_MODELS,
+from phc2d.workflows.inverse.generator_comparison.checkpoint_selection import (
     _postrepair_gate_failures,
-    _postrepair_variants,
-    _require_checkpoint_allowed,
     _select_postrepair_checkpoint,
-    run_a2_postrepair_pilot_replay,
+)
+from phc2d.workflows.inverse.generator_comparison.inputs import (
+    SURROGATE_ABLATION_MODELS,
+    postrepair_variants as _postrepair_variants,
+)
+from phc2d.workflows.inverse.generator_comparison.postrepair_preflight import (
     run_a2_postrepair_preflight,
 )
+from phc2d.workflows.inverse.generator_comparison.postrepair_replay import (
+    run_a2_postrepair_pilot_replay,
+)
+from phc2d.workflows.inverse.generator_comparison.inputs import require_checkpoint_allowed as _require_checkpoint_allowed
+from phc2d.workflows.inverse.generator_comparison.protocol import POSTREPAIR_EVIDENCE_STATUS
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]

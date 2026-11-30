@@ -259,6 +259,19 @@ def candidate_batch_metrics(
     }
 
 
+def candidate_pool_from_record(target_record: Mapping[str, Any]) -> np.ndarray:
+    raw = np.asarray(target_record.get("candidates", []), dtype=np.float32)
+    fallback = np.asarray(target_record.get("raw_candidates", []), dtype=np.float32)
+    if raw.ndim == 1 and raw.size:
+        raw = raw.reshape(1, -1)
+    if fallback.ndim == 1 and fallback.size:
+        fallback = fallback.reshape(1, -1)
+    if raw.size == 0 and fallback.size:
+        raw = fallback
+    if raw.size == 0:
+        raise ValueError(f"Target {target_record.get('target_id', '<unknown>')} has no candidates to rerank")
+    return np.asarray(raw, dtype=np.float32)
+
 __all__ = [
     "CandidateBatch",
     "GenerativeInverseAdapter",

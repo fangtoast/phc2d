@@ -60,7 +60,7 @@ _ADAPTERS = {
         PhysicalAdapterSpec(
             "inverse_mpb_replay",
             "replay_metrics",
-            "phc2d.inverse.benchmark",
+            "phc2d.workflows.inverse.generator_comparison.run",
             ("status", "audit"),
             "registered_for_migration",
         ),
