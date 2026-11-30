@@ -881,7 +881,7 @@ $$
 +0.1\,\operatorname{MSE}(\widehat f_z,f_z).
 $$
 
-这使 data-only `fno_field_v2` 成为一个有真实 MPB 场标签监督的场代理，而不是 Maxwell 方程的数值求解器。其实现和 TE active-component 编码分别位于 [`models/field.py`](https://github.com/fangtoast/phc2d/blob/main/src/phc2d/models/field.py) 与 [`forward/field_eigen_v2.py`](https://github.com/fangtoast/phc2d/blob/main/src/phc2d/forward/field_eigen_v2.py)。
+这使 data-only `fno_field_v2` 成为一个有真实 MPB 场标签监督的场代理，而不是 Maxwell 方程的数值求解器。其实现和 TE active-component 编码分别位于 [`models/field/conditioned.py`](https://github.com/fangtoast/phc2d/blob/main/src/phc2d/models/field/conditioned.py) 与 [`forward/field_eigen_v2.py`](https://github.com/fangtoast/phc2d/blob/main/src/phc2d/forward/field_eigen_v2.py)。
 
 ## 5.7 adapted PINO：同一场 FNO 加入 TE Bloch 物理约束
 
@@ -995,7 +995,7 @@ $$
 
 ### 5.9.2 TE 本征场的数据损失与物理损失边界
 
-本征场分支是与 Full-Wh/Query 代理平行的任务：输入为 5 通道周期网格与 3 维 context（归一化的 $k_x$、$k_y$ 与 band 位置），同时预测 6 个实通道表示的 3 个复场分量以及一个归一化频率。数据驱动基线和 adapted PINO 的实现见 [`models/field.py`](https://github.com/fangtoast/phc2d/blob/main/src/phc2d/models/field.py)、[`field_eigen_v2.py`](https://github.com/fangtoast/phc2d/blob/main/src/phc2d/forward/field_eigen_v2.py)，相应 B3/B4 配置见 [`field_eigen_te_v2_baseline_9216.yaml`](https://github.com/fangtoast/phc2d/blob/main/configs/research/field_eigen_te_v2_baseline_9216.yaml) 与 [`field_eigen_te_pino_b4_repair_validation_9216.yaml`](https://github.com/fangtoast/phc2d/blob/main/configs/research/field_eigen_te_pino_b4_repair_validation_9216.yaml)。
+本征场分支是与 Full-Wh/Query 代理平行的任务：输入为 5 通道周期网格与 3 维 context（归一化的 $k_x$、$k_y$ 与 band 位置），同时预测 6 个实通道表示的 3 个复场分量以及一个归一化频率。数据驱动基线和 adapted PINO 的实现见 [`models/field/conditioned.py`](https://github.com/fangtoast/phc2d/blob/main/src/phc2d/models/field/conditioned.py)、[`field_eigen_v2.py`](https://github.com/fangtoast/phc2d/blob/main/src/phc2d/forward/field_eigen_v2.py)，相应 B3/B4 配置见 [`field_eigen_te_v2_baseline_9216.yaml`](https://github.com/fangtoast/phc2d/blob/main/configs/research/field_eigen_te_v2_baseline_9216.yaml) 与 [`field_eigen_te_pino_b4_repair_validation_9216.yaml`](https://github.com/fangtoast/phc2d/blob/main/configs/research/field_eigen_te_pino_b4_repair_validation_9216.yaml)。
 
 | 模型或训练身份 | 网络身份 | 当前 B3/B4 训练规格 |
 |---|---|---|
