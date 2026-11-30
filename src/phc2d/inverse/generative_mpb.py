@@ -17,7 +17,7 @@ import numpy as np
 
 from phc2d.data.full_cell_grid import build_full_bz_grid
 from phc2d.data.full_cell_spec import FullCellStructureSpec
-from phc2d.forward.full_cell_metrics import enumerate_adjacent_gaps
+from phc2d.physics.bandgaps import enumerate_adjacent_gaps
 from phc2d.physics.bz_gap_refinement import propose_gap_extrema_refinement_points
 from phc2d.solvers.full_cell import (
     FullCellMpbBandSolverConfig,

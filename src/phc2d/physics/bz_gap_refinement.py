@@ -13,7 +13,7 @@ from typing import Any
 
 import numpy as np
 
-from phc2d.forward.full_cell_metrics import enumerate_adjacent_gaps
+from phc2d.physics.bandgaps import enumerate_adjacent_gaps
 
 
 def wrap_reduced_k_points(points: np.ndarray) -> np.ndarray:

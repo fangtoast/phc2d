@@ -1,10 +1,11 @@
-"""Physics operators shared by field-eigen experiments.
+"""Physics operators for sampled bands, effective media and fields.
 
 Author: fangtoast
 Email: fangtoast@foxmail.com
 Copyright (c) 2026 fangtoast. All rights reserved.
 """
 
+from phc2d.physics.bandgaps import AdjacentBandGap, enumerate_adjacent_gaps
 from phc2d.physics.eigen_residual import (
     canonicalize_complex_efield,
     derive_epsilon_on_field_grid,
@@ -28,6 +29,8 @@ from phc2d.physics.guided_objective import (
 )
 
 __all__ = [
+    "AdjacentBandGap",
+    "enumerate_adjacent_gaps",
     "FoldedSquareLatticeFrequencies",
     "canonicalize_complex_efield",
     "derive_epsilon_on_field_grid",
