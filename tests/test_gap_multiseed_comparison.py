@@ -4,6 +4,7 @@ import numpy as np
 
 from phc2d.data.full_cell_mixed import file_sha256
 from phc2d.data.gap_multiseed_comparison import compare, prepare
+from phc2d.workflows.data.gap_acquisition.analysis import compare_multiseed, prepare_multiseed
 
 
 def test_repeated_seeds_only_query_missing_physics(tmp_path):
@@ -31,3 +32,8 @@ def test_repeated_seeds_only_query_missing_physics(tmp_path):
     compared = compare(pool, baseline, [selection], query, tmp_path / "summary.json")
     assert compared["seeds"][0]["arms"]["random"]["hits"]["0.46"]["count"] == 64
     assert compared["seeds"][0]["arms"]["target"]["hits"]["0.49"]["count"] == 64
+
+
+def test_legacy_exports_use_canonical_owners():
+    assert compare is compare_multiseed
+    assert prepare is prepare_multiseed

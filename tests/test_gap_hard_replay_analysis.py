@@ -5,6 +5,10 @@ import pytest
 
 from phc2d.data.full_cell_mixed import file_sha256
 from phc2d.data.gap_hard_replay_analysis import analyze, heldout_diagnostic
+from phc2d.workflows.data.gap_acquisition.analysis import analyze as canonical_analyze
+from phc2d.workflows.data.gap_acquisition.analysis import (
+    heldout_diagnostic as canonical_heldout_diagnostic,
+)
 
 
 def test_analysis_requires_refinement_and_counts_groups(tmp_path):
@@ -63,3 +67,7 @@ def test_single_mother_diagnostic_counts_prediction_failure(tmp_path):
     result = heldout_diagnostic(pool, {'model': pred}, group='a', band=1, frequency=.5)
     assert result['runs']['model']['actual_hits'] == 1
     assert result['runs']['model']['predicted_hits'] == 0
+
+def test_legacy_exports_use_canonical_workflow():
+    assert analyze is canonical_analyze
+    assert heldout_diagnostic is canonical_heldout_diagnostic

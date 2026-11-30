@@ -7,8 +7,8 @@ Copyright (c) 2026 fangtoast. All rights reserved.
 
 from __future__ import annotations
 
-from typing import Any
 import hashlib
+from typing import Any
 
 import numpy as np
 
@@ -109,3 +109,65 @@ def periodic_component_sizes(binary: Any) -> tuple[int, ...]:
         representative = root(value)
         counts[representative] = counts.get(representative, 0) + 1
     return tuple(sorted(counts.values()))
+
+
+def independent_periodic_field(sample_seed: int, side: int) -> tuple[np.ndarray, dict]:
+    """Generate one traceable periodic Fourier field from an independent seed."""
+    if side < 2:
+        raise ValueError("grid side must be at least two")
+    yy, xx = (np.indices((side, side)) + .5) / side
+    random = np.random.default_rng(sample_seed)
+    cutoff = int(random.integers(2, 6))
+    field = np.zeros((side, side))
+    for mx in range(cutoff + 1):
+        for my in range(-cutoff, cutoff + 1):
+            if (mx == 0 and my <= 0) or mx * mx + my * my > cutoff * cutoff:
+                continue
+            a, b = random.normal(size=2)
+            phase = 2 * np.pi * (mx * xx + my * yy)
+            field += (a * np.cos(phase) + b * np.sin(phase)) / np.hypot(mx, my)
+    fraction = float(random.uniform(.3, .8))
+    return field >= np.quantile(field, 1 - fraction), {"seed": sample_seed,
+            "cutoff": cutoff, "material_fraction": fraction}
+
+
+def periodic_d4_reference_index(masks: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    from scipy import fft
+
+    masks = np.asarray(masks)
+    if masks.ndim != 3 or masks.shape[1] != masks.shape[2] or not np.isin(masks, (0, 1)).all():
+        raise ValueError('reference masks must be square binary grids')
+    masks = masks.astype(np.uint8, copy=False)
+    counts = masks.sum(axis=(1, 2), dtype=np.int64)
+    transformed = fft.rfft2(masks.astype(np.float32), axes=(-2, -1), workers=1)
+    return counts, transformed
+
+
+def periodic_d4_matches(mask: np.ndarray, counts: np.ndarray, transformed: np.ndarray, *,
+               max_pixels: int, exclude_index: int | None = None, chunk: int = 128) -> list[dict]:
+    """Find every reference within the pixel threshold under translations and D4."""
+    from scipy import fft
+
+    mask = np.asarray(mask)
+    if mask.ndim != 2 or mask.shape[0] != mask.shape[1] or max_pixels < 0 or chunk < 1:
+        raise ValueError('invalid mask or threshold')
+    if not np.isin(mask, (0, 1)).all() or len(counts) != len(transformed):
+        raise ValueError('invalid reference index')
+    mask = mask.astype(np.uint8, copy=False)
+    total = int(mask.sum())
+    eligible = np.flatnonzero(np.abs(counts - total) <= max_pixels)
+    if exclude_index is not None:
+        eligible = eligible[eligible != exclude_index]
+    best = np.full(len(eligible), mask.size + 1, dtype=np.int64)
+    for flipped in (False, True):
+        base = np.fliplr(mask) if flipped else mask
+        for turn in range(4):
+            target = fft.rfft2(np.rot90(base, turn).astype(np.float32), workers=1)
+            for start in range(0, len(eligible), chunk):
+                ids = eligible[start:start + chunk]
+                correlation = fft.irfft2(target * np.conj(transformed[ids]), s=mask.shape, axes=(-2, -1), workers=1)
+                overlap = np.rint(correlation.max(axis=(-2, -1))).astype(np.int64)
+                distance = total + counts[ids] - 2 * overlap
+                best[start:start + len(ids)] = np.minimum(best[start:start + len(ids)], distance)
+    return [{'reference_index': int(i), 'distance_pixels': int(d)}
+            for i, d in zip(eligible, best) if d <= max_pixels]

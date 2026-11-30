@@ -14,7 +14,7 @@ import numpy as np
 
 from phc2d.data.full_cell_hashing import hash_raster_content
 from phc2d.data.full_cell_mixed import file_sha256
-from phc2d.data.gap_balanced_assignment import assign
+from phc2d.data.gap_frequency_assignment import assign
 from phc2d.data.periodic_geometry import periodic_d4_equivalent, symmetry_signature
 
 

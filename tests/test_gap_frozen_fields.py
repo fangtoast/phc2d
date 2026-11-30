@@ -1,7 +1,8 @@
 import numpy as np
+
 from phc2d.data.gap_frozen_fields import prepare
-from phc2d.data.gap_search_pool import independent_periodic_field
-from phc2d.data.periodic_geometry import periodic_d4_equivalent
+from phc2d.data.periodic_geometry import independent_periodic_field, periodic_d4_equivalent
+from phc2d.workflows.data.gap_replay.frozen_fields import prepare_frozen_fields
 
 
 def test_seeded_fields_and_frozen_groups_are_reproducible(tmp_path):
@@ -24,3 +25,6 @@ def test_independent_development_pool_without_heldout(tmp_path):
                 development_count=3, validation_count=0, test_count=0)
     assert len(r['candidates']) == 3
     assert all(row['split'] == 'development' for row in r['candidates'])
+
+def test_legacy_exports_use_canonical_workflow():
+    assert prepare is prepare_frozen_fields

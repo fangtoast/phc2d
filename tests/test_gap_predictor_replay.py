@@ -4,6 +4,7 @@ import pytest
 
 from phc2d.data.full_cell_mixed import file_sha256
 from phc2d.data.gap_predictor_replay import compare
+from phc2d.workflows.data.gap_acquisition.analysis import compare_predictor_replay
 
 
 def test_compare_requires_complete_unique_physics_and_counts_parents(tmp_path):
@@ -27,3 +28,7 @@ def test_compare_requires_complete_unique_physics_and_counts_parents(tmp_path):
     with pytest.raises(ValueError, match='duplicate'):
         compare(pool, {'seed': selection}, [physics, physics], tmp_path / 'bad.json',
                 lower_band=1, frequencies=[.5], queries_per_arm=2)
+
+
+def test_legacy_exports_use_canonical_owners():
+    assert compare is compare_predictor_replay

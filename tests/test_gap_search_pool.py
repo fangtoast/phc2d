@@ -3,7 +3,14 @@ import json
 import numpy as np
 
 from phc2d.data.full_cell_mixed import file_sha256
-from phc2d.data.gap_search_pool import build
+from phc2d.data.gap_search_pool import build, independent_periodic_field
+from phc2d.data.periodic_geometry import independent_periodic_field as canonical_independent_periodic_field
+from phc2d.workflows.data.gap_acquisition.pools import build_search_pool
+
+
+def test_legacy_exports_use_canonical_workflow():
+    assert build is build_search_pool
+    assert independent_periodic_field is canonical_independent_periodic_field
 
 
 def test_pool_tracks_parents_and_excludes_validation(tmp_path):

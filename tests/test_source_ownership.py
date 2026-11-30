@@ -127,12 +127,11 @@ def test_flat_module_maps_cover_each_current_source_once():
             if family != "gap":
                 continue
             disposition = row["disposition"]
-            if disposition in {"workflow_planned", "split_planned", "workflow_facade"}:
+            if disposition == "workflow_facade":
                 assert "phc2d.workflows." in row["destination"], row
-            elif disposition == "domain_keep":
-                assert row["destination"] == row["source"], row
             else:
-                assert disposition == "archive_candidate" and row["destination"] == "Git history", row
+                assert disposition in {"domain_keep", "archive_retained"}, row
+                assert row["destination"] == row["source"], row
 
 
 def test_migrated_flat_modules_only_forward_to_mapped_owners():
