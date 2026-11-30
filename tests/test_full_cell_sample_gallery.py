@@ -17,8 +17,8 @@ import yaml
 import phc2d.solvers.full_cell as full_cell_solver
 from phc2d.data import build_full_bz_grid, write_full_cell_hdf5
 from phc2d.generators import generate_binary_polar_holes, generate_binary_spectral_threshold, generate_graded_rbf_fourier
+from phc2d.plot.eigenfield_plates import _medium_colormap
 from phc2d.plot.full_cell_gallery import (
-    _medium_colormap,
     build_full_cell_sample_gallery,
     infer_full_cell_stratum,
     normalized_electric_energy_density,

@@ -173,7 +173,7 @@ def run_plot(argv: Sequence[str]) -> None:
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return
     elif ns.kind == "full-cell-gallery":
-        from phc2d.plot.full_cell_gallery import build_full_cell_sample_gallery
+        from phc2d.workflows.physics.eigenfield_gallery import build_full_cell_sample_gallery
 
         result = build_full_cell_sample_gallery(
             ns.config,
@@ -181,7 +181,7 @@ def run_plot(argv: Sequence[str]) -> None:
             max_samples_per_dataset=ns.max_samples_per_dataset,
         )
     elif ns.kind == "full-cell-scattering-gallery":
-        from phc2d.plot.full_cell_scattering import build_full_cell_scattering_gallery
+        from phc2d.workflows.physics.scattering_gallery import build_full_cell_scattering_gallery
 
         result = build_full_cell_scattering_gallery(
             ns.config,
@@ -191,7 +191,7 @@ def run_plot(argv: Sequence[str]) -> None:
         print(result)
         return
     elif ns.kind == "full-cell-surrogate-physics":
-        from phc2d.plot.full_cell_surrogate_physics import build_full_cell_surrogate_physics
+        from phc2d.workflows.physics.surrogate_response import build_full_cell_surrogate_physics
 
         result = build_full_cell_surrogate_physics(
             ns.config,

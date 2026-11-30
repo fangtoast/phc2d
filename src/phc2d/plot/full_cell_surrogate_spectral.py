@@ -15,7 +15,8 @@ from typing import Any
 
 import numpy as np
 
-from phc2d.plot.full_cell_gallery import sampled_gxm_path, select_largest_gap_edge
+from phc2d.plot.eigenfield_plates import sampled_gxm_path
+from phc2d.forward.evaluation.band_metrics import select_largest_gap_edge
 from phc2d.plot.full_cell_surrogate_figures import render_band_plates, render_spectral_summary
 from phc2d.plot.full_cell_surrogate_support import (
     SOURCES,
