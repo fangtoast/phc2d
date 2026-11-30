@@ -39,3 +39,39 @@ def test_soft_audit_keeps_locked_geometry_and_records_full_spectrum():
     broken['records'][0]['candidate']['master_grid_sha256'] = 'incorrect'
     with pytest.raises(ValueError, match='geometry'):
         audit_locked_soft(broken, Predictor(), config)
+
+
+def test_campaign_cli_authenticates_exact_bytes_and_k_grid(tmp_path, monkeypatch):
+    import hashlib
+    import json
+    import sys
+    from types import SimpleNamespace
+
+    import numpy as np
+    import pytest
+
+    from phc2d.workflows.inverse.candidate_audit import soft_predictions
+
+    def store(name, payload):
+        path = tmp_path / name
+        raw = json.dumps(payload).encode("utf-8")
+        path.write_bytes(raw)
+        return path, hashlib.sha256(raw).hexdigest()
+
+    points = [[0.25, 0.0]]
+    grid_hash = hashlib.sha256(np.asarray(points, dtype=np.float32).tobytes()).hexdigest()
+    config, config_hash = store("config", {"runtime": {}, "k_points_sha256": grid_hash, "checkpoint_sha256": "ckpt"})
+    campaign, campaign_hash = store("campaign", {"base_config_sha256": config_hash})
+    lock, _ = store("lock", {"manifest_sha256": campaign_hash, "k_points": points})
+    output = tmp_path / "result.json"
+    monkeypatch.setattr(sys, "argv", ["audit", "--config", str(config), "--lock", str(lock),
+                        "--campaign-manifest", str(campaign), "--checkpoint", "model", "--output", str(output)])
+    monkeypatch.setattr(soft_predictions, "configure_design_runtime", lambda *args, **kwargs: {})
+    monkeypatch.setattr(soft_predictions, "FrozenBandAdapter", lambda *args, **kwargs:
+                        SimpleNamespace(k_points_sha256=grid_hash, checkpoint_sha256="ckpt"))
+    monkeypatch.setattr(soft_predictions, "audit_locked_soft", lambda *args: {})
+    soft_predictions.main()
+    assert json.loads(output.read_bytes())["k_points_sha256"] == grid_hash
+    campaign.write_bytes(campaign.read_bytes() + b" ")
+    with pytest.raises(ValueError, match="campaign lock"):
+        soft_predictions.main()
