@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from phc2d.workflows.inverse.active_learning.pwe_proposals import optimize
+from phc2d.inverse.search.pwe import optimize
 
 
 def test_pwe_search_returns_finite_binary_proposals():
@@ -14,7 +14,7 @@ def test_pwe_search_returns_finite_binary_proposals():
 
 def test_straight_through_uses_binary_forward_and_updates_logits(monkeypatch):
     torch = pytest.importorskip('torch')
-    from phc2d.workflows.inverse.active_learning import pwe_proposals as search
+    from phc2d.inverse.search import pwe as search
 
     active = []
     class ToyOperator:
