@@ -863,10 +863,10 @@ def _run_forward_schema_smoke(
 
 def run_forward_train(config_path: str | Path) -> Path:
     """Train a registered forward model on a tiny/smoke NPZ dataset."""
-    from phc2d.forward.field_eigen_v2 import is_field_eigen_v2_config, run_field_eigen_v2_train
+    from phc2d.forward.field_prediction.active_components import is_field_eigen_v2_config, run_field_eigen_v2_train
     if is_field_eigen_v2_config(config_path):
         return run_field_eigen_v2_train(config_path)
-    from phc2d.forward.field_eigen import is_field_eigen_config, run_field_eigen_train
+    from phc2d.forward.field_prediction.supervised import is_field_eigen_config, run_field_eigen_train
     if is_field_eigen_config(config_path):
         return run_field_eigen_train(config_path)
     return _run_forward_train(load_forward_run_config(config_path))
@@ -874,10 +874,10 @@ def run_forward_train(config_path: str | Path) -> Path:
 
 def run_forward_eval(config_path: str | Path) -> Path:
     """Evaluate a frozen forward model or checkpoint on a configured split."""
-    from phc2d.forward.field_eigen_v2 import is_field_eigen_v2_config, run_field_eigen_v2_eval
+    from phc2d.forward.field_prediction.active_components import is_field_eigen_v2_config, run_field_eigen_v2_eval
     if is_field_eigen_v2_config(config_path):
         return run_field_eigen_v2_eval(config_path)
-    from phc2d.forward.field_eigen import is_field_eigen_config, run_field_eigen_eval
+    from phc2d.forward.field_prediction.supervised import is_field_eigen_config, run_field_eigen_eval
     if is_field_eigen_config(config_path):
         return run_field_eigen_eval(config_path)
     return _run_forward_eval(load_forward_run_config(config_path))
@@ -885,13 +885,13 @@ def run_forward_eval(config_path: str | Path) -> Path:
 
 def run_forward_benchmark(config_path: str | Path) -> Path:
     """Run a small representation-and-model benchmark matrix."""
-    from phc2d.forward.field_eigen_b4 import is_field_eigen_b4_dense_config, run_field_eigen_b4_dense_gate
+    from phc2d.forward.field_prediction.dense_k import is_field_eigen_b4_dense_config, run_field_eigen_b4_dense_gate
     if is_field_eigen_b4_dense_config(config_path):
         return run_field_eigen_b4_dense_gate(config_path)
-    from phc2d.forward.field_eigen_v2 import is_field_eigen_v2_config, run_field_eigen_v2_benchmark
+    from phc2d.forward.field_prediction.active_components import is_field_eigen_v2_config, run_field_eigen_v2_benchmark
     if is_field_eigen_v2_config(config_path):
         return run_field_eigen_v2_benchmark(config_path)
-    from phc2d.forward.field_eigen import is_field_eigen_config, run_field_eigen_benchmark
+    from phc2d.forward.field_prediction.supervised import is_field_eigen_config, run_field_eigen_benchmark
     if is_field_eigen_config(config_path):
         return run_field_eigen_benchmark(config_path)
     wall_start = time.perf_counter()

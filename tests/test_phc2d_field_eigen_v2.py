@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from phc2d.forward.field_eigen_v2 import _data_loss, _epsilon_on_field_grid_numpy, _history_best_and_stale, _lambda_at_epoch, _latest_epoch_checkpoint, _load_dense_frequency_supervision, _periodic_grid_torch, _phase_align_numpy, _rayleigh_consistency_loss, _read_history, _relative_l2_numpy, _validate_p6_protocol, active_channels_to_complex, complex_to_active_channels, load_field_eigen_v2, phase_invariant_field_loss, physics_frequency_for_residual, physics_frequency_from_prediction, reconstruct_full_te_fields
+from phc2d.forward.field_prediction.active_components import _data_loss, _epsilon_on_field_grid_numpy, _history_best_and_stale, _lambda_at_epoch, _latest_epoch_checkpoint, _load_dense_frequency_supervision, _periodic_grid_torch, _phase_align_numpy, _rayleigh_consistency_loss, _read_history, _relative_l2_numpy, _validate_p6_protocol, active_channels_to_complex, complex_to_active_channels, load_field_eigen_v2, phase_invariant_field_loss, physics_frequency_for_residual, physics_frequency_from_prediction, reconstruct_full_te_fields
 
 
 def test_active_te_codec_roundtrip_and_zero_reconstruction() -> None:
@@ -103,7 +103,7 @@ def test_loader_preserves_source_split_and_excludes_frequency_from_inputs(tmp_pa
 @pytest.mark.skipif(importlib.util.find_spec("h5py") is None, reason="h5py is optional")
 def test_dense_frequency_supervision_uses_only_b3_train_sources(tmp_path: Path, monkeypatch) -> None:
     import h5py
-    import phc2d.forward.field_eigen_v2 as module
+    import phc2d.forward.field_prediction.active_components as module
 
     monkeypatch.setattr(module, "ROOT", tmp_path)
     path = tmp_path / "field.h5"; count, nx, ny = 6, 8, 8
@@ -362,7 +362,7 @@ def test_b4_dense_k_config_preserves_path_cardinality_and_support() -> None:
 
 
 def test_b4_validation_selector_dispatches_through_the_b4_runner() -> None:
-    from phc2d.forward.field_eigen_b4 import is_field_eigen_b4_dense_config
+    from phc2d.forward.field_prediction.dense_k import is_field_eigen_b4_dense_config
 
     root = Path(__file__).resolve().parents[1]
     assert is_field_eigen_b4_dense_config(root / "configs" / "research" / "field_eigen_te_b4_repair_validation_selector.yaml")
@@ -384,7 +384,7 @@ def test_b4_solver_floor_gate_keeps_thresholds_and_freezes_real_mpb_calibration(
 
 
 def test_b4_k_path_sidecar_has_duplicate_gamma_and_expected_seen_coordinates() -> None:
-    from phc2d.forward.field_eigen_b4 import _read_sidecar
+    from phc2d.forward.field_prediction.dense_k import _read_sidecar
 
     root = Path(__file__).resolve().parents[1]
     sidecar = _read_sidecar(root / "runs" / "20260628" / "query_dataset_v2_pilot_10000_202606281038" / "k_path_sidecar.json")
@@ -396,7 +396,7 @@ def test_b4_k_path_sidecar_has_duplicate_gamma_and_expected_seen_coordinates() -
 
 
 def test_b4_lineage_rejects_v2_split_or_hash_mismatch() -> None:
-    from phc2d.forward.field_eigen_b4 import _verify_v2_source_lineage
+    from phc2d.forward.field_prediction.dense_k import _verify_v2_source_lineage
 
     good = {"test": {"dataset_000001": {"source_hash": "abc"}}}
     metadata = '{"sample_id":"dataset_000001","sample_index":1,"split":"test","rho_hash":"abc"}'
@@ -408,7 +408,7 @@ def test_b4_lineage_rejects_v2_split_or_hash_mismatch() -> None:
 
 
 def test_b4_manifest_requires_exact_test_split_seed_set_and_hash(tmp_path: Path) -> None:
-    from phc2d.forward.field_eigen_b4 import _hash, _resolve_pino_cases
+    from phc2d.forward.field_prediction.dense_k import _hash, _resolve_pino_cases
 
     manifest = tmp_path / "manifest.json"
     payload = {
@@ -445,7 +445,7 @@ def _b4_synthetic_support() -> list[dict[str, object]]:
 
 
 def test_b4_decision_freezes_thresholds_and_blocks_nonfinite_calibration() -> None:
-    from phc2d.forward.field_eigen_b4 import _decision
+    from phc2d.forward.field_prediction.dense_k import _decision
 
     thresholds = {
         "frequency": {"mean_fno_factor_max": 1.02, "per_seed_fno_factor_max": 1.05},
@@ -468,7 +468,7 @@ def test_b4_decision_freezes_thresholds_and_blocks_nonfinite_calibration() -> No
 
 
 def test_b4_partial_artifact_resumes_only_matching_complete_input(tmp_path: Path) -> None:
-    from phc2d.forward.field_eigen_b4 import _atomic_write_json, _load_resumable_partial, _partial_fingerprint
+    from phc2d.forward.field_prediction.dense_k import _atomic_write_json, _load_resumable_partial, _partial_fingerprint
 
     partial = tmp_path / "partials" / "pino_seed0__test__r64.json"
     rows = [{"case": "pino_seed0", "frequency_mre_pct": 1.0}, {"case": "pino_seed0", "frequency_mre_pct": 2.0}]
@@ -491,7 +491,7 @@ def test_b4_partial_artifact_resumes_only_matching_complete_input(tmp_path: Path
 
 
 def test_b4_calibration_reports_nonfinite_as_blocked_without_exception() -> None:
-    from phc2d.forward.field_eigen_b4 import _calibration_rows
+    from phc2d.forward.field_prediction.dense_k import _calibration_rows
 
     rows = [
         {"case": "pino_seed0", "kind": "pino", "seed": 0, "split": "test", "resolution": 64, "source_sample_id": f"sample_{index}", "maxwell_relative_residual": float("nan") if index == 0 else float(index), "frequency_mre_pct": float(index + 1)}

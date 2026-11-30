@@ -11,14 +11,14 @@ import importlib.util
 
 import pytest
 
-from phc2d.forward.gap_aware_loss import (
+from phc2d.forward.losses.gap_aware import (
     BASE_LOSS_NAME,
     GAP_AWARE_LOSS_NAME,
     RANKED_GAP_LOSS_NAME,
     gap_aware_spectrum_loss,
     resolve_gap_aware_loss_config,
 )
-from phc2d.forward.full_cell_metrics import (
+from phc2d.forward.evaluation.band_metrics import (
     compute_gap_decision_metrics,
     compute_gap_margin_audit_metrics,
     derive_gap_decision_tolerances,

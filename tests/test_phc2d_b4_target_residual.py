@@ -13,8 +13,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-from phc2d.forward.field_eigen_b4 import is_field_eigen_b4_dense_config
-from phc2d.forward.field_eigen_b4_target_residual import (
+from phc2d.forward.field_prediction.dense_k import is_field_eigen_b4_dense_config
+from phc2d.forward.field_prediction.target_residual import (
     _calibration_rows,
     _candidate_decision,
     _pilot_candidate_decision,

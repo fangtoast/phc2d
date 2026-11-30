@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from phc2d.forward import full_cell_dual_lane
+from phc2d.forward.training import dual_lane as full_cell_dual_lane
 
 
 ROOT = Path(__file__).resolve().parents[1]

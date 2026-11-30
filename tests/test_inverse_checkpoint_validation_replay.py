@@ -14,7 +14,7 @@ import pytest
 h5py = pytest.importorskip("h5py")
 torch = pytest.importorskip("torch")
 
-from phc2d.inverse import checkpoint_validation_replay as module
+from phc2d.forward.evaluation import checkpoint_validation as module
 
 
 def test_validation_replay_and_split_guards(tmp_path, monkeypatch):

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from phc2d.forward.field_eigen_b4_selector import _candidate_cases, _select_candidate
+from phc2d.forward.field_prediction.validation_selection import _candidate_cases, _select_candidate
 
 
 def _decision(status: str) -> dict[str, object]:

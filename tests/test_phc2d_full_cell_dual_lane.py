@@ -16,8 +16,8 @@ import numpy as np
 import pytest
 import yaml
 
-from phc2d.forward.full_cell import _validate_and_resolve as resolve_single
-from phc2d.forward.full_cell_dual_lane import run_full_cell_dual_lane
+from phc2d.forward.training.contracts import resolve_full_cell_training_config as resolve_single
+from phc2d.forward.training.dual_lane import run_full_cell_dual_lane
 from phc2d.runs import validate_run_artifacts
 
 

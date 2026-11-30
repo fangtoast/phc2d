@@ -16,12 +16,10 @@ import numpy as np
 import pytest
 import yaml
 
-from phc2d.forward.full_cell import (
-    _epoch_100_continue_decision,
-    _nested_train_indices,
-    _validate_and_resolve,
-    run_full_cell_forward,
-)
+from phc2d.forward.training.epochs import epoch_100_continue_decision as _epoch_100_continue_decision
+from phc2d.forward.datasets import select_full_cell_train_indices as _nested_train_indices
+from phc2d.forward.training.contracts import resolve_full_cell_training_config as _validate_and_resolve
+from phc2d.forward.training.full_cell import run_full_cell_forward
 from phc2d.runs import validate_run_artifacts
 
 

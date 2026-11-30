@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from phc2d.forward.config import ForwardRunConfig
-from phc2d.forward.full_cell_evaluation import evaluate_full_cell
+from phc2d.forward.evaluation.full_cell import evaluate_full_cell
 from phc2d.models import ModelSpec, build_model, get_model_spec
 
 

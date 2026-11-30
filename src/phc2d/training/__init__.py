@@ -5,7 +5,6 @@ Email: fangtoast@foxmail.com
 Copyright (c) 2026 fangtoast. All rights reserved.
 """
 
-from phc2d.training.config import ForwardTrainingConfig
 from phc2d.training.device import (
     DeviceConfig,
     ResolvedDeviceInfo,
@@ -32,3 +31,10 @@ __all__ = [
     "resolve_device",
     "synchronize_device",
 ]
+
+
+def __getattr__(name: str):
+    if name == "ForwardTrainingConfig":
+        from phc2d.forward.training.config import ForwardTrainingConfig
+        return ForwardTrainingConfig
+    raise AttributeError(name)

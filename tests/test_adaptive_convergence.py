@@ -13,10 +13,11 @@ import numpy as np
 import pytest
 import yaml
 
-from phc2d.forward.adaptive_convergence import AdaptiveOptimization, convergence_record
+from phc2d.forward.training.adaptive import AdaptiveOptimization, convergence_record
 from phc2d.forward.convergence_campaign import adaptive_config
-from phc2d.forward.full_cell import _FullCellH5Dataset, run_full_cell_forward
-from phc2d.forward.full_cell_training_contracts import resolve_full_cell_training_config
+from phc2d.forward.datasets import FullCellH5Dataset as _FullCellH5Dataset
+from phc2d.forward.training.full_cell import run_full_cell_forward
+from phc2d.forward.training.contracts import resolve_full_cell_training_config
 
 
 PROTOCOL = yaml.safe_load(Path("configs/research/full_cell_convergence_n56_v1.yaml").read_text())["protocol"]
@@ -91,7 +92,7 @@ def tiny_config(tmp_path):
 def test_checkpoint_selection_ignores_band1_10_argmin(monkeypatch, tmp_path):
     """A lower primary reporting MRE must not replace the Bands 2-10 checkpoint."""
     torch = pytest.importorskip("torch")
-    from phc2d.forward import full_cell
+    from phc2d.forward import inference
 
     config = tiny_config(tmp_path)
     config.pop("adaptive_optimization")
@@ -108,7 +109,7 @@ def test_checkpoint_selection_ignores_band1_10_argmin(monkeypatch, tmp_path):
                     bands_2_10_mre_pct=selected, bands_1_10_mre_pct=primary,
                     eval_time_s=0.001)
 
-    monkeypatch.setattr(full_cell, "_evaluate", fake_evaluate)
+    monkeypatch.setattr(inference, "evaluate_full_cell_model", fake_evaluate)
     out = tmp_path / "selected"
     run_full_cell_forward(path, model_name="mlp", seed=0, run_dir=out)
     checkpoint = torch.load(out / "model.pt", weights_only=True)
@@ -241,7 +242,7 @@ def test_scheduler_dependency_and_duplicate_submission_guard(tmp_path, monkeypat
 
 def test_epoch301_restarts_best_weights_moments_and_rng_uniformly(tmp_path):
     torch = pytest.importorskip("torch")
-    from phc2d.forward.adaptive_training_evidence import initialize_adaptive_phase
+    from phc2d.forward.training.adaptive_checkpoints import initialize_adaptive_phase
     model = torch.nn.Linear(2, 1)
     optimizer = torch.optim.AdamW(model.parameters(), lr=.001)
     selected = {name: value.detach().clone() for name, value in model.state_dict().items()}

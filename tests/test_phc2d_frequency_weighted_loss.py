@@ -12,7 +12,7 @@ import importlib.util
 import numpy as np
 import pytest
 
-from phc2d.forward.frequency_weighted_loss import (
+from phc2d.forward.losses.frequency_weighted import (
     FREQUENCY_WEIGHTED_LOSS_NAME,
     bounded_inverse_frequency_loss,
     frequency_center_from_material_weight,

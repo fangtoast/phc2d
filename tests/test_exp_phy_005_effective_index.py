@@ -18,8 +18,8 @@ import pytest
 import yaml
 
 from phc2d.data.full_cell import FullCellStructureSpec
-from phc2d.forward.full_cell_metrics import enumerate_adjacent_gaps
-from phc2d.forward.work_frequency import bragg_frequency, mean_refractive_index
+from phc2d.physics import enumerate_adjacent_gaps
+from phc2d.forward.evaluation.work_frequency import bragg_frequency, mean_refractive_index
 from phc2d.physics.effective_index_validation import (
     build_near_gamma_k_points,
     fit_gamma_slope,

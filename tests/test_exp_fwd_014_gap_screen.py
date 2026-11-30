@@ -11,8 +11,8 @@ from pathlib import Path
 
 import yaml
 
-from phc2d.forward.dual_lane_contracts import validate_and_resolve_dual_lane
-from phc2d.forward.gap_aware_loss import GAP_AWARE_LOSS_NAME
+from phc2d.forward.training.dual_lane_contracts import validate_and_resolve_dual_lane
+from phc2d.forward.losses.gap_aware import GAP_AWARE_LOSS_NAME
 
 
 ROOT = Path(__file__).resolve().parents[1]
