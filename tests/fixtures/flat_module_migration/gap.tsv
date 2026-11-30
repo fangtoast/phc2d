@@ -1,0 +1,31 @@
+source	disposition	destination	compatibility
+phc2d.data.gap_active_enriched_pool	workflow_planned	phc2d.workflows.data.gap_acquisition.pools	保留新增稀有条件样本的源索引、种子和划分规则。
+phc2d.data.gap_active_pool	workflow_planned	phc2d.workflows.data.gap_acquisition.pools	保留离线候选池的标签与分组协议；与增补候选池共享制品身份。
+phc2d.data.gap_b7_neighbors	archive_candidate	Git history	保留当前 B7 邻域提案和测试，等历史协议与外部调用核清后再归档。
+phc2d.data.gap_balanced_assignment	split_planned	phc2d.data.gap_balanced_assignment | phc2d.workflows.data.gap_dataset.allocation	保留数据层的等配额分配算法；仅迁命令和文件编排。
+phc2d.data.gap_candidate_batch	archive_candidate	Git history	保留 B3 试点的来源、种子和候选清单合同，待核查外部复现入口。
+phc2d.data.gap_certified_intervals	domain_keep	phc2d.data.gap_certified_intervals	保留带对身份、区间和频谱验证。数据准备和逆向条件生成均复用这些判据。
+phc2d.data.gap_dataset_materialize	workflow_planned	phc2d.workflows.data.gap_dataset.materialization	保留配额计划、输入哈希及发布数据集的来源字段。
+phc2d.data.gap_development_coverage	workflow_planned	phc2d.workflows.data.gap_dataset.coverage	覆盖统计继续使用认证区间，且逐目标保留开发划分来源。
+phc2d.data.gap_development_replay	workflow_planned	phc2d.workflows.data.gap_replay.selection	保留仅从开发集选案以及粗筛和加密回放的输入边界。
+phc2d.data.gap_followup_candidates	archive_candidate	Git history	保留 B3 追加候选的父结构、变体和冻结验证规则，待核查外部复现入口。
+phc2d.data.gap_frequency_assignment	domain_keep	phc2d.data.gap_frequency_assignment	保留最大流分配、频率余量和来源组上限的算法合同。
+phc2d.data.gap_frozen_fields	workflow_planned	phc2d.workflows.data.gap_replay.frozen_fields	复用周期场生成，保留预先冻结的验证与测试组身份。
+phc2d.data.gap_frozen_refinement	workflow_planned	phc2d.workflows.data.gap_replay.selection	保留粗筛输入及冻结精化配额；共享选案入口时分开验证协议。
+phc2d.data.gap_frozen_target_replay	workflow_planned	phc2d.workflows.data.gap_replay.selection	保留按目标与预先划分选案的规则和候选 ID。
+phc2d.data.gap_hard_label_pool	workflow_planned	phc2d.workflows.data.gap_acquisition.pools	保留二值 MPB 标签、隔离组和对应运行身份。
+phc2d.data.gap_hard_replay_analysis	workflow_planned	phc2d.workflows.data.gap_acquisition.analysis	保留粗筛、加密证据和留出诊断各自的比较口径。
+phc2d.data.gap_multiband_candidates	archive_candidate	Git history	保留稀疏带对试点中的父样本链路和已有冻结制品入口。
+phc2d.data.gap_multiseed_comparison	workflow_planned	phc2d.workflows.data.gap_acquisition.analysis	保留按种子对照和求解结果复用的对应关系。
+phc2d.data.gap_near_duplicate_audit	split_planned	phc2d.data.periodic_geometry | phc2d.workflows.data.gap_dataset.split_audit	周期 D4 比对留数据层；清单读取、报告和执行入口归审计工作流。
+phc2d.data.gap_online_batch	workflow_planned	phc2d.workflows.data.gap_acquisition.online_batch	现有 verified_replay 仍调用 prepare。切换调用后核对分片、缺失和结果身份。
+phc2d.data.gap_parametric_candidates	archive_candidate	Git history	保留参数化几何试点的抽样与排除条件，待核查外部复现入口。
+phc2d.data.gap_predictor_replay	workflow_planned	phc2d.workflows.data.gap_acquisition.analysis	保留采集策略与完整求解池之间的配对协议。
+phc2d.data.gap_replay_batch	workflow_planned	phc2d.workflows.data.gap_replay.batch	保留 prepare/collect 两阶段，验证清单与掩膜哈希、缺失状态和求解协议。
+phc2d.data.gap_search_pool	split_planned	phc2d.data.periodic_geometry | phc2d.workflows.data.gap_acquisition.pools	独立周期场由 gap_frozen_fields 复用；采样预算和候选池编排归工作流。
+phc2d.data.gap_stock_replay	workflow_planned	phc2d.workflows.data.gap_replay.selection	保留归档正带隙掩膜、互斥划分和开发复算标识。
+phc2d.data.gap_target_label_pool	workflow_planned	phc2d.workflows.data.gap_acquisition.pools	保留父样本、提案与硬标签的单例溯源和开发集划分。
+phc2d.data.gap_verified_batch	workflow_planned	phc2d.workflows.data.gap_dataset.verified_batches	当前数据交付计划引用。保留认证结果、逐带对输出和频谱来源。
+phc2d.data.gap_verified_extend	workflow_planned	phc2d.workflows.data.gap_dataset.materialization	保留追加几何的谱来源校验和开发集限定。认证区间仍由数据层提供。
+phc2d.data.gap_verified_merge	workflow_planned	phc2d.workflows.data.gap_dataset.verified_batches	保留合并身份校验、来源字段与冻结数据准入选项。
+phc2d.data.gap_verified_overlay	workflow_planned	phc2d.workflows.data.gap_dataset.materialization	保留按已有几何挂接独立认证带对的协议和 EXP-DAT-078 复现入口。

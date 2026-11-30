@@ -1,0 +1,32 @@
+source	disposition	destination	compatibility
+phc2d.forward.full_cell_50k_campaign	workflow_facade	phc2d.workflows.forward.full_cell_study.scale_campaign	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.forward.full_cell_50k_evaluation	workflow_facade	phc2d.workflows.forward.full_cell_study.scale_evaluation	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.forward.full_cell_ablation	workflow_facade	phc2d.workflows.forward.full_cell_study.resolution_ablation	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.forward.full_cell_campaign	workflow_facade	phc2d.workflows.forward.full_cell_study.select_winners	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.forward.full_cell_continuation_campaign	workflow_facade	phc2d.workflows.forward.full_cell_study.continuation	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.forward.full_cell_cross_domain_n40	workflow_facade	phc2d.workflows.forward.multidomain.cross_domain	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.forward.full_cell_cross_eval	workflow_facade	phc2d.workflows.forward.full_cell_study.cross_evaluation	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.forward.full_cell_dual_lane	domain_facade	phc2d.forward.training.dual_lane	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.forward.full_cell_evaluation	domain_facade	phc2d.forward.evaluation.full_cell	Retain historical imports for existing callers and reproducibility.
+phc2d.forward.full_cell_final_test	workflow_facade	phc2d.workflows.forward.full_cell_study.final_evaluation	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.forward.full_cell_joint_fair_evaluation	workflow_facade	phc2d.workflows.forward.multidomain.joint_evaluation	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.forward.full_cell_k20_campaign	workflow_facade	phc2d.workflows.forward.training_studies.cutoff_study	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.forward.full_cell_metrics	domain_facade	phc2d.forward.evaluation.band_metrics	Retain historical imports for existing callers and reproducibility.
+phc2d.forward.full_cell_multidomain_campaign	workflow_facade	phc2d.workflows.forward.multidomain.campaign	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.forward.full_cell_multidomain_contracts	workflow_facade	phc2d.workflows.forward.multidomain.contracts	Retain historical imports for existing callers and reproducibility.
+phc2d.forward.full_cell_multidomain_evaluation	workflow_facade	phc2d.workflows.forward.multidomain.evaluation	Retain historical imports for existing callers and reproducibility.
+phc2d.forward.full_cell_multidomain_evidence	workflow_facade	phc2d.workflows.forward.multidomain.evidence	Retain historical imports for existing callers and reproducibility.
+phc2d.forward.full_cell_multidomain_training	workflow_facade	phc2d.workflows.forward.multidomain.training	Retain historical imports for existing callers and reproducibility.
+phc2d.forward.full_cell_parameter_ablation	workflow_facade	phc2d.workflows.forward.training_studies.parameter_ablation	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.forward.full_cell_replay_audit	workflow_facade	phc2d.workflows.forward.checkpoint_comparison.replay_audit	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.forward.full_cell_six_domain_n40	workflow_facade	phc2d.workflows.forward.multidomain.six_domains	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.forward.full_cell_training	domain_facade	phc2d.forward.training.epochs	Retain historical imports for existing callers and reproducibility.
+phc2d.forward.full_cell_training_campaign	workflow_facade	phc2d.workflows.forward.training_studies.dual_lane_campaign	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.forward.full_cell_training_contracts	domain_facade	phc2d.forward.training.contracts	Retain historical imports for existing callers and reproducibility.
+phc2d.forward.full_cell_transfer_campaign	workflow_facade	phc2d.workflows.forward.multidomain.transfer	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.forward.full_cell_upgrade_50k	workflow_facade	phc2d.workflows.forward.model_upgrades.confirmation	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.forward.full_cell_upgrade_50k_evaluation	workflow_facade	phc2d.workflows.forward.model_upgrades.evaluation	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.forward.full_cell_upgrade_selection	workflow_facade	phc2d.workflows.forward.model_upgrades.validation_selection	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.forward.full_cell_upgrade_test	workflow_facade	phc2d.workflows.forward.model_upgrades.held_out	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.forward.full_cell_warm_start	domain_facade	phc2d.forward.training.warm_start	Retain historical imports for existing callers and reproducibility.
+phc2d.forward.full_cell_wave	workflow_facade	phc2d.workflows.forward.full_cell_study.aggregate_wave	Retain historical import and python -m job entry with existing exit semantics.

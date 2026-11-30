@@ -1,10 +1,21 @@
 """Check the dependency boundaries of migrated domain code and research workflows."""
 
 import ast
+import csv
 from importlib.util import resolve_name
 from pathlib import Path
 
 SOURCE = Path(__file__).resolve().parents[1] / "src" / "phc2d"
+FLAT_MODULE_MAPS = Path(__file__).resolve().parent / "fixtures" / "flat_module_migration"
+FLAT_FAMILIES = (
+    ("inverse", "differentiable"),
+    ("data", "gap"),
+    ("forward", "full_cell"),
+)
+LEGACY_MAIN_FORWARDERS = {
+    "if __name__ == '__main__':\n    main()",
+    "if __name__ == '__main__':\n    raise SystemExit(main())",
+}
 ALGORITHMS = (
     "models", "forward/training", "forward/evaluation", "forward/field_prediction",
     "forward/losses", "inverse/feedback", "inverse/parameterizations",
@@ -93,3 +104,65 @@ def test_historical_plotting_namespace_only_reexports_renderers():
                 assert all(isinstance(t, ast.Name) and t.id == "__all__" for t in stmt.targets), path
             else:
                 assert isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Constant), path
+
+
+def _flat_module_map(family: str) -> list[dict[str, str]]:
+    with (FLAT_MODULE_MAPS / f"{family}.tsv").open(encoding="utf-8", newline="") as file:
+        return list(csv.DictReader(file, delimiter="\t"))
+
+
+def test_flat_module_maps_cover_each_current_source_once():
+    for domain, family in FLAT_FAMILIES:
+        rows = _flat_module_map(family)
+        sources = [row["source"] for row in rows]
+        expected = {
+            f"phc2d.{domain}.{path.stem}"
+            for path in (SOURCE / domain).glob(f"{family}_*.py")
+        }
+        assert expected == set(sources), (domain, family, expected ^ set(sources))
+        assert len(sources) == len(set(sources)), (domain, family)
+        for row in rows:
+            assert row["compatibility"].strip(), row
+            assert row["destination"].strip(), row
+            if family != "gap":
+                continue
+            disposition = row["disposition"]
+            if disposition in {"workflow_planned", "split_planned"}:
+                assert "phc2d.workflows." in row["destination"], row
+            elif disposition == "domain_keep":
+                assert row["destination"] == row["source"], row
+            else:
+                assert disposition == "archive_candidate" and row["destination"] == "Git history", row
+
+
+def test_migrated_flat_modules_only_forward_to_mapped_owners():
+    for family in ("differentiable", "full_cell"):
+        for row in _flat_module_map(family):
+            _, domain, module = row["source"].split(".")
+            path = SOURCE / domain / f"{module}.py"
+            imported = []
+            for stmt in ast.parse(path.read_text(encoding="utf-8")).body:
+                if isinstance(stmt, ast.ImportFrom):
+                    assert stmt.level == 0 and stmt.module, path
+                    imported.append(stmt.module)
+                elif isinstance(stmt, ast.Assign):
+                    assert len(stmt.targets) == 1 and ast.unparse(stmt.targets[0]) == "__all__", path
+                    exports = ast.literal_eval(stmt.value)
+                    assert isinstance(exports, (list, tuple)), path
+                    assert all(isinstance(name, str) for name in exports), path
+                elif isinstance(stmt, ast.If):
+                    assert ast.unparse(stmt) in LEGACY_MAIN_FORWARDERS, path
+                else:
+                    assert (
+                        isinstance(stmt, ast.Expr)
+                        and isinstance(stmt.value, ast.Constant)
+                        and isinstance(stmt.value.value, str)
+                    ), (path, ast.unparse(stmt))
+
+            assert imported == row["destination"].split(" | "), (path, imported)
+            workflow = any(name.startswith("phc2d.workflows.") for name in imported)
+            assert row["disposition"] == ("workflow_facade" if workflow else "domain_facade")
+            for name in imported:
+                assert name.startswith("phc2d."), (path, name)
+                owner = SOURCE.joinpath(*name.split(".")[1:])
+                assert owner.with_suffix(".py").is_file() or (owner / "__init__.py").is_file(), name

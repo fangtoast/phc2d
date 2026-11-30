@@ -1,0 +1,44 @@
+source	disposition	destination	compatibility
+phc2d.inverse.differentiable_archive	workflow_facade	phc2d.workflows.inverse.surrogate_design.archive	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.inverse.differentiable_campaign	workflow_facade	phc2d.workflows.inverse.surrogate_design.paired_starts	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.inverse.differentiable_campaign_handoff	workflow_facade	phc2d.workflows.inverse.surrogate_design.paired_replay	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.inverse.differentiable_campaign_lock	workflow_facade	phc2d.workflows.inverse.surrogate_design.paired_selection	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.inverse.differentiable_campaign_runner	workflow_facade	phc2d.workflows.inverse.surrogate_design.paired_trials	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.inverse.differentiable_compare	workflow_facade	phc2d.workflows.inverse.surrogate_design.comparison	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.inverse.differentiable_crosscheck	workflow_facade	phc2d.workflows.inverse.surrogate_design.solver_crosscheck	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.inverse.differentiable_expansion	workflow_facade	phc2d.workflows.inverse.surrogate_design.local_trials	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.inverse.differentiable_expansion_lock	workflow_facade	phc2d.workflows.inverse.surrogate_design.local_selection	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.inverse.differentiable_feedback	workflow_facade	phc2d.inverse.feedback.proposal | phc2d.workflows.inverse.physical_feedback.proposal	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.inverse.differentiable_feedback_advance	workflow_facade	phc2d.workflows.inverse.physical_feedback.advance	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.inverse.differentiable_feedback_analysis	workflow_facade	phc2d.workflows.inverse.physical_feedback.analysis	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.inverse.differentiable_feedback_campaign	workflow_facade	phc2d.workflows.inverse.physical_feedback.run	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.inverse.differentiable_feedback_final	workflow_facade	phc2d.workflows.inverse.physical_feedback.final_selection	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.inverse.differentiable_feedback_gpu	workflow_facade	phc2d.workflows.inverse.physical_feedback.worker	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.inverse.differentiable_feedback_handoff	workflow_facade	phc2d.workflows.inverse.physical_feedback.replay_requests	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.inverse.differentiable_feedback_observations	workflow_facade	phc2d.workflows.inverse.physical_feedback.observations	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.inverse.differentiable_feedback_rebind	workflow_facade	phc2d.workflows.inverse.physical_feedback.rebind	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.inverse.differentiable_feedback_reuse	workflow_facade	phc2d.workflows.inverse.physical_feedback.seed_reuse	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.inverse.differentiable_feedback_round	workflow_facade	phc2d.workflows.inverse.physical_feedback.rounds	Retain historical imports for existing callers and reproducibility.
+phc2d.inverse.differentiable_feedback_seed	workflow_facade	phc2d.workflows.inverse.physical_feedback.seeds	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.inverse.differentiable_feedback_seed_lock	workflow_facade	phc2d.workflows.inverse.physical_feedback.seed_lock	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.inverse.differentiable_handoff	workflow_facade	phc2d.workflows.inverse.surrogate_design.replay_requests	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.inverse.differentiable_lock	workflow_facade	phc2d.workflows.inverse.surrogate_design.selection	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.inverse.differentiable_morphology	domain_facade	phc2d.inverse.parameterizations.soft_offsets	Retain historical imports for existing callers and reproducibility.
+phc2d.inverse.differentiable_mvp	workflow_facade	phc2d.workflows.inverse.surrogate_design.single_trial	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.inverse.differentiable_objective	domain_facade	phc2d.inverse.objectives.band_edges | phc2d.inverse.objectives.fourier | phc2d.inverse.search.bounded | phc2d.inverse.search.fourier	Retain historical imports for existing callers and reproducibility.
+phc2d.inverse.differentiable_preflight	workflow_facade	phc2d.workflows.inverse.surrogate_design.preflight	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.inverse.differentiable_resources	workflow_facade	phc2d.workflows.inverse.surrogate_design.replay_budget	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.inverse.differentiable_robust	domain_facade	phc2d.inverse.search.robust_trial	Retain historical imports for existing callers and reproducibility.
+phc2d.inverse.differentiable_robust_analysis	workflow_facade	phc2d.workflows.inverse.robust_design.analysis	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.inverse.differentiable_robust_campaign	workflow_facade	phc2d.workflows.inverse.robust_design.campaign	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.inverse.differentiable_robust_compare	workflow_facade	phc2d.workflows.inverse.robust_design.replay_comparison	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.inverse.differentiable_robust_corrected	domain_facade	phc2d.inverse.feedback.robust_proposal	Retain historical imports for existing callers and reproducibility.
+phc2d.inverse.differentiable_robust_corrected_lock	workflow_facade	phc2d.workflows.inverse.robust_design.corrected_selection	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.inverse.differentiable_robust_corrected_runner	workflow_facade	phc2d.workflows.inverse.robust_design.corrected_trials	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.inverse.differentiable_robust_feedback	workflow_facade	phc2d.inverse.feedback.scenario_feedback | phc2d.workflows.inverse.robust_design.stencil_observations	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.inverse.differentiable_robust_lock	workflow_facade	phc2d.workflows.inverse.robust_design.selection	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.inverse.differentiable_robust_stencil	workflow_facade	phc2d.workflows.inverse.robust_design.stencil_predictions	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.inverse.differentiable_robust_stencil_lock	workflow_facade	phc2d.workflows.inverse.robust_design.stencil_selection	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.inverse.differentiable_robust_unseen	workflow_facade	phc2d.workflows.inverse.robust_design.unseen_replay	Retain historical import and python -m job entry with existing exit semantics.
+phc2d.inverse.differentiable_selection	domain_facade	phc2d.inverse.selection	Retain historical imports for existing callers and reproducibility.
+phc2d.inverse.differentiable_soft_audit	workflow_facade	phc2d.workflows.inverse.candidate_audit.soft_predictions	Retain historical import and python -m job entry with existing exit semantics.
