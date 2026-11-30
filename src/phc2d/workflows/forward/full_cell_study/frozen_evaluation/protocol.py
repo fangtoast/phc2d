@@ -1,0 +1,23 @@
+"""Frozen model families and cell counts for the scale evaluation."""
+
+from __future__ import annotations
+
+COMPATIBLE_RESOLUTION_MODELS = {"lifted_cnn", "fno2d_band_v2"}
+
+
+EXPECTED_LEGACY_MAIN = 84
+
+
+EXPECTED_LEGACY_ABLATION = 18
+
+
+EXPECTED_CURRENT_40K = 72
+
+
+EXPECTED_EXECUTABLE_CELLS = 906
+
+
+EXPECTED_NOT_APPLICABLE_CELLS = 156
+
+
+EXPECTED_TOTAL_CELLS = EXPECTED_EXECUTABLE_CELLS + EXPECTED_NOT_APPLICABLE_CELLS

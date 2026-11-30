@@ -10,6 +10,7 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
+from phc2d.workflows.forward.full_cell_study.aggregate_wave import MODELS, SEEDS
 from phc2d.workflows.forward.full_cell_study.scale_evaluation import (
     EXPECTED_EXECUTABLE_CELLS,
     EXPECTED_NOT_APPLICABLE_CELLS,
@@ -17,7 +18,6 @@ from phc2d.workflows.forward.full_cell_study.scale_evaluation import (
     _is_validation_checkpoint_result,
     build_evaluation_cells,
 )
-from phc2d.workflows.forward.full_cell_study.aggregate_wave import MODELS, SEEDS
 
 
 def _source(
@@ -112,7 +112,7 @@ def test_early_40k_result_without_checkpoint_role_remains_admissible() -> None:
 
 
 def test_finalizer_loads_each_compressed_metric_array_once() -> None:
-    source = Path("src/phc2d/workflows/forward/full_cell_study/scale_evaluation.py").read_text(encoding="utf-8")
+    source = Path("src/phc2d/workflows/forward/full_cell_study/frozen_evaluation/aggregation.py").read_text(encoding="utf-8")
     tree = ast.parse(source)
     subscripts = [
         node
@@ -130,7 +130,7 @@ def test_finalizer_loads_each_compressed_metric_array_once() -> None:
 
 
 def test_finalizer_publishes_standard_run_artifact_names() -> None:
-    source = Path("src/phc2d/workflows/forward/full_cell_study/scale_evaluation.py").read_text(encoding="utf-8")
+    source = Path("src/phc2d/workflows/forward/full_cell_study/frozen_evaluation/aggregation.py").read_text(encoding="utf-8")
     for name in (
         "run.log",
         "run.meta.json",
