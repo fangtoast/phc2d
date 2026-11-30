@@ -69,7 +69,7 @@ def main() -> None:
     output = Path(args.output_directory)
     output.mkdir(parents=True, exist_ok=False)
     for name, payload in (('manifest.json', manifest), ('protocol.json', protocol)):
-        (output/name).write_text(json.dumps(payload, indent=2, allow_nan=False), encoding='utf8')
+        (output/name).write_bytes(json.dumps(payload, indent=2, allow_nan=False).encode('utf8'))
 
 
 if __name__ == '__main__':

@@ -12,11 +12,11 @@ import numpy as np
 import pytest
 
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-from phc2d.inverse.audit_refine import run_case
-from phc2d.inverse.audit_refined_reconcile import (rank_eligible_refinements, rank_refinements,
+from phc2d.workflows.inverse.candidate_audit.refined_case import run_case
+from phc2d.workflows.inverse.candidate_audit.refinement_reconciliation import (rank_eligible_refinements, rank_refinements,
                                                    reconcile_refinements, summarize_eligible_stratified,
                                                    summarize_multiseed_eligible_stratified)
-from phc2d.inverse.audit_refined_reconcile import rank_shared_eligible_refinements, shared_eligibility_from_predictions
+from phc2d.workflows.inverse.candidate_audit.refinement_reconciliation import rank_shared_eligible_refinements, shared_eligibility_from_predictions
 
 
 def test_frozen_refinement_writes_numerical_evidence_and_refuses_overwrite(tmp_path):

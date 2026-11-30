@@ -10,7 +10,7 @@ import pytest
 import hashlib
 
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-from phc2d.inverse.physical_screen import evaluate_sampled_candidate
+from phc2d.replay.sampled_candidate import evaluate_sampled_candidate
 from phc2d.solvers.full_cell import FullCellMpbBandSolverConfig
 from phc2d.replay.gap_refinement import refine_inverse_candidate
 

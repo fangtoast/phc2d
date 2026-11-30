@@ -15,13 +15,13 @@ torch = pytest.importorskip('torch')
 
 from phc2d.data.full_cell_spec import FullCellStructureSpec
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-from phc2d.inverse.feedback_evaluator import evaluate_feedback_candidate
+from phc2d.replay.refined_candidate import evaluate_feedback_candidate
 from phc2d.inverse.feedback_loop import run_feedback_loop
 from phc2d.inverse.feedback_state import start_feedback
 from phc2d.inverse.feedback_batch_dispatch import FeedbackBatchState
 from phc2d.inverse.feedback_handoff import build_robust_solver_manifest
 from phc2d.inverse.feedback_journal import create_batch_journal, append_batch_event, verify_batch_journal
-from phc2d.inverse.audit_perturb_refine import run_case as run_offset_case
+from phc2d.workflows.inverse.candidate_audit.offset_case import run_case as run_offset_case
 from phc2d.inverse.resource_ledger import ResourceAmount, ResourceLedger
 from phc2d.inverse.fourier_feedback_proposal import (propose_fourier_candidate, run_budgeted_nominal_feedback_proposal,
     audit_feedback_proposal_against_batch_journal)

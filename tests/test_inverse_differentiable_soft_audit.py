@@ -9,8 +9,8 @@ import pytest
 
 torch = pytest.importorskip('torch')
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-from phc2d.inverse.differentiable_selection import rank_hard_trajectory
-from phc2d.inverse.differentiable_soft_audit import audit_locked_soft
+from phc2d.inverse.selection import rank_hard_trajectory
+from phc2d.inverse.diagnostics.soft_geometry import audit_locked_soft
 
 
 def test_soft_audit_keeps_locked_geometry_and_records_full_spectrum():

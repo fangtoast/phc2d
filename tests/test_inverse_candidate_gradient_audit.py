@@ -9,7 +9,7 @@ import pytest
 
 torch = pytest.importorskip('torch')
 
-from phc2d.inverse.candidate_gradient_audit import score_candidate_directions
+from phc2d.inverse.diagnostics.candidate_directions import score_candidate_directions
 
 
 class LinearPredictor:

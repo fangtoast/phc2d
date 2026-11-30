@@ -15,8 +15,8 @@ import pytest
 torch = pytest.importorskip('torch')
 
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-from phc2d.inverse.audit_candidates import local_fourier_audit_candidates
-from phc2d.inverse.audit_perturb_refine import run_case
+from phc2d.workflows.inverse.candidate_audit.candidate_design import local_fourier_audit_candidates
+from phc2d.workflows.inverse.candidate_audit.offset_case import run_case
 from phc2d.inverse.feedback_gpu_preflight import run
 from phc2d.inverse.feedback_journal import read_robust_round
 from phc2d.solvers.full_cell import FullCellMpbBandSolverConfig

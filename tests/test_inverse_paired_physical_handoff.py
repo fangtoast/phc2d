@@ -14,7 +14,7 @@ import numpy as np
 import pytest
 
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-from phc2d.inverse.audit_candidates import local_fourier_audit_candidates
+from phc2d.workflows.inverse.candidate_audit.candidate_design import local_fourier_audit_candidates
 from phc2d.inverse.paired_physical_handoff import (build_paired_physical_batch, build_nominal_static_physical_request,
                                                    materialize_nominal_static_physical_request)
 from phc2d.solvers.full_cell import FullCellMpbBandSolverConfig
@@ -62,7 +62,7 @@ def fixture_inputs():
 
 def test_nominal_static_request_keeps_full_roster_and_zero_offset(tmp_path):
     import yaml
-    from phc2d.inverse.audit_perturb_refine import run_case
+    from phc2d.workflows.inverse.candidate_audit.offset_case import run_case
     from phc2d.inverse.feedback_handoff import validate_robust_observation
     sources, locks, old = fixture_inputs()
     protocol_raw = old['protocol_bytes']
@@ -169,7 +169,7 @@ def test_paired_batch_does_not_replace_duplicate_crosscheck_role():
 
 
 def test_paired_batch_drives_existing_solver_contract(tmp_path):
-    from phc2d.inverse.audit_perturb_refine import run_case
+    from phc2d.workflows.inverse.candidate_audit.offset_case import run_case
     sources,locks,kwargs=fixture_inputs()
     batch=build_paired_physical_batch(sources,locks,**kwargs)
     manifest_raw=json.dumps(batch['manifest'],allow_nan=False).encode()

@@ -14,7 +14,7 @@ import pytest
 torch = pytest.importorskip('torch')
 
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-from phc2d.inverse.audit_robust_proxy import run, validate_paired_proxy, validate_frozen_proxy_predictions
+from phc2d.workflows.inverse.candidate_audit.robust_predictions import run, validate_paired_proxy, validate_frozen_proxy_predictions
 from phc2d.inverse.perturbation_screen import compare_predictor_devices
 
 
@@ -75,7 +75,7 @@ def test_robust_proxy_keeps_offset_grid_and_candidate_identities(tmp_path, monke
             if self.device == 'nonfinite':
                 return torch.tensor([[[float('nan'), .7]]] * len(x))
             return torch.tensor([[[.2, .9 if self.device == 'bad' else .7]]] * len(x))
-    monkeypatch.setattr('phc2d.inverse.audit_robust_proxy.FrozenBandAdapter', Predictor)
+    monkeypatch.setattr('phc2d.workflows.inverse.candidate_audit.robust_predictions.FrozenBandAdapter', Predictor)
     output = tmp_path / 'scores.json'
     run(mp, manifest_sha256=mh, protocol_path=pp, protocol_sha256=ph,
         checkpoint='unused', checkpoint_sha256='test', device='cpu', output=output)

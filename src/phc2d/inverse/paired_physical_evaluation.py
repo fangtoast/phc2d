@@ -13,7 +13,7 @@ from typing import Any, Mapping, Sequence
 
 import numpy as np
 
-from phc2d.inverse.audit_ranking import summarize_seed_averaged_stratified_gains
+from phc2d.replay.comparison import summarize_seed_averaged_stratified_gains
 from phc2d.inverse.feedback_handoff import validate_robust_observation
 
 

@@ -13,7 +13,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from phc2d.inverse.packed_cases import run_packed_cases
+from phc2d.workflows.inverse.candidate_audit.case_batch import run_packed_cases
 
 
 def test_sampled_cases_share_capacity_guards_and_preserve_failures(tmp_path, monkeypatch):
@@ -29,7 +29,7 @@ def test_sampled_cases_share_capacity_guards_and_preserve_failures(tmp_path, mon
     seen=[]
     def fake_run(command,*,stdout,stderr,env,check):
         nonlocal active,peak
-        assert command[2]=='phc2d.inverse.audit_mpb' and '--protocol' not in command
+        assert command[2]=='phc2d.workflows.inverse.candidate_audit.sampled_case' and '--protocol' not in command
         index=int(command[command.index('--case-index')+1])
         with lock:
             active+=1
@@ -39,7 +39,7 @@ def test_sampled_cases_share_capacity_guards_and_preserve_failures(tmp_path, mon
         with lock:
             active-=1
         return SimpleNamespace(returncode=1 if index==2 else 0)
-    monkeypatch.setattr('phc2d.inverse.packed_cases.subprocess.run',fake_run)
+    monkeypatch.setattr('phc2d.workflows.inverse.candidate_audit.case_batch.subprocess.run',fake_run)
     monkeypatch.delenv('SLURM_CPUS_PER_TASK',raising=False)
     monkeypatch.delenv('SLURM_MEM_PER_NODE',raising=False)
     result=run_packed_cases(**args)

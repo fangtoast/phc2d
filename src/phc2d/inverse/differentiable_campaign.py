@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from phc2d.data.full_cell_spec import FullCellStructureSpec
-from phc2d.inverse.audit_refine import read_checked_json
+from phc2d.artifacts.verified_json import read_checked_json
 from phc2d.inverse.fourier_design import update_fourier_binary
 from phc2d.inverse.fourier_screen import screen_fourier_geometry
 

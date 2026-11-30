@@ -9,7 +9,7 @@ import copy
 
 import pytest
 
-from phc2d.inverse.audit_refined_reconcile import (adjudicate_locked_choice_development,
+from phc2d.workflows.inverse.candidate_audit.refinement_reconciliation import (adjudicate_locked_choice_development,
                                                   evaluate_locked_shared_choices)
 
 

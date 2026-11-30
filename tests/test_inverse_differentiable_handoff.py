@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
 from phc2d.inverse.differentiable_handoff import build_physical_request
-from phc2d.inverse.audit_perturb_refine import run_case
+from phc2d.workflows.inverse.candidate_audit.offset_case import run_case
 
 
 def test_handoff_retains_roles_and_deduplicates_only_master_geometry():
@@ -54,7 +54,7 @@ def test_handoff_manifest_runs_existing_pixel_solver_path(tmp_path):
     manifest, protocol = build_physical_request(lock, config, lock_sha256='lock', config_sha256='cfg')
     def save(name, value):
         path = tmp_path / name
-        path.write_text(json.dumps(value, indent=2, allow_nan=False), encoding='utf8')
+        path.write_bytes(json.dumps(value, indent=2, allow_nan=False).encode('utf8'))
         return path, hashlib.sha256(path.read_bytes()).hexdigest()
     mp, mh = save('manifest.json', manifest)
     pp, ph = save('protocol.json', protocol)

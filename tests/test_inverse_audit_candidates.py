@@ -8,7 +8,7 @@ Copyright (c) 2026 fangtoast. All rights reserved.
 import pytest
 
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-from phc2d.inverse.audit_candidates import local_fourier_audit_candidates
+from phc2d.workflows.inverse.candidate_audit.candidate_design import local_fourier_audit_candidates
 
 
 def test_candidates_are_reproducible_and_preserve_analytic_identity():

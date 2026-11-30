@@ -14,9 +14,9 @@ import numpy as np
 import pytest
 
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-from phc2d.inverse.audit_refine import run_case
-from phc2d.inverse.audit_perturb_refine import run_case as run_offset_case
-from phc2d.inverse.feedback_evaluator import evaluate_feedback_candidate
+from phc2d.workflows.inverse.candidate_audit.refined_case import run_case
+from phc2d.workflows.inverse.candidate_audit.offset_case import run_case as run_offset_case
+from phc2d.replay.refined_candidate import evaluate_feedback_candidate
 from phc2d.inverse.feedback_batch_dispatch import (FeedbackBatchState, prepare_worker_batch,
     mark_batch_submission_unknown, confirm_worker_batch, reconcile_worker_batch, settle_worker_batch,
     release_unstarted_worker_batch, restore_feedback_batch_state)

@@ -9,7 +9,7 @@ import copy
 
 import pytest
 
-from phc2d.inverse.locked_variant_evaluation import (adjudicate_projected_anchor_development,
+from phc2d.workflows.inverse.candidate_audit.locked_variants import (adjudicate_projected_anchor_development,
                                                      evaluate_locked_variants)
 
 

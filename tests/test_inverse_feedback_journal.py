@@ -14,8 +14,8 @@ import pytest
 
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
 from phc2d.data.full_cell_spec import FullCellStructureSpec
-from phc2d.inverse.audit_perturb_refine import run_case
-from phc2d.inverse.feedback_evaluator import evaluate_feedback_candidate
+from phc2d.workflows.inverse.candidate_audit.offset_case import run_case
+from phc2d.replay.refined_candidate import evaluate_feedback_candidate
 from phc2d.inverse.feedback_handoff import build_robust_solver_manifest
 from phc2d.inverse.feedback_journal import (create_robust_round, read_robust_round,
                                             reconcile_failed_robust_round, reconcile_robust_round,

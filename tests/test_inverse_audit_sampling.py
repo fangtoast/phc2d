@@ -8,7 +8,7 @@ Copyright (c) 2026 fangtoast. All rights reserved.
 import numpy as np
 import pytest
 
-from phc2d.inverse.audit_sampling import stratify_target_margin
+from phc2d.workflows.inverse.candidate_audit.sample_design import stratify_target_margin
 
 
 def test_stratification_is_seeded_and_order_independent():

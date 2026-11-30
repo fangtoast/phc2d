@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from phc2d.inverse.audit_perturb_refine import run_case
+from phc2d.workflows.inverse.candidate_audit.offset_case import run_case
 from phc2d.inverse.paired_physical_handoff import build_paired_physical_batch
 from phc2d.inverse.paired_physical_evaluation import evaluate_locked_paired_physics
 from phc2d.inverse.robust_cross_environment import compare_locked_robust_environments

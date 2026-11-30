@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-from phc2d.inverse.audit_mpb import run_case
+from phc2d.workflows.inverse.candidate_audit.sampled_case import run_case
 
 
 def manifest(tmp_path):

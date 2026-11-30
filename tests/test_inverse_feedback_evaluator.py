@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-from phc2d.inverse.feedback_evaluator import evaluate_feedback_candidate
+from phc2d.replay.refined_candidate import evaluate_feedback_candidate
 from phc2d.solvers.full_cell import FullCellMpbBandSolverConfig
 
 

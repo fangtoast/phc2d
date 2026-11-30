@@ -14,7 +14,7 @@ import pytest
 torch = pytest.importorskip('torch')
 
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-from phc2d.inverse.audit_raster_proxy import run
+from phc2d.workflows.inverse.candidate_audit.raster_predictions import run
 
 
 def test_paired_raster_predictions_keep_identity_and_full_spectra(tmp_path, monkeypatch):
@@ -43,7 +43,7 @@ def test_paired_raster_predictions_keep_identity_and_full_spectra(tmp_path, monk
         def predict_tensor(self,x):
             fill=x.mean(dim=(1,2))
             return torch.stack((.2+.1*fill,.8-.1*fill),dim=1).unsqueeze(1)
-    monkeypatch.setattr('phc2d.inverse.audit_raster_proxy.FrozenBandAdapter',Predictor)
+    monkeypatch.setattr('phc2d.workflows.inverse.candidate_audit.raster_predictions.FrozenBandAdapter',Predictor)
     output=tmp_path/'result.json'
     run(manifest_path=mp,manifest_sha256=mh,protocol_a_path=ap,protocol_a_sha256=ah,
         protocol_b_path=bp,protocol_b_sha256=bh,checkpoint='unused',checkpoint_sha256='model',

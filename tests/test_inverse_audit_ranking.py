@@ -7,7 +7,7 @@ Copyright (c) 2026 fangtoast. All rights reserved.
 
 import pytest
 
-from phc2d.inverse.audit_ranking import (paired_candidate_ranking, summarize_paired_gains,
+from phc2d.replay.comparison import (paired_candidate_ranking, summarize_paired_gains,
                                         summarize_stratified_paired_gains,
                                         summarize_seed_averaged_stratified_gains)
 

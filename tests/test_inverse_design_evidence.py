@@ -13,8 +13,8 @@ import numpy as np
 import pytest
 
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-from phc2d.inverse.audit_perturb_refine import run_case
-from phc2d.inverse.audit_perturb_reconcile import fingerprint_validated_perturbation_groups
+from phc2d.workflows.inverse.candidate_audit.offset_case import run_case
+from phc2d.workflows.inverse.candidate_audit.offset_reconciliation import fingerprint_validated_perturbation_groups
 from phc2d.inverse.design_evidence import RobustSolverArtifact, bind_joint_robust_evidence
 from phc2d.inverse.design_metrics import summarize_design_outcomes
 from phc2d.inverse.fourier_design import update_fourier_binary

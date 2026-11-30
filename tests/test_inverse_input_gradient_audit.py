@@ -13,8 +13,8 @@ import numpy as np
 
 torch = pytest.importorskip('torch')
 
-from phc2d.inverse.input_gradient_audit import audit_input_gradient
-from phc2d.inverse.audit_gradient_cases import run
+from phc2d.inverse.diagnostics.input_gradients import audit_input_gradient
+from phc2d.workflows.inverse.candidate_audit.gradient_cases import run
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
 
 
@@ -57,7 +57,7 @@ def test_manifest_runner_checks_raster_and_preserves_identity(tmp_path, monkeypa
         k_points_sha256 = k_hash
         def __init__(self, *args, **kwargs):
             pass
-    monkeypatch.setattr('phc2d.inverse.audit_gradient_cases.FrozenBandAdapter', Predictor)
+    monkeypatch.setattr('phc2d.workflows.inverse.candidate_audit.gradient_cases.FrozenBandAdapter', Predictor)
     output = tmp_path / 'output.json'
     run(path, manifest_sha256=hashlib.sha256(path.read_bytes()).hexdigest(), checkpoint='unused',
         checkpoint_sha256='sha', device='cpu', output=output)

@@ -12,8 +12,8 @@ import numpy as np
 import pytest
 
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-from phc2d.inverse.audit_perturb_refine import run_case
-from phc2d.inverse.audit_perturb_reconcile import reconcile_perturbations
+from phc2d.workflows.inverse.candidate_audit.offset_case import run_case
+from phc2d.workflows.inverse.candidate_audit.offset_reconciliation import reconcile_perturbations
 
 
 def test_refinement_preserves_all_offset_grids_and_gates(tmp_path):

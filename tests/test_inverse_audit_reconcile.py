@@ -12,7 +12,7 @@ import numpy as np
 import pytest
 
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-from phc2d.inverse.audit_reconcile import reconcile_audit, reconcile_sampled_solver, reconcile_sampled_solver_subset
+from phc2d.workflows.inverse.candidate_audit.sampled_reconciliation import reconcile_audit, reconcile_sampled_solver, reconcile_sampled_solver_subset
 
 
 def data(tmp_path):
