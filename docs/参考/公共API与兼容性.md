@@ -61,6 +61,35 @@ model = build_model(names[0])
 
 0.x 不代表可以无说明地删除接口。稳定接口需要移除或破坏签名时，可行情况下至少在一个 minor 版本中提供 `DeprecationWarning`、替代入口和迁移说明；确因安全或物理正确性必须立即改变时，应在发布说明中明确原因和影响范围。
 
+## 源码迁移后的导入与作业入口
+
+新代码直接导入行为所在的模块。运行旧脚本、重试已提交的作业或读取早期制品时，可使用下列兼容入口。下表的路径均以 `phc2d.` 开头。
+
+| 原路径 | 新代码使用的路径 | 保留原因 |
+|---|---|---|
+| `forward.official_comparison_test` | `workflows.forward.operator_comparison.evaluate` | 历史算子比较作业使用 `python -m` 启动冻结测试集评估 |
+| `inverse.differentiable_feedback_gpu` | `workflows.inverse.physical_feedback.worker` | GPU worker 的启动命令已写入既有部署，新提交使用新路径 |
+| `inverse.checkpoint_validation_replay` | `workflows.forward.checkpoint_validation` | 旧命令保留冻结权重、索引和容差核验；Python 计算入口在 `forward.evaluation.checkpoint_validation` |
+| `forward.full_cell_metrics` | `forward.evaluation.band_metrics` | 保留已有指标函数和结果类型的导入路径 |
+| `data.differentiable_fourier` | `inverse.parameterizations.fourier` | 旧导入保留 `fourier_material_weight` 的签名和 Torch 延迟加载 |
+| `plotting.effective_index` | `plot.effective_index` | 旧绘图函数和包级导出可继续使用 |
+
+退役一个旧入口前，需核对公开约定、静态导入、动态拼接的模块名、部署快照、恢复命令以及 checkpoint 中记录的类型和工厂路径。以 `python -m` 启动的历史 worker 继续保留原参数、输出和退出行为。重试和恢复沿用该次部署的提交与 worker SHA。清除仓内调用后，仍须核实排队作业和已发布接口的使用情况。
+
+### 已退役的内部导入
+
+与基线 `777ec252` 对照，以下七个模块仅供源码内部调用，调用方均已迁移。它们没有模块命令、类定义、文档公布的 API 或受控作业入口。下表可用于更新基于该基线编写的本地扩展。
+
+| 原路径 | 当前实现 |
+|---|---|
+| `forward.training_diagnostics` | `forward.training.diagnostics` |
+| `forward.full_cell_transfer_contracts` | `workflows.forward.multidomain.transfer_contracts` |
+| `forward.full_cell_transfer_summary` | `workflows.forward.multidomain.transfer_summary` |
+| `forward.global_local_bridge_evaluation` | `forward.evaluation.domain_comparison` |
+| `inverse.differentiable_runtime` | `training.design_runtime` |
+| `inverse.paired_search_contract` | `workflows.inverse.paired_search.requests` |
+| `inverse.paired_search_materialization` | `workflows.inverse.paired_search.manifests` |
+
 ## 与模型及实验身份的关系
 
 Python API 版本不替代模型身份。重构时必须分别核对：
@@ -72,6 +101,6 @@ Python API 版本不替代模型身份。重构时必须分别核对：
 
 ## 大模块调整门
 
-当前 `forward/runner.py`、`query/runner.py` 和 `inverse/benchmark.py` 等编排模块需要按职责逐步拆分。每次只提取一个可独立测试的操作，保留 facade 与 checkpoint 兼容，并完成行为对照；不得以“公共 API 整理”为由一次性移动全部历史模块。
+拆分训练和评估模块时，为准备数据、执行单轮、恢复状态和保存权重分别指定实现位置。以全胞训练为例，公共命令进入 `phc2d.forward.training.full_cell`，维护者可从同包的 `session` 和 `fit` 分别找到训练准备与迭代。迁移条件包括旧命令行为、冻结划分与指标、checkpoint 严格加载，以及同一输入的预测对照。
 
 本页和首批清单在项目负责人接受前为 Draft。当前合同由[公共 API 合约测试](../../tests/test_public_api_contracts.py)和[核心代码导航](核心代码导航.md)交叉核对。
