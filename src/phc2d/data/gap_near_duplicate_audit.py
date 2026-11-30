@@ -31,7 +31,7 @@ def match_mask(mask: np.ndarray, counts: np.ndarray, transformed: np.ndarray, *,
     if not np.isin(mask, (0, 1)).all() or len(counts) != len(transformed):
         raise ValueError('invalid reference index')
     mask = mask.astype(np.uint8, copy=False)
-    side, total = mask.shape[0], int(mask.sum())
+    total = int(mask.sum())
     eligible = np.flatnonzero(np.abs(counts - total) <= max_pixels)
     if exclude_index is not None:
         eligible = eligible[eligible != exclude_index]
@@ -91,10 +91,14 @@ def audit(excluded: Path, pool: Path, output: Path, *, start: int, stop: int,
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--excluded', type=Path, required=True); p.add_argument('--pool', type=Path, required=True)
-    p.add_argument('--output', type=Path, required=True); p.add_argument('--start', type=int, required=True)
-    p.add_argument('--stop', type=int, required=True); p.add_argument('--max-fraction', type=float, required=True)
-    p.add_argument('--workers', type=int, required=True); a = p.parse_args()
+    p.add_argument('--excluded', type=Path, required=True)
+    p.add_argument('--pool', type=Path, required=True)
+    p.add_argument('--output', type=Path, required=True)
+    p.add_argument('--start', type=int, required=True)
+    p.add_argument('--stop', type=int, required=True)
+    p.add_argument('--max-fraction', type=float, required=True)
+    p.add_argument('--workers', type=int, required=True)
+    a = p.parse_args()
     r = audit(a.excluded, a.pool, a.output, start=a.start, stop=a.stop,
               max_fraction=a.max_fraction, workers=a.workers)
     print(json.dumps({'candidates': len(r['candidates']), 'with_matches': sum(bool(x['matches']) for x in r['candidates'])}))

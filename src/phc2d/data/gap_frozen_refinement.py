@@ -48,9 +48,11 @@ def prepare(pool: Path, coarse: Path, output: Path, *, frequencies: tuple[float,
     with np.load(pool / 'candidates.npz') as data:
         for (split, band), ids in sorted(by_group.items()):
             folder = output / f'{split}_b{band:02d}'
-            folder.mkdir(); entries = []
+            folder.mkdir()
+            entries = []
             for index, source in enumerate(ids):
-                row = original[source]; mask = data['binary_mask'][source].astype(np.uint8)
+                row = original[source]
+                mask = data['binary_mask'][source].astype(np.uint8)
                 if hash_raster_content(mask, material_kind='binary') != row['mask_key']:
                     raise ValueError('candidate mask identity mismatch')
                 np.save(folder / f'candidate_{index:04d}.npy', mask, allow_pickle=False)

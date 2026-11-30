@@ -6,7 +6,8 @@ from phc2d.data.gap_frozen_refinement import prepare
 
 
 def test_frozen_selection_avoids_cross_band_reuse_and_preserves_splits(tmp_path):
-    pool = tmp_path / 'pool'; pool.mkdir()
+    pool = tmp_path / 'pool'
+    pool.mkdir()
     masks = np.random.default_rng(5).integers(0, 2, (4, 8, 8), dtype=np.uint8)
     np.savez(pool / 'candidates.npz', binary_mask=masks)
     rows = [{'index': i, 'sample_id': str(i), 'group': str(i), 'seed': i,

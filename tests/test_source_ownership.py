@@ -166,3 +166,25 @@ def test_migrated_flat_modules_only_forward_to_mapped_owners():
                 assert name.startswith("phc2d."), (path, name)
                 owner = SOURCE.joinpath(*name.split(".")[1:])
                 assert owner.with_suffix(".py").is_file() or (owner / "__init__.py").is_file(), name
+
+
+def test_differentiable_legacy_namespace_covers_the_recursive_source_scan():
+    mapped = {
+        SOURCE.joinpath(*row["source"].split(".")[1:]).with_suffix(".py")
+        for row in _flat_module_map("differentiable")
+    }
+    # This older data alias is kept lazy because the inverse rasterizer loads Torch.
+    data_alias = SOURCE / "data" / "differentiable_fourier.py"
+    actual = set(SOURCE.rglob("differentiable_*.py"))
+    assert actual == mapped | {data_alias}, actual ^ (mapped | {data_alias})
+
+    body = ast.parse(data_alias.read_text(encoding="utf-8")).body
+    _, future, annotations, wrapper = body
+    assert isinstance(future, ast.ImportFrom) and future.module == "__future__"
+    assert isinstance(annotations, ast.ImportFrom) and annotations.module == "typing"
+    assert isinstance(wrapper, ast.FunctionDef) and wrapper.name == "fourier_material_weight"
+    _, owner, forward = wrapper.body
+    assert isinstance(owner, ast.ImportFrom) and owner.module == "phc2d.inverse.parameterizations.fourier"
+    assert [(alias.name, alias.asname) for alias in owner.names] == [("fourier_material_weight", "rasterize")]
+    assert isinstance(forward, ast.Return) and isinstance(forward.value, ast.Call)
+    assert isinstance(forward.value.func, ast.Name) and forward.value.func.id == "rasterize"

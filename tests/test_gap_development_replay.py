@@ -6,7 +6,8 @@ from phc2d.data.gap_development_replay import prepare
 
 
 def test_replay_uses_bound_complete_labels_and_never_reuses_masks(tmp_path):
-    pool = tmp_path / 'pool'; pool.mkdir()
+    pool = tmp_path / 'pool'
+    pool.mkdir()
     masks = np.random.default_rng(1).integers(0, 2, (4, 8, 8), dtype=np.uint8)
     np.savez(pool / 'candidates.npz', binary_mask=masks)
     rows = [{'index': i, 'sample_id': str(i), 'seed': i, 'split': 'development',

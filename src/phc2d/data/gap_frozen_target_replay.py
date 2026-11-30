@@ -18,10 +18,12 @@ def prepare(pool: Path, coarse: Path, output: Path, *, lower_band: int,
         raise FileExistsError(output)
     if lower_band < 1 or quota < 1 or not frequencies or len(set(frequencies)) != len(frequencies) or not np.isfinite(frequencies).all():
         raise ValueError('invalid band, frequency or quota')
-    manifest_path = pool / 'manifest.json'; source = json.loads(manifest_path.read_text(encoding='utf8'))
+    manifest_path = pool / 'manifest.json'
+    source = json.loads(manifest_path.read_text(encoding='utf8'))
     if source.get('schema') != 'phc2d.frozen_guided_candidates.v1' or file_sha256(pool / 'candidates.npz') != source['candidate_sha256']:
         raise ValueError('frozen guided pool identity mismatch')
-    result = json.loads(coarse.read_text(encoding='utf8')); rows = source['candidates']
+    result = json.loads(coarse.read_text(encoding='utf8'))
+    rows = source['candidates']
     if (result.get('candidate_pool_sha256') != source['candidate_sha256']
             or result.get('pool_manifest_sha256') != file_sha256(manifest_path)):
         raise ValueError('coarse result pool mismatch')
@@ -30,7 +32,8 @@ def prepare(pool: Path, coarse: Path, output: Path, *, lower_band: int,
     groups = {(s, f): [] for s in ('validation', 'test') for f in frequencies}
     seen_groups = set()
     for i, row in enumerate(rows):
-        cell = result['candidate_results'].get(str(i)); key = (row['split'], row['focus_frequency'])
+        cell = result['candidate_results'].get(str(i))
+        key = (row['split'], row['focus_frequency'])
         if (row['index'] != i or key not in groups or row['group'] in seen_groups or not cell
                 or cell['status'] != 'computed' or lower_band > len(cell['lower'])
                 or lower_band > len(cell['upper'])):
@@ -41,14 +44,18 @@ def prepare(pool: Path, coarse: Path, output: Path, *, lower_band: int,
             raise ValueError('nonfinite coarse edges')
         if lo < key[1] < hi:
             groups[key].append(i)
-    output.mkdir(parents=True); reports = []
+    output.mkdir(parents=True)
+    reports = []
     with np.load(pool / 'candidates.npz') as z:
         for (split, frequency), hits in groups.items():
-            selected = hits[:quota]; folder = output / f'{split}_{frequency:.3f}'.replace('.', '_')
+            selected = hits[:quota]
+            folder = output / f'{split}_{frequency:.3f}'.replace('.', '_')
             if selected:
-                folder.mkdir(); entries = []
+                folder.mkdir()
+                entries = []
                 for i, old in enumerate(selected):
-                    row = rows[old]; mask = z['binary_mask'][old].astype(np.uint8)
+                    row = rows[old]
+                    mask = z['binary_mask'][old].astype(np.uint8)
                     if hash_raster_content(mask, material_kind='binary') != row['mask_key']:
                         raise ValueError('frozen candidate mask identity mismatch')
                     np.save(folder / f'candidate_{i:04d}.npy', mask, allow_pickle=False)

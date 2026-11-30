@@ -35,7 +35,9 @@ def prepare(pool: Path, coarse_files: tuple[Path, ...], output: Path, *,
             results[index] = row
     if set(results) != set(range(len(source['candidates']))):
         raise ValueError('incomplete coarse candidate pool')
-    rng = np.random.default_rng(seed); used = set(); groups = []
+    rng = np.random.default_rng(seed)
+    used = set()
+    groups = []
     for band, quota, frequencies in targets:
         if band < 1 or quota < 1 or not frequencies or not np.isfinite(frequencies).all():
             raise ValueError('invalid band quota or targets')
@@ -57,10 +59,13 @@ def prepare(pool: Path, coarse_files: tuple[Path, ...], output: Path, *,
     output.mkdir(parents=True)
     with np.load(pool / 'candidates.npz') as data:
         for group in groups:
-            band = group['band']; folder = output / f'b{band:02d}'
-            folder.mkdir(); rows = []
+            band = group['band']
+            folder = output / f'b{band:02d}'
+            folder.mkdir()
+            rows = []
             for i, old in enumerate(group['pool_indices']):
-                original = source['candidates'][old]; mask = data['binary_mask'][old].astype(np.uint8)
+                original = source['candidates'][old]
+                mask = data['binary_mask'][old].astype(np.uint8)
                 if original['split'] != 'development' or hash_raster_content(mask, material_kind='binary') != original['mask_key']:
                     raise ValueError('development geometry identity mismatch')
                 np.save(folder / f'candidate_{i:04d}.npy', mask, allow_pickle=False)

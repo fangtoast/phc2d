@@ -7,7 +7,8 @@ from phc2d.data.gap_frozen_target_replay import prepare
 
 
 def test_target_replay_preserves_frozen_groups_and_limit(tmp_path):
-    pool = tmp_path / 'pool'; pool.mkdir()
+    pool = tmp_path / 'pool'
+    pool.mkdir()
     masks = np.random.default_rng(3).integers(0, 2, (4, 8, 8), dtype=np.uint8)
     np.savez(pool / 'candidates.npz', binary_mask=masks)
     rows = [{'index': i, 'sample_id': str(i), 'group': str(i), 'seed': i,
@@ -15,7 +16,8 @@ def test_target_replay_preserves_frozen_groups_and_limit(tmp_path):
              'mask_key': hash_raster_content(m, material_kind='binary')} for i, m in enumerate(masks)]
     (pool / 'manifest.json').write_text(json.dumps({'schema': 'phc2d.frozen_guided_candidates.v1',
         'candidate_sha256': file_sha256(pool / 'candidates.npz'), 'candidates': rows}))
-    coarse = tmp_path / 'coarse.json'; coarse.write_text(json.dumps({'candidate_pool_sha256': file_sha256(pool / 'candidates.npz'),
+    coarse = tmp_path / 'coarse.json'
+    coarse.write_text(json.dumps({'candidate_pool_sha256': file_sha256(pool / 'candidates.npz'),
         'pool_manifest_sha256': file_sha256(pool / 'manifest.json'), 'computed': 4, 'physical_unique': 4,
         'candidate_results': {str(i): {'status': 'computed', 'lower': [.3], 'upper': [.7]} for i in range(4)}}))
     result = prepare(pool, coarse, tmp_path / 'out', lower_band=1, frequencies=(.4, .6), quota=1)
