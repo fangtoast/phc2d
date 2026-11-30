@@ -1,17 +1,17 @@
 ---
 title: phc2d 文档
-summary: 从首次能带预测、研究结果复现或软件维护进入二维光子晶体工具链。
+summary: 预测能带、生成晶胞、用 MPB 回放候选，或查找参数和研究证据。
 page_type: landing
 status: draft
 audience: 研究使用者、研究生、开发者与评审者
 owner: 研究生维护，导师审阅研究主张
 last_reviewed: 2026-11-30
-reading_time: 5 minutes
+reading_time: 2 minutes
 primary_layer: L4
 ---
 
 <!--
-  Five-minute reader entrypoint for phc2d.
+  Task entrypoints for phc2d readers.
   Author: fangtoast
   Email: fangtoast@foxmail.com
   Copyright (c) 2026 fangtoast. All rights reserved.
@@ -19,44 +19,28 @@ primary_layer: L4
 
 # phc2d 文档
 
-[开发入口：核心代码导航](参考/核心代码导航.md)
-
-[正向预测](forward/README.md) · [逆向设计](inverse/README.md) · [数据建设](data/README.md) · [工程维护](engineering/README.md) · [物理验证](physics/README.md)
-
-phc2d 用模型预测二维光子晶体的能带，也能从目标频谱生成候选晶胞，再用 MPB 复算。请选择与你手头任务相符的入口。
+phc2d 用于预测二维光子晶体的能带、生成候选晶胞，以及用 MPB 复算能带和复核带隙。
 
 <a id="推荐阅读顺序"></a>
 
-| 你的任务 | 从这里开始 |
-|---|---|
-| 第一次使用工具 | [安装与环境](开始/安装与环境.md) → [第一次正向预测](开始/第一次正向预测.md)。用合成数据训练一个小模型，读出一个测试晶胞的能带预测和目标值。 |
-| 复现或核查研究结果 | 在[当前结果](结果/README.md)定位实验 ID，按[分级复现](指南/分级复现.md)准备数据和环境，再到[实验与证据库](results/README.md)查冻结配置、运行和求解器结果。 |
-| 开发或维护软件 | 从[系统架构](参考/系统架构.md)找到负责模块，核对[公共 API 与兼容性](参考/公共API与兼容性.md)，按[维护与发布](指南/维护与发布.md)选择检查和发布步骤。 |
+- [**第一次预测能带**](开始/第一次正向预测.md) · 用合成数据训练小模型，读取测试晶胞的预测和目标频谱。
+- [**用 MPB 回放已有候选**](指南/MPB回放已有候选.md) · 从候选 JSON、配套数据和 WSL 环境开始。
+- [生成与排序候选](指南/逆向候选与回放.md) · 从 V2 目标频谱生成晶胞，再用冻结代理排序。
+- [查看当前结论](结果/README.md) · 按领域读结果，按实验编号回查证据。
+- [查看逆向设计的下一步](inverse/planning/README.md) · 查生成与形状优化各自的阶段和验收条件。
+- [查参数与 API](参考/README.md) · 查 [`TargetSpec`](参考/TargetSpec.md)、[CLI 与配置](参考/CLI与配置.md)和[稳定 Python API](参考/API.md)。
 
 ## 正向预测与逆向设计
 
-**已知晶胞，预测能带。** 对大量形状逐个求解麦克斯韦方程需要反复计算。正向研究利用已有的晶胞和频谱训练代理模型，希望更快地得到整张能带图，或回答指定波矢处的频率。实验需要区分架构本身与模型规模各带来了多少收益。[正向与查询方法](方法/正向与查询代理.md) · [模型容量对照](results/forward/EXP-FWD-032-单域分支消融.md)
-
-**已知工作频率，生成晶胞。** 同一个带隙要求可能对应多种材料排布。生成式逆向先补充稀有目标的晶胞实例，再训练模型按给定带对和频率提出多种形状。改变输入频率后，能否得到更符合新要求的设计，是这条路线要回答的问题。[生成式逆向研究方案](planning/生成式逆向/逆向设计研究方案.md) · [连续频率生成试点](results/inverse/EXP-INV-025-连续频率生成粗筛.md)
-
-**已有初始晶胞，优化形状。** 另一条逆向路线从给定结构出发，用代理模型估计怎样移动材料边界，再用物理计算检验修改后的带隙。这条路线尤其关心，预测能带准确的模型，能否也给出可靠的调整方向。[可微代理与物理反馈方案](planning/鲁棒带隙逆向/研究总方案.md) · [独立来源试验](results/inverse/EXP-INV-016-独立来源与物理反馈结果.md)
+已知晶胞时可查[正向预测](forward/README.md)的频谱和波矢查询方法。给定目标频率或已有初始晶胞时，从[逆向设计](inverse/README.md)进入生成与形状优化两条路线。
 
 ## 数据从哪里来，设计怎样检验
 
-计算一个晶胞，可以得到多条能带，因而同一份数据可用于预测、选样和逆向设计。遇到例子稀少的频段，主动学习帮助选择下一批值得计算的结构。对于最终提交的晶胞，项目用能带求解器 MPB 独立复算，检查加密采样后目标频率是否仍在带隙内。[全胞数据生成](方法/全胞双路线.md) · [主动选样复验](results/data-provenance/EXP-DAT-183-多带对主动选样复验.md) · [带边校准实例](results/inverse/EXP-INV-022-带边采样校准.md)
-
-项目还研究给定晶胞和波矢时电磁场如何分布，以及有限阵列在外部激励下如何散射。两项问题分别有场预测和时域计算的证据。[本征场与物理约束](方法/本征场与PINO.md) · [有限阵列与散射](概念/Meep有限阵列与散射.md)
-
-当前主线、待解决的问题和下一项研究决策见[项目地图](https://github.com/fangtoast/phc2d/blob/main/PROJECT_MAP.md)。
+[数据建设](data/README.md)汇总晶胞生成、数据表征与选样。[物理验证](physics/README.md)汇总 MPB 带边复核与 Meep 有限阵列计算。
 
 ## 去哪里继续阅读
 
-| 需要 | 入口 | 内容 |
-|---|---|---|
-| 理解研究概念 | [概念](概念/README.md) | 物理对象、数据语义与研究闭环 |
-| 理解方法 | [方法](方法/README.md) | 输入输出、公式、shape、模型与局限 |
-| 讨论或撰写研究方案 | [研究方案与协作方法](collaboration.md#research-method) | 从研究问题、文献依据和待检验的判断组织主文 |
-| 查看实验协议 | [实验协议与决策记录](planning/README.md) | 长期计划、正式协议和历史决策 |
-| 训练模型或回放候选 | [训练与评估](指南/训练与评估.md) · [逆向候选与回放](指南/逆向候选与回放.md) | 加载冻结权重、对照目标频谱，或用 MPB 复核所选结构 |
-| 查询精确定义 | [参考](参考/README.md) | CLI、schema、模型身份、公式与运行合同 |
-| 追溯旧材料 | [历史档案](历史档案.md) | 被取代计划、旧报告、preflight 与 smoke |
+- [项目全景](概念/项目全景.md) · [概念](概念/README.md) · [方法](方法/README.md)
+- [安装环境](开始/安装与环境.md) · [操作指南](指南/README.md) · [分级复现](指南/分级复现.md)
+- [实验协议与决策](planning/README.md) · [实验与证据库](results/README.md) · [历史档案](历史档案.md)
+- [工程维护](engineering/README.md) · [核心代码导航](参考/核心代码导航.md) · [项目地图](https://github.com/fangtoast/phc2d/blob/main/PROJECT_MAP.md)

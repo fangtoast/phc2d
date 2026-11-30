@@ -22,7 +22,7 @@ primary_layer: L3
 | 结论与条件 | 比较或验收门 | 决定与证据 |
 |---|---|---|
 | 连续调频尚未显示一致收益，四个条件各有三个训练种子 | B4–B5 / 0.57 增加 626 个开发晶胞后，三个种子命中从 0、4、0 变为 0、1、1，粗筛阴性未全部加密 | 继续核查目标条件和物理复算 [证据](../results/inverse/EXP-INV-026-扩充开发数据对照.md) |
-| 九个带对各至少一个晶胞通过加密 MPB 复核 | 固定预算批次中 B7–B8 和 B9–B10 未通过，部分任务预算耗尽 | 继续验证固定预算命中率 [证据](../results/inverse/EXP-INV-022-单模型九带对验证.md) |
+| 九个带对各至少一个晶胞通过加密 MPB 复核 | 固定预算批次中 B7–B8 和 B9–B10 未通过，部分任务预算耗尽 | 继续验证固定预算命中率 [九带对结果与预算审计](../results/inverse/EXP-INV-022-单模型九带对验证.md) |
 | 物理反馈降低带边误差，五个独立来源的优化终点未命中 | 三个目标频率下各路线均未取得覆盖目标的名义或三场景共同带隙 | 继续评估反馈方法 [证据](../results/inverse/EXP-INV-016-独立来源与物理反馈结果.md) |
 
 [回到规划](planning/README.md) · [按实验查证据](evidence/README.md)
@@ -30,6 +30,8 @@ primary_layer: L3
 <a id="inverse-evidence-index"></a>
 
 ## 按实验编号查结果
+
+查九带对实验时，可直接打开[多批累计结果](../results/inverse/EXP-INV-022-单模型九带对验证.md)、[首轮采样](../results/inverse/EXP-INV-022-多带对首轮验证.md)或[带边校准](../results/inverse/EXP-INV-022-带边采样校准.md)。[本地验收审计](../../runs/20261117/EXP-INV-022_multiband_202611172130/acceptance_audit.json)分别记录多批累计和固定预算批次。
 
 <!-- evidence-index:start -->
 

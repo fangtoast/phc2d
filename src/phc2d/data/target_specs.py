@@ -43,7 +43,18 @@ InverseObjective = Literal[
 
 @dataclass(frozen=True)
 class TargetSpec:
-    """Metadata describing one supervised or evaluation target."""
+    """Metadata describing one supervised or evaluation target.
+
+    Attributes:
+        output_target: Kind of prediction, such as `Wh` for a band spectrum.
+        shape: Tensor dimensions for one target, in the dataset's axis order.
+        k_points: Number of sampled wave vectors, when the target includes a k axis.
+        n_bands: Number of bands, when the target includes a band axis.
+        polarization: Polarization label from the data or solver protocol.
+        field_components: Ordered component labels for field targets.
+        units: Physical unit or dimensionless frequency convention of the target.
+        normalization: Metadata for the scaling or normalization used by the workflow.
+    """
 
     output_target: OutputTarget
     shape: tuple[int, ...] | None = None

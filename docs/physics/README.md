@@ -16,4 +16,6 @@ primary_layer: L3
 
 [当前结论](results.md) · [总体计划](planning/README.md) · [物理证据](../results/field-physics/README.md) · [超算任务指南](../指南/超算物理任务.md)
 
+已有逆向候选清单时，可按 [MPB 回放已有候选](../指南/MPB回放已有候选.md)复算。
+
 实现入口包括 [物理计算](../../src/phc2d/physics/__init__.py)、[求解器](../../src/phc2d/solvers/__init__.py) 和 [物理图集](../../src/phc2d/workflows/physics/__init__.py)。

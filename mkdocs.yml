@@ -13,6 +13,8 @@ docs_dir: docs
 site_dir: site
 use_directory_urls: false
 strict: true
+watch:
+  - src/phc2d
 
 theme:
   name: material
@@ -22,6 +24,7 @@ theme:
     - navigation.tabs
     - navigation.indexes
     - search.highlight
+    - content.code.copy
 
 plugins:
   - search:
@@ -91,13 +94,31 @@ exclude_docs: |
   !results/representation_benchmark_20260825.md
 
 nav:
-  - 快速开始:
+  - 开始使用:
       - index.md
       - 阅读路线: 开始/README.md
       - 安装环境: 开始/安装与环境.md
-      - 快速上手: 开始/快速上手.md
       - 第一次正向预测: 开始/第一次正向预测.md
-      - 操作指南: 指南/README.md
+      - 快速上手: 开始/快速上手.md
+  - 操作指南:
+      - 指南/README.md
+      - 分级复现: 指南/分级复现.md
+      - 数据生成: 指南/数据生成.md
+      - 训练与评估: 指南/训练与评估.md
+      - 生成晶胞并排序（V2）: 指南/逆向候选与回放.md
+      - MPB 回放已有候选: 指南/MPB回放已有候选.md
+      - 超算物理任务: 指南/超算物理任务.md
+      - 维护与发布: 指南/维护与发布.md
+  - 参考手册:
+      - 参考/README.md
+      - TargetSpec: 参考/TargetSpec.md
+      - 稳定 Python API: 参考/API.md
+      - 公共 API 与兼容性: 参考/公共API与兼容性.md
+      - CLI 与配置: 参考/CLI与配置.md
+      - 数据模式与运行产物: 参考/数据模式与运行产物.md
+      - 公式与指标: 参考/公式与指标/README.md
+      - 核心代码导航: 参考/核心代码导航.md
+      - 参考文献: 参考/参考文献.md
   - 概念与方法:
       - 概念/README.md
       - 项目全景: 概念/项目全景.md
@@ -107,29 +128,21 @@ nav:
       - 数据: data/README.md
       - 工程维护: engineering/README.md
       - 物理验证: physics/README.md
-  - 核心参考:
-      - 参考/README.md
-      - 核心代码导航: 参考/核心代码导航.md
-      - 公共 API: 参考/公共API与兼容性.md
-      - TargetSpec: 参考/TargetSpec.md
-      - 稳定 Python API: 参考/API.md
-      - 参考文献: 参考/参考文献.md
-      - CLI 与配置: 参考/CLI与配置.md
-      - 公式与指标: 参考/公式与指标/README.md
-  - 研究规划:
-      - planning/README.md
-      - 正向研究: forward/planning/README.md
-      - 逆向研究: inverse/planning/README.md
-      - 数据规划: data/planning/README.md
-      - 工程规划: engineering/planning/README.md
-      - 物理验证: physics/planning/README.md
-      - 历史计划: planning/历史计划索引.md
-  - 实验结果:
-      - 当前结果: 结果/README.md
+  - 研究进展:
+      - 结果/README.md
+      - 领域结果:
+          - 正向预测: forward/results.md
+          - 逆向设计: inverse/results.md
+          - 数据建设: data/results.md
+          - 工程维护: engineering/results.md
+          - 物理验证: physics/results.md
+      - 研究规划:
+          - planning/README.md
+          - 正向预测: forward/planning/README.md
+          - 逆向设计: inverse/planning/README.md
+          - 数据建设: data/planning/README.md
+          - 工程维护: engineering/planning/README.md
+          - 物理验证: physics/planning/README.md
+          - 历史计划: planning/历史计划索引.md
       - 实验证据库: results/README.md
-      - 正向结果: forward/results.md
-      - 逆向结果: inverse/results.md
-      - 数据结果: data/results.md
-      - 工程结果: engineering/results.md
-      - 物理验证: physics/results.md
       - 历史档案: 历史档案.md

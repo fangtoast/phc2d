@@ -19,13 +19,23 @@ primary_layer: L4
 
 # TargetSpec
 
-`phc2d.data.TargetSpec` 描述训练或评估使用的预测目标。下面的示例声明一份 TE 能带频谱，并用 `a/λ` 表示归一化频率。若数据集提供了采样点数与频带数，可从它的元数据填入 `k_points` 和 `n_bands`。
+`phc2d.data.TargetSpec` 描述训练或评估使用的预测目标。下例用 `ForwardDatasetBundle` 提供的轴大小声明单个晶胞的能带频谱，轴顺序为波矢、能带。
 
 ```python
-from phc2d.data import TargetSpec
+from phc2d.data import TargetSpec, load_forward_dataset
 
-spectrum = TargetSpec(output_target="Wh", polarization="TE", units="a/lambda")
+data = load_forward_dataset("path/to/te_dataset.npz")
+spectrum = TargetSpec(
+    output_target="Wh",
+    shape=(data.nk, data.nb),
+    k_points=data.nk,
+    n_bands=data.nb,
+    polarization="TE",
+    units="a/lambda",
+)
 ```
+
+`spectrum` 是目标描述对象。极化和单位来自数据或求解协议，此处假定数据是 TE 极化，频率单位为 `a/λ`。若训练对目标做了额外标准化，`normalization` 记录该流程的约定，数值变换由读取这些元数据的工作流执行。
 
 查看[类型定义](../../src/phc2d/data/target_specs.py)与[公共 API 稳定性约定](公共API与兼容性.md)。
 

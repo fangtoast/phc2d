@@ -7,7 +7,10 @@ Copyright (c) 2026 fangtoast. All rights reserved.
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
+import re
+import shlex
 import shutil
 import subprocess
 
@@ -49,34 +52,55 @@ def _flatten_nav_paths(items: list[object]) -> list[str]:
     return paths
 
 
-def test_five_tabs_link_the_domain_plans_and_results() -> None:
+def test_task_navigation_links_guides_and_domain_pages() -> None:
     config = _load_mkdocs_config()
     nav = config["nav"]
     assert [next(iter(group)) for group in nav] == [
-        "快速开始", "概念与方法", "核心参考", "研究规划", "实验结果",
+        "开始使用", "操作指南", "参考手册", "概念与方法", "研究进展",
     ]
     paths = _flatten_nav_paths(nav)
     assert len(paths) == len(set(paths))
-    domains = ("forward", "inverse", "data", "engineering")
-    planning = _flatten_nav_paths(_find_nav_group(nav, "研究规划"))
-    results = _flatten_nav_paths(_find_nav_group(nav, "实验结果"))
+    domains = ("forward", "inverse", "data", "engineering", "physics")
+    research = _find_nav_group(nav, "研究进展")
+    planning = _flatten_nav_paths(_find_nav_group(research, "研究规划"))
+    results = _flatten_nav_paths(_find_nav_group(research, "领域结果"))
     for domain in domains:
         assert f"{domain}/README.md" in paths
         assert f"{domain}/planning/README.md" in planning
         assert f"{domain}/results.md" in results
-    assert "参考/TargetSpec.md" in paths
+    assert "开始/第一次正向预测.md" in _flatten_nav_paths(_find_nav_group(nav, "开始使用"))
+    assert "指南/MPB回放已有候选.md" in _flatten_nav_paths(_find_nav_group(nav, "操作指南"))
+    assert "参考/TargetSpec.md" in _flatten_nav_paths(_find_nav_group(nav, "参考手册"))
     assert "not_in_nav" not in config
     assert not any("/EXP-" in path for path in paths)
     for path in paths:
         assert (REPOSITORY_ROOT / "docs" / path).is_file(), path
 
 
+def test_homepages_link_the_same_task_destinations() -> None:
+    paths = (
+        "开始/第一次正向预测.md",
+        "指南/MPB回放已有候选.md",
+        "指南/逆向候选与回放.md",
+        "结果/README.md",
+        "inverse/planning/README.md",
+        "参考/README.md",
+    )
+    for page in ("docs/index.md", "docs/README.md"):
+        content = (REPOSITORY_ROOT / page).read_text(encoding="utf-8")
+        for path in paths:
+            assert f"]({path})" in content, (page, path)
+
+
 def test_material_uses_chinese_search_and_local_math() -> None:
     config = _load_mkdocs_config()
     assert config["theme"]["name"] == "material"
     assert config["theme"]["language"] == "zh"
-    assert {"navigation.tabs", "navigation.indexes"} <= set(config["theme"]["features"])
+    assert {"navigation.tabs", "navigation.indexes", "content.code.copy"} <= set(
+        config["theme"]["features"]
+    )
     assert "navigation.expand" not in config["theme"]["features"]
+    assert "src/phc2d" in config["watch"]
     search = next(plugin["search"] for plugin in config["plugins"] if "search" in plugin)
     assert set(search["lang"]) == {"zh", "en"}
     assert "src/phc2d/reporting/site_links.py" in config["hooks"]
@@ -122,6 +146,72 @@ def test_generated_targetspec_matches_public_constructor(tmp_path: Path) -> None
     signature = html.split('class="doc-signature', 1)[1].split("</pre>", 1)[0]
     for field in fields(TargetSpec):
         assert field.name in signature
+    assert "Number of sampled wave vectors" in html
+    assert "Metadata for the scaling or normalization" in html
+
+
+@pytest.mark.parametrize(
+    ("page_name", "commands"),
+    [
+        ("MPB回放已有候选.md", ["replay mpb"]),
+        ("逆向候选与回放.md", ["inverse sample", "inverse rerank"]),
+    ],
+)
+def test_guide_cli_commands_are_available(
+    page_name: str, commands: list[str], capsys: pytest.CaptureFixture[str]
+) -> None:
+    from phc2d.cli import main
+
+    guide = (REPOSITORY_ROOT / "docs/指南" / page_name).read_text(encoding="utf-8")
+    documented = re.findall(r"^python -m phc2d\.cli (.+?) --config ", guide, re.MULTILINE)
+    assert documented == commands
+    for command in documented:
+        with pytest.raises(SystemExit) as exc:
+            main([*command.split(), "--help"])
+        assert exc.value.code == 0
+        assert "--config" in capsys.readouterr().out
+
+
+def test_legacy_replay_section_links_to_the_new_guide() -> None:
+    guide = REPOSITORY_ROOT / "docs/指南/逆向候选与回放.md"
+    section = guide.read_text(encoding="utf-8").split("## real-MPB replay\n", 1)[1]
+    assert "](MPB回放已有候选.md)" in section.split("\n## ", 1)[0]
+
+
+def test_first_forward_tutorial_runs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pytest.importorskip("torch")
+    import numpy as np
+
+    from phc2d.cli import main
+
+    page = REPOSITORY_ROOT / "docs/开始/第一次正向预测.md"
+    content = page.read_text(encoding="utf-8")
+    example_data_config = "configs/smoke/synthetic_dataset.yaml"
+    for config in (example_data_config, "configs/smoke/forward_synthetic_res_mlp.yaml"):
+        destination = tmp_path / config
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(REPOSITORY_ROOT / config, destination)
+    monkeypatch.chdir(tmp_path)
+
+    command = re.search(r"^python -m phc2d\.cli data make-smoke .+$", content, re.MULTILINE)
+    assert command is not None
+    main(shlex.split(command.group())[3:])
+    blocks = re.findall(r"^```python\n(.*?)^```$", content, re.MULTILINE | re.DOTALL)
+    assert len(blocks) == 2
+    namespace: dict[str, object] = {}
+    for block in blocks:
+        exec(compile(block, str(page), "exec"), namespace)
+
+    eval_dir = namespace["eval_dir"]
+    assert isinstance(eval_dir, Path)
+    metrics = json.loads((eval_dir / "metrics.json").read_text(encoding="utf-8"))
+    assert metrics["checkpoint_loaded"] is True
+    assert namespace["predicted"].shape == namespace["target"].shape == (4, 9, 4)
+    data = namespace["data"]
+    assert namespace["sample_id"] == int(data.idx_test[0])
+    np.testing.assert_array_equal(namespace["target"][0], data.Wh[namespace["sample_id"]])
 
 
 def test_redirect_forwards_old_anchor_and_uses_target_without_an_anchor(tmp_path: Path) -> None:
@@ -195,8 +285,6 @@ assert.equal(queries, 3);
 
 
 def test_core_navigation_module_names_exist() -> None:
-    import re
-
     root = Path(__file__).resolve().parents[1]
     page = root / "docs/参考/核心代码导航.md"
     names = re.findall(r"`(phc2d(?:\.[a-zA-Z_][a-zA-Z_0-9]*)+)`", page.read_text(encoding="utf-8"))

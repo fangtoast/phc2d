@@ -1,6 +1,6 @@
 ---
 title: 文档目录
-summary: 从仓库浏览 docs 时使用的简明导航；完整入口是 docs/index.md。
+summary: 从仓库浏览 docs 时按使用任务和研究领域查找文档。
 page_type: landing
 status: draft
 audience: 研究使用者、开发者与 AI 协作者
@@ -19,11 +19,13 @@ primary_layer: L4
 
 # 文档目录
 
-按研究方向查看方法、阶段安排、当前结论与负责实现。
+从需要完成的任务开始，或按研究方向查看方法、规划和结果。
+
+[第一次预测能带](开始/第一次正向预测.md) · [用 MPB 回放已有候选](指南/MPB回放已有候选.md) · [生成与排序候选](指南/逆向候选与回放.md)
+
+[当前结论](结果/README.md) · [逆向设计下一步](inverse/planning/README.md) · [参数与 API](参考/README.md)
 
 [正向预测](forward/README.md) · [逆向设计](inverse/README.md) · [数据建设](data/README.md) · [物理验证](physics/README.md) · [工程维护](engineering/README.md)
-
-第一次使用请从[文档首页](index.md)开始。
 
 | 阅读目标 | 入口 |
 |---|---|
