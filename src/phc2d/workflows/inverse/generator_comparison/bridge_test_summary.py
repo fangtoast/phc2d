@@ -5,7 +5,7 @@ from __future__ import annotations
 import csv
 import json
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Mapping, Sequence
 
 import numpy as np
 
@@ -248,52 +248,12 @@ def _run_a2_objective_bridge_test625_aggregate(
             }
         )
 
-    comparisons: list[dict[str, Any]] = []
-    historical_array = np.asarray(historical_values, dtype=np.float64)
-    for method in replay_methods:
-        current = np.asarray(
-            [per_method[method][index] for index in target_indices],
-            dtype=np.float64,
-        )
-        delta = current - historical_array
-        ci_low, ci_high = _bootstrap_ci(delta, seed=0)
-        comparisons.append(
-            {
-                "comparison": f"{method}_bridge_seed0_vs_historical_mixture_seed2",
-                "target_count": expected_targets,
-                "bridge_mean": float(np.mean(current)),
-                "historical_mean": float(np.mean(historical_array)),
-                "relative_mean_improvement": float(
-                    1.0 - float(np.mean(current)) / float(np.mean(historical_array))
-                ),
-                "paired_wins": int(np.sum(current < historical_array)),
-                "paired_mean_delta": float(np.mean(delta)),
-                "paired_bootstrap_95_ci_low": ci_low,
-                "paired_bootstrap_95_ci_high": ci_high,
-                "sign_test_p": _sign_test_paired(current, historical_array),
-            }
-        )
-    single = np.asarray(
-        [per_method["single_mode_generator"][index] for index in target_indices],
-        dtype=np.float64,
+    comparisons = paired_bridge_comparisons(
+        historical_values=historical_values,
+        replay_methods=replay_methods,
+        target_indices=target_indices,
+        per_method=per_method,
     )
-    mixture = np.asarray(
-        [per_method["mixture_generator"][index] for index in target_indices],
-        dtype=np.float64,
-    )
-    delta = mixture - single
-    ci_low, ci_high = _bootstrap_ci(delta, seed=0)
-    comparisons.append(
-        {
-            "comparison": "bridge_mixture_vs_single_mode_generator",
-            "target_count": expected_targets,
-            "paired_mean_delta": float(np.mean(delta)),
-            "paired_bootstrap_95_ci_low": ci_low,
-            "paired_bootstrap_95_ci_high": ci_high,
-            "sign_test_p": _sign_test_paired(mixture, single),
-        }
-    )
-
     _write_csv(aggregate_dir / "main_table.csv", method_rows)
     _write_csv(aggregate_dir / "per_target_metrics.csv", per_target)
     _write_csv(aggregate_dir / "paired_comparisons.csv", comparisons)
@@ -351,3 +311,59 @@ def _run_a2_objective_bridge_test625_aggregate(
         )
     (aggregate_dir / "report.md").write_text("\n".join(report) + "\n", encoding="utf-8")
     return aggregate_dir
+
+
+def paired_bridge_comparisons(
+    *,
+    historical_values: Sequence[float],
+    replay_methods: Sequence[str],
+    target_indices: Sequence[int],
+    per_method: Mapping[str, Mapping[int, float]],
+) -> list[dict[str, Any]]:
+    """Compare each bridge to its matched historical targets and the two generators to one another."""
+    comparisons: list[dict[str, Any]] = []
+    historical_array = np.asarray(historical_values, dtype=np.float64)
+    for method in replay_methods:
+        current = np.asarray(
+            [per_method[method][index] for index in target_indices],
+            dtype=np.float64,
+        )
+        delta = current - historical_array
+        ci_low, ci_high = _bootstrap_ci(delta, seed=0)
+        comparisons.append(
+            {
+                "comparison": f"{method}_bridge_seed0_vs_historical_mixture_seed2",
+                "target_count": len(target_indices),
+                "bridge_mean": float(np.mean(current)),
+                "historical_mean": float(np.mean(historical_array)),
+                "relative_mean_improvement": float(
+                    1.0 - float(np.mean(current)) / float(np.mean(historical_array))
+                ),
+                "paired_wins": int(np.sum(current < historical_array)),
+                "paired_mean_delta": float(np.mean(delta)),
+                "paired_bootstrap_95_ci_low": ci_low,
+                "paired_bootstrap_95_ci_high": ci_high,
+                "sign_test_p": _sign_test_paired(current, historical_array),
+            }
+        )
+    single = np.asarray(
+        [per_method["single_mode_generator"][index] for index in target_indices],
+        dtype=np.float64,
+    )
+    mixture = np.asarray(
+        [per_method["mixture_generator"][index] for index in target_indices],
+        dtype=np.float64,
+    )
+    delta = mixture - single
+    ci_low, ci_high = _bootstrap_ci(delta, seed=0)
+    comparisons.append(
+        {
+            "comparison": "bridge_mixture_vs_single_mode_generator",
+            "target_count": len(target_indices),
+            "paired_mean_delta": float(np.mean(delta)),
+            "paired_bootstrap_95_ci_low": ci_low,
+            "paired_bootstrap_95_ci_high": ci_high,
+            "sign_test_p": _sign_test_paired(mixture, single),
+        }
+    )
+    return comparisons

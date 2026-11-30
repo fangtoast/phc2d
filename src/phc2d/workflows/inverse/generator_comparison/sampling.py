@@ -27,6 +27,7 @@ from phc2d.inverse.selection import (
 from phc2d.surrogates import predict_bands_torch
 from phc2d.workflows.inverse.generator_comparison.artifacts import write_csv as _write_csv
 from phc2d.workflows.inverse.generator_comparison.artifacts import write_json as _atomic_json
+from phc2d.workflows.inverse.generator_comparison.candidate_health import assess_frozen_candidates
 from phc2d.workflows.inverse.generator_comparison.inputs import (
     METHODS,
 )
@@ -407,94 +408,47 @@ def run_a2_sample(
     }
     candidate_health: dict[str, Any] = {}
     candidate_blocked_methods: list[str] = []
-    if _is_objective_bridge(cfg) and not fake_models:
-        training_cfg = _mapping(cfg.get("training"), name="training")
-        gates = _mapping(
-            training_cfg.get("candidate_health_gates"),
-            name="training.candidate_health_gates",
+    health_requested = _is_objective_bridge(cfg) and not fake_models
+    if health_requested:
+        candidate_health, candidate_blocked_methods = assess_frozen_candidates(
+            records, _mapping(cfg.get("training"), name="training")
         )
-        for method in [str(item) for item in training_cfg["methods_to_train"]]:
-            method_records = [record for record in records if record["method"] == method]
-            effective = np.asarray(
-                [float(record["effective_unique_k"]) for record in method_records],
-                dtype=np.float64,
-            )
-            health_row = {
-                "method": method,
-                "target_count": len(method_records),
-                "validity_rate": float(
-                    np.mean(
-                        [
-                            float(record["valid_k"]) / max(float(record["raw_k"]), 1.0)
-                            for record in method_records
-                        ]
-                    )
-                ),
-                "effective_k_mean": float(np.mean(effective)),
-                "effective_k_p10": float(np.percentile(effective, 10.0)),
-                "continuous_candidate_std": float(
-                    np.mean([float(record["continuous_candidate_std"]) for record in method_records])
-                ),
-                "threshold_margin_fraction": float(
-                    np.mean([float(record["threshold_margin_fraction"]) for record in method_records])
-                ),
-            }
-            failures = []
-            for name, value, threshold_value, direction in (
-                (
-                    "validity_rate",
-                    health_row["validity_rate"],
-                    float(gates["validity_rate_min"]),
-                    "min",
-                ),
-                (
-                    "effective_k_mean",
-                    health_row["effective_k_mean"],
-                    float(gates["effective_k_mean_min"]),
-                    "min",
-                ),
-                (
-                    "effective_k_p10",
-                    health_row["effective_k_p10"],
-                    float(gates["effective_k_p10_min"]),
-                    "min",
-                ),
-                (
-                    "continuous_candidate_std",
-                    health_row["continuous_candidate_std"],
-                    float(gates["continuous_candidate_std_min"]),
-                    "min",
-                ),
-                (
-                    "threshold_margin_fraction",
-                    health_row["threshold_margin_fraction"],
-                    float(gates["threshold_margin_fraction_max"]),
-                    "max",
-                ),
-            ):
-                if direction == "min" and value < threshold_value:
-                    failures.append(f"{name}: {value} < {threshold_value}")
-                elif direction == "max" and value > threshold_value:
-                    failures.append(f"{name}: {value} > {threshold_value}")
-            health_row["pass"] = not failures
-            health_row["failures"] = failures
-            candidate_health[method] = health_row
-            if failures:
-                candidate_blocked_methods.append(method)
+    _write_sampling_evidence(
+        frozen_path=frozen_path,
+        manifest=manifest,
+        runtime_rows=runtime_rows,
+        candidate_health=candidate_health,
+        candidate_blocked_methods=candidate_blocked_methods,
+        health_requested=health_requested,
+    )
+    return candidate_dir
+
+
+def _write_sampling_evidence(
+    *,
+    frozen_path: Path,
+    manifest: dict[str, Any],
+    runtime_rows: list[dict[str, Any]],
+    candidate_health: Mapping[str, Any],
+    candidate_blocked_methods: list[str],
+    health_requested: bool,
+) -> None:
+    """Persist the frozen population and the ledgers that describe its admissibility."""
+    candidate_dir = frozen_path.parent
     _atomic_json(frozen_path, manifest)
     _atomic_json(candidate_dir / "candidate_manifest.sha256.json", {"sha256": _sha256_file(frozen_path)})
     _write_csv(candidate_dir / "runtime_ledger.csv", runtime_rows)
     _atomic_json(
         candidate_dir / "metrics.json",
         {
-            "target_count": len(indices),
-            "record_count": len(records),
-            "expected_record_count": len(indices) * len(sample_methods),
+            "target_count": int(manifest["target_count"]),
+            "record_count": int(manifest["record_count"]),
+            "expected_record_count": int(manifest["target_count"]) * len(manifest["methods"]),
             "candidate_sampling_time_s": float(sum(row["candidate_sampling_time_s"] for row in runtime_rows)),
             "surrogate_ranking_time_s": float(sum(row["surrogate_ranking_time_s"] for row in runtime_rows)),
         },
     )
-    if _is_objective_bridge(cfg) and not fake_models:
+    if health_requested:
         _atomic_json(
             candidate_dir / "candidate_health_decision.json",
             {
@@ -513,4 +467,3 @@ def run_a2_sample(
             "blocked_methods": candidate_blocked_methods,
         },
     )
-    return candidate_dir
