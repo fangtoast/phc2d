@@ -25,7 +25,7 @@ if ! type module >/dev/null 2>&1 && [[ -r /etc/profile.d/modules.sh ]]; then
 fi
 source "$PHC2D_ROOT/jobs/paracloud_gpu_common.sh"
 [[ "$PHC2D_DEPLOYED_GIT_COMMIT" == "$PHC2D_EXPECTED_COMMIT" ]] || { echo 'deployment mismatch' >&2; exit 2; }
-python -m phc2d.inverse.feedback_gpu_preflight --manifest-path "$PHC2D_MANIFEST" \
+python -m phc2d.workflows.inverse.physical_feedback.preflight --manifest-path "$PHC2D_MANIFEST" \
   --manifest-sha256 "$PHC2D_MANIFEST_SHA256" --protocol-path "$PHC2D_PROTOCOL" \
   --protocol-sha256 "$PHC2D_PROTOCOL_SHA256" --anchor-path "$PHC2D_ANCHOR" \
   --anchor-sha256 "$PHC2D_ANCHOR_SHA256" --case-index "$PHC2D_CASE_INDEX" \

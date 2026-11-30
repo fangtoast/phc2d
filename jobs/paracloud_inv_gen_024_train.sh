@@ -51,5 +51,5 @@ cleanup() { if [[ -n "$monitor_pid" ]]; then kill "$monitor_pid" >/dev/null 2>&1
 trap cleanup EXIT
 
 export PHC2D_INV_GEN_OUTPUT
-"${PHC2D_PYTHON:-python}" -m phc2d.inverse.generative_train --config "$PHC2D_INV_GEN_CONFIG" \
+"${PHC2D_PYTHON:-python}" -m phc2d.inverse.generative.pretraining --config "$PHC2D_INV_GEN_CONFIG" \
   2>&1 | tee "$PHC2D_INV_GEN_OUTPUT/run.log"

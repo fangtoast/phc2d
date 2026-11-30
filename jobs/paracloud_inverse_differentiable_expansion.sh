@@ -32,6 +32,6 @@ printf '%s  %s\n' "$PHC2D_EXTENSION_SHA256" "$PHC2D_EXTENSION" | sha256sum -c -
 printf '%s  %s\n' "$PHC2D_PREFLIGHT_GATE_SHA256" "$PHC2D_PREFLIGHT_GATE" | sha256sum -c -
 python -c 'import json,sys; x=json.load(open(sys.argv[1])); assert x["status"] == "passed" and x["config_sha256"] == sys.argv[2] and x["code_commit"] == sys.argv[3]' \
   "$PHC2D_PREFLIGHT_GATE" "$PHC2D_CONFIG_SHA256" "$PHC2D_EXPECTED_COMMIT"
-python -m phc2d.inverse.differentiable_expansion --base-config "$PHC2D_CONFIG" \
+python -m phc2d.workflows.inverse.surrogate_design.local_trials --base-config "$PHC2D_CONFIG" \
   --extension-config "$PHC2D_EXTENSION" --source "$PHC2D_SOURCE" --checkpoint "$PHC2D_CHECKPOINT" \
   --center-index "$center" --device cuda:0 --output "$PHC2D_OUTPUT_ROOT/center_${center}.json"

@@ -29,6 +29,10 @@ def test_campaign_submission_is_bounded_and_idempotent(tmp_path):
     submitted = subprocess.run(['bash', str(script)], env=env, capture_output=True, text=True)
     assert submitted.returncode == 0 and submitted.stdout.strip() == '12345'
     assert '--array=0-2' in (tmp_path/'capture').read_text()
+    snapshot = tmp_path/'receipts/worker_adam.sh'
+    assert str(snapshot) in (tmp_path/'capture').read_text().splitlines()
+    assert 'worker_sha256=' + hashlib.sha256(snapshot.read_bytes()).hexdigest() in (
+        tmp_path/'receipts/submission_adam.txt').read_text()
     assert 'job_id=12345' in (tmp_path/'receipts/submission_adam.txt').read_text()
     duplicate = subprocess.run(['bash', str(script)], env=env, capture_output=True, text=True)
     assert duplicate.returncode != 0 and 'receipt exists' in duplicate.stderr

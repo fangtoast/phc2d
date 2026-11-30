@@ -22,7 +22,7 @@ if ! type module >/dev/null 2>&1 && [[ -r /etc/profile.d/modules.sh ]]; then
 fi
 source "$PHC2D_ROOT/jobs/paracloud_gpu_common.sh"
 [[ "$PHC2D_DEPLOYED_GIT_COMMIT" == "$PHC2D_EXPECTED_COMMIT" ]] || { echo 'deployment mismatch' >&2; exit 2; }
-python -m phc2d.inverse.audit_raster_proxy --manifest-path "$PHC2D_MANIFEST" \
+python -m phc2d.workflows.inverse.candidate_audit.raster_predictions --manifest-path "$PHC2D_MANIFEST" \
   --manifest-sha256 "$PHC2D_MANIFEST_SHA256" --protocol-a-path "$PHC2D_PROTOCOL_A" \
   --protocol-a-sha256 "$PHC2D_PROTOCOL_A_SHA256" --protocol-b-path "$PHC2D_PROTOCOL_B" \
   --protocol-b-sha256 "$PHC2D_PROTOCOL_B_SHA256" --checkpoint "$PHC2D_CHECKPOINT" \

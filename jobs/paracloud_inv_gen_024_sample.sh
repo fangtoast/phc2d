@@ -41,7 +41,7 @@ read -r -a sample_pairs <<< "${PHC2D_SAMPLE_PAIRS:-2 3 4}"
 read -r -a sample_targets <<< "${PHC2D_SAMPLE_TARGET_FREQUENCIES:-0.47 0.52 0.57}"
 trajectory_flag=()
 [[ "${PHC2D_SAVE_TRAJECTORY:-0}" == "1" ]] && trajectory_flag+=(--save-trajectory)
-"${PHC2D_PYTHON:-python3}" -m phc2d.inverse.generative_sample \
+"${PHC2D_PYTHON:-python3}" -m phc2d.inverse.generative.checkpoint_sampling \
   --checkpoint "$PHC2D_INV_GEN_CHECKPOINT" \
   --output "$PHC2D_INV_GEN_OUTPUT" \
   --pairs "${sample_pairs[@]}" \

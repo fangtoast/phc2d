@@ -35,7 +35,7 @@ for entry in "${lines[@]:1}"; do
   arms="$PHC2D_OUTPUT_ROOT/$cell/round${round}_arms.json"
   printf '%s  %s\n' "$manifest_hash" "$manifest" | sha256sum -c -
   printf '%s  %s\n' "$arms_hash" "$arms" | sha256sum -c -
-  python -m phc2d.inverse.differentiable_feedback_gpu --arms "$arms" \
+  python -m phc2d.workflows.inverse.physical_feedback.worker --arms "$arms" \
     --base "$PHC2D_MATRIX_ROOT/$cell/base.json" --campaign "$PHC2D_FEEDBACK_CONFIG" \
     --design-manifest "$manifest" --source "$source_path" --source-id "$source_id" \
     --checkpoint "$PHC2D_CHECKPOINT" --round "$round" --device cuda:0 \

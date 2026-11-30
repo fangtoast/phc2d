@@ -32,13 +32,13 @@ pairs="${pairs//,/ }"
 for pair in $pairs; do
   source="$PHC2D_WORK/inputs/b${pair}_b$((pair + 1))/samples.npz"
   selection="$PHC2D_WORK/inputs/b${pair}_b$((pair + 1))/selection"
-  python -m phc2d.inverse.diffusion_selection \
+  python -m phc2d.inverse.generative.mask_selection \
     --source "$source" --training-data "$adapter" --output "$selection" \
     --budget 16 --min-component-pixels 4
   cp "$selection/selected.npz" "${PHC2D_WORK}/inputs/b${pair}_b$((pair + 1))/selected.npz"
 done
 
-python -u -m phc2d.inverse.multiband_parallel_replay \
+python -u -m phc2d.workflows.inverse.conditional_generation.band_replay \
   --inputs "$PHC2D_WORK/inputs" --output "$PHC2D_WORK/replay" \
   --targets "$PHC2D_WORK/targets.json" --protocol "$PHC2D_WORK/protocol.json" \
   --pairs $pairs --workers 6 --refine-limit "$PHC2D_REFINE_LIMIT"

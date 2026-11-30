@@ -12,7 +12,7 @@ source "$PHC2D_ROOT/jobs/paracloud_m9_common.sh"
 [[ "$PHC2D_DEPLOYED_GIT_COMMIT" == "$PHC2D_EXPECTED_COMMIT" ]] || { echo 'deployment mismatch' >&2; exit 2; }
 mkdir -p "$PHC2D_OUTPUT"
 workers="${PHC2D_WORKERS:-1}"
-python -m phc2d.inverse.generative_mpb coarse --input "$PHC2D_INPUT" \
+python -m phc2d.replay.generated_masks coarse --input "$PHC2D_INPUT" \
   --output "$PHC2D_OUTPUT" --workers "$workers" \
   --lower-band "$PHC2D_LOWER_BAND" --frequency "$PHC2D_FREQUENCY" \
   --grid-side "${PHC2D_GRID_SIDE:-9}" \

@@ -42,7 +42,7 @@ for entry in "${lines[@]:1}"; do
   manifest="$PHC2D_MATRIX_ROOT/$cell/manifest.json"
   printf '%s  %s\n' "$expected" "$manifest" | sha256sum -c -
   for method in adam de random; do
-    python -m phc2d.inverse.differentiable_campaign_runner --manifest "$manifest" \
+    python -m phc2d.workflows.inverse.surrogate_design.paired_trials --manifest "$manifest" \
       --source "$source_path" --source-id "$source_id" --checkpoint "$PHC2D_CHECKPOINT" \
       --method "$method" --device cuda:0 --output "$PHC2D_OUTPUT_ROOT/$cell"
   done

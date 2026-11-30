@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 import numpy as np
 from phc2d.data.k_path import build_square_gxm_reduced_spec, generate_k_points_from_spec
-from phc2d.inverse.generative_mpb import solve_mask_stage
+from phc2d.replay.generated_masks import solve_mask_stage
 
 mask = np.load(sys.argv[1], allow_pickle=False).astype(np.uint8)
 output = Path(sys.argv[2])

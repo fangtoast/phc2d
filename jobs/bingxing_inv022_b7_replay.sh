@@ -8,7 +8,7 @@ set -euo pipefail
 : "${PHC2D_WORK:?Frozen input and unique output directory are required}"
 : "${SLURM_CPUS_PER_TASK:?Allocated CPU count is required}"
 source "$PHC2D_ROOT/jobs/paracloud_m9_common.sh"
-python -u -m phc2d.inverse.multiband_parallel_replay \
+python -u -m phc2d.workflows.inverse.conditional_generation.band_replay \
   --inputs "$PHC2D_WORK/inputs" --output "$PHC2D_WORK/replay" \
   --targets "$PHC2D_WORK/targets.json" --protocol "$PHC2D_WORK/protocol.json" \
   --pairs 7 --workers 1

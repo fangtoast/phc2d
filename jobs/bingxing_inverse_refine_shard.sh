@@ -19,7 +19,7 @@ source "$PHC2D_ROOT/jobs/paracloud_m9_common.sh"
 start=$((SLURM_ARRAY_TASK_ID * PHC2D_CASES_PER_SHARD))
 end=$((start + PHC2D_CASES_PER_SHARD))
 for ((index=start; index<end && index<PHC2D_CASE_COUNT; index++)); do
-  python -m phc2d.inverse.audit_refine --manifest "$PHC2D_MANIFEST" \
+  python -m phc2d.workflows.inverse.candidate_audit.refined_case --manifest "$PHC2D_MANIFEST" \
     --manifest-sha256 "$PHC2D_MANIFEST_SHA256" --refinement "$PHC2D_REFINEMENT" \
     --refinement-sha256 "$PHC2D_REFINEMENT_SHA256" --case-index "$index" \
     --output-root "$PHC2D_OUTPUT_ROOT"

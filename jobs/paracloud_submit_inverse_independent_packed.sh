@@ -36,13 +36,18 @@ receipt="$PHC2D_RECEIPT_ROOT/submission_${PHC2D_VARIANT}.txt"
 pending="$PHC2D_RECEIPT_ROOT/submission_${PHC2D_VARIANT}.pending"
 [[ ! -e "$receipt" ]] || { echo 'receipt already exists' >&2; exit 2; }
 ( set -o noclobber; printf 'dispatch=%s\n' "$PHC2D_DISPATCH_SHA256" > "$pending" ) || { echo 'reconcile pending submission' >&2; exit 2; }
+snapshot="$PHC2D_RECEIPT_ROOT/worker_${PHC2D_VARIANT}.sh"
+( set -o noclobber; cat -- "$PHC2D_WORKER" > "$snapshot" )
+printf '%s  %s\n' "$PHC2D_WORKER_SHA256" "$snapshot" | sha256sum -c - >/dev/null
+export PHC2D_SUBMITTED_WORKER_SHA256="$PHC2D_WORKER_SHA256"
 export PHC2D_ROOT PHC2D_EXPECTED_COMMIT PHC2D_CONTROLLER_COMMIT PHC2D_GPU_PLATFORM PHC2D_DISPATCH PHC2D_DISPATCH_SHA256
 export PHC2D_MATRIX_ROOT PHC2D_SOURCE_DIRECTORY PHC2D_CHECKPOINT PHC2D_OUTPUT_ROOT
 job_id="$(sbatch --parsable --array="0-$((count-1))%4" -p gpu_4090 --gres=gpu:1 -c 6 -t "$wall" \
   -J "inv016_${PHC2D_VARIANT}" -o "$PHC2D_RECEIPT_ROOT/${PHC2D_VARIANT}_%A_%a.out" \
-  -e "$PHC2D_RECEIPT_ROOT/${PHC2D_VARIANT}_%A_%a.err" --export=ALL "$PHC2D_WORKER")"
+  -e "$PHC2D_RECEIPT_ROOT/${PHC2D_VARIANT}_%A_%a.err" --export=ALL "$snapshot")"
 [[ "$job_id" =~ ^[0-9]+([\;][A-Za-z0-9_-]+)?$ ]] || { echo 'unexpected job ID; reconcile' >&2; exit 2; }
 printf 'job_id=%s\nvariant=%s\ncode_commit=%s\ncontroller_commit=%s\ndispatch_sha256=%s\nworker_sha256=%s\n' \
   "$job_id" "$PHC2D_VARIANT" "$PHC2D_EXPECTED_COMMIT" "$PHC2D_CONTROLLER_COMMIT" "$PHC2D_DISPATCH_SHA256" "$PHC2D_WORKER_SHA256" > "$receipt"
+printf 'worker_snapshot=%s\n' "$snapshot" >> "$receipt"
 rm "$pending"
 printf '%s\n' "$job_id"

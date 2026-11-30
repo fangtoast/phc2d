@@ -21,7 +21,7 @@ if (( workers > 1 )); then
   : "${PHC2D_WORKER_MEMORY_MIB:?Measured per-worker memory budget is required}"
   : "${PHC2D_SETUP_RESERVE_MIB:?Measured setup reserve is required}"
 fi
-python -m phc2d.inverse.generative_mpb labels --dataset "$PHC2D_DATASET" \
+python -m phc2d.replay.generated_masks labels --dataset "$PHC2D_DATASET" \
   --output "$PHC2D_OUTPUT" --workers "$workers" --per-family "$PHC2D_PER_FAMILY" \
   --lower-band "${PHC2D_LOWER_BAND:-4}" --frequency "${PHC2D_FREQUENCY:-0.57}" \
   2>&1 | tee "${PHC2D_LOG_PATH:-${PHC2D_OUTPUT}.log}"

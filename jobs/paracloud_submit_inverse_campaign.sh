@@ -40,6 +40,7 @@ fi
 if [[ -n "${PHC2D_WORKER_SHA256:-}" ]]; then
   printf '%s  %s\n' "$PHC2D_WORKER_SHA256" "$worker" | sha256sum -c - >/dev/null
 fi
+worker_sha256="${PHC2D_WORKER_SHA256:-$(sha256sum "$worker" | awk '{print $1}')}"
 if [[ "${PHC2D_SUBMIT_DRY_RUN:-0}" == 1 ]]; then
   printf 'prepared platform=%s method=%s sources=%s cpus=6 gpus=1 wall_minutes=60\n' "$PHC2D_GPU_PLATFORM" "$PHC2D_METHOD" "$source_count"
   exit 0
@@ -52,15 +53,19 @@ receipt="$PHC2D_RECEIPT_ROOT/submission_${PHC2D_METHOD}.txt"
 pending="$PHC2D_RECEIPT_ROOT/submission_${PHC2D_METHOD}.pending"
 [[ ! -e "$receipt" ]] || { echo 'receipt exists' >&2; exit 2; }
 ( set -o noclobber; printf 'manifest=%s\n' "$PHC2D_MANIFEST_SHA256" > "$pending" ) || { echo 'pending submission must be reconciled' >&2; exit 2; }
+snapshot="$PHC2D_RECEIPT_ROOT/worker_${PHC2D_METHOD}.sh"
+( set -o noclobber; cat -- "$worker" > "$snapshot" )
+printf '%s  %s\n' "$worker_sha256" "$snapshot" | sha256sum -c - >/dev/null
+export PHC2D_SUBMITTED_WORKER_SHA256="$worker_sha256"
 export PHC2D_ROOT PHC2D_GPU_PLATFORM PHC2D_MANIFEST PHC2D_MANIFEST_SHA256 PHC2D_SOURCE_DIRECTORY
 export PHC2D_CHECKPOINT PHC2D_METHOD PHC2D_OUTPUT_ROOT PHC2D_EXPECTED_COMMIT
 job_id="$(sbatch --parsable --array="0-$((source_count-1))" -p gpu_4090 --gres=gpu:1 -c 6 -t 01:00:00 \
   -J "${job_prefix}_${PHC2D_METHOD}" -o "$PHC2D_RECEIPT_ROOT/${PHC2D_METHOD}_%A_%a.out" \
   -e "$PHC2D_RECEIPT_ROOT/${PHC2D_METHOD}_%A_%a.err" --export=ALL \
-  "$worker")"
+  "$snapshot")"
 [[ "$job_id" =~ ^[0-9]+([\;][A-Za-z0-9_-]+)?$ ]] || { echo 'unexpected job ID; reconcile submission' >&2; exit 2; }
 printf 'job_id=%s\nmethod=%s\nplatform=%s\ncommit=%s\nmanifest_sha256=%s\n' \
   "$job_id" "$PHC2D_METHOD" "$PHC2D_GPU_PLATFORM" "$PHC2D_EXPECTED_COMMIT" "$PHC2D_MANIFEST_SHA256" > "$receipt"
-printf 'worker=%s\nworker_sha256=%s\ncontroller_commit=%s\n' "$worker" "$(sha256sum "$worker" | awk '{print $1}')" "${PHC2D_CONTROLLER_COMMIT:-$PHC2D_EXPECTED_COMMIT}" >> "$receipt"
+printf 'worker=%s\nworker_snapshot=%s\nworker_sha256=%s\ncontroller_commit=%s\n' "$worker" "$snapshot" "$worker_sha256" "${PHC2D_CONTROLLER_COMMIT:-$PHC2D_EXPECTED_COMMIT}" >> "$receipt"
 rm "$pending"
 printf '%s\n' "$job_id"

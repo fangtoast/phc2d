@@ -22,6 +22,6 @@ direction_args=()
 if [[ "${PHC2D_CANDIDATE_DIRECTIONS:-0}" == "1" ]]; then
   direction_args+=(--candidate-directions)
 fi
-python -m phc2d.inverse.audit_gradient_cases --manifest "$PHC2D_MANIFEST" \
+python -m phc2d.workflows.inverse.candidate_audit.gradient_cases --manifest "$PHC2D_MANIFEST" \
   --manifest-sha256 "$PHC2D_MANIFEST_SHA256" --checkpoint "$PHC2D_CHECKPOINT" \
   --checkpoint-sha256 "$PHC2D_CHECKPOINT_SHA256" --device cuda:0 --output "$PHC2D_OUTPUT" "${direction_args[@]}"

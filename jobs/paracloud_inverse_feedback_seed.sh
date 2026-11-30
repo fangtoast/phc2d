@@ -31,9 +31,9 @@ source "$PHC2D_ROOT/jobs/paracloud_gpu_common.sh"
 printf '%s  %s\n' "$PHC2D_MANIFEST_SHA256" "$PHC2D_MANIFEST" | sha256sum -c -
 printf '%s  %s\n' "$PHC2D_DESIGN_LOCK_SHA256" "$PHC2D_DESIGN_LOCK" | sha256sum -c -
 printf '%s  %s\n' "$PHC2D_FEEDBACK_CONFIG_SHA256" "$PHC2D_FEEDBACK_CONFIG" | sha256sum -c -
-source_id="$(python -m phc2d.inverse.campaign_source --manifest "$PHC2D_MANIFEST" --index "$SLURM_ARRAY_TASK_ID")"
+source_id="$(python -m phc2d.workflows.inverse.campaign_source --manifest "$PHC2D_MANIFEST" --index "$SLURM_ARRAY_TASK_ID")"
 printf -v source_path '%s/source_%04d.json' "$PHC2D_SOURCE_DIRECTORY" "$source_id"
-python -m phc2d.inverse.differentiable_feedback_seed --campaign "$PHC2D_FEEDBACK_CONFIG" \
+python -m phc2d.workflows.inverse.physical_feedback.seeds --campaign "$PHC2D_FEEDBACK_CONFIG" \
   --base "$PHC2D_BASE_CONFIG" --design-manifest "$PHC2D_MANIFEST" --design-lock "$PHC2D_DESIGN_LOCK" \
   --source "$source_path" --source-id "$source_id" --checkpoint "$PHC2D_CHECKPOINT" \
   --device cuda:0 --output "$PHC2D_OUTPUT_ROOT"

@@ -12,6 +12,6 @@ set -euo pipefail
 : "${PHC2D_EXPECTED_COMMIT:?Set deployed source commit}"
 source "$PHC2D_ROOT/jobs/paracloud_m9_common.sh"
 [[ "$PHC2D_DEPLOYED_GIT_COMMIT" == "$PHC2D_EXPECTED_COMMIT" ]] || { echo 'deployment mismatch' >&2; exit 2; }
-python -m phc2d.inverse.audit_mpb --manifest "$PHC2D_MANIFEST" \
+python -m phc2d.workflows.inverse.candidate_audit.sampled_case --manifest "$PHC2D_MANIFEST" \
   --manifest-sha256 "$PHC2D_MANIFEST_SHA256" --case-index "$PHC2D_CASE_INDEX" \
   --output-root "$PHC2D_OUTPUT_ROOT"

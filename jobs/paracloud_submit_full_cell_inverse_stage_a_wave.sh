@@ -54,7 +54,7 @@ fi
 contract_rows_text="$(PYTHONPATH=src "$PHC2D_PYTHON" - "$config" "$expected_stage" <<'PY'
 import sys
 
-from phc2d.inverse.full_cell_training import (
+from phc2d.inverse.generative.full_cell.config import (
     load_full_cell_stage_a_preflight_config,
     load_full_cell_stage_a_train_config,
 )

@@ -29,7 +29,7 @@ if (( workers > 1 )); then
     1) resource_flags+=(--worker-resource-report) ;;
     *) echo 'PHC2D_RECORD_WORKER_RESOURCES must be 0 or 1' >&2; exit 2 ;;
   esac
-  python -m phc2d.inverse.packed_sampled --manifest "$PHC2D_MANIFEST" \
+  python -m phc2d.workflows.inverse.candidate_audit.sampled_batch --manifest "$PHC2D_MANIFEST" \
     --manifest-sha256 "$PHC2D_MANIFEST_SHA256" --output-root "$PHC2D_OUTPUT_ROOT" \
     --start "$start" --end "$end" --workers "$workers" --cpu-limit "$SLURM_CPUS_PER_TASK" \
     --memory-budget-mib "$SLURM_MEM_PER_NODE" --worker-memory-mib "$PHC2D_WORKER_MEMORY_MIB" \
@@ -37,7 +37,7 @@ if (( workers > 1 )); then
   exit $?
 fi
 for ((index=start; index<end && index<PHC2D_CASE_COUNT; index++)); do
-  python -m phc2d.inverse.audit_mpb --manifest "$PHC2D_MANIFEST" \
+  python -m phc2d.workflows.inverse.candidate_audit.sampled_case --manifest "$PHC2D_MANIFEST" \
     --manifest-sha256 "$PHC2D_MANIFEST_SHA256" --case-index "$index" \
     --output-root "$PHC2D_OUTPUT_ROOT"
 done

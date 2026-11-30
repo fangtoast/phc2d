@@ -30,5 +30,5 @@ if [[ "$PHC2D_ROLE" != preflight ]]; then
   python -c 'import json,sys; x=json.load(open(sys.argv[1])); assert x["status"] == "passed" and x["config_sha256"] == sys.argv[2] and x["code_commit"] == sys.argv[3]' \
     "$PHC2D_PREFLIGHT_GATE" "$PHC2D_CONFIG_SHA256" "$PHC2D_EXPECTED_COMMIT"
 fi
-python -m phc2d.inverse.differentiable_mvp --config "$PHC2D_CONFIG" --source "$PHC2D_SOURCE" \
+python -m phc2d.workflows.inverse.surrogate_design.single_trial --config "$PHC2D_CONFIG" --source "$PHC2D_SOURCE" \
   --checkpoint "$PHC2D_CHECKPOINT" --role "$PHC2D_ROLE" --device cuda:0 --output "$PHC2D_OUTPUT"

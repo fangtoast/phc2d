@@ -17,19 +17,19 @@ source "$PHC2D_ROOT/jobs/paracloud_gpu_common.sh"
 
 case "$PHC2D_INV023_STAGE" in
   throughput)
-    python -m phc2d.inverse.multiband_training --stage throughput \
+    python -m phc2d.inverse.generative.band_training --stage throughput \
       --config "$PHC2D_INV023_CONFIG" --data "$PHC2D_INV023_DATA" \
       --output "$PHC2D_INV023_OUTPUT" --gpu-seconds "$PHC2D_INV023_GPU_SECONDS"
     ;;
   prior)
-    python -m phc2d.inverse.multiband_training --stage prior \
+    python -m phc2d.inverse.generative.band_training --stage prior \
       --config "$PHC2D_INV023_CONFIG" --data "$PHC2D_INV023_DATA" \
       --output "$PHC2D_INV023_OUTPUT" --gpu-seconds "$PHC2D_INV023_GPU_SECONDS"
     ;;
   conditional)
     : "${PHC2D_INV023_PRIOR_CHECKPOINT:?Set the prior checkpoint}"
     : "${PHC2D_INV023_TARGETS:?Set the frozen target manifest}"
-    python -m phc2d.inverse.multiband_training --stage conditional \
+    python -m phc2d.inverse.generative.band_training --stage conditional \
       --config "$PHC2D_INV023_CONFIG" --data "$PHC2D_INV023_DATA" \
       --output "$PHC2D_INV023_OUTPUT" --gpu-seconds "$PHC2D_INV023_GPU_SECONDS" \
       --prior-checkpoint "$PHC2D_INV023_PRIOR_CHECKPOINT" \
@@ -45,7 +45,7 @@ case "$PHC2D_INV023_STAGE" in
     : "${PHC2D_INV023_RESOURCE_LEDGER:?Set the resource ledger}"
     : "${PHC2D_INV023_PRIOR_METRICS:?Set prior metrics}"
     sampling_pairs="${PHC2D_INV023_PAIRS//:/ }"
-    python -m phc2d.inverse.multiband_sampling \
+    python -m phc2d.inverse.generative.band_sampling \
       --checkpoint "$PHC2D_INV023_CHECKPOINT" --targets "$PHC2D_INV023_TARGETS" \
       --output "$PHC2D_INV023_OUTPUT" --config "$PHC2D_INV023_CONFIG" \
       --resource-ledger "$PHC2D_INV023_RESOURCE_LEDGER" \

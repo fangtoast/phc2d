@@ -16,7 +16,7 @@ target_args=()
 if [[ -n "${PHC2D_TARGET_CONDITION:-}" ]]; then
   target_args+=(--target "$PHC2D_TARGET_CONDITION")
 fi
-python -u -m phc2d.inverse.gap_active_replay --data "$PHC2D_DATA" \
+python -u -m phc2d.workflows.inverse.active_learning.edge_comparison --data "$PHC2D_DATA" \
   --output "$PHC2D_OUTPUT" --strategy "$PHC2D_STRATEGY" --device cuda \
   --model-kind "${PHC2D_MODEL_KIND:-lifted_cnn}" --epochs "${PHC2D_EPOCHS:-15}" \
   --seed "${PHC2D_SEED:-20261121}" --positive-weight "${PHC2D_POSITIVE_WEIGHT:-1}" \

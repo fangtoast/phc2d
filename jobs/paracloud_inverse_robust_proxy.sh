@@ -27,7 +27,7 @@ if [[ -n "${PHC2D_PARITY_REFERENCE_DEVICE:-}" || -n "${PHC2D_PARITY_ABSOLUTE_TOL
   parity_args=(--parity-reference-device "$PHC2D_PARITY_REFERENCE_DEVICE"
                --parity-absolute-tolerance "$PHC2D_PARITY_ABSOLUTE_TOLERANCE")
 fi
-python -m phc2d.inverse.audit_robust_proxy --manifest "$PHC2D_MANIFEST" \
+python -m phc2d.workflows.inverse.candidate_audit.robust_predictions --manifest "$PHC2D_MANIFEST" \
   --manifest-sha256 "$PHC2D_MANIFEST_SHA256" --protocol "$PHC2D_PROTOCOL" \
   --protocol-sha256 "$PHC2D_PROTOCOL_SHA256" --checkpoint "$PHC2D_CHECKPOINT" \
   --checkpoint-sha256 "$PHC2D_CHECKPOINT_SHA256" --device cuda:0 --output "$PHC2D_OUTPUT" "${parity_args[@]}"

@@ -7,6 +7,6 @@ source "$PHC2D_ROOT/jobs/paracloud_gpu_common.sh"
 [[ "$PHC2D_DEPLOYED_GIT_COMMIT" == "$PHC2D_EXPECTED_COMMIT" ]]
 export PYTHONPATH="$PHC2D_ROOT/src:$PHC2D_RUNTIME_SITE"
 python -c "import torch; assert torch.cuda.is_available(); print(torch.__version__, torch.cuda.get_device_name(0))"
-python -u -m phc2d.inverse.gap_active_classifier --data "$PHC2D_DATA" --output "$PHC2D_OUTPUT" \
+python -u -m phc2d.workflows.inverse.active_learning.classifier_comparison --data "$PHC2D_DATA" --output "$PHC2D_OUTPUT" \
   --strategy "$PHC2D_STRATEGY" --seed "$PHC2D_SEED" --device cuda --band 3 --frequency 0.46 \
   --model-kind convnext --epochs 30 --positive-weight 10

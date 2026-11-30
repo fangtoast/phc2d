@@ -79,6 +79,7 @@ def test_packed_submission_requires_controller_identity_and_single_receipt(tmp_p
     result = subprocess.run(['bash', str(script)], env=env, capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
     assert 'job_id=12345' in (tmp_path/'receipts/submission_two.txt').read_text()
+    assert (tmp_path/'receipts/worker_two.sh').read_bytes() == worker.read_bytes()
     assert subprocess.run(['bash', str(script)], env=env, capture_output=True).returncode != 0
     env.update(PHC2D_CONTROLLER_COMMIT='different', PHC2D_RECEIPT_ROOT=str(tmp_path/'other_receipts'))
     assert subprocess.run(['bash', str(script)], env=env, capture_output=True).returncode != 0
