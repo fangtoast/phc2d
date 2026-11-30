@@ -10,8 +10,8 @@ import numpy as np
 import pytest
 import yaml
 
-from phc2d.forward.budget_confirmation import file_digest
-from phc2d.forward.official_comparison_validation import per_band_mre_sum, report_per_band_validation
+from phc2d.workflows.forward.training_studies.budget_confirmation import file_digest
+from phc2d.forward.evaluation.per_band import per_band_mre_sum, report_per_band_validation
 from phc2d.models import build_model
 
 

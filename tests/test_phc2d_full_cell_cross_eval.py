@@ -5,7 +5,7 @@ Email: fangtoast@foxmail.com
 Copyright (c) 2026 fangtoast. All rights reserved.
 """
 
-from phc2d.forward.full_cell_cross_eval import MODELS, REPRESENTATIONS, SEEDS, planned_cross_evaluation_cells
+from phc2d.workflows.forward.full_cell_study.cross_evaluation import MODELS, REPRESENTATIONS, SEEDS, planned_cross_evaluation_cells
 
 
 def test_cross_evaluation_plan_has_all_576_frozen_cells() -> None:

@@ -11,7 +11,7 @@ import csv
 import json
 from pathlib import Path
 
-from phc2d.forward.full_cell_ablation import aggregate_full_cell_resolution_ablation
+from phc2d.workflows.forward.full_cell_study.resolution_ablation import aggregate_full_cell_resolution_ablation
 
 
 def _write_csv(path: Path, rows: list[dict[str, object]]) -> None:

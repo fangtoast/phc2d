@@ -16,7 +16,7 @@ import numpy as np
 import pytest
 import yaml
 
-from phc2d.forward.full_cell_upgrade_50k_evaluation import (
+from phc2d.workflows.forward.model_upgrades.evaluation import (
     _evaluate_cell_r2,
     _sha256,
     _sha256_array,

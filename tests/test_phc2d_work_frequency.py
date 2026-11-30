@@ -15,15 +15,15 @@ import numpy as np
 import pytest
 import yaml
 
-from phc2d.forward.full_cell_metrics import select_largest_gap_edge
-from phc2d.forward.work_frequency import (
+from phc2d.forward.evaluation.band_metrics import select_largest_gap_edge
+from phc2d.forward.evaluation.work_frequency import (
     bragg_frequency,
     mean_refractive_index,
     nearest_frequency_distance,
     normalized_frequency_weights,
     positive_adjacent_band_spacings,
 )
-from phc2d.forward.work_frequency_audit import run_work_frequency_audit
+from phc2d.workflows.forward.band_diagnostics.work_frequency import run_work_frequency_audit
 from phc2d.runs import validate_run_artifacts
 
 

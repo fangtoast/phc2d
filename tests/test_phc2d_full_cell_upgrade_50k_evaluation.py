@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 import yaml
 
-from phc2d.forward.full_cell_upgrade_50k_evaluation import (
+from phc2d.workflows.forward.model_upgrades.evaluation import (
     DIRECT_BASELINES,
     _last_history_epoch,
     build_evaluation_cells,

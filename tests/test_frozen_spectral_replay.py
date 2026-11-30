@@ -8,7 +8,7 @@ import json
 
 import pytest
 
-from phc2d.forward import frozen_spectral_replay as replay
+from phc2d.workflows.forward.checkpoint_comparison import spectral_replay as replay
 
 
 def test_native_failure_blocks_transfer_and_records_failure(tmp_path, monkeypatch):

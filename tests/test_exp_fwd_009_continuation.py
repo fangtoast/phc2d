@@ -16,8 +16,10 @@ import pytest
 import torch
 import yaml
 
-from phc2d.forward import full_cell, full_cell_continuation_campaign, full_cell_dual_lane
-from phc2d.forward.full_cell_warm_start import (
+from phc2d.forward.training import full_cell
+from phc2d.workflows.forward.full_cell_study import continuation as full_cell_continuation_campaign
+from phc2d.forward.training import dual_lane as full_cell_dual_lane
+from phc2d.forward.training.warm_start import (
     load_weight_only_warm_start,
     rolling_convergence_record,
     seed_derivative_best_checkpoint,

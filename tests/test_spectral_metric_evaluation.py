@@ -11,11 +11,11 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from phc2d.forward.budget_confirmation import file_digest
-from phc2d.forward.full_cell_metrics import compute_spectral_regression_metrics
-from phc2d.forward.spectral_metric_evaluation import evaluate_manifest, read_cell_arrays, summarize_comparisons, METRICS
-from phc2d.forward.official_comparison_test import restore_split_order
-from phc2d.forward.spectral_metric_aggregation import merge_metric_evaluations
+from phc2d.workflows.forward.training_studies.budget_confirmation import file_digest
+from phc2d.forward.evaluation.band_metrics import compute_spectral_regression_metrics
+from phc2d.workflows.forward.checkpoint_comparison.spectral_metrics import evaluate_manifest, read_cell_arrays, summarize_comparisons, METRICS
+from phc2d.workflows.forward.operator_comparison.evaluate import restore_split_order
+from phc2d.workflows.forward.checkpoint_comparison.aggregate_spectra import merge_metric_evaluations
 
 
 def test_exact_and_scaled_predictions_with_metadata_dimensions():

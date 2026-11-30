@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from phc2d.forward.full_cell_cross_domain_n40 import (
+from phc2d.workflows.forward.multidomain.cross_domain import (
     DOMAINS,
     EXPECTED_CELLS,
     EXPECTED_CHECKPOINTS,

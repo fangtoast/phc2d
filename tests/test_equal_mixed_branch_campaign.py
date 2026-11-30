@@ -12,8 +12,8 @@ from types import SimpleNamespace
 import pytest
 import yaml
 
-from phc2d.forward.budget_confirmation import file_digest, read_tasks
-from phc2d.forward.equal_mixed_branch_campaign import prepare_platform, record_authorization, submit
+from phc2d.workflows.forward.training_studies.budget_confirmation import file_digest, read_tasks
+from phc2d.workflows.forward.branch_ablation.mixed_sources import prepare_platform, record_authorization, submit
 
 ROOT = Path.cwd()
 PROFILE = ROOT / "configs/research/full_cell_equal_mixed_branch_exp_fwd_033_v1.yaml"
@@ -34,7 +34,7 @@ def source_audit(path):
 
 def test_preparation_freezes_24_configs_and_refuses_training_without_admission(tmp_path, monkeypatch):
     pytest.importorskip("torch")
-    from phc2d.forward import equal_mixed_branch_campaign as campaign
+    from phc2d.workflows.forward.branch_ablation import mixed_sources as campaign
 
     def materialize(sources, output, **kwargs):
         output.write_bytes(b"mixed-fixture")

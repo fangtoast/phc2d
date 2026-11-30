@@ -18,7 +18,7 @@ import yaml
 from phc2d.data.full_cell_mixed import (file_sha256, materialize_mixed_validation,
                                         materialize_nested_mixed_validation, resolve_nested_train_subset)
 from phc2d.data.sampling import select_nested_sample_indices
-from phc2d.forward.global_local_branch_capability import finalize, freeze, parameter_controls, submit, task
+from phc2d.workflows.forward.training_studies.branch_capability import finalize, freeze, parameter_controls, submit, task
 
 
 def source(tmp_path: Path, name: str, overlap: bool = False) -> dict:
@@ -248,8 +248,8 @@ def test_second_batch_requires_all_previous_tasks_and_adds_finalizer(tmp_path, m
         return SimpleNamespace(stdout="\n".join(f"123_{i}|COMPLETED|0:0" for i in range(15))
                                if args[0] == "sacct" else str(200 + len(calls)))
     monkeypatch.setattr("subprocess.run", scheduler)
-    monkeypatch.setattr("phc2d.forward.global_local_branch_capability.task", lambda campaign, i: {"task_index": i})
-    monkeypatch.setattr("phc2d.forward.global_local_branch_capability.audit_training_task", lambda row: audited.append(row["task_index"]))
+    monkeypatch.setattr("phc2d.workflows.forward.training_studies.branch_capability.task", lambda campaign, i: {"task_index": i})
+    monkeypatch.setattr("phc2d.workflows.forward.training_studies.branch_capability.audit_training_task", lambda row: audited.append(row["task_index"]))
     result = submit(tmp_path, "training", tmp_path, auth, batch_index=1)
     assert audited == list(range(15))
     assert "--array=15-29%3" in calls[1] and "--dependency=afterok:202" in calls[2]

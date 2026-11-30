@@ -14,7 +14,7 @@ import pytest
 import yaml
 
 from phc2d.forward.training.adaptive import AdaptiveOptimization, convergence_record
-from phc2d.forward.convergence_campaign import adaptive_config
+from phc2d.workflows.forward.training_studies.convergence import adaptive_config
 from phc2d.forward.datasets import FullCellH5Dataset as _FullCellH5Dataset
 from phc2d.forward.training.full_cell import run_full_cell_forward
 from phc2d.forward.training.contracts import resolve_full_cell_training_config
@@ -188,8 +188,8 @@ def test_cpu_training_writes_adaptive_terminal_and_separate_selected_weights(tmp
 
 
 def test_validation_summary_uses_sample_sd_and_rejects_incomplete_seeds(tmp_path, monkeypatch):
-    from phc2d.forward import convergence_results as results
-    from phc2d.forward.budget_confirmation import file_digest
+    from phc2d.workflows.forward.training_studies import convergence_results as results
+    from phc2d.workflows.forward.training_studies.budget_confirmation import file_digest
     rows = []
     for seed, primary in enumerate([1., 2., 3.]):
         run = tmp_path / str(seed)

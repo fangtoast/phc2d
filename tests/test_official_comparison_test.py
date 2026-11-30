@@ -9,8 +9,8 @@ import json
 import numpy as np
 import pytest
 
-from phc2d.forward.budget_confirmation import file_digest
-from phc2d.forward.official_comparison_test import ready_checkpoint, test_indices as read_test_indices
+from phc2d.workflows.forward.training_studies.budget_confirmation import file_digest
+from phc2d.workflows.forward.operator_comparison.evaluate import ready_checkpoint, test_indices as read_test_indices
 
 
 def test_checkpoint_requires_terminal_marker_and_matching_hash(tmp_path):

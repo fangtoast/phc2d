@@ -7,7 +7,7 @@ Copyright (c) 2026 fangtoast. All rights reserved.
 
 from __future__ import annotations
 
-from phc2d.forward.full_cell_upgrade_selection import freeze_head_selection, summarize_validation
+from phc2d.workflows.forward.model_upgrades.validation_selection import freeze_head_selection, summarize_validation
 
 
 def _rows() -> list[dict[str, object]]:

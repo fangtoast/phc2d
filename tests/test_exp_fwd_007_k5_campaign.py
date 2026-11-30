@@ -13,8 +13,8 @@ from pathlib import Path
 import yaml
 import pytest
 
-from phc2d.forward import full_cell_six_domain_n40 as six
-from phc2d.forward import full_cell_training_campaign as training
+from phc2d.workflows.forward.multidomain import six_domains as six
+from phc2d.workflows.forward.training_studies import dual_lane_campaign as training
 
 
 ROOT = Path(__file__).resolve().parents[1]

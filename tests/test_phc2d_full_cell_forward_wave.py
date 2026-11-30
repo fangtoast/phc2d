@@ -11,7 +11,7 @@ import csv
 import json
 from pathlib import Path
 
-from phc2d.forward.full_cell_wave import MODELS, aggregate_full_cell_forward_wave
+from phc2d.workflows.forward.full_cell_study.aggregate_wave import MODELS, aggregate_full_cell_forward_wave
 
 
 def _write_csv(path: Path, rows: list[dict[str, object]]) -> None:

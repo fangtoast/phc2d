@@ -12,8 +12,8 @@ import numpy as np
 import pytest
 import yaml
 
-from phc2d.forward.budget_confirmation import file_digest, freeze_campaign, freeze_native_test, inspect_dataset, read_tasks
-from phc2d.forward.full_cell_training_contracts import resolve_full_cell_training_config
+from phc2d.workflows.forward.training_studies.budget_confirmation import file_digest, freeze_campaign, freeze_native_test, inspect_dataset, read_tasks
+from phc2d.forward.training.contracts import resolve_full_cell_training_config
 
 
 def test_registered_300_epoch_contract_preserves_legacy_guardrails():
@@ -105,7 +105,7 @@ def test_execution_overlay_preserves_scientific_contract(tmp_path):
 
 
 def test_native_test_waits_for_every_bundle_and_finalizes_once(tmp_path, monkeypatch):
-    import phc2d.forward.budget_confirmation as module
+    import phc2d.workflows.forward.training_studies.budget_confirmation as module
     (tmp_path / "config.resolved.yaml").write_text("experiment_id: EXP-FWD-024\n")
     (tmp_path / "freeze.json").write_text(json.dumps({"manifest_sha256": "frozen"}))
     calls = []

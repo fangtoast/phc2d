@@ -9,7 +9,7 @@ import json
 
 import pytest
 
-from phc2d.forward.native_test_reporting import export_primary_reports
+from phc2d.workflows.forward.checkpoint_comparison.native_report import export_primary_reports
 
 
 def test_primary_report_uses_all_bands_and_preserves_raw_files(tmp_path):

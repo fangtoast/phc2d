@@ -11,9 +11,9 @@ import csv
 import json
 from pathlib import Path
 
-from phc2d.forward.full_cell_campaign import freeze_full_cell_main_winners
-from phc2d.forward.full_cell_cross_eval import WAVE_LABELS
-from phc2d.forward.full_cell_wave import MODELS
+from phc2d.workflows.forward.full_cell_study.select_winners import freeze_full_cell_main_winners
+from phc2d.workflows.forward.full_cell_study.cross_evaluation import WAVE_LABELS
+from phc2d.workflows.forward.full_cell_study.aggregate_wave import MODELS
 
 
 def _write_csv(path: Path, rows: list[dict[str, object]]) -> None:

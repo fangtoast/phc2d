@@ -13,7 +13,7 @@ import pytest
 import yaml
 
 from phc2d.models import build_model, get_model_spec
-from phc2d.forward.component_campaign import freeze_accepted_seed0, freeze_confirmation, freeze_recovery, freeze_seed0_screen
+from phc2d.workflows.forward.training_studies.component_ablation import freeze_accepted_seed0, freeze_confirmation, freeze_recovery, freeze_seed0_screen
 
 
 ROOT = Path(__file__).resolve().parents[1]

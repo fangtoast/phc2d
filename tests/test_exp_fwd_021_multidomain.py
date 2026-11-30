@@ -14,12 +14,12 @@ import numpy as np
 import pytest
 import yaml
 
-from phc2d.forward import full_cell_multidomain_contracts as contracts
-from phc2d.forward.full_cell_multidomain_evaluation import (
+from phc2d.workflows.forward.multidomain import contracts
+from phc2d.workflows.forward.multidomain.evaluation import (
     evaluation_plan_rows,
     run_evaluation_task,
 )
-from phc2d.forward.full_cell_multidomain_training import forward_full_wh, run_training_task
+from phc2d.workflows.forward.multidomain.training import forward_full_wh, run_training_task
 from phc2d.models import build_model, get_model_spec
 
 
@@ -400,7 +400,7 @@ def test_cpu_admission_writes_complete_artifacts_without_test_access(tmp_path: P
     assert cell_result["experiment_id"] == evaluation_experiment
     assert cell_result["per_band_record_count"] == 10
     assert len(contracts.read_csv(cell / "per_band_metrics.csv")) == 10
-    from phc2d.forward.full_cell_multidomain_evidence import (
+    from phc2d.workflows.forward.multidomain.evidence import (
         CELL_ARTIFACTS, audit_evaluation_runs, evaluation_rows, freeze_log_correction,
     )
 

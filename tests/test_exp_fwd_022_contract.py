@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 import yaml
 
-from phc2d.forward.global_local_branch_attribution import (
+from phc2d.workflows.forward.training_studies.branch_attribution import (
     INTERVENTIONS,
     diagnostic_indices,
     output_distance,

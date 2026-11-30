@@ -13,12 +13,12 @@ import numpy as np
 import pytest
 import yaml
 
-from phc2d.forward import full_cell_six_domain_n40 as six
-from phc2d.forward import full_cell_training_campaign as training
-from phc2d.forward.full_cell import _convergence_record
-from phc2d.forward import full_cell_dual_lane as dual
-from phc2d.forward.full_cell_dual_lane import _dual_lane_convergence_record
-from phc2d.forward.full_cell_metrics import compute_band_metrics, paired_bootstrap_mre
+from phc2d.workflows.forward.multidomain import six_domains as six
+from phc2d.workflows.forward.training_studies import dual_lane_campaign as training
+from phc2d.forward.training.epochs import terminal_convergence_record as _convergence_record
+from phc2d.forward.training import dual_lane as dual
+from phc2d.forward.training.dual_lane import _dual_lane_convergence_record
+from phc2d.forward.evaluation.band_metrics import compute_band_metrics, paired_bootstrap_mre
 
 
 ROOT = Path(__file__).resolve().parents[1]

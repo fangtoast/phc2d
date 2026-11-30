@@ -6,8 +6,8 @@ import json
 import numpy as np
 import pytest
 
-from phc2d.forward.budget_confirmation import file_digest
-from phc2d.forward.frozen_checkpoint_evaluation import _external_contract, _indices_and_families, summarize_campaign
+from phc2d.workflows.forward.training_studies.budget_confirmation import file_digest
+from phc2d.workflows.forward.checkpoint_comparison.evaluate import _external_contract, _indices_and_families, summarize_campaign
 
 
 def test_external_data_requires_identical_k_order_and_grid_shape(tmp_path):

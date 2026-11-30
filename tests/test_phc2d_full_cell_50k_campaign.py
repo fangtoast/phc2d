@@ -13,7 +13,7 @@ from pathlib import Path
 
 import yaml
 
-from phc2d.forward.full_cell_50k_campaign import (
+from phc2d.workflows.forward.full_cell_study.scale_campaign import (
     MODELS,
     advance_campaign,
     audit_wave,

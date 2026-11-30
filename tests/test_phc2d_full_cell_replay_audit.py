@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from phc2d.forward.full_cell_replay_audit import audit_full_cell_replay
+from phc2d.workflows.forward.checkpoint_comparison.replay_audit import audit_full_cell_replay
 
 
 def _write_final_test(path: Path, *, delta: float = 0.0) -> None:

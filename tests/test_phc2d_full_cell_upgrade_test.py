@@ -12,7 +12,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from phc2d.forward.full_cell_upgrade_test import (
+from phc2d.workflows.forward.model_upgrades.held_out import (
     DIRECT_BASELINES,
     build_test_manifest,
     finalize_test_campaign,

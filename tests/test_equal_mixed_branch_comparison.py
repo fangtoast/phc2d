@@ -9,8 +9,8 @@ import json
 
 import pytest
 
-from phc2d.forward.budget_confirmation import file_digest
-from phc2d.forward.equal_mixed_branch_comparison import TARGETS, VARIANTS, compare
+from phc2d.workflows.forward.training_studies.budget_confirmation import file_digest
+from phc2d.workflows.forward.branch_ablation.mixed_comparison import TARGETS, VARIANTS, compare
 
 
 def write_csv(path, rows):

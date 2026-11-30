@@ -17,9 +17,9 @@ import numpy as np
 import pytest
 import yaml
 
-from phc2d.forward.full_cell_multidomain_contracts import read_csv, sha256_array, sha256_file, write_csv
-from phc2d.forward.full_cell_transfer_contracts import audit_transfer_cohort, checkpoint_identity_map
-from phc2d.forward.full_cell_transfer_summary import merge_domain_matrix
+from phc2d.workflows.forward.multidomain.contracts import read_csv, sha256_array, sha256_file, write_csv
+from phc2d.workflows.forward.multidomain.transfer_contracts import audit_transfer_cohort, checkpoint_identity_map
+from phc2d.workflows.forward.multidomain.transfer_summary import merge_domain_matrix
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -157,7 +157,7 @@ def test_n56_worker_and_controller_preserve_resources_and_no_retry() -> None:
 
 
 def test_freeze_derivative_preserves_source_tasks_and_only_freezes_new_targets(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from phc2d.forward import full_cell_transfer_contracts as module
+    from phc2d.workflows.forward.multidomain import transfer_contracts as module
 
     source = tmp_path / "source"
     source.mkdir()
@@ -229,7 +229,7 @@ def test_rendered_draft_contains_all_756_cells_and_boundaries(tmp_path: Path) ->
 
 
 def test_summary_merges_two_halves_and_keeps_training_resources_unique(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from phc2d.forward import full_cell_transfer_summary as module
+    from phc2d.workflows.forward.multidomain import transfer_summary as module
 
     source, child = tmp_path / "source", tmp_path / "child"
     checkpoints = [{"task_id": f"task-{i}", "regime": "S1-B", "model": model, "seed": 0, "checkpoint_sha256": f"sha-{i}"}

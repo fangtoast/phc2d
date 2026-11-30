@@ -14,8 +14,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-from phc2d.forward.full_cell_dual_lane import _validate_and_resolve
-from phc2d.forward.full_cell_parameter_ablation import (
+from phc2d.forward.training.dual_lane import _validate_and_resolve
+from phc2d.workflows.forward.training_studies.parameter_ablation import (
     SELECTABLE_HEAD_MODELS,
     audit_stage,
     freeze_parameter_ablation,

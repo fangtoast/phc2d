@@ -14,11 +14,11 @@ import pytest
 import yaml
 
 from phc2d.models import build_model, get_model_spec
-from phc2d.forward import full_cell
-from phc2d.forward import global_local_bridge_campaign
-from phc2d.forward import global_local_bridge_training
-from phc2d.forward.global_local_bridge_campaign import finalize_g3, freeze_exp_fwd_020_continuations, freeze_g1
-from phc2d.forward.global_local_bridge_evaluation import cell_metrics, gap_decisions
+from phc2d.forward.training import full_cell
+from phc2d.workflows.forward.training_studies import bridge as global_local_bridge_campaign
+from phc2d.workflows.forward.training_studies import bridge_training as global_local_bridge_training
+from phc2d.workflows.forward.training_studies.bridge import finalize_g3, freeze_exp_fwd_020_continuations, freeze_g1
+from phc2d.forward.evaluation.domain_comparison import cell_metrics, gap_decisions
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -257,7 +257,7 @@ def test_exp_fwd_020_g3_contract_is_exact_exploratory_216_cell_matrix() -> None:
 
 
 def test_exp_fwd_020_g3_requires_validation_preflight_before_test_cache() -> None:
-    controller = (ROOT / "src/phc2d/forward/global_local_bridge_campaign.py").read_text(encoding="utf-8")
+    controller = (ROOT / "src/phc2d/workflows/forward/training_studies/bridge.py").read_text(encoding="utf-8")
     assert '"preflight-g3"' in controller
     assert 'G3 preflight is not available' in controller
     assert 'test_cache_gate": "g3_six_domain_preflight"' in controller

@@ -7,7 +7,7 @@ Copyright (c) 2026 fangtoast. All rights reserved.
 
 import numpy as np
 
-from phc2d.forward.full_cell_final_test import _bootstrap_mean_ci, resolve_final_run_dirs
+from phc2d.workflows.forward.full_cell_study.final_evaluation import _bootstrap_mean_ci, resolve_final_run_dirs
 
 
 def test_resolve_final_run_dirs_routes_main_and_ablation_checkpoints() -> None:

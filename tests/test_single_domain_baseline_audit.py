@@ -10,14 +10,14 @@ import json
 import pytest
 import yaml
 
-from phc2d.forward.budget_confirmation import file_digest
-from phc2d.forward.single_domain_baseline_audit import audit
+from phc2d.workflows.forward.training_studies.budget_confirmation import file_digest
+from phc2d.workflows.forward.branch_ablation.baseline_audit import audit
 
 
 def test_audit_checks_phase_provenance_and_rejects_changed_checkpoint(tmp_path, monkeypatch):
     torch = pytest.importorskip("torch")
     import phc2d.models
-    from phc2d.forward import single_domain_baseline_audit as module
+    from phc2d.workflows.forward.branch_ablation import baseline_audit as module
     monkeypatch.setattr(phc2d.models, "build_model", lambda *a, **k: torch.nn.Linear(2, 1))
     mean, std = torch.zeros((2, 1)), torch.ones((2, 1))
     normalizer = hashlib.sha256(mean.numpy().tobytes() + std.numpy().tobytes()).hexdigest()

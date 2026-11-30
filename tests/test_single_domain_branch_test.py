@@ -11,9 +11,9 @@ import json
 import numpy as np
 import pytest
 
-from phc2d.forward.budget_confirmation import file_digest
-from phc2d.forward.official_comparison_test import evaluation_role
-from phc2d.forward.single_domain_branch_test import freeze_test, test_rows as read_test_rows
+from phc2d.workflows.forward.training_studies.budget_confirmation import file_digest
+from phc2d.workflows.forward.operator_comparison.evaluate import evaluation_role
+from phc2d.workflows.forward.branch_ablation.held_out import freeze_test, test_rows as read_test_rows
 
 
 def test_mixed_source_roles_are_not_mislabeled_as_unseen_domain():
@@ -31,7 +31,7 @@ def test_mixed_source_roles_are_not_mislabeled_as_unseen_domain():
 ])
 def test_freeze_requires_authorization_and_binds_target_split(tmp_path, monkeypatch, experiment, domains, expected):
     h5py = pytest.importorskip("h5py")
-    from phc2d.forward import single_domain_branch_test as module
+    from phc2d.workflows.forward.branch_ablation import held_out as module
 
     tasks = []
     for domain in domains:
@@ -78,7 +78,7 @@ def test_freeze_requires_authorization_and_binds_target_split(tmp_path, monkeypa
 
 
 def test_test_worker_never_repeats_a_completed_claim(tmp_path, monkeypatch):
-    from phc2d.forward import single_domain_branch_test as module
+    from phc2d.workflows.forward.branch_ablation import held_out as module
     run = tmp_path / "training"
     run.mkdir()
     (run / "model.pt").write_bytes(b"weights")

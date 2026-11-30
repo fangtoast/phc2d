@@ -9,7 +9,7 @@ import json
 
 import pytest
 
-from phc2d.forward.official_comparison_test_audit import audit_cell, file_digest
+from phc2d.workflows.forward.operator_comparison.audit import audit_cell, file_digest
 
 
 def _write_csv(path, rows):

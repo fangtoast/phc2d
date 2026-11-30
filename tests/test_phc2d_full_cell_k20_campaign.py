@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from phc2d.forward import full_cell_k20_campaign as campaign
+from phc2d.workflows.forward.training_studies import cutoff_study as campaign
 
 
 def _audit(lane: str) -> dict[str, object]:

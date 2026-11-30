@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from phc2d.forward.single_domain_branch_campaign import (PLATFORM_RELEASE_AUTHORIZATION, audit_release,
+from phc2d.workflows.forward.branch_ablation.campaign import (PLATFORM_RELEASE_AUTHORIZATION, audit_release,
                                                          freeze, task_configs, worker)
 
 
@@ -47,7 +47,7 @@ def test_unauthorized_and_training_without_global_release_fail(tmp_path):
     with pytest.raises(ValueError, match="not authorized"):
         task_configs(bad, source, adaptive, "n40")
     (tmp_path / "task_manifest.csv").write_text("frozen")
-    from phc2d.forward.budget_confirmation import file_digest
+    from phc2d.workflows.forward.training_studies.budget_confirmation import file_digest
     (tmp_path / "admission_audit.json").write_text(json.dumps(dict(
         passed=True, task_count=12, manifest_sha256=file_digest(tmp_path / "task_manifest.csv"))))
     with pytest.raises(FileNotFoundError):
@@ -55,7 +55,7 @@ def test_unauthorized_and_training_without_global_release_fail(tmp_path):
 
 
 def test_authorized_local_release_binds_admission_and_baselines(tmp_path):
-    from phc2d.forward.budget_confirmation import file_digest
+    from phc2d.workflows.forward.training_studies.budget_confirmation import file_digest
     (tmp_path / "task_manifest.csv").write_text("manifest")
     manifest = file_digest(tmp_path / "task_manifest.csv")
     (tmp_path / "suite.json").write_text(json.dumps(dict(platform="n56")))
@@ -77,8 +77,8 @@ def test_authorized_local_release_binds_admission_and_baselines(tmp_path):
 
 
 def test_platform_release_requires_resource_and_complete_evidence(tmp_path, monkeypatch):
-    from phc2d.forward import single_domain_branch_campaign as module
-    from phc2d.forward.budget_confirmation import file_digest
+    from phc2d.workflows.forward.branch_ablation import campaign as module
+    from phc2d.workflows.forward.training_studies.budget_confirmation import file_digest
     (tmp_path / "task_manifest.csv").write_text("manifest")
     manifest = file_digest(tmp_path / "task_manifest.csv")
     (tmp_path / "suite.json").write_text(json.dumps(dict(platform="n56")))
@@ -96,8 +96,8 @@ def test_platform_release_requires_resource_and_complete_evidence(tmp_path, monk
 
 def test_freeze_binds_config_and_rejects_existing_output(tmp_path, monkeypatch):
     pytest.importorskip("torch")
-    from phc2d.forward import single_domain_branch_campaign as campaign
-    from phc2d.forward.budget_confirmation import read_tasks
+    from phc2d.workflows.forward.branch_ablation import campaign
+    from phc2d.workflows.forward.training_studies.budget_confirmation import read_tasks
 
     def inspect(spec, *_):
         return dict(grid_shape=[64, 64], target_shape=[81, 10],
@@ -130,7 +130,7 @@ def test_submission_is_bounded_and_never_repeated(tmp_path, monkeypatch):
     profile["platform"] = "n40"
     (tmp_path / "config.resolved.yaml").write_text(yaml.safe_dump(profile))
     (tmp_path / "deployment_audit.json").write_text(json.dumps(dict(archive_sha256="frozen")))
-    from phc2d.forward.budget_confirmation import file_digest
+    from phc2d.workflows.forward.training_studies.budget_confirmation import file_digest
     (tmp_path / "jobs").mkdir()
     launcher = tmp_path / "jobs/paracloud_single_domain_branch.sh"
     launcher.write_text("launcher")
@@ -149,7 +149,7 @@ def test_submission_is_bounded_and_never_repeated(tmp_path, monkeypatch):
 def test_submission_recovery_requires_explicit_authorization_and_failed_prior(tmp_path, monkeypatch):
     import importlib.util
     from types import SimpleNamespace
-    from phc2d.forward.budget_confirmation import file_digest
+    from phc2d.workflows.forward.training_studies.budget_confirmation import file_digest
     spec = importlib.util.spec_from_file_location("submit_branch", "jobs/paracloud_submit_single_domain_branch.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -173,7 +173,7 @@ def test_submission_recovery_requires_explicit_authorization_and_failed_prior(tm
 def test_validation_submission_checks_live_queue_without_querying_expired_job(tmp_path, monkeypatch):
     import importlib.util
     from types import SimpleNamespace
-    from phc2d.forward.budget_confirmation import file_digest
+    from phc2d.workflows.forward.training_studies.budget_confirmation import file_digest
     spec = importlib.util.spec_from_file_location("submit_branch", "jobs/paracloud_submit_single_domain_branch.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

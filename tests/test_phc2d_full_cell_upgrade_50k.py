@@ -13,9 +13,9 @@ from pathlib import Path
 
 import yaml
 
-from phc2d.forward.full_cell_upgrade_50k import WAVES, build_50k_manifest
-from phc2d.forward.full_cell import _validate_and_resolve as resolve_single
-from phc2d.forward.full_cell_dual_lane import _validate_and_resolve as resolve_dual
+from phc2d.workflows.forward.model_upgrades.confirmation import WAVES, build_50k_manifest
+from phc2d.forward.training.contracts import resolve_full_cell_training_config as resolve_single
+from phc2d.forward.training.dual_lane import _validate_and_resolve as resolve_dual
 
 
 ROOT = Path(__file__).resolve().parents[1]

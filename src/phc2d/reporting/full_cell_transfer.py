@@ -10,8 +10,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from phc2d.forward.full_cell_multidomain_contracts import read_csv
-from phc2d.forward.full_cell_multidomain_evaluation import load_evaluation_campaign
+from phc2d.workflows.forward.multidomain.contracts import read_csv
+from phc2d.workflows.forward.multidomain.evaluation import load_evaluation_campaign
 
 
 def render_transfer_report(campaign_dir: str | Path) -> Path:

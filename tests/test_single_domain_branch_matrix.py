@@ -10,7 +10,7 @@ import copy
 import pytest
 import yaml
 
-from phc2d.forward.single_domain_branch_matrix import build_equal_mixed_matrix, build_matrix
+from phc2d.workflows.forward.branch_ablation.matrix import build_equal_mixed_matrix, build_matrix
 
 PROFILE = Path("configs/research/full_cell_single_domain_branch_ablation_exp_fwd_032_v1.yaml")
 MIXED_PROFILE = Path("configs/research/full_cell_equal_mixed_branch_exp_fwd_033_v1.yaml")

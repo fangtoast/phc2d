@@ -13,8 +13,8 @@ from pathlib import Path
 
 import yaml
 
-from phc2d.forward import full_cell_dual_lane
-from phc2d.forward.full_cell_joint_fair_evaluation import freeze_evaluation
+from phc2d.forward.training import dual_lane as full_cell_dual_lane
+from phc2d.workflows.forward.multidomain.joint_evaluation import freeze_evaluation
 
 
 ROOT = Path(__file__).resolve().parents[1]

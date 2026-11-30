@@ -7,7 +7,7 @@ Copyright (c) 2026 fangtoast. All rights reserved.
 import json
 from pathlib import Path
 import pytest
-from phc2d.forward.official_comparison_campaign import (
+from phc2d.workflows.forward.operator_comparison.campaign import (
     task_configs, load_profile, claim_task, audit_global_release, audit_run,
 )
 
@@ -56,8 +56,8 @@ def test_admission_rejects_a_probe_without_optimizer_update(tmp_path):
 
 def test_scheduler_uses_bands2_and_reset_loads_selected_weights(tmp_path):
     torch = pytest.importorskip("torch")
-    from phc2d.forward.adaptive_convergence import AdaptiveOptimization
-    from phc2d.forward.adaptive_training_evidence import initialize_adaptive_phase
+    from phc2d.forward.training.adaptive import AdaptiveOptimization
+    from phc2d.forward.training.adaptive_checkpoints import initialize_adaptive_phase
     protocol = profile("n40")["protocol"]
     model = torch.nn.Linear(2, 1)
     opt = torch.optim.AdamW(model.parameters(), lr=.0005)

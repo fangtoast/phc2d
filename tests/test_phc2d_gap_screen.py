@@ -10,8 +10,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from phc2d.forward.gap_aware_loss import BASE_LOSS_NAME, GAP_AWARE_LOSS_NAME
-from phc2d.forward.gap_screen import summarize_gap_screen
+from phc2d.forward.losses.gap_aware import BASE_LOSS_NAME, GAP_AWARE_LOSS_NAME
+from phc2d.workflows.forward.band_diagnostics.gap_screen import summarize_gap_screen
 
 
 def _write_run(path: Path, loss_name: str, *, scale: float, joint: float) -> None:
