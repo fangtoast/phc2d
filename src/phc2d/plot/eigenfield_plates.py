@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import logging
-
+import math
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
-import math
+
 import numpy as np
 
 from phc2d.data.field_eigen import canonicalize_eigenfields
@@ -398,3 +398,60 @@ def normalized_electric_energy_density(
         "visual_normalization": "per_sample_max_equals_one",
         "energy_density_max_before_visual_normalization": maximum,
     }
+
+
+def render_eigenfield_gallery(
+    all_records: Sequence[Mapping[str, Any]],
+    *,
+    lanes: Sequence[str],
+    path_indices: np.ndarray,
+    path_ticks: Sequence[int],
+    path_labels: Sequence[str],
+    figures_dir: Path,
+    output_cfg: Mapping[str, Any],
+) -> list[Path]:
+    """Render each lane on a shared frequency scale, followed by the integrated overview."""
+
+    formats = [str(item) for item in output_cfg["formats"]]
+    dpi = int(output_cfg["dpi"])
+    figure_paths: list[Path] = []
+    global_frequency_min = min(float(np.min(row["Wh"])) for row in all_records)
+    global_frequency_max = max(float(np.max(row["Wh"])) for row in all_records)
+    padding = 0.02 * max(global_frequency_max - global_frequency_min, 1.0e-3)
+    for lane in lanes:
+        lane_records = [row for row in all_records if row["lane"] == lane]
+        figure_paths.extend(
+            render_medium_plate(lane_records, lane=lane, figures_dir=figures_dir, formats=formats, dpi=dpi)
+        )
+        figure_paths.extend(
+            render_band_plate(
+                lane_records,
+                lane=lane,
+                path_indices=path_indices,
+                ticks=path_ticks,
+                tick_labels=path_labels,
+                frequency_limits=(global_frequency_min - padding, global_frequency_max + padding),
+                figures_dir=figures_dir,
+                formats=formats,
+                dpi=dpi,
+            )
+        )
+        figure_paths.extend(
+            render_field_plate(lane_records, lane=lane, figures_dir=figures_dir, formats=formats, dpi=dpi)
+        )
+    figure_paths.extend(
+        render_integrated_overview(
+            all_records,
+            lanes=lanes,
+            path_indices=path_indices,
+            ticks=path_ticks,
+            tick_labels=path_labels,
+            frequency_limits=(global_frequency_min - padding, global_frequency_max + padding),
+            figures_dir=figures_dir,
+            formats=formats,
+            dpi=dpi,
+            width_mm=float(output_cfg.get("integrated_width_mm", 366.0)),
+            height_mm=float(output_cfg.get("integrated_height_mm", 521.0)),
+        )
+    )
+    return figure_paths

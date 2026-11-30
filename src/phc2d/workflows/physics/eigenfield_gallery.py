@@ -11,7 +11,6 @@ import csv
 import hashlib
 import json
 import logging
-import math
 import os
 import platform
 import time
@@ -27,14 +26,10 @@ import yaml
 from phc2d.data.full_cell import FullCellStructureSpec
 from phc2d.forward.evaluation.band_metrics import GapEdgeSelection, select_largest_gap_edge
 from phc2d.plot.eigenfield_plates import (
-    sampled_gxm_path,
     normalized_electric_energy_density,
-    render_band_plate,
-    render_field_plate,
-    render_integrated_overview,
-    render_medium_plate,
+    render_eigenfield_gallery,
+    sampled_gxm_path,
 )
-
 from phc2d.runs import (
     ensure_figures_dir,
     make_run_dir,
@@ -45,9 +40,8 @@ from phc2d.runs import (
     write_results,
     write_run_meta,
 )
-from phc2d.solvers.mpb import MpbEigenfieldResult
 from phc2d.solvers.full_cell import FullCellMpbBandSolverConfig
-
+from phc2d.solvers.mpb import MpbEigenfieldResult
 
 ROOT = Path(__file__).resolve().parents[4]
 EigenfieldSolverFn = Callable[..., MpbEigenfieldResult]
@@ -300,63 +294,25 @@ def _write_near_field_hdf5(path: Path, records: Sequence[Mapping[str, Any]], met
         )
 
 
-def build_full_cell_sample_gallery(
-    config_path: str | Path,
-    *,
-    run_dir: str | Path | None = None,
-    max_samples_per_dataset: int | None = None,
-    solver_fn: EigenfieldSolverFn | None = None,
-    skip_environment_check: bool = False,
-) -> Path:
-    """Build traceable structure/band/field plates for two full-cell datasets."""
+@dataclass(frozen=True)
+class GalleryInputs:
+    """The verified datasets and sampled GXM path shared by both lanes."""
 
-    started = time.perf_counter()
-    config_file = _repo_path(config_path)
-    raw = _load_config(config_file)
-    _validate_config(raw)
-    _validate_python_runtime()
-    if not skip_environment_check:
-        _validate_wsl_mpb_boundary()
-    if solver_fn is None:
-        from phc2d.solvers import solve_eigenfield_for_full_cell_mpb
+    datasets: list[GalleryDataset]
+    dataset_hashes: dict[str, str]
+    path_indices: np.ndarray
+    path_ticks: tuple[int, ...]
+    path_labels: tuple[str, ...]
 
-        solver_fn = solve_eigenfield_for_full_cell_mpb
 
-    experiment = dict(raw["experiment"])
-    output_cfg = dict(raw["output"])
-    out = make_run_dir(
-        str(experiment["experiment_id"]),
-        runs_dir=_repo_path(output_cfg.get("runs_dir", "runs")),
-        run_dir=run_dir,
-    )
-    logger = setup_logging(log_file=out / "run.log", run_meta={"stage": "full_cell_sample_gallery"})
-    figures_dir = ensure_figures_dir(out)
-    resolved = {**raw, "runtime_overrides": {"max_samples_per_dataset": max_samples_per_dataset}}
-    write_resolved_config(out, yaml.safe_dump(resolved, sort_keys=False, allow_unicode=True))
-    write_run_meta(
-        out,
-        {
-            "stage": "full_cell_sample_gallery",
-            "config_path": _relative(config_file),
-            "validation_boundary": "wsl_meep_env_real_mpb_eigenfield_visualization",
-        },
-    )
-
-    sampling = dict(raw["sampling"])
-    band_cfg = dict(raw["bands"])
-    gap_lower_min, gap_lower_max = (int(value) for value in band_cfg["gap_lower_bands_one_based"])
-    seed = int(sampling["seed"])
-    selected_rows: list[dict[str, Any]] = []
-    band_rows: list[dict[str, Any]] = []
-    all_records: list[dict[str, Any]] = []
+def _load_gallery_inputs(dataset_configs: Sequence[Mapping[str, Any]]) -> GalleryInputs:
     datasets: list[GalleryDataset] = []
     dataset_hashes: dict[str, str] = {}
     path_indices: np.ndarray | None = None
     path_ticks: tuple[int, ...] | None = None
     path_labels: tuple[str, ...] | None = None
 
-    load_started = time.perf_counter()
-    for dataset_cfg_raw in raw["datasets"]:
+    for dataset_cfg_raw in dataset_configs:
         dataset_cfg = dict(dataset_cfg_raw)
         dataset_path = _repo_path(dataset_cfg["path"])
         dataset = _load_gallery_dataset(
@@ -371,207 +327,183 @@ def build_full_cell_sample_gallery(
             path_indices, path_ticks, path_labels = current_path, current_ticks, current_labels
         elif not np.array_equal(path_indices, current_path):
             raise ValueError("the two datasets do not share the frozen sampled GXM path")
-    load_time_s = time.perf_counter() - load_started
+    assert path_indices is not None and path_ticks is not None and path_labels is not None
+    return GalleryInputs(datasets, dataset_hashes, path_indices, path_ticks, path_labels)
 
-    replay_started = time.perf_counter()
-    solver = _solver_config(raw)
-    replay_timing: list[float] = []
-    max_mre = float(dict(raw["field"])["frequency_mre_max"])
-    for dataset, dataset_cfg_raw in zip(datasets, raw["datasets"], strict=True):
-        dataset_cfg = dict(dataset_cfg_raw)
-        quotas = {str(key): int(value) for key, value in dict(dataset_cfg["quotas"]).items()}
-        selected = select_stratified_test_indices(
-            dataset.structures,
-            dataset.idx_test,
-            lane=dataset.lane,
-            quotas=quotas,
-            seed=seed,
+
+def _replay_sample(
+    dataset: GalleryDataset,
+    index: int,
+    sample_label: str,
+    epsilon: np.ndarray,
+    *,
+    gap_range: tuple[int, int],
+    solver: FullCellMpbBandSolverConfig,
+    solver_fn: EigenfieldSolverFn,
+    max_mre: float,
+) -> dict[str, Any]:
+    structure = dataset.structures[index]
+    stratum = infer_full_cell_stratum(structure, dataset.lane)
+    gap = select_largest_gap_edge(
+        dataset.Wh[index],
+        lower_band_min_one_based=gap_range[0],
+        lower_band_max_one_based=gap_range[1],
+    )
+    k_point = np.asarray(dataset.k_points[gap.k_index], dtype=np.float64)
+    solve_started = time.perf_counter()
+    result = solver_fn(
+        structure,
+        k_point=k_point,
+        band_index_one_based=gap.upper_band_one_based,
+        config=solver,
+    )
+    solve_time = time.perf_counter() - solve_started
+    denominator = max(abs(float(gap.frequency)), 1.0e-12)
+    frequency_mre = abs(float(result.eigenfrequency) - float(gap.frequency)) / denominator
+    if not np.isfinite(frequency_mre) or frequency_mre > max_mre:
+        raise RuntimeError(
+            f"real-MPB field replay mismatch for {structure.sample_id}: "
+            f"dataset={gap.frequency:.9g}, replay={result.eigenfrequency:.9g}, MRE={frequency_mre:.6%}"
         )
-        if max_samples_per_dataset is not None:
-            limit = int(max_samples_per_dataset)
-            if limit <= 0:
-                raise ValueError("max_samples_per_dataset must be positive")
-            selected = selected[:limit]
-        epsilon_selected = _read_selected_epsilon(dataset.path, selected)
-        lane_records: list[dict[str, Any]] = []
-        for position, (index, epsilon) in enumerate(zip(selected, epsilon_selected, strict=True), start=1):
-            structure = dataset.structures[index]
-            sample_label = f"S{position:02d}"
-            stratum = infer_full_cell_stratum(structure, dataset.lane)
-            gap = select_largest_gap_edge(
-                dataset.Wh[index],
-                lower_band_min_one_based=gap_lower_min,
-                lower_band_max_one_based=gap_lower_max,
-            )
-            k_point = np.asarray(dataset.k_points[gap.k_index], dtype=np.float64)
-            solve_started = time.perf_counter()
-            result = solver_fn(
-                structure,
-                k_point=k_point,
-                band_index_one_based=gap.upper_band_one_based,
-                config=solver,
-            )
-            solve_time = time.perf_counter() - solve_started
-            replay_timing.append(solve_time)
-            denominator = max(abs(float(gap.frequency)), 1.0e-12)
-            frequency_mre = abs(float(result.eigenfrequency) - float(gap.frequency)) / denominator
-            if not np.isfinite(frequency_mre) or frequency_mre > max_mre:
-                raise RuntimeError(
-                    f"real-MPB field replay mismatch for {structure.sample_id}: "
-                    f"dataset={gap.frequency:.9g}, replay={result.eigenfrequency:.9g}, MRE={frequency_mre:.6%}"
-                )
-            efield, hfield, energy, normalization = normalized_electric_energy_density(
-                result.efield,
-                result.hfield,
-                epsilon=structure.epsilon_grid(result.efield.shape[:2]),
-            )
-            stats = dict(structure.metadata.get("stats") or {})
-            record = {
-                "lane": dataset.lane,
-                "dataset_status": dataset.status,
-                "sample_label": sample_label,
-                "sample_id": structure.sample_id,
-                "dataset_index": int(index),
-                "split": "test",
-                "stratum": stratum,
-                "structure": structure,
-                "epsilon_128": epsilon,
-                "Wh": dataset.Wh[index],
-                "gap_edge": gap,
-                "k_point": k_point,
-                "band_index": gap.upper_band_one_based,
-                "dataset_frequency": float(gap.frequency),
-                "replay_frequency": float(result.eigenfrequency),
-                "frequency_mre": float(frequency_mre),
-                "efield": efield,
-                "hfield": hfield,
-                "energy": energy,
-                "normalization": normalization,
-                "solver_metadata": result.metadata,
-                "solve_time_s": solve_time,
-            }
-            lane_records.append(record)
-            all_records.append(record)
-            selected_rows.append(
+    efield, hfield, energy, normalization = normalized_electric_energy_density(
+        result.efield,
+        result.hfield,
+        epsilon=structure.epsilon_grid(result.efield.shape[:2]),
+    )
+    return {
+        "lane": dataset.lane,
+        "dataset_status": dataset.status,
+        "sample_label": sample_label,
+        "sample_id": structure.sample_id,
+        "dataset_index": int(index),
+        "split": "test",
+        "stratum": stratum,
+        "structure": structure,
+        "epsilon_128": epsilon,
+        "Wh": dataset.Wh[index],
+        "gap_edge": gap,
+        "k_point": k_point,
+        "band_index": gap.upper_band_one_based,
+        "dataset_frequency": float(gap.frequency),
+        "replay_frequency": float(result.eigenfrequency),
+        "frequency_mre": float(frequency_mre),
+        "efield": efield,
+        "hfield": hfield,
+        "energy": energy,
+        "normalization": normalization,
+        "solver_metadata": result.metadata,
+        "solve_time_s": solve_time,
+    }
+
+
+def _selected_sample_row(record: Mapping[str, Any]) -> dict[str, Any]:
+    structure = record["structure"]
+    stats = dict(structure.metadata.get("stats") or {})
+    return {
+        "lane": record["lane"],
+        "dataset_status": record["dataset_status"],
+        "sample_label": record["sample_label"],
+        "dataset_index": record["dataset_index"],
+        "sample_id": structure.sample_id,
+        "split": "test",
+        "stratum": record["stratum"],
+        "material_fraction": stats.get("material_fraction"),
+        "gray_fraction": stats.get("gray_fraction"),
+        "air_component_count_periodic": stats.get("air_component_count_periodic"),
+        "geometry_hash": structure.geometry_hash,
+    }
+
+
+def _sample_band_rows(
+    dataset: GalleryDataset, record: Mapping[str, Any], path_indices: np.ndarray
+) -> list[dict[str, Any]]:
+    band_rows: list[dict[str, Any]] = []
+    index = record["dataset_index"]
+    gap = record["gap_edge"]
+    for path_position, k_index in enumerate(path_indices):
+        for band_index in range(dataset.Wh.shape[2]):
+            band_rows.append(
                 {
                     "lane": dataset.lane,
-                    "dataset_status": dataset.status,
-                    "sample_label": sample_label,
+                    "sample_label": record["sample_label"],
+                    "sample_id": record["sample_id"],
                     "dataset_index": int(index),
-                    "sample_id": structure.sample_id,
-                    "split": "test",
-                    "stratum": stratum,
-                    "material_fraction": stats.get("material_fraction"),
-                    "gray_fraction": stats.get("gray_fraction"),
-                    "air_component_count_periodic": stats.get("air_component_count_periodic"),
-                    "geometry_hash": structure.geometry_hash,
+                    "path_position": int(path_position),
+                    "k_index": int(k_index),
+                    "k_x": float(dataset.k_points[k_index, 0]),
+                    "k_y": float(dataset.k_points[k_index, 1]),
+                    "band_index_one_based": band_index + 1,
+                    "frequency_a_over_lambda": float(dataset.Wh[index, k_index, band_index]),
+                    "selected_gap_lower_band": gap.lower_band_one_based,
+                    "selected_gap_upper_band": gap.upper_band_one_based,
+                    "selected_gap": gap.gap,
+                    "selected_gap_status": gap.status,
+                    "selected_gap_k_index": gap.k_index,
                 }
             )
-            assert path_indices is not None
-            for path_position, k_index in enumerate(path_indices):
-                for band_index in range(dataset.Wh.shape[2]):
-                    band_rows.append(
-                        {
-                            "lane": dataset.lane,
-                            "sample_label": sample_label,
-                            "sample_id": structure.sample_id,
-                            "dataset_index": int(index),
-                            "path_position": int(path_position),
-                            "k_index": int(k_index),
-                            "k_x": float(dataset.k_points[k_index, 0]),
-                            "k_y": float(dataset.k_points[k_index, 1]),
-                            "band_index_one_based": band_index + 1,
-                            "frequency_a_over_lambda": float(dataset.Wh[index, k_index, band_index]),
-                            "selected_gap_lower_band": gap.lower_band_one_based,
-                            "selected_gap_upper_band": gap.upper_band_one_based,
-                            "selected_gap": gap.gap,
-                            "selected_gap_status": gap.status,
-                            "selected_gap_k_index": gap.k_index,
-                        }
-                    )
-            logger.info(
-                "Completed field replay lane=%s label=%s sample=%s band=%d k=%s MRE=%.3g time=%.3fs",
-                dataset.lane,
-                sample_label,
-                structure.sample_id,
-                gap.upper_band_one_based,
-                k_point.tolist(),
-                frequency_mre,
-                solve_time,
-            )
-        dataset_records = lane_records
-        dataset_cfg["_records"] = dataset_records
-        dataset.metadata["_gallery_records"] = dataset_records
-    replay_time_s = time.perf_counter() - replay_started
+    return band_rows
 
-    _write_csv(out / "selected_samples.csv", selected_rows)
-    _write_csv(out / "band_source.csv", band_rows)
-    _write_near_field_hdf5(
-        out / "near_field_records.h5",
-        all_records,
-        {
-            "quantity": "epsilon_times_sum_abs_E_components_squared",
-            "visual_normalization": "per_sample_max_equals_one",
-            "validation_boundary": "wsl_meep_env_real_mpb_eigenfield_visualization",
-        },
+
+def _replay_lane(
+    dataset: GalleryDataset,
+    dataset_cfg: Mapping[str, Any],
+    *,
+    seed: int,
+    max_samples_per_dataset: int | None,
+    gap_range: tuple[int, int],
+    solver: FullCellMpbBandSolverConfig,
+    solver_fn: EigenfieldSolverFn,
+    max_mre: float,
+    logger: logging.Logger,
+) -> list[dict[str, Any]]:
+    quotas = {str(key): int(value) for key, value in dict(dataset_cfg["quotas"]).items()}
+    selected = select_stratified_test_indices(
+        dataset.structures,
+        dataset.idx_test,
+        lane=dataset.lane,
+        quotas=quotas,
+        seed=seed,
     )
+    if max_samples_per_dataset is not None:
+        limit = int(max_samples_per_dataset)
+        if limit <= 0:
+            raise ValueError("max_samples_per_dataset must be positive")
+        selected = selected[:limit]
+    epsilon_selected = _read_selected_epsilon(dataset.path, selected)
+    lane_records: list[dict[str, Any]] = []
+    for position, (index, epsilon) in enumerate(zip(selected, epsilon_selected, strict=True), start=1):
+        record = _replay_sample(
+            dataset, index, f"S{position:02d}", epsilon,
+            gap_range=gap_range, solver=solver, solver_fn=solver_fn, max_mre=max_mre,
+        )
+        lane_records.append(record)
+        logger.info(
+            "Completed field replay lane=%s label=%s sample=%s band=%d k=%s MRE=%.3g time=%.3fs",
+            dataset.lane,
+            record["sample_label"],
+            record["sample_id"],
+            record["band_index"],
+            record["k_point"].tolist(),
+            record["frequency_mre"],
+            record["solve_time_s"],
+        )
+    return lane_records
 
-    render_started = time.perf_counter()
-    formats = [str(item) for item in output_cfg["formats"]]
-    dpi = int(output_cfg["dpi"])
-    figure_paths: list[Path] = []
-    global_frequency_min = min(float(np.min(row["Wh"])) for row in all_records)
-    global_frequency_max = max(float(np.max(row["Wh"])) for row in all_records)
-    padding = 0.02 * max(global_frequency_max - global_frequency_min, 1.0e-3)
-    assert path_indices is not None and path_ticks is not None and path_labels is not None
-    for dataset in datasets:
-        lane_records = [row for row in all_records if row["lane"] == dataset.lane]
-        figure_paths.extend(
-            render_medium_plate(lane_records, lane=dataset.lane, figures_dir=figures_dir, formats=formats, dpi=dpi)
-        )
-        figure_paths.extend(
-            render_band_plate(
-                lane_records,
-                lane=dataset.lane,
-                path_indices=path_indices,
-                ticks=path_ticks,
-                tick_labels=path_labels,
-                frequency_limits=(global_frequency_min - padding, global_frequency_max + padding),
-                figures_dir=figures_dir,
-                formats=formats,
-                dpi=dpi,
-            )
-        )
-        figure_paths.extend(
-            render_field_plate(lane_records, lane=dataset.lane, figures_dir=figures_dir, formats=formats, dpi=dpi)
-        )
-    figure_paths.extend(
-        render_integrated_overview(
-            all_records,
-            lanes=[dataset.lane for dataset in datasets],
-            path_indices=path_indices,
-            ticks=path_ticks,
-            tick_labels=path_labels,
-            frequency_limits=(global_frequency_min - padding, global_frequency_max + padding),
-            figures_dir=figures_dir,
-            formats=formats,
-            dpi=dpi,
-            width_mm=float(output_cfg.get("integrated_width_mm", 366.0)),
-            height_mm=float(output_cfg.get("integrated_height_mm", 521.0)),
-        )
-    )
-    render_time_s = time.perf_counter() - render_started
 
+def _write_figure_manifest(
+    out: Path, inputs: GalleryInputs, output_cfg: Mapping[str, Any], seed: int,
+    all_records: Sequence[Mapping[str, Any]], figure_paths: Sequence[Path],
+) -> None:
     manifest = {
         "schema_version": "phc2d.full_cell_gallery_manifest.v1",
         "core_conclusion": "Full-cell dielectric morphology is traceably paired with real-MPB TE bands and upper-gap-edge eigenfield localization.",
         "figure_archetype": "image_plate_plus_quant",
         "backend": "python_matplotlib",
-        "sample_count_per_dataset": len(all_records) // len(datasets),
+        "sample_count_per_dataset": len(all_records) // len(inputs.datasets),
         "sampling": {"split": "test", "seed": seed, "policy": "stratified_random_without_replacement"},
         "band_path": {
             "name": "sampled_Gamma_X9_M9_Gamma",
-            "indices": path_indices.tolist(),
+            "indices": inputs.path_indices.tolist(),
             "X9": [4.0 / 9.0, 0.0],
             "M9": [4.0 / 9.0, 4.0 / 9.0],
             "interpolation": False,
@@ -593,8 +525,8 @@ def build_full_cell_sample_gallery(
             "height_mm": float(output_cfg.get("integrated_height_mm", 521.0)),
         },
         "datasets": [
-            {"path": _relative(dataset.path), "lane": dataset.lane, "status": dataset.status, "sha256": dataset_hashes[dataset.lane]}
-            for dataset in datasets
+            {"path": _relative(dataset.path), "lane": dataset.lane, "status": dataset.status, "sha256": inputs.dataset_hashes[dataset.lane]}
+            for dataset in inputs.datasets
         ],
         "figures": [
             {"path": _relative(path), "sha256": _file_hash(path), "format": path.suffix.lstrip(".")}
@@ -609,6 +541,12 @@ def build_full_cell_sample_gallery(
     }
     write_json(out / "figure_manifest.json", manifest)
 
+
+def _write_gallery_summary(
+    out: Path, datasets: Sequence[GalleryDataset], all_records: Sequence[Mapping[str, Any]],
+    figure_paths: Sequence[Path], *, started: float, load_time_s: float, replay_time_s: float, render_time_s: float,
+) -> None:
+    replay_timing = [record["solve_time_s"] for record in all_records]
     wall_time_s = time.perf_counter() - started
     metrics = {
         "wall_time_total_s": wall_time_s,
@@ -651,6 +589,104 @@ def build_full_cell_sample_gallery(
             "graded_dataset_acceptance_advanced": False,
             "far_field_computed": False,
         },
+    )
+
+
+def build_full_cell_sample_gallery(
+    config_path: str | Path,
+    *,
+    run_dir: str | Path | None = None,
+    max_samples_per_dataset: int | None = None,
+    solver_fn: EigenfieldSolverFn | None = None,
+    skip_environment_check: bool = False,
+) -> Path:
+    """Build traceable structure/band/field plates for two full-cell datasets."""
+
+    started = time.perf_counter()
+    config_file = _repo_path(config_path)
+    raw = _load_config(config_file)
+    _validate_config(raw)
+    _validate_python_runtime()
+    if not skip_environment_check:
+        _validate_wsl_mpb_boundary()
+    if solver_fn is None:
+        from phc2d.solvers import solve_eigenfield_for_full_cell_mpb
+
+        solver_fn = solve_eigenfield_for_full_cell_mpb
+
+    experiment = dict(raw["experiment"])
+    output_cfg = dict(raw["output"])
+    out = make_run_dir(
+        str(experiment["experiment_id"]),
+        runs_dir=_repo_path(output_cfg.get("runs_dir", "runs")),
+        run_dir=run_dir,
+    )
+    logger = setup_logging(log_file=out / "run.log", run_meta={"stage": "full_cell_sample_gallery"})
+    figures_dir = ensure_figures_dir(out)
+    resolved = {**raw, "runtime_overrides": {"max_samples_per_dataset": max_samples_per_dataset}}
+    write_resolved_config(out, yaml.safe_dump(resolved, sort_keys=False, allow_unicode=True))
+    write_run_meta(
+        out,
+        {
+            "stage": "full_cell_sample_gallery",
+            "config_path": _relative(config_file),
+            "validation_boundary": "wsl_meep_env_real_mpb_eigenfield_visualization",
+        },
+    )
+
+    seed = int(raw["sampling"]["seed"])
+    gap_lower_min, gap_lower_max = (int(value) for value in raw["bands"]["gap_lower_bands_one_based"])
+
+    load_started = time.perf_counter()
+    inputs = _load_gallery_inputs(raw["datasets"])
+    load_time_s = time.perf_counter() - load_started
+
+    replay_started = time.perf_counter()
+    solver = _solver_config(raw)
+    max_mre = float(raw["field"]["frequency_mre_max"])
+    all_records: list[dict[str, Any]] = []
+    selected_rows: list[dict[str, Any]] = []
+    band_rows: list[dict[str, Any]] = []
+    for dataset, config in zip(inputs.datasets, raw["datasets"], strict=True):
+        records = _replay_lane(
+            dataset, config, seed=seed, max_samples_per_dataset=max_samples_per_dataset,
+            gap_range=(gap_lower_min, gap_lower_max), solver=solver, solver_fn=solver_fn,
+            max_mre=max_mre, logger=logger,
+        )
+        for record in records:
+            selected_rows.append(_selected_sample_row(record))
+            band_rows.extend(_sample_band_rows(dataset, record, inputs.path_indices))
+        all_records.extend(records)
+    replay_time_s = time.perf_counter() - replay_started
+
+    _write_csv(out / "selected_samples.csv", selected_rows)
+    _write_csv(out / "band_source.csv", band_rows)
+    _write_near_field_hdf5(
+        out / "near_field_records.h5",
+        all_records,
+        {
+            "quantity": "epsilon_times_sum_abs_E_components_squared",
+            "visual_normalization": "per_sample_max_equals_one",
+            "validation_boundary": "wsl_meep_env_real_mpb_eigenfield_visualization",
+        },
+    )
+
+    render_started = time.perf_counter()
+    figure_paths = render_eigenfield_gallery(
+        all_records,
+        lanes=[dataset.lane for dataset in inputs.datasets],
+        path_indices=inputs.path_indices,
+        path_ticks=inputs.path_ticks,
+        path_labels=inputs.path_labels,
+        figures_dir=figures_dir,
+        output_cfg=output_cfg,
+    )
+    render_time_s = time.perf_counter() - render_started
+
+    _write_figure_manifest(out, inputs, output_cfg, seed, all_records, figure_paths)
+    _write_gallery_summary(
+        out, inputs.datasets, all_records, figure_paths, started=started,
+        load_time_s=load_time_s, replay_time_s=replay_time_s, render_time_s=render_time_s,
     )
     logger.info("Completed full-cell gallery run %s", out)
     return out
