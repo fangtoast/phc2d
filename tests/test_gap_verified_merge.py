@@ -6,7 +6,13 @@ import pytest
 
 from phc2d.data.full_cell_hashing import hash_raster_content
 from phc2d.data.full_cell_mixed import file_sha256
-from phc2d.data.gap_verified_merge import merge
+from phc2d.data import gap_verified_merge
+from phc2d.workflows.data.gap_dataset.verified_batches import merge, merge_main
+
+
+def test_legacy_merge_exports_canonical_entrypoints():
+    assert gap_verified_merge.merge is merge
+    assert gap_verified_merge.main is merge_main
 
 
 def make_batch(path, masks, groups, *, split="development", frozen=False, band=3):

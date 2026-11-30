@@ -4,9 +4,16 @@ import h5py
 import numpy as np
 import pytest
 
+from phc2d.data import gap_replay_batch
 from phc2d.data.full_cell_hashing import hash_raster_content
 from phc2d.data.full_cell_mixed import file_sha256
-from phc2d.data.gap_replay_batch import collect, prepare
+from phc2d.workflows.data.gap_replay.batch import collect, main, prepare
+
+
+def test_legacy_replay_batch_exports_canonical_entrypoints():
+    assert gap_replay_batch.collect is collect
+    assert gap_replay_batch.main is main
+    assert gap_replay_batch.prepare is prepare
 
 
 def test_prepare_and_collect_check_frozen_identity(tmp_path):

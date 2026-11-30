@@ -2,10 +2,12 @@ import json
 import numpy as np
 from phc2d.data.full_cell_hashing import hash_raster_content
 from phc2d.data.full_cell_mixed import file_sha256
-from phc2d.data.gap_development_replay import prepare
+from phc2d.data import gap_development_replay
+from phc2d.workflows.data.gap_replay.selection import prepare_development_replay as prepare
 
 
 def test_replay_uses_bound_complete_labels_and_never_reuses_masks(tmp_path):
+    assert gap_development_replay.prepare is prepare
     pool = tmp_path / 'pool'
     pool.mkdir()
     masks = np.random.default_rng(1).integers(0, 2, (4, 8, 8), dtype=np.uint8)

@@ -2,10 +2,12 @@ import json
 import numpy as np
 from phc2d.data.full_cell_hashing import hash_raster_content
 from phc2d.data.full_cell_mixed import file_sha256
-from phc2d.data.gap_frozen_refinement import prepare
+from phc2d.data import gap_frozen_refinement
+from phc2d.workflows.data.gap_replay.selection import prepare_frozen_refinement as prepare
 
 
 def test_frozen_selection_avoids_cross_band_reuse_and_preserves_splits(tmp_path):
+    assert gap_frozen_refinement.prepare is prepare
     pool = tmp_path / 'pool'
     pool.mkdir()
     masks = np.random.default_rng(5).integers(0, 2, (4, 8, 8), dtype=np.uint8)

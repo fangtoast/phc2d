@@ -3,10 +3,12 @@ import numpy as np
 import pytest
 from phc2d.data.full_cell_hashing import hash_raster_content
 from phc2d.data.full_cell_mixed import file_sha256
-from phc2d.data.gap_frozen_target_replay import prepare
+from phc2d.data import gap_frozen_target_replay
+from phc2d.workflows.data.gap_replay.selection import prepare_frozen_target_replay as prepare
 
 
 def test_target_replay_preserves_frozen_groups_and_limit(tmp_path):
+    assert gap_frozen_target_replay.prepare is prepare
     pool = tmp_path / 'pool'
     pool.mkdir()
     masks = np.random.default_rng(3).integers(0, 2, (4, 8, 8), dtype=np.uint8)
