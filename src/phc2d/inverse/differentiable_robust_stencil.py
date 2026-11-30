@@ -17,6 +17,7 @@ import numpy as np
 
 from phc2d.data.full_cell_spec import FullCellStructureSpec
 from phc2d.inverse.perturbation_screen import periodic_perturbation_grids, predict_perturbed_gap
+from phc2d.surrogates import predict_bands_torch
 
 
 def predict_stencil_scenarios(stencil: Mapping[str, Any], source: Any, predictor: Any, *,
@@ -67,7 +68,7 @@ def predict_stencil_scenarios(stencil: Mapping[str, Any], source: Any, predictor
                 master_resolution=resolution, output_resolution=resolution, temperature=base['temperature'])
             scenarios = [periodic_soft_offset(weight, offset=value).reshape(inputs, factor, inputs, factor).mean(dim=(1, 3))
                          for value in values]
-            bands = predictor.predict_tensor(torch.stack(scenarios))
+            bands = predict_bands_torch(predictor, torch.stack(scenarios))
             smooth = smooth_band_edges(bands, lower_band=pair, beta=beta).detach().cpu().numpy()
             raw = bands.detach().cpu().numpy()
         if not np.isfinite(raw).all() or not np.isfinite(smooth).all():

@@ -9,19 +9,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from time import perf_counter
-from typing import Any, Protocol
+from typing import Any
 
 import numpy as np
 
 from phc2d.inverse.candidates import CandidateBatch, candidate_batch_metrics, diversity_hamming
 from phc2d.inverse.morphology import binary_morphology_metrics, candidate_morphology_metrics, morphology_score
-
-
-class SurrogatePredictor(Protocol):
-    """Minimal prediction interface used by candidate ranking."""
-
-    def predict(self, candidates: Any) -> np.ndarray:
-        """Return surrogate predictions for all candidates."""
+from phc2d.surrogates import SurrogatePredictor
 
 
 @dataclass(frozen=True)

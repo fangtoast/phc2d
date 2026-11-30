@@ -57,6 +57,7 @@ from phc2d.runs import (
     write_resolved_config,
     write_results,
 )
+from phc2d.surrogates import predict_bands_torch
 from phc2d.training import (
     ResolvedDeviceInfo,
     collect_device_metadata,
@@ -562,7 +563,7 @@ def _rank_candidates_on_device(
     device = device_info.torch_device
     synchronize_device(device, torch_module=torch)
     start = time.perf_counter()
-    predictions = surrogate.predict_tensor(candidates)
+    predictions = predict_bands_torch(surrogate, candidates, no_grad=True)
     candidate_errors, metric_payload = _surrogate_error_tensor(predictions, target, cfg, torch)
     ranked = torch.argsort(candidate_errors, stable=True)
     selected = ranked[: max(1, min(int(cfg.surrogate_top_m), int(ranked.numel())))]
@@ -803,7 +804,7 @@ def _rank_with_rerank_strategy(
             continue
         component_cfg = component["cfg"]
         surrogate = component["surrogate"]
-        predictions = surrogate.predict_tensor(candidates)
+        predictions = predict_bands_torch(surrogate, candidates, no_grad=True)
         candidate_errors, metric_payload = _surrogate_error_tensor(predictions, target, component_cfg, torch)
         flat_predictions = predictions.reshape(int(predictions.shape[0]), -1)
         combined_errors = candidate_errors * weight if combined_errors is None else combined_errors + candidate_errors * weight
@@ -977,8 +978,8 @@ def _run_one_target(
     preflight_metrics: dict[str, float] = {}
     if secondary_surrogate_obj is not None:
         with torch.no_grad():
-            primary_predictions = surrogate.predict_tensor(filtered_tensor)
-            secondary_predictions = secondary_surrogate_obj.predict_tensor(filtered_tensor)
+            primary_predictions = predict_bands_torch(surrogate, filtered_tensor)
+            secondary_predictions = predict_bands_torch(secondary_surrogate_obj, filtered_tensor)
             preflight_metrics["cross_surrogate_disagreement_bands_2_10"] = float(
                 cross_surrogate_consistency_loss(
                     primary_predictions,
@@ -1846,7 +1847,7 @@ def run_inverse_train(config_path: str | Path) -> Path:
 
 
 def _surrogate_predict_for_objective(surrogate: Any, candidates: Any) -> Any:
-    predictions = surrogate.predict_tensor(candidates)
+    predictions = predict_bands_torch(surrogate, candidates)
     if not bool(getattr(predictions, "requires_grad", False)):
         raise ValueError(
             "Objective-driven inverse training requires a differentiable surrogate path. "
@@ -2382,7 +2383,7 @@ def _replay_one_target(
     selected_tensor = torch.as_tensor(selected, dtype=torch.float32, device=device_info.torch_device)
     target_tensor = torch.as_tensor(target, dtype=torch.float32, device=device_info.torch_device).reshape(1, -1)
     synchronize_device(device_info.torch_device, torch_module=torch)
-    surrogate_pred_tensor = surrogate.predict_tensor(selected_tensor)
+    surrogate_pred_tensor = predict_bands_torch(surrogate, selected_tensor, no_grad=True)
     synchronize_device(device_info.torch_device, torch_module=torch)
     surrogate_pred = surrogate_pred_tensor.detach().cpu().numpy().astype(np.float32)
     target_flat = target_tensor.expand_as(surrogate_pred_tensor.reshape(int(surrogate_pred_tensor.shape[0]), -1))

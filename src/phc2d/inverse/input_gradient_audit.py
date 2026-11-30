@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import math
 from typing import Any, Sequence
+from phc2d.surrogates import predict_bands_torch
 
 
 def sampled_target_margin(predictor: Any, inputs: Any, *, lower_band: int,
@@ -18,7 +19,7 @@ def sampled_target_margin(predictor: Any, inputs: Any, *, lower_band: int,
 
     if not math.isfinite(target_frequency) or target_frequency <= 0:
         raise ValueError('invalid target frequency')
-    bands = predictor.predict_tensor(inputs)
+    bands = predict_bands_torch(predictor, inputs)
     if bands.ndim != 3 or bands.shape[0] != len(inputs) or not 1 <= lower_band < bands.shape[2]:
         raise ValueError('invalid predictor output or adjacent band pair')
     lower = torch.amax(bands[:, :, lower_band - 1], dim=1)

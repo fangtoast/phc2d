@@ -14,6 +14,7 @@ import numpy as np
 
 from phc2d.inverse.fourier_design import update_fourier_binary
 from phc2d.inverse.fourier_screen import screen_fourier_candidate, screen_fourier_geometry
+from phc2d.surrogates import predict_bands_torch
 
 
 def rank_hard_trajectory(source: Any, predictor: Any, history: Sequence[dict[str, Any]], *,
@@ -59,8 +60,8 @@ def rank_hard_trajectory(source: Any, predictor: Any, history: Sequence[dict[str
             seen[master_digest] = index
             class Capture:
                 bands = None
-                def predict_tensor(self, inputs: Any) -> Any:
-                    self.bands = predictor.predict_tensor(inputs)
+                def predict_torch(self, inputs: Any, *, standardized: bool = False, no_grad: bool = False) -> Any:
+                    self.bands = predict_bands_torch(predictor, inputs, standardized=standardized, no_grad=no_grad)
                     return self.bands
             capture = Capture()
             result = screen_fourier_candidate(structure, capture, raster_method=raster_method,

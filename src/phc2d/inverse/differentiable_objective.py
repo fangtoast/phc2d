@@ -13,6 +13,7 @@ from typing import Any
 # Re-exported here for callers of the original Fourier objective module.
 from phc2d.inverse.objectives import smooth_band_edges, smooth_target_margin
 from phc2d.inverse.search import optimize_adam, optimize_black_box
+from phc2d.surrogates import predict_bands_torch
 
 
 def fourier_surrogate_margin(source: Any, predictor: Any, parameters: Any, *,
@@ -25,7 +26,7 @@ def fourier_surrogate_margin(source: Any, predictor: Any, parameters: Any, *,
     raster = fourier_material_weight(source, parameters, coefficient_keys=coefficient_keys,
                                      master_resolution=master_resolution,
                                      output_resolution=input_resolution, temperature=temperature)
-    bands = predictor.predict_tensor(raster.unsqueeze(0))
+    bands = predict_bands_torch(predictor, raster.unsqueeze(0))
     return smooth_target_margin(bands, lower_band=lower_band,
                                 target_frequency=target_frequency, beta=beta)[0]
 
@@ -43,7 +44,7 @@ def corrected_fourier_margin(source: Any, predictor: Any, parameters: Any, norma
     raster = fourier_material_weight(source, parameters, coefficient_keys=coefficient_keys,
                                      master_resolution=master_resolution,
                                      output_resolution=input_resolution, temperature=temperature)
-    edges = smooth_band_edges(predictor.predict_tensor(raster.unsqueeze(0)),
+    edges = smooth_band_edges(predict_bands_torch(predictor, raster.unsqueeze(0)),
                               lower_band=lower_band, beta=beta)[0]
     corrected = correction.correct_tensor(normalized_point, edges)
     margins = torch.stack((target_frequency - corrected[0], corrected[1] - target_frequency))
@@ -76,7 +77,7 @@ def robust_fourier_margin(source: Any, predictor: Any, parameters: Any, *, coeff
     for offset in values:
         shifted = periodic_soft_offset(weight, offset=offset)
         scenarios.append(shifted.reshape(input_resolution, factor, input_resolution, factor).mean(dim=(1, 3)))
-    edges = smooth_band_edges(predictor.predict_tensor(torch.stack(scenarios)), lower_band=lower_band, beta=beta)
+    edges = smooth_band_edges(predict_bands_torch(predictor, torch.stack(scenarios)), lower_band=lower_band, beta=beta)
     if scenario_corrections is not None:
         corrections = tuple(scenario_corrections)
         if normalized_point is None or len(corrections) != len(values):

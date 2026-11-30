@@ -18,6 +18,7 @@ from phc2d.data.full_cell_spec import FullCellStructureSpec
 from phc2d.inverse.morphology import periodic_binary_offset
 from phc2d.inverse.robust_gap import common_gap
 from phc2d.solvers.full_cell import FullCellMpbBandSolverConfig, solve_bands_for_periodic_binary_grid_mpb
+from phc2d.surrogates import predict_bands_torch
 
 
 def periodic_perturbation_grids(structure: FullCellStructureSpec, *, resolution: int,
@@ -48,9 +49,8 @@ def compare_predictor_devices(grids: tuple[np.ndarray, ...], predictor: Any, ref
             or predictor.k_points_sha256 != reference.k_points_sha256):
         raise ValueError('predictor checkpoint or k-point identity differs')
     inputs = np.stack([block_mean_downsample(g, input_resolution) for g in grids]).astype(np.float32)
-    with torch.no_grad():
-        actual = predictor.predict_tensor(torch.as_tensor(inputs)).detach().cpu().numpy()
-        expected = reference.predict_tensor(torch.as_tensor(inputs)).detach().cpu().numpy()
+    actual = predict_bands_torch(predictor, torch.as_tensor(inputs), no_grad=True).detach().cpu().numpy()
+    expected = predict_bands_torch(reference, torch.as_tensor(inputs), no_grad=True).detach().cpu().numpy()
     if actual.shape != expected.shape or actual.shape != (len(grids), *predictor.output_shape):
         raise ValueError('device prediction shape differs from checkpoint')
     actual_finite, expected_finite = np.isfinite(actual), np.isfinite(expected)
@@ -73,8 +73,7 @@ def predict_perturbed_gap(grids: tuple[np.ndarray, ...], predictor: Any, *,
     import torch
 
     inputs = np.stack([block_mean_downsample(g, input_resolution) for g in grids]).astype(np.float32)
-    with torch.no_grad():
-        bands = predictor.predict_tensor(torch.as_tensor(inputs)).detach().cpu().numpy()
+    bands = predict_bands_torch(predictor, torch.as_tensor(inputs), no_grad=True).detach().cpu().numpy()
     if bands.ndim != 3 or bands.shape[0] != len(grids) or any(n == 0 for n in bands.shape):
         raise ValueError('predictor output must be nonempty [perturbation,k,band]')
     if not 1 <= lower_band < bands.shape[2]:

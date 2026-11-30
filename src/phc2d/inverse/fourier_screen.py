@@ -16,6 +16,7 @@ from phc2d.data.full_cell_raster import build_full_cell_raster_pyramid
 from phc2d.data.full_cell_spec import FullCellStructureSpec
 from phc2d.inverse.morphology import periodic_geometry_gate
 from phc2d.inverse.robust_gap import common_gap
+from phc2d.surrogates import predict_bands_torch
 
 
 @dataclass(frozen=True)
@@ -95,8 +96,7 @@ def screen_fourier_candidate(
                                band_order_violations=None, geometry_gate=geometry)
     import torch
 
-    with torch.no_grad():
-        prediction = predictor.predict_tensor(torch.as_tensor(raster[None, ...], dtype=torch.float32))
+    prediction = predict_bands_torch(predictor, torch.as_tensor(raster[None, ...], dtype=torch.float32), no_grad=True)
     bands = prediction.detach().cpu().numpy()
     if bands.ndim != 3 or bands.shape[0] != 1 or any(size == 0 for size in bands.shape):
         raise ValueError("predictor must return [1,k,band] frequencies")

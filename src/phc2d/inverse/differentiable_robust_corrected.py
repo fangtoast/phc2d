@@ -15,6 +15,7 @@ import numpy as np
 from phc2d.inverse.differentiable_objective import optimize_corrected_robust_adam
 from phc2d.inverse.differentiable_robust_feedback import fit_scenario_corrections
 from phc2d.inverse.differentiable_selection import rank_robust_trajectory
+from phc2d.surrogates import predict_bands_torch
 
 
 def propose_corrected_robust_design(source: Any, predictor: Any, observations: Sequence[Mapping[str, Any]], *,
@@ -76,7 +77,7 @@ def propose_corrected_robust_design(source: Any, predictor: Any, observations: S
                                              output_resolution=size, temperature=config['temperature'])
             scenarios = [periodic_soft_offset(weight, offset=value).reshape(output, factor, output, factor).mean(dim=(1, 3))
                          for value in offsets]
-            soft_bands = predictor.predict_tensor(torch.stack(scenarios))
+            soft_bands = predict_bands_torch(predictor, torch.stack(scenarios))
             raw_edges = smooth_band_edges(soft_bands, lower_band=config['lower_band'], beta=config['beta'])
             corrected_edges = torch.stack([correction.correct_tensor(point, raw_edges[i])
                                            for i, correction in enumerate(corrections)])

@@ -7,6 +7,7 @@ Copyright (c) 2026 fangtoast. All rights reserved.
 
 import hashlib
 
+import numpy as np
 import pytest
 
 torch = pytest.importorskip("torch")
@@ -148,15 +149,29 @@ def checkpoint(tmp_path):
 
 
 def test_prediction_and_gradient(tmp_path):
+    from phc2d.surrogates import FrozenBandAdapter as PublicFrozenBandAdapter
+
     path, digest, model = checkpoint(tmp_path)
     model.eval()
-    adapter = FrozenBandAdapter(path, sha256=digest)
+    assert PublicFrozenBandAdapter is FrozenBandAdapter
+    adapter = PublicFrozenBandAdapter(path, sha256=digest)
     x = torch.tensor([[0.3, 0.4]], requires_grad=True)
-    expected = model(x).reshape(1, 2, 2) * 2 + 1
-    actual = adapter.predict_tensor(x)
+    normalized = model(x).reshape(1, 2, 2)
+    expected = normalized * 2 + 1
+    actual = adapter.predict_torch(x)
     torch.testing.assert_close(actual, expected)
-    actual.sum().backward()
-    assert torch.isfinite(x.grad).all()
+    torch.testing.assert_close(adapter.predict_torch(x, standardized=True), normalized)
+    torch.testing.assert_close(adapter.predict_tensor(inputs=x), expected)
+    torch.testing.assert_close(adapter.predict_normalized_tensor(inputs=x), normalized)
+    prediction = adapter.predict(x.detach().numpy())
+    assert isinstance(prediction, np.ndarray)
+    np.testing.assert_allclose(prediction, expected.detach().numpy(), rtol=1e-5, atol=1e-6)
+    fixed = adapter.predict_torch(x, no_grad=True)
+    assert not fixed.requires_grad
+    torch.testing.assert_close(fixed, actual)
+    torch.testing.assert_close(
+        torch.autograd.grad(actual.sum(), x)[0], torch.autograd.grad(expected.sum(), x)[0]
+    )
     assert all(not p.requires_grad for p in adapter.model.parameters())
 
 

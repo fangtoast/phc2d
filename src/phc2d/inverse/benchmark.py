@@ -77,6 +77,7 @@ from phc2d.solvers.mpb_parallel import (
     hash_array,
     run_mpb_worker_jobs,
 )
+from phc2d.surrogates import predict_bands_torch
 
 # Historical A2 imports used by existing callers.
 _require_checkpoint_allowed = require_checkpoint_allowed
@@ -197,7 +198,7 @@ def _evaluate_checkpoint(
         else:
             candidate_tensor = torch.as_tensor(candidates, dtype=torch.float32, device=device)
             primary_started = time.perf_counter()
-            prediction = surrogate.predict_tensor(candidate_tensor)
+            prediction = predict_bands_torch(surrogate, candidate_tensor, no_grad=True)
             synchronize_device(device, torch_module=torch)
             primary_ranking_times.append(float(time.perf_counter() - primary_started))
             primary_errors = a2_candidate_band_mre(prediction.detach().cpu().numpy(), target)
@@ -209,7 +210,7 @@ def _evaluate_checkpoint(
                 cross_gaps.append(0.0)
             else:
                 diagnostic_started = time.perf_counter()
-                diagnostic_prediction = diagnostic_surrogate.predict_tensor(candidate_tensor)
+                diagnostic_prediction = predict_bands_torch(diagnostic_surrogate, candidate_tensor, no_grad=True)
                 synchronize_device(device, torch_module=torch)
                 diagnostic_ranking_times.append(float(time.perf_counter() - diagnostic_started))
                 common_errors = a2_candidate_band_mre(
@@ -812,10 +813,10 @@ def run_a2_sample(
                 )
             else:
                 tensor = torch.as_tensor(candidates, dtype=torch.float32, device=device_info.torch_device)
-                predictions = surrogate.predict_tensor(tensor).detach().cpu().numpy().reshape(
+                predictions = predict_bands_torch(surrogate, tensor, no_grad=True).detach().cpu().numpy().reshape(
                     len(candidates), *target.shape
                 )
-                diagnostic_predictions = diagnostic_surrogate.predict_tensor(tensor).detach().cpu().numpy().reshape(
+                diagnostic_predictions = predict_bands_torch(diagnostic_surrogate, tensor, no_grad=True).detach().cpu().numpy().reshape(
                     len(candidates), *target.shape
                 )
                 synchronize_device(device_info.torch_device, torch_module=torch)
@@ -3487,7 +3488,7 @@ def run_a2_postrepair_promote(config_path: str | Path, *, run_dir: str | Path) -
             continue
         pool = np.asarray(target["candidates"], dtype=np.float32)
         pool_tensor = torch.as_tensor(pool, dtype=torch.float32, device=device_info.torch_device)
-        common_prediction = common_surrogate.predict_tensor(pool_tensor).detach().cpu().numpy()
+        common_prediction = predict_bands_torch(common_surrogate, pool_tensor, no_grad=True).detach().cpu().numpy()
         target_matrix = np.asarray(bundle.Wh[target_index], dtype=np.float32)
         common_errors = a2_candidate_band_mre(common_prediction, target_matrix)
         for variant_id in selected_ids:

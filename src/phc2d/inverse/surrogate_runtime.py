@@ -7,6 +7,7 @@ Copyright (c) 2026 fangtoast. All rights reserved.
 
 from __future__ import annotations
 
+from contextlib import nullcontext
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -19,7 +20,63 @@ from phc2d.inverse.runtime_support import _as_mapping, _read_csv_rows, _read_yam
 from phc2d.models import build_model, get_model_spec
 
 
-class _MockSurrogate:
+def _candidate_model_inputs(candidates: Any, output_repr: str, spec: DataRepresentationSpec) -> Any:
+    """Build the checkpoint inputs from generator wedges or saved occupancy rasters."""
+    kind = spec.input_repr
+    if output_repr == "rho_grid" and candidates.ndim == 3:
+        if spec.grid_shape is not None and tuple(candidates.shape[1:]) != tuple(spec.grid_shape):
+            raise ValueError("candidate raster shape does not match the configured grid")
+        if kind == "rho_grid":
+            return candidates
+        if kind == "image_binary":
+            return candidates.unsqueeze(-1)
+        raise ValueError(f"full raster candidates cannot supply the {kind} model representation")
+
+    flat = candidates.reshape(int(candidates.shape[0]), -1)
+    if kind in {"rho_wedge", "param_vector"}:
+        return flat
+    if not candidates.requires_grad:
+        # Use the same sample transform as training for ordinary scoring.
+        rows = [make_input({"rho": row}, spec) for row in flat.detach().cpu().numpy()]
+        return candidates.new_tensor(np.stack(rows))
+    if kind in {"epsilon_grid", "image_epsilon"}:
+        grid = epsilon_from_rho_torch(flat, grid_shape=spec.grid_shape)
+    elif kind in {"rho_grid", "image_binary"}:
+        grid = lift_rho_to_grid_torch(flat, grid_shape=spec.grid_shape)
+    else:
+        raise ValueError(f"no differentiable input transform for {kind}")
+    # Torch lifting includes a channel axis. Match make_input's sample layout.
+    grid = grid.squeeze(1)
+    return grid.unsqueeze(-1) if kind in {"image_binary", "image_epsilon"} else grid
+
+
+class _PhysicalOutputSurrogate:
+    """Tensor and array views of checkpoints trained directly on physical targets."""
+
+    torch: Any
+    device: Any
+
+    def _physical_prediction(self, candidates: Any) -> Any:
+        raise NotImplementedError
+
+    def predict(self, rho: Any) -> np.ndarray:
+        return self.predict_torch(rho, no_grad=True).detach().cpu().numpy()
+
+    def predict_torch(self, rho: Any, *, standardized: bool = False, no_grad: bool = False) -> Any:
+        if standardized:
+            raise ValueError("standardized output requires a checkpoint target normalizer")
+        if self.torch is None or self.device is None:
+            raise RuntimeError("tensor prediction requires torch and device")
+        with self.torch.no_grad() if no_grad else nullcontext():
+            candidates = self.torch.as_tensor(rho, dtype=self.torch.float32, device=self.device)
+            return self._physical_prediction(candidates)
+
+    def predict_tensor(self, candidates: Any) -> Any:
+        """Historical physical-output entry point."""
+        return self.predict_torch(candidates)
+
+
+class _MockSurrogate(_PhysicalOutputSurrogate):
     """Dependency-light forward surrogate for smoke ranking and replay."""
 
     def __init__(
@@ -55,7 +112,7 @@ class _MockSurrogate:
         pred = flat @ self._weights + self._bias
         return pred.reshape(int(pred.shape[0]), *self._target_shape)
 
-    def predict_tensor(self, candidates: Any) -> Any:
+    def _physical_prediction(self, candidates: Any) -> Any:
         if self.torch is None or self.device is None or self._weights_tensor is None or self._bias_tensor is None:
             raise RuntimeError("predict_tensor requires torch and device")
         flat = candidates.reshape(int(candidates.shape[0]), -1).to(dtype=self.torch.float32, device=self.device)
@@ -69,7 +126,7 @@ class _MockSurrogate:
         return pred.reshape(int(pred.shape[0]), *self._target_shape)
 
 
-class _QueryFrozenSurrogate:
+class _QueryFrozenSurrogate(_PhysicalOutputSurrogate):
     """Frozen query surrogate that predicts full ``Wh`` by sweeping physical k points."""
 
     def __init__(self, cfg: GenerativeInverseConfig, *, torch: Any, device: Any) -> None:
@@ -104,10 +161,8 @@ class _QueryFrozenSurrogate:
             )
         self.input_repr = str(dataset_cfg.get("input_repr", dataset_cfg.get("representation", "epsilon_grid")))
         self.model_name = checkpoint_model_name
-        first = make_input(
-            {"rho": self.dataset.rho[0]},
-            DataRepresentationSpec(input_repr=self.input_repr, output_target="band_query"),
-        )
+        self.spec = DataRepresentationSpec(input_repr=self.input_repr, output_target="band_query")
+        first = make_input({"rho": self.dataset.rho[0]}, self.spec)
         self.model = build_model(
             self.model_name,
             input_shape=(1, *tuple(int(v) for v in np.asarray(first).shape)),
@@ -117,35 +172,16 @@ class _QueryFrozenSurrogate:
         ).to(device)
         self.model.load_state_dict(payload["state_dict"])
         self.model.eval()
+        self.model.requires_grad_(False)
         self.checkpoint_path = checkpoint_path
 
-    def _candidate_inputs(self, candidates: Any) -> Any:
-        if bool(getattr(candidates, "requires_grad", False)):
-            flat = candidates.reshape(int(candidates.shape[0]), -1)
-            if self.input_repr in {"epsilon_grid", "image_epsilon"}:
-                return epsilon_from_rho_torch(flat)
-            if self.input_repr in {"rho_grid", "image_binary"}:
-                return lift_rho_to_grid_torch(flat)
-            return flat
-        arr = candidates.detach().cpu().numpy().astype(np.float32)
-        rows = [
-            make_input(
-                {"rho": row.reshape(-1)},
-                DataRepresentationSpec(input_repr=self.input_repr, output_target="band_query"),
-            )
-            for row in arr.reshape(int(arr.shape[0]), -1)
-        ]
-        return self.torch.as_tensor(np.stack(rows, axis=0), dtype=self.torch.float32, device=self.device)
-
-    def predict_tensor(self, candidates: Any) -> Any:
-        structure = self._candidate_inputs(candidates)
+    def _physical_prediction(self, candidates: Any) -> Any:
+        structure = _candidate_model_inputs(candidates, self.cfg.output_repr, self.spec)
         k_coordinates = self.torch.as_tensor(self.k_path.coordinates, dtype=self.torch.float32, device=self.device)
         preds: list[Any] = []
-        context = self.torch.enable_grad() if bool(getattr(candidates, "requires_grad", False)) else self.torch.no_grad()
-        with context:
-            for k_coord in k_coordinates:
-                repeated_k = k_coord.reshape(1, -1).expand(int(structure.shape[0]), -1)
-                preds.append(self.model(structure, repeated_k))
+        for k_coord in k_coordinates:
+            repeated_k = k_coord.reshape(1, -1).expand(int(structure.shape[0]), -1)
+            preds.append(self.model(structure, repeated_k))
         prediction = self.torch.stack(preds, dim=1)
         expected = (int(structure.shape[0]), int(self.dataset.nk), int(self.dataset.nb))
         if tuple(int(item) for item in prediction.shape) != expected:
@@ -156,7 +192,7 @@ class _QueryFrozenSurrogate:
         return prediction
 
 
-class _ForwardFrozenSurrogate:
+class _ForwardFrozenSurrogate(_PhysicalOutputSurrogate):
     """Frozen full-spectrum forward surrogate used for legacy inverse ranking."""
 
     def __init__(self, cfg: GenerativeInverseConfig, *, torch: Any, device: Any) -> None:
@@ -198,33 +234,12 @@ class _ForwardFrozenSurrogate:
         ).to(device)
         self.model.load_state_dict(payload["state_dict"])
         self.model.eval()
+        self.model.requires_grad_(False)
         self.checkpoint_path = checkpoint_path
 
-    def _candidate_inputs(self, candidates: Any) -> Any:
-        if bool(getattr(candidates, "requires_grad", False)):
-            flat = candidates.reshape(int(candidates.shape[0]), -1)
-            if self.input_repr in {"rho_wedge", "param_vector"}:
-                return flat
-            if self.input_repr in {"epsilon_grid", "image_epsilon"}:
-                return epsilon_from_rho_torch(flat, grid_shape=self.spec.grid_shape)
-            if self.input_repr in {"rho_grid", "image_binary"}:
-                return lift_rho_to_grid_torch(flat, grid_shape=self.spec.grid_shape)
-            return flat
-        arr = candidates.detach().cpu().numpy().astype(np.float32)
-        rows = []
-        for item in arr:
-            if self.cfg.output_repr == "rho_grid":
-                row = {"rho_grid": np.asarray(item, dtype=np.float32)}
-            else:
-                row = {"rho": np.asarray(item, dtype=np.float32).reshape(-1)}
-            rows.append(make_input(row, self.spec))
-        return self.torch.as_tensor(np.stack(rows, axis=0), dtype=self.torch.float32, device=self.device)
-
-    def predict_tensor(self, candidates: Any) -> Any:
-        x = self._candidate_inputs(candidates)
-        context = self.torch.enable_grad() if bool(getattr(candidates, "requires_grad", False)) else self.torch.no_grad()
-        with context:
-            pred = self.model(x)
+    def _physical_prediction(self, candidates: Any) -> Any:
+        x = _candidate_model_inputs(candidates, self.cfg.output_repr, self.spec)
+        pred = self.model(x)
         expected_size = int(self.dataset.nk) * int(self.dataset.nb)
         if int(pred.reshape(int(pred.shape[0]), -1).shape[1]) != expected_size:
             raise ValueError(

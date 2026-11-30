@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 
 from phc2d.forward.full_cell_evaluation import evaluate_full_cell
-from phc2d.inverse.frozen_band_adapter import FrozenBandAdapter
+from phc2d.surrogates import FrozenBandAdapter, predict_bands_torch
 
 
 def replay(*, dataset: str | Path, dataset_sha256: str, grid_field: str,
@@ -71,7 +71,7 @@ def replay(*, dataset: str | Path, dataset_sha256: str, grid_field: str,
     loader = torch.utils.data.DataLoader(torch.utils.data.TensorDataset(torch.from_numpy(grids),
         torch.from_numpy(normalized)),batch_size=batch_size,shuffle=False)
     def forward(_model, inputs, **_kwargs):
-        return predictor.predict_normalized_tensor(inputs)
+        return predict_bands_torch(predictor, inputs, standardized=True, no_grad=True)
     started=time.monotonic()
     metrics=evaluate_full_cell(predictor.model,loader,device=predictor.device,mean=predictor.mean,
         std=predictor.std,model_spec=predictor.spec,k_points=predictor.k_points,lane_index=predictor.lane_index,

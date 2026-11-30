@@ -17,8 +17,8 @@ import numpy as np
 
 from phc2d.data.full_cell_spec import FullCellStructureSpec
 from phc2d.data.differentiable_fourier import fourier_material_weight
-from phc2d.inverse.frozen_band_adapter import FrozenBandAdapter
 from phc2d.inverse.differentiable_runtime import configure_design_runtime
+from phc2d.surrogates import FrozenBandAdapter, predict_bands_torch
 
 
 def audit_locked_soft(lock: Mapping[str, Any], predictor: Any, config: Mapping[str, Any]) -> dict[str, Any]:
@@ -52,8 +52,7 @@ def audit_locked_soft(lock: Mapping[str, Any], predictor: Any, config: Mapping[s
         soft = fourier_material_weight(structure, params, coefficient_keys=keys,
             master_resolution=config['source_resolution'], output_resolution=config['input_resolution'],
             temperature=config['temperature'])
-        with torch.no_grad():
-            bands = predictor.predict_tensor(soft.unsqueeze(0)).detach().cpu().numpy()[0]
+        bands = predict_bands_torch(predictor, soft.unsqueeze(0), no_grad=True).detach().cpu().numpy()[0]
         hard = np.asarray(candidate.get('bands', hard_predictions.get(candidate['master_grid_sha256'])), dtype=np.float64)
         bands = np.asarray(bands, dtype=np.float64)
         if (bands.ndim != 2 or hard.shape != bands.shape or not np.isfinite(bands).all()

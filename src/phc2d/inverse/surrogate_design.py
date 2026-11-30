@@ -23,6 +23,7 @@ from phc2d.inverse.perturbation_screen import (compare_predictor_devices,
                                                periodic_perturbation_grids, predict_perturbed_gap,
                                                project_perturbed_band_order)
 from phc2d.inverse.robust_gap import common_gap
+from phc2d.surrogates import predict_bands_torch
 from phc2d.inverse.fourier_design import update_fourier_binary
 
 
@@ -197,8 +198,7 @@ def _replay_selected_prediction(structure: FullCellStructureSpec, predictor: Any
         geometry_constraints=options.get('geometry_constraints'))
     if geometry.status != 'eligible':
         return {'status': geometry.status, 'offsets': [0.0], 'gap': None}
-    with torch.no_grad():
-        bands = predictor.predict_tensor(torch.as_tensor(geometry.raster[None, ...], dtype=torch.float32)).detach().cpu().numpy()
+    bands = predict_bands_torch(predictor, torch.as_tensor(geometry.raster[None, ...], dtype=torch.float32), no_grad=True).detach().cpu().numpy()
     if bands.ndim != 3 or bands.shape[0] != 1 or any(size == 0 for size in bands.shape):
         raise ValueError('predictor must return [1,k,band] frequencies')
     if not np.isfinite(bands).all():
@@ -477,7 +477,7 @@ def main() -> None:
     config = json.loads(config_bytes)
     source_bytes = Path(config['source']).read_bytes()
     source = FullCellStructureSpec.from_mapping(json.loads(source_bytes))
-    from phc2d.inverse.frozen_band_adapter import FrozenBandAdapter
+    from phc2d.surrogates import FrozenBandAdapter
     predictor = FrozenBandAdapter(config['checkpoint'], sha256=config['checkpoint_sha256'], device=args.device)
     options = dict(config['search_options'])
     options['coefficient_keys'] = tuple(tuple(key) for key in options['coefficient_keys'])

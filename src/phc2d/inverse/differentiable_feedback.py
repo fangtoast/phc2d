@@ -20,6 +20,7 @@ from phc2d.inverse.differentiable_objective import (optimize_corrected_fourier_a
                                                      optimize_corrected_fourier_black_box)
 from phc2d.inverse.differentiable_selection import rank_hard_trajectory
 from phc2d.inverse.local_edge_correction import fit_composite_edge_correction
+from phc2d.surrogates import predict_bands_torch
 
 
 def propose_corrected_design(source: Any, predictor: Any, observations: Sequence[Mapping[str, Any]], *,
@@ -91,7 +92,7 @@ def propose_corrected_design(source: Any, predictor: Any, observations: Sequence
             raster = fourier_material_weight(source, parameters, coefficient_keys=keys,
                 master_resolution=config['source_resolution'], output_resolution=config['input_resolution'],
                 temperature=config['temperature'])
-            bands = predictor.predict_tensor(raster.unsqueeze(0))
+            bands = predict_bands_torch(predictor, raster.unsqueeze(0))
             smooth = smooth_band_edges(bands, lower_band=config['lower_band'], beta=config['beta'])[0]
             exact = torch.stack((bands[0, :, config['lower_band'] - 1].max(),
                                  bands[0, :, config['lower_band']].min()))
@@ -118,7 +119,7 @@ def main() -> None:
     """Run one frozen feedback version from an explicitly configured observation batch."""
     from phc2d.data.full_cell_spec import FullCellStructureSpec
     from phc2d.inverse.audit_refine import read_checked_json
-    from phc2d.inverse.frozen_band_adapter import FrozenBandAdapter
+    from phc2d.surrogates import FrozenBandAdapter
     from phc2d.inverse.differentiable_runtime import configure_design_runtime
 
     parser = argparse.ArgumentParser(description=__doc__)
