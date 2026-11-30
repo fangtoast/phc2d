@@ -98,7 +98,7 @@ def run_corrected_robust_trials(manifest: Mapping[str, Any], feedback: Mapping[s
 
 
 def main() -> None:
-    from phc2d.inverse.differentiable_mvp import load_design_inputs
+    from phc2d.workflows.inverse.design_inputs import load_design_inputs
 
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('manifest', 'feedback', 'source', 'checkpoint', 'mode', 'output'):

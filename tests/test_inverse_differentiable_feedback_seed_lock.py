@@ -4,7 +4,7 @@ import hashlib
 import numpy as np
 import pytest
 
-from phc2d.inverse.differentiable_feedback_seed_lock import lock_stencils
+from phc2d.workflows.inverse.physical_feedback.seed_lock import lock_stencils
 
 
 def test_feedback_seed_lock_checks_offsets_and_frozen_identity():

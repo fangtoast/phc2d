@@ -9,8 +9,8 @@ import pytest
 
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
 from phc2d.inverse.differentiable_campaign_handoff import build_campaign_request
-from phc2d.inverse.differentiable_feedback_handoff import _serialized, lock_feedback_round, validate_round_summaries
-from phc2d.inverse.differentiable_feedback_round import freeze_round
+from phc2d.workflows.inverse.physical_feedback.replay_requests import _serialized, lock_feedback_round, validate_round_summaries
+from phc2d.workflows.inverse.physical_feedback.rounds import freeze_round
 from phc2d.inverse.feedback_state import start_feedback
 
 
@@ -90,3 +90,15 @@ def test_round_summaries_require_complete_matching_gpu_shards():
     bad = copy.deepcopy(summary); bad['runtime']['matmul_tf32_enabled'] = True
     with pytest.raises(ValueError, match='identity mismatch'):
         validate_round_summaries([bad], **kw)
+
+
+def test_historic_command_paths_forward_to_physical_feedback_stages():
+    from importlib import import_module
+
+    for old, new in (
+        ('differentiable_feedback_gpu', 'worker'), ('differentiable_feedback_seed', 'seeds'),
+        ('differentiable_feedback_campaign', 'run'), ('differentiable_feedback_advance', 'advance'),
+        ('differentiable_feedback_handoff', 'replay_requests'), ('differentiable_feedback_analysis', 'analysis'),
+    ):
+        assert import_module('phc2d.inverse.' + old).main is import_module(
+            'phc2d.workflows.inverse.physical_feedback.' + new).main

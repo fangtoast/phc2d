@@ -3,7 +3,7 @@ import copy
 import hashlib
 import numpy as np
 import pytest
-from phc2d.inverse.differentiable_feedback_reuse import plan_seed_reuse, rebind_seed_results
+from phc2d.workflows.inverse.physical_feedback.seed_reuse import plan_seed_reuse, rebind_seed_results
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
 from phc2d.inverse.perturbation_screen import periodic_perturbation_grids
 

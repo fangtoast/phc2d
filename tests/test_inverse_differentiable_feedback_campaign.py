@@ -1,7 +1,7 @@
 """Verify matched feedback arms share the same frozen seed evidence."""
 import copy
 import pytest
-from phc2d.inverse.differentiable_feedback_campaign import (initialize_feedback_arms,
+from phc2d.workflows.inverse.physical_feedback.run import (initialize_feedback_arms,
     prepare_round_configuration, run_feedback_arm_round)
 
 
@@ -64,7 +64,7 @@ def test_round_runner_freezes_proposal_and_refuses_to_overwrite(tmp_path, monkey
     from dataclasses import asdict
     from phc2d.inverse.feedback_state import start_feedback
     import phc2d.inverse.feedback.proposal as proposal_module
-    import phc2d.inverse.differentiable_feedback_round as round_module
+    import phc2d.workflows.inverse.physical_feedback.rounds as round_module
     physical = {'row': {'lower_band_one_based': 1, 'refined_lower_edge_frequency': .4,
                 'refined_upper_edge_frequency': .6, 'last_refinement_stable': True,
                 'resolution_stable': True, 'adaptive_refinement_converged': True},
@@ -85,6 +85,16 @@ def test_round_runner_freezes_proposal_and_refuses_to_overwrite(tmp_path, monkey
     output = tmp_path / 'round'
     kwargs = dict(base={'seed': 42}, campaign={'rounds': 3, 'evaluations_per_round': 20, 'ridge': 1e-6},
         source_meta={'source_id': 8, 'source_sha256': 'source'}, source=None, predictor=None, round_index=0, output=output)
+    # An interrupted worker can be retried without exposing a partial arm to the handoff.
+    def interrupt_write(directory, **_kwargs):
+        directory.mkdir()
+        (directory / 'request.json').write_bytes(b'{')
+        raise OSError('interrupted round write')
+    with monkeypatch.context() as patch:
+        patch.setattr(round_module, 'save_round_request', interrupt_write)
+        with pytest.raises(OSError, match='interrupted round write'):
+            run_feedback_arm_round(arm, **kwargs)
+    assert not output.exists()
     assert run_feedback_arm_round(arm, **kwargs)['status'] == 'frozen'
     assert json.loads((output / 'proposal.json').read_text()) == proposal
     assert json.loads((output / 'config.json').read_text())['steps'] == 19

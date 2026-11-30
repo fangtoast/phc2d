@@ -84,7 +84,7 @@ def predict_stencil_scenarios(stencil: Mapping[str, Any], source: Any, predictor
 
 
 def main() -> None:
-    from phc2d.inverse.differentiable_mvp import load_design_inputs
+    from phc2d.workflows.inverse.design_inputs import load_design_inputs
 
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('manifest', 'source', 'checkpoint', 'stencil-directory', 'output'):

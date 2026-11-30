@@ -2,7 +2,7 @@
 import copy
 import pytest
 
-from phc2d.inverse.differentiable_feedback_observations import bind_seed_observations
+from phc2d.workflows.inverse.physical_feedback.observations import bind_seed_observations
 
 
 def test_seed_observations_reuse_only_identical_grids():

@@ -52,9 +52,10 @@ def test_failed_preflight_keeps_diagnostic_values(tmp_path, monkeypatch):
         epsilon_air, epsilon_material = 1., 8.9
     class Predictor:
         model_name, k_points_sha256, input_shape, output_shape = 'global_local_band_operator_v1', 'k', (16, 16), (2, 2)
-    monkeypatch.setattr(differentiable_mvp, 'read_checked_json', lambda *args: ({}, 'source'))
-    monkeypatch.setattr(differentiable_mvp.FullCellStructureSpec, 'from_mapping', lambda data: Source())
-    monkeypatch.setattr(differentiable_mvp, 'FrozenBandAdapter', lambda *args, **kwargs: Predictor())
+    from phc2d.workflows.inverse import design_inputs
+    monkeypatch.setattr(design_inputs, 'read_checked_json', lambda *args: ({}, 'source'))
+    monkeypatch.setattr(design_inputs.FullCellStructureSpec, 'from_mapping', lambda data: Source())
+    monkeypatch.setattr(design_inputs, 'FrozenBandAdapter', lambda *args, **kwargs: Predictor())
     monkeypatch.setattr(torch, 'load', lambda *args, **kwargs: {'model_params': {'local_kernel': 3},
         'resolved_config': {'experiment': {'domain': 'k5_binary', 'seed': 0}, 'runtime': config['runtime']},
         'model_identity': {'architecture_fingerprint': 'fingerprint'}})

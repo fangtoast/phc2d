@@ -3,7 +3,7 @@ import pytest
 torch = pytest.importorskip('torch')
 
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
-from phc2d.inverse.differentiable_feedback_seed import prepare_feedback_stencil
+from phc2d.workflows.inverse.physical_feedback.seeds import prepare_feedback_stencil
 from phc2d.inverse.differentiable_robust_stencil import predict_stencil_scenarios
 from phc2d.inverse.differentiable_robust_feedback import (bind_scenario_feedback,
     bind_robust_stencil_batch, fit_scenario_corrections)

@@ -3,7 +3,7 @@ from dataclasses import asdict
 
 import pytest
 
-from phc2d.inverse.differentiable_feedback_final import freeze_final_feedback
+from phc2d.workflows.inverse.physical_feedback.final_selection import freeze_final_feedback
 from phc2d.inverse.feedback_state import finish_feedback, propose_feedback, start_feedback
 
 

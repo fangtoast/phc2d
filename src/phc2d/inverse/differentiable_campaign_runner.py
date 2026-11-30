@@ -13,7 +13,8 @@ import os
 from pathlib import Path
 from typing import Any, Mapping
 
-from phc2d.inverse.differentiable_mvp import load_design_inputs, run_shard
+from phc2d.inverse.differentiable_mvp import run_shard
+from phc2d.workflows.inverse.design_inputs import load_design_inputs
 from phc2d.inverse.differentiable_robust import run_robust_shard
 
 
