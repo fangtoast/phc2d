@@ -28,7 +28,7 @@ from phc2d.physics.effective_index_validation import (
     CANDIDATES,
     build_near_gamma_k_points,
 )
-from phc2d.plotting.effective_index import write_effective_index_figures
+from phc2d.plot.effective_index import write_effective_index_figures
 from phc2d.replay.effective_index_stages import (
     StructureSolver,
     UniformSolver,
