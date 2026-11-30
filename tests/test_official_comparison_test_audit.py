@@ -9,7 +9,8 @@ import json
 
 import pytest
 
-from phc2d.workflows.forward.operator_comparison.audit import audit_cell, file_digest
+from phc2d.data.full_cell_mixed import file_sha256 as file_digest
+from phc2d.workflows.forward.operator_comparison.audit import audit_cell
 
 
 def _write_csv(path, rows):

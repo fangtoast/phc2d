@@ -40,6 +40,8 @@ jobs:
       - name: Run repository and public contracts
         run: |
           python -m pytest -q \
+            tests/test_job_module_routes.py \
+            tests/test_source_ownership.py \
             tests/test_repository_hygiene.py \
             tests/test_data_catalog.py \
             tests/test_public_api_contracts.py \
@@ -79,3 +81,20 @@ jobs:
             tests/test_inverse_frozen_band_adapter.py::test_rejects_wrong_hash_and_shape \
             tests/test_inverse_surrogate_prediction.py \
             tests/test_a2_inverse_benchmark.py::test_binary_candidates_are_deduplicated_and_hamming_separated
+      - name: Exercise CPU feedback, frozen audits and checkpoint compatibility
+        env:
+          OMP_NUM_THREADS: "1"
+          MPLBACKEND: Agg
+        run: |
+          python -m pytest -q \
+            tests/test_forward_migration_entries.py \
+            tests/test_adaptive_convergence.py \
+            tests/test_differentiable_fourier.py \
+            tests/test_inverse_differentiable_feedback.py \
+            tests/test_inverse_differentiable_feedback_round.py \
+            tests/test_inverse_differentiable_feedback_final.py \
+            tests/test_inverse_audit_mpb.py \
+            tests/test_acceptance_audit.py \
+            tests/test_inverse_checkpoint_validation_replay.py \
+            tests/test_phc2d_model_architecture.py \
+            tests/test_phc2d_model_report_audit.py
