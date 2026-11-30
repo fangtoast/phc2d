@@ -19,45 +19,99 @@ from typing import Any, Mapping
 import numpy as np
 import yaml
 
-from phc2d.models import architecture_fingerprint, build_model, describe_model_identity, get_model_spec
-from phc2d.physics import canonicalize_complex_efield, derive_epsilon_on_field_grid, derive_epsilon_on_field_grid_torch, evaluate_te_bloch_eigen_residual, evaluate_te_bloch_eigen_residual_torch, pino_te_physics_loss
-from phc2d.runs import ensure_figures_dir, make_run_dir, setup_logging, write_json, write_metrics, write_resolved_config, write_results, write_run_meta
-from phc2d.training import DeviceConfig, collect_device_metadata, peak_gpu_memory_mb, resolve_device, synchronize_device
-
-
-ROOT = Path(__file__).resolve().parents[4]
-
-
-@dataclass(frozen=True)
-class FieldEigenData:
-    grid: np.ndarray
-    context: np.ndarray
-    target: np.ndarray
-    frequency: np.ndarray
-    epsilon: np.ndarray
-    k_point: np.ndarray
-    dx: np.ndarray
-    dy: np.ndarray
-    record_id: np.ndarray
-    source_id: np.ndarray
-    split: np.ndarray
-    indices: dict[str, np.ndarray]
-    dataset_hash: str
-    field_shape: tuple[int, int]
-
-
-@dataclass(frozen=True)
-class DenseFrequencyData:
-    """Train-only dense-k frequency contexts bound to B3 source structures."""
-
-    source_grid: np.ndarray
-    source_epsilon: np.ndarray
-    source_index: np.ndarray
-    context: np.ndarray
-    frequency: np.ndarray
-    source_ids: np.ndarray
-    v2_dataset_hash: str
-    k_path_hash: str
+from phc2d.forward.field_prediction.field_alignment import (
+    epsilon_on_field_grid_numpy as _epsilon_on_field_grid_numpy,
+)
+from phc2d.forward.field_prediction.field_alignment import (
+    evaluate_metrics as _evaluate_metrics,
+)
+from phc2d.forward.field_prediction.field_alignment import (
+    phase_align_numpy as _phase_align_numpy,
+)
+from phc2d.forward.field_prediction.field_alignment import (
+    relative_l2_numpy as _relative_l2_numpy,
+)
+from phc2d.forward.field_prediction.field_losses import (
+    data_loss as _data_loss,
+)
+from phc2d.forward.field_prediction.field_losses import (
+    gradient_norm as _gradient_norm,
+)
+from phc2d.forward.field_prediction.field_losses import (
+    parameter_groups_for_gradient_audit as _parameter_groups_for_gradient_audit,
+)
+from phc2d.forward.field_prediction.field_losses import (
+    pde_gradient_audit as _pde_gradient_audit,
+)
+from phc2d.forward.field_prediction.field_losses import (
+    periodic_grid_torch as _periodic_grid_torch,
+)
+from phc2d.forward.field_prediction.field_losses import (
+    phase_invariant_field_loss,
+    physics_frequency_for_residual,
+    physics_frequency_from_prediction,
+)
+from phc2d.forward.field_prediction.field_losses import (
+    rayleigh_consistency_loss as _rayleigh_consistency_loss,
+)
+from phc2d.forward.field_prediction.field_losses import (
+    torch_active_complex as _torch_active_complex,
+)
+from phc2d.forward.field_prediction.field_samples import (
+    ROOT,
+    DenseFrequencyData,
+    FieldEigenData,
+    active_channels_to_complex,
+    complex_to_active_channels,
+    load_field_eigen_v2,
+    reconstruct_full_te_fields,
+)
+from phc2d.forward.field_prediction.field_samples import (
+    decode_text as _decode,
+)
+from phc2d.forward.field_prediction.field_samples import (
+    file_digest as _hash,
+)
+from phc2d.forward.field_prediction.field_samples import (
+    load_dense_frequency_supervision as _load_dense_frequency_supervision,
+)
+from phc2d.forward.field_prediction.field_samples import (
+    periodic_grid as _periodic_grid,
+)
+from phc2d.forward.field_prediction.field_samples import (
+    source_index as _source_index,
+)
+from phc2d.models import (
+    architecture_fingerprint,
+    build_model,
+    describe_model_identity,
+    get_model_spec,
+)
+from phc2d.physics import (
+    canonicalize_complex_efield,
+    derive_epsilon_on_field_grid,
+    derive_epsilon_on_field_grid_torch,
+    evaluate_te_bloch_eigen_residual,
+    evaluate_te_bloch_eigen_residual_torch,
+    pino_te_physics_loss,
+)
+from phc2d.runs import (
+    ensure_figures_dir,
+    make_run_dir,
+    setup_logging,
+    write_json,
+    write_metrics,
+    write_resolved_config,
+    write_results,
+    write_run_meta,
+)
+from phc2d.training import (
+    DeviceConfig,
+    collect_device_metadata,
+    peak_gpu_memory_mb,
+    resolve_device,
+    synchronize_device,
+)
 
 
 def is_field_eigen_v2_config(path: str | Path) -> bool:
@@ -69,305 +123,6 @@ def _torch():
     import torch
     from torch.utils.data import DataLoader, TensorDataset
     return torch, DataLoader, TensorDataset
-
-
-def _hash(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for block in iter(lambda: handle.read(8 * 1024 * 1024), b""):
-            digest.update(block)
-    return digest.hexdigest()
-
-
-def _decode(values: np.ndarray) -> np.ndarray:
-    return np.asarray([value.decode("utf-8") if isinstance(value, bytes) else str(value) for value in values])
-
-
-def complex_to_active_channels(values: np.ndarray) -> np.ndarray:
-    """Encode complex ``Ex/Ey/Hz`` as real channels without inactive TE zeros."""
-
-    array = np.asarray(values)
-    if array.ndim != 4 or array.shape[-1] != 3:
-        raise ValueError("Active TE values must have shape (sample, nx, ny, 3).")
-    return np.concatenate((array.real, array.imag), axis=-1).transpose(0, 3, 1, 2).astype(np.float32)
-
-
-def active_channels_to_complex(values: np.ndarray) -> np.ndarray:
-    array = np.asarray(values)
-    if array.ndim != 4 or array.shape[1] != 6:
-        raise ValueError("Active TE channels must have shape (sample, 6, nx, ny).")
-    moved = array.transpose(0, 2, 3, 1)
-    return moved[..., :3] + 1j * moved[..., 3:]
-
-
-def reconstruct_full_te_fields(active: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    values = np.asarray(active)
-    if values.ndim != 4 or values.shape[-1] != 3:
-        raise ValueError("Active TE complex fields must contain Ex/Ey/Hz.")
-    shape = (*values.shape[:3], 1, 3)
-    efield = np.zeros(shape, dtype=values.dtype)
-    hfield = np.zeros(shape, dtype=values.dtype)
-    efield[..., 0, :2] = values[..., :2]
-    hfield[..., 0, 2] = values[..., 2]
-    return efield, hfield
-
-
-def _periodic_grid(epsilon: np.ndarray, nx: int, ny: int, *, include_coordinates: bool, epsilon_range: tuple[float, float]) -> np.ndarray:
-    if nx % epsilon.shape[1] or ny % epsilon.shape[2]:
-        raise ValueError("epsilon-to-field grid ratio is not integral.")
-    low, high = epsilon_range
-    lifted = np.repeat(np.repeat((epsilon - low) / max(high - low, 1.0e-12), nx // epsilon.shape[1], axis=1), ny // epsilon.shape[2], axis=2)
-    channels = [lifted[:, None].astype(np.float32)]
-    if include_coordinates:
-        x = np.arange(nx, dtype=np.float32) / float(nx)
-        y = np.arange(ny, dtype=np.float32) / float(ny)
-        coordinate = np.stack(np.meshgrid(x, y, indexing="ij"), axis=0)
-        periodic = np.stack((np.sin(2 * np.pi * coordinate[0]), np.cos(2 * np.pi * coordinate[0]), np.sin(2 * np.pi * coordinate[1]), np.cos(2 * np.pi * coordinate[1])), axis=0)
-        channels.append(np.broadcast_to(periodic[None], (len(epsilon), 4, nx, ny)).astype(np.float32))
-    return np.concatenate(channels, axis=1)
-
-
-def load_field_eigen_v2(path: Path, cfg: Mapping[str, Any]) -> FieldEigenData:
-    import h5py
-
-    with h5py.File(path, "r") as handle:
-        efield = np.asarray(handle["efield_complex"])
-        hfield = np.asarray(handle["hfield_complex"])
-        epsilon = np.asarray(handle["epsilon"], dtype=np.float32)
-        k_point = np.asarray(handle["k_points"], dtype=np.float32)
-        band = np.asarray(handle["band_index"], dtype=np.float32)
-        frequency = np.asarray(handle["eigenfrequency"], dtype=np.float32)
-        dx = np.asarray(handle["dx"], dtype=np.float32)
-        dy = np.asarray(handle["dy"], dtype=np.float32)
-        split = _decode(np.asarray(handle["source_split"]))
-        record_id = _decode(np.asarray(handle["record_id"]))
-        source_id = _decode(np.asarray(handle["source_sample_id"]))
-        polarization = _decode(np.asarray(handle["polarization"]))
-    if set(value.upper() for value in polarization) != {"TE"}:
-        raise ValueError("B3 active component codec currently accepts only TE records.")
-    if efield.shape != hfield.shape or efield.ndim != 5 or efield.shape[-2:] != (1, 3):
-        raise ValueError("Field HDF5 must expose matching MPB Cartesian E/H tensors.")
-    active = np.concatenate((efield[..., 0, :2], hfield[..., 0, 2:3]), axis=-1)
-    target = complex_to_active_channels(active)
-    nx, ny = int(efield.shape[1]), int(efield.shape[2])
-    representation = dict(cfg.get("representation") or {})
-    normalization = dict(cfg.get("normalization") or {})
-    eps_range = tuple(float(value) for value in normalization.get("epsilon_range", (1.0, 8.9)))
-    grid = _periodic_grid(epsilon, nx, ny, include_coordinates=bool(representation.get("periodic_coordinates", True)), epsilon_range=eps_range)
-    k_scale = float(normalization.get("k_scale", 0.5))
-    band_range = tuple(float(value) for value in normalization.get("band_range_one_based", (float(band.min()), float(band.max()))))
-    context = np.stack((k_point[:, 0] / k_scale, k_point[:, 1] / k_scale, (band - band_range[0]) / max(band_range[1] - band_range[0], 1.0)), axis=1).astype(np.float32)
-    indices = {name: np.flatnonzero(split == name).astype(np.int64) for name in ("train", "val", "test")}
-    expected = dict(dict(cfg.get("dataset") or {}).get("expected_split_records") or {})
-    if expected and {name: len(indices[name]) for name in indices} != {name: int(expected[name]) for name in indices}:
-        raise ValueError("Field HDF5 does not match configured frozen source_split record counts.")
-    source_sets = {name: set(source_id[index].tolist()) for name, index in indices.items()}
-    if source_sets["train"] & source_sets["val"] or source_sets["train"] & source_sets["test"] or source_sets["val"] & source_sets["test"]:
-        raise ValueError("source_sample_id leakage across field source_split.")
-    return FieldEigenData(grid, context, target, frequency, epsilon, k_point, dx, dy, record_id, source_id, split, indices, _hash(path), (nx, ny))
-
-
-def _source_index(source_id: str) -> int:
-    try:
-        return int(str(source_id).rsplit("_", 1)[1])
-    except (IndexError, ValueError) as exc:
-        raise ValueError(f"Cannot map B3 source_sample_id {source_id!r} to V2 source index.") from exc
-
-
-def _load_dense_frequency_supervision(
-    data: FieldEigenData,
-    cfg: Mapping[str, Any],
-) -> DenseFrequencyData | None:
-    """Load train-only V2 dense-k labels without adding frequency to model inputs."""
-
-    training = dict(cfg.get("training") or {})
-    raw = dict(training.get("dense_frequency_supervision") or {})
-    if not bool(raw.get("enabled", False)):
-        return None
-    dataset_path = ROOT / str(raw["v2_frequency_dataset_path"])
-    k_path_path = ROOT / str(raw["k_path_sidecar_path"])
-    expected_dataset_hash = str(raw["v2_frequency_dataset_sha256"])
-    expected_k_path_hash = str(raw["k_path_sidecar_sha256"])
-    if _hash(dataset_path) != expected_dataset_hash:
-        raise ValueError("Dense-frequency V2 dataset SHA256 mismatch.")
-    if _hash(k_path_path) != expected_k_path_hash:
-        raise ValueError("Dense-frequency k-path sidecar SHA256 mismatch.")
-    sidecar = json.loads(k_path_path.read_text(encoding="utf-8"))
-    points = np.asarray(sidecar.get("k_points"), dtype=np.float32)
-    if points.ndim != 2 or points.shape[1] != 2 or len(points) != int(sidecar.get("Nk", -1)):
-        raise ValueError("Dense-frequency sidecar has invalid k_points.")
-    with np.load(dataset_path, allow_pickle=False) as bundle:
-        wh = np.asarray(bundle["Wh"], dtype=np.float32)
-        idx_train = set(int(value) for value in np.asarray(bundle["idx_train"], dtype=np.int64).tolist())
-    band_range = tuple(int(value) for value in dict(cfg.get("normalization") or {})["band_range_one_based"])
-    bands = np.arange(band_range[0], band_range[1] + 1, dtype=np.int64)
-    if wh.ndim != 3 or wh.shape[1] != len(points) or int(bands[-1]) > wh.shape[2]:
-        raise ValueError("Dense-frequency Wh shape does not match configured k-path or band range.")
-    train_sources = sorted(set(str(data.source_id[index]) for index in data.indices["train"]))
-    source_to_record: dict[str, int] = {}
-    for index in data.indices["train"]:
-        source_to_record.setdefault(str(data.source_id[index]), int(index))
-    if set(source_to_record) != set(train_sources):
-        raise ValueError("Dense-frequency source map must contain exactly B3 train sources.")
-    source_rows: list[int] = []
-    source_ids: list[str] = []
-    for source_id in train_sources:
-        index = _source_index(source_id)
-        if index not in idx_train:
-            raise ValueError(f"Dense-frequency source {source_id!r} is not in the V2 train split.")
-        source_rows.append(source_to_record[source_id]); source_ids.append(source_id)
-    source_grid = data.grid[np.asarray(source_rows, dtype=np.int64)]
-    source_epsilon = data.epsilon[np.asarray(source_rows, dtype=np.int64)]
-    source_indices = np.repeat(np.arange(len(source_rows), dtype=np.int64), len(points) * len(bands))
-    repeated_points = np.tile(np.repeat(points, len(bands), axis=0), (len(source_rows), 1))
-    repeated_bands = np.tile(np.tile(bands, len(points)), len(source_rows))
-    k_scale = float(dict(cfg.get("normalization") or {})["k_scale"])
-    context = np.stack((repeated_points[:, 0] / k_scale, repeated_points[:, 1] / k_scale, (repeated_bands - bands[0]) / max(float(bands[-1] - bands[0]), 1.0)), axis=1).astype(np.float32)
-    frequency = wh[np.repeat(np.asarray([_source_index(value) for value in source_ids], dtype=np.int64), len(points) * len(bands)), np.tile(np.repeat(np.arange(len(points)), len(bands)), len(source_rows)), np.tile(np.tile(bands - 1, len(points)), len(source_rows))]
-    if not np.isfinite(frequency).all() or np.any(frequency <= 0.0):
-        raise ValueError("Dense-frequency supervision contains non-positive or non-finite frequencies.")
-    return DenseFrequencyData(source_grid, source_epsilon, source_indices, context, frequency.astype(np.float32), np.asarray(source_ids), expected_dataset_hash, expected_k_path_hash)
-
-
-def _torch_active_complex(torch: Any, channels: Any) -> Any:
-    moved = channels.permute(0, 2, 3, 1)
-    return torch.complex(moved[..., :3], moved[..., 3:])
-
-
-def phase_invariant_field_loss(
-    torch: Any,
-    prediction: Any,
-    target: Any,
-    *,
-    epsilon: Any,
-    e_weight: float = 0.5,
-    h_weight: float = 0.5,
-) -> tuple[Any, Any, Any, Any]:
-    """Return a shared-phase field loss using the electric-energy metric."""
-
-    pred = _torch_active_complex(torch, prediction)
-    truth = _torch_active_complex(torch, target)
-    eps = derive_epsilon_on_field_grid_torch(
-        epsilon.to(dtype=pred.real.dtype, device=pred.device),
-        (int(pred.shape[1]), int(pred.shape[2])),
-    )
-    inner = (pred[..., :2].conj() * eps[..., None] * truth[..., :2]).flatten(1).sum(1)
-    phase = inner / inner.abs().clamp_min(1.0e-12)
-    aligned = pred * phase[:, None, None, None]
-    e_loss = (
-        (eps[..., None] * (aligned[..., :2] - truth[..., :2]).abs().square()).flatten(1).sum(1)
-        / (eps[..., None] * truth[..., :2].abs().square()).flatten(1).sum(1).clamp_min(1.0e-12)
-    ).mean()
-    h_loss = ((aligned[..., 2:] - truth[..., 2:]).abs().square().flatten(1).sum(1) / truth[..., 2:].abs().square().flatten(1).sum(1).clamp_min(1.0e-12)).mean()
-    if e_weight < 0.0 or h_weight < 0.0 or e_weight + h_weight <= 0.0:
-        raise ValueError("Field loss weights must be non-negative with a positive sum.")
-    normalizer = float(e_weight + h_weight)
-    return (float(e_weight) * e_loss + float(h_weight) * h_loss) / normalizer, e_loss, h_loss, aligned
-
-
-def _data_loss(
-    torch: Any,
-    prediction: Any,
-    frequency_z: Any,
-    target: Any,
-    target_frequency_z: Any,
-    *,
-    epsilon: Any,
-    loss_weights: Mapping[str, float] | None = None,
-):
-    weights = dict(loss_weights or {})
-    field_weight = float(weights.get("field", 1.0))
-    frequency_weight = float(weights.get("frequency", 0.1))
-    if field_weight < 0.0 or frequency_weight < 0.0:
-        raise ValueError("Field and frequency loss weights must be non-negative.")
-    field_loss, e_loss, h_loss, _ = phase_invariant_field_loss(
-        torch,
-        prediction,
-        target,
-        epsilon=epsilon,
-        e_weight=float(weights.get("e", 0.5)),
-        h_weight=float(weights.get("h", 0.5)),
-    )
-    frequency_loss = (frequency_z - target_frequency_z).square().mean()
-    return field_weight * field_loss + frequency_weight * frequency_loss, e_loss, h_loss, frequency_loss
-
-
-def _parameter_groups_for_gradient_audit(model: Any) -> dict[str, list[Any]]:
-    """Return explicitly named frequency-head and field-decoder parameters."""
-
-    named = list(model.named_parameters())
-    frequency = [parameter for name, parameter in named if "frequency_head" in name]
-    field = [parameter for name, parameter in named if "field_head" in name or "decoder" in name]
-    if not frequency or not field:
-        raise ValueError("B4 gradient audit requires identifiable frequency_head and field_head/decoder parameters.")
-    return {"frequency_head": frequency, "field_decoder": field}
-
-
-def _gradient_norm(torch: Any, gradients: list[Any | None]) -> float:
-    squared = [gradient.detach().square().sum() for gradient in gradients if gradient is not None]
-    return float(torch.sqrt(torch.stack(squared).sum()).detach().cpu()) if squared else 0.0
-
-
-def _pde_gradient_audit(torch: Any, pde_loss: Any, groups: Mapping[str, list[Any]]) -> dict[str, float]:
-    """Measure PDE-only gradients without mutating parameter ``.grad`` buffers."""
-
-    values: dict[str, float] = {}
-    for name, parameters in groups.items():
-        gradients = torch.autograd.grad(pde_loss, parameters, retain_graph=True, allow_unused=True)
-        values[f"pde_{name}_grad_norm"] = _gradient_norm(torch, list(gradients))
-    return values
-
-
-def physics_frequency_from_prediction(predicted_frequency_z: Any, *, mode: str) -> Any:
-    """Keep residual values predictive while optionally isolating its frequency gradient."""
-
-    if mode == "full":
-        return predicted_frequency_z
-    if mode == "detach":
-        return predicted_frequency_z.detach()
-    raise ValueError("physics frequency gradient mode must be 'full' or 'detach'.")
-
-
-def physics_frequency_for_residual(
-    predicted_frequency_z: Any,
-    target_frequency_z: Any,
-    *,
-    source: str,
-    gradient_mode: str,
-) -> Any:
-    """Select the normalized frequency used by the PINO residual."""
-
-    if source == "predicted":
-        return physics_frequency_from_prediction(predicted_frequency_z, mode=gradient_mode)
-    if source == "target":
-        return target_frequency_z.detach()
-    raise ValueError("physics frequency source must be 'predicted' or 'target'.")
-
-
-def _periodic_grid_torch(torch: Any, epsilon: Any, *, resolution: int, epsilon_range: tuple[float, float]) -> Any:
-    """Build the schema-equivalent periodic input at one requested PDE grid."""
-
-    if epsilon.ndim != 3:
-        raise ValueError("Multi-resolution PINO epsilon must have shape (batch, nx, ny).")
-    nx, ny = int(epsilon.shape[1]), int(epsilon.shape[2])
-    if int(resolution) % nx or int(resolution) % ny:
-        raise ValueError("Configured PDE resolution must be an integral multiple of the material grid.")
-    low, high = epsilon_range
-    lifted = ((epsilon - low) / max(high - low, 1.0e-12)).repeat_interleave(int(resolution) // nx, dim=1).repeat_interleave(int(resolution) // ny, dim=2)
-    coordinate = torch.arange(int(resolution), device=epsilon.device, dtype=epsilon.dtype) / float(resolution)
-    x, y = torch.meshgrid(coordinate, coordinate, indexing="ij")
-    periodic = torch.stack((torch.sin(2 * torch.pi * x), torch.cos(2 * torch.pi * x), torch.sin(2 * torch.pi * y), torch.cos(2 * torch.pi * y)), dim=0)
-    return torch.cat((lifted[:, None], periodic[None].expand(int(epsilon.shape[0]), -1, -1, -1)), dim=1)
-
-
-def _rayleigh_consistency_loss(torch: Any, *, physical_frequency: Any, residual: Mapping[str, Any]) -> Any:
-    """Tie a frequency-head prediction to the eigenfrequency implied by its E field."""
-
-    rayleigh = residual["rayleigh_frequency"]
-    valid = residual["rayleigh_valid"] & torch.isfinite(rayleigh) & torch.isfinite(physical_frequency)
-    if not bool(valid.any()):
-        raise ValueError("Rayleigh consistency received no positive finite eigenfrequency estimates.")
-    return (torch.log(physical_frequency[valid].clamp_min(1.0e-12)) - torch.log(rayleigh[valid].clamp_min(1.0e-12))).square().mean()
 
 
 def _checkpoint_payload(
@@ -421,55 +176,6 @@ def _learning_rate_scale(epoch: int, epochs: int, warmup: int, minimum_ratio: fl
         return max(1.0e-6, (epoch + 1) / max(warmup, 1))
     progress = (epoch - warmup) / max(epochs - warmup, 1)
     return minimum_ratio + (1.0 - minimum_ratio) * 0.5 * (1.0 + math.cos(math.pi * progress))
-
-
-def _epsilon_on_field_grid_numpy(epsilon: np.ndarray, field_shape: tuple[int, int]) -> np.ndarray:
-    return np.stack([derive_epsilon_on_field_grid(item, field_shape) for item in np.asarray(epsilon)], axis=0)
-
-
-def _phase_align_numpy(prediction: np.ndarray, target: np.ndarray, epsilon: np.ndarray) -> np.ndarray:
-    """Align a batch with the epsilon-weighted electric-field inner product."""
-
-    eps = _epsilon_on_field_grid_numpy(epsilon, (int(prediction.shape[1]), int(prediction.shape[2])))
-    inner = np.sum(np.conj(prediction[..., :2]) * eps[..., None] * target[..., :2], axis=(1, 2, 3))
-    phase = inner / np.maximum(np.abs(inner), 1.0e-12)
-    return prediction * phase[:, None, None, None]
-
-
-def _relative_l2_numpy(truth: np.ndarray, prediction: np.ndarray, metric: np.ndarray | None = None) -> np.ndarray:
-    weight = 1.0 if metric is None else np.asarray(metric)[..., None]
-    numerator = np.sqrt(np.sum(weight * np.abs(prediction - truth) ** 2, axis=(1, 2, 3)))
-    denominator = np.sqrt(np.sum(weight * np.abs(truth) ** 2, axis=(1, 2, 3)))
-    # Correctly epsilon-normalized E labels have denominator*sqrt(dx*dy)=1.
-    # Retain the measured denominator for legacy datasets and float32 drift.
-    return numerator / np.maximum(denominator, 1.0e-12)
-
-
-def _evaluate_metrics(data: FieldEigenData, prediction_channels: np.ndarray, frequency: np.ndarray, indices: np.ndarray) -> tuple[dict[str, float], list[dict[str, Any]]]:
-    target = active_channels_to_complex(data.target[indices])
-    epsilon = data.epsilon[indices]
-    epsilon_field = _epsilon_on_field_grid_numpy(epsilon, (int(target.shape[1]), int(target.shape[2])))
-    prediction = _phase_align_numpy(active_channels_to_complex(prediction_channels), target, epsilon)
-    e_relative = _relative_l2_numpy(target[..., :2], prediction[..., :2], epsilon_field)
-    h_relative = _relative_l2_numpy(target[..., 2:], prediction[..., 2:])
-    amplitude = np.mean(np.abs(np.abs(prediction) - np.abs(target)), axis=(1, 2, 3))
-    mask = np.abs(target) >= 0.05 * np.max(np.abs(target), axis=(1, 2, 3), keepdims=True)
-    phase_error = np.angle(np.exp(1j * (np.angle(prediction) - np.angle(target))))
-    phase_mae = np.asarray([np.mean(np.abs(value[item_mask])) if np.any(item_mask) else np.nan for value, item_mask in zip(phase_error, mask)])
-    frequency_mre = 100.0 * np.abs(frequency - data.frequency[indices]) / np.maximum(np.abs(data.frequency[indices]), 1.0e-12)
-    residual_values, boundary_values, rows = [], [], []
-    predicted_e, _ = reconstruct_full_te_fields(prediction)
-    for position, original in enumerate(indices):
-        try:
-            canonical = canonicalize_complex_efield(predicted_e[position], epsilon=data.epsilon[original], dx=float(data.dx[original]), dy=float(data.dy[original]))
-            residual = evaluate_te_bloch_eigen_residual(canonical, epsilon=data.epsilon[original], eigenfrequency=float(frequency[position]), dx=float(data.dx[original]), dy=float(data.dy[original]), bloch_k_point=data.k_point[original])
-            residual_value, boundary_value = float(residual["relative_residual"]), float(residual["boundary_relative_residual"])
-        except ValueError:
-            residual_value = boundary_value = float("nan")
-        residual_values.append(residual_value); boundary_values.append(boundary_value)
-        rows.append({"record_id": str(data.record_id[original]), "source_sample_id": str(data.source_id[original]), "e_relative_l2": float(e_relative[position]), "h_relative_l2": float(h_relative[position]), "amplitude_mae": float(amplitude[position]), "phase_mae_rad": float(phase_mae[position]), "frequency_mre_pct": float(frequency_mre[position]), "maxwell_relative_residual": residual_value, "boundary_relative_residual": boundary_value})
-    metrics = {"e_relative_l2": float(np.mean(e_relative)), "h_relative_l2": float(np.mean(h_relative)), "amplitude_mae": float(np.mean(amplitude)), "phase_mae_rad": float(np.nanmean(phase_mae)), "frequency_mre_pct": float(np.mean(frequency_mre)), "maxwell_relative_residual": float(np.nanmedian(residual_values)), "boundary_relative_residual": float(np.nanmedian(boundary_values)), "invalid_predicted_field_count": int(np.sum(~np.isfinite(residual_values)))}
-    return metrics, rows
 
 
 def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:

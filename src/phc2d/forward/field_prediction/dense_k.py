@@ -17,11 +17,48 @@ from typing import Any, Mapping
 import numpy as np
 import yaml
 
-from phc2d.forward.field_prediction.active_components import ROOT, _epsilon_on_field_grid_numpy, _hash, _periodic_grid, _phase_align_numpy, _relative_l2_numpy, _torch_active_complex, active_channels_to_complex, reconstruct_full_te_fields
+from phc2d.forward.field_prediction.field_alignment import (
+    epsilon_on_field_grid_numpy as _epsilon_on_field_grid_numpy,
+)
+from phc2d.forward.field_prediction.field_alignment import (
+    phase_align_numpy as _phase_align_numpy,
+)
+from phc2d.forward.field_prediction.field_alignment import (
+    relative_l2_numpy as _relative_l2_numpy,
+)
+from phc2d.forward.field_prediction.field_losses import (
+    torch_active_complex as _torch_active_complex,
+)
+from phc2d.forward.field_prediction.field_samples import (
+    ROOT,
+    active_channels_to_complex,
+    reconstruct_full_te_fields,
+)
+from phc2d.forward.field_prediction.field_samples import (
+    file_digest as _hash,
+)
+from phc2d.forward.field_prediction.field_samples import (
+    periodic_grid as _periodic_grid,
+)
 from phc2d.models import architecture_fingerprint, build_model
 from phc2d.physics import canonicalize_complex_efield, evaluate_te_bloch_eigen_residual
-from phc2d.runs import ensure_figures_dir, make_run_dir, setup_logging, write_json, write_metrics, write_resolved_config, write_results, write_run_meta
-from phc2d.training import DeviceConfig, collect_device_metadata, peak_gpu_memory_mb, resolve_device, synchronize_device
+from phc2d.runs import (
+    ensure_figures_dir,
+    make_run_dir,
+    setup_logging,
+    write_json,
+    write_metrics,
+    write_resolved_config,
+    write_results,
+    write_run_meta,
+)
+from phc2d.training import (
+    DeviceConfig,
+    collect_device_metadata,
+    peak_gpu_memory_mb,
+    resolve_device,
+    synchronize_device,
+)
 
 
 def is_field_eigen_b4_dense_config(path: str | Path) -> bool:
@@ -484,11 +521,15 @@ def run_field_eigen_b4_dense_gate(path: str | Path, *, run_dir: Path | None = No
         "field_eigen_te_b4_target_residual_64",
         "field_eigen_te_p6_seed0_target_residual_pilot",
     }:
-        from phc2d.forward.field_prediction.target_residual import run_field_eigen_b4_target_residual
+        from phc2d.forward.field_prediction.target_residual import (
+            run_field_eigen_b4_target_residual,
+        )
 
         return run_field_eigen_b4_target_residual(path, run_dir=run_dir)
     if str(dict(raw.get("experiment") or {}).get("execution", "")).lower() == "field_eigen_te_b4_validation_selector":
-        from phc2d.forward.field_prediction.validation_selection import run_field_eigen_b4_validation_selector
+        from phc2d.forward.field_prediction.validation_selection import (
+            run_field_eigen_b4_validation_selector,
+        )
 
         return run_field_eigen_b4_validation_selector(path, run_dir=run_dir)
     runtime = dict(raw["runtime"]); device_info = resolve_device(DeviceConfig.from_mapping(runtime), torch_module=torch); device = device_info.torch_device

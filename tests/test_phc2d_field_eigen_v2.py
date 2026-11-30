@@ -14,7 +14,33 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from phc2d.forward.field_prediction.active_components import _data_loss, _epsilon_on_field_grid_numpy, _history_best_and_stale, _lambda_at_epoch, _latest_epoch_checkpoint, _load_dense_frequency_supervision, _periodic_grid_torch, _phase_align_numpy, _rayleigh_consistency_loss, _read_history, _relative_l2_numpy, _validate_p6_protocol, active_channels_to_complex, complex_to_active_channels, load_field_eigen_v2, phase_invariant_field_loss, physics_frequency_for_residual, physics_frequency_from_prediction, reconstruct_full_te_fields
+from phc2d.forward.field_prediction.active_components import (
+    _history_best_and_stale,
+    _lambda_at_epoch,
+    _latest_epoch_checkpoint,
+    _read_history,
+    _validate_p6_protocol,
+)
+from phc2d.forward.field_prediction.field_alignment import (
+    epsilon_on_field_grid_numpy as _epsilon_on_field_grid_numpy,
+    phase_align_numpy as _phase_align_numpy,
+    relative_l2_numpy as _relative_l2_numpy,
+)
+from phc2d.forward.field_prediction.field_losses import (
+    data_loss as _data_loss,
+    periodic_grid_torch as _periodic_grid_torch,
+    phase_invariant_field_loss,
+    physics_frequency_for_residual,
+    physics_frequency_from_prediction,
+    rayleigh_consistency_loss as _rayleigh_consistency_loss,
+)
+from phc2d.forward.field_prediction.field_samples import (
+    active_channels_to_complex,
+    complex_to_active_channels,
+    load_dense_frequency_supervision as _load_dense_frequency_supervision,
+    load_field_eigen_v2,
+    reconstruct_full_te_fields,
+)
 
 
 def test_active_te_codec_roundtrip_and_zero_reconstruction() -> None:
@@ -103,7 +129,7 @@ def test_loader_preserves_source_split_and_excludes_frequency_from_inputs(tmp_pa
 @pytest.mark.skipif(importlib.util.find_spec("h5py") is None, reason="h5py is optional")
 def test_dense_frequency_supervision_uses_only_b3_train_sources(tmp_path: Path, monkeypatch) -> None:
     import h5py
-    import phc2d.forward.field_prediction.active_components as module
+    import phc2d.forward.field_prediction.field_samples as module
 
     monkeypatch.setattr(module, "ROOT", tmp_path)
     path = tmp_path / "field.h5"; count, nx, ny = 6, 8, 8
@@ -115,7 +141,7 @@ def test_dense_frequency_supervision_uses_only_b3_train_sources(tmp_path: Path, 
         handle.create_dataset("epsilon", data=np.ones((count, 2, 2), dtype=np.float32)); handle.create_dataset("k_points", data=np.zeros((count, 2), dtype=np.float32)); handle.create_dataset("band_index", data=np.full(count, 2)); handle.create_dataset("eigenfrequency", data=np.full(count, 0.3)); handle.create_dataset("dx", data=np.full(count, 1 / nx)); handle.create_dataset("dy", data=np.full(count, 1 / ny)); handle.create_dataset("source_split", data=np.asarray(["train", "train", "val", "val", "test", "test"], dtype=object), dtype=string); handle.create_dataset("record_id", data=np.asarray([f"r{i}" for i in range(count)], dtype=object), dtype=string); handle.create_dataset("source_sample_id", data=np.asarray([f"dataset_{i}" for i in range(count)], dtype=object), dtype=string); handle.create_dataset("polarization", data=np.asarray(["TE"] * count, dtype=object), dtype=string)
     v2_path = tmp_path / "v2.npz"; np.savez(v2_path, Wh=np.full((count, 3, 4), 0.3, dtype=np.float32), idx_train=np.asarray([0, 1], dtype=np.int64))
     sidecar_path = tmp_path / "sidecar.json"; sidecar_path.write_text(json.dumps({"Nk": 3, "k_points": [[0.0, 0.0], [0.25, 0.0], [0.5, 0.0]]}), encoding="utf-8")
-    cfg = {"representation": {"periodic_coordinates": True}, "normalization": {"epsilon_range": [1.0, 8.9], "k_scale": 0.5, "band_range_one_based": [2, 4]}, "dataset": {"expected_split_records": {"train": 2, "val": 2, "test": 2}}, "training": {"dense_frequency_supervision": {"enabled": True, "v2_frequency_dataset_path": "v2.npz", "v2_frequency_dataset_sha256": module._hash(v2_path), "k_path_sidecar_path": "sidecar.json", "k_path_sidecar_sha256": module._hash(sidecar_path)}}}
+    cfg = {"representation": {"periodic_coordinates": True}, "normalization": {"epsilon_range": [1.0, 8.9], "k_scale": 0.5, "band_range_one_based": [2, 4]}, "dataset": {"expected_split_records": {"train": 2, "val": 2, "test": 2}}, "training": {"dense_frequency_supervision": {"enabled": True, "v2_frequency_dataset_path": "v2.npz", "v2_frequency_dataset_sha256": module.file_digest(v2_path), "k_path_sidecar_path": "sidecar.json", "k_path_sidecar_sha256": module.file_digest(sidecar_path)}}}
     dense = _load_dense_frequency_supervision(load_field_eigen_v2(path, cfg), cfg)
     assert dense is not None and dense.source_ids.tolist() == ["dataset_0", "dataset_1"]
     assert dense.context.shape == (2 * 3 * 3, 3) and dense.frequency.shape == (18,)

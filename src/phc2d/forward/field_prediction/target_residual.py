@@ -32,8 +32,32 @@ from phc2d.forward.field_prediction.dense_k import (
     _verify_v2_source_lineage,
     _write_csv,
 )
+from phc2d.forward.field_prediction.field_losses import (
+    torch_active_complex as _torch_active_complex,
+)
+from phc2d.forward.field_prediction.field_samples import periodic_grid as _periodic_grid
+from phc2d.forward.field_prediction.residual_calibration import (
+    bootstrap_structure_ci as _bootstrap_structure_ci,
+)
+from phc2d.forward.field_prediction.residual_calibration import (
+    calibration_rows as _calibration_rows,
+)
+from phc2d.forward.field_prediction.residual_calibration import (
+    rank as _rank,
+)
+from phc2d.forward.field_prediction.residual_calibration import (
+    spearman as _spearman,
+)
+from phc2d.forward.field_prediction.residual_calibration import (
+    structure_scores as _structure_scores,
+)
+from phc2d.forward.field_prediction.residual_selection import (
+    candidate_decision as _candidate_decision,
+)
+from phc2d.forward.field_prediction.residual_selection import (
+    pilot_candidate_decision as _pilot_candidate_decision,
+)
 from phc2d.forward.field_prediction.validation_selection import _candidate_cases
-from phc2d.forward.field_prediction.active_components import _periodic_grid, _torch_active_complex
 from phc2d.physics import evaluate_te_bloch_eigen_residual_torch
 from phc2d.runs import (
     ensure_figures_dir,
@@ -70,28 +94,6 @@ def _diagnostic_scope(raw: Mapping[str, Any]) -> str:
 
     execution = str(dict(raw.get("experiment") or {}).get("execution", "")).lower()
     return "seed0_pilot" if execution == "field_eigen_te_p6_seed0_target_residual_pilot" else "formal"
-
-
-def _rank(values: np.ndarray) -> np.ndarray:
-    order = np.argsort(values, kind="mergesort")
-    ranks = np.empty(len(values), dtype=np.float64)
-    ranks[order] = np.arange(len(values), dtype=np.float64)
-    _, inverse, counts = np.unique(values, return_inverse=True, return_counts=True)
-    for group in np.flatnonzero(counts > 1):
-        indices = np.flatnonzero(inverse == group)
-        ranks[indices] = ranks[indices].mean()
-    return ranks
-
-
-def _spearman(x: np.ndarray, y: np.ndarray) -> float:
-    finite = np.isfinite(x) & np.isfinite(y)
-    if int(finite.sum()) < 3:
-        return float("nan")
-    x_rank = _rank(x[finite])
-    y_rank = _rank(y[finite])
-    if float(np.std(x_rank)) == 0.0 or float(np.std(y_rank)) == 0.0:
-        return float("nan")
-    return float(np.corrcoef(x_rank, y_rank)[0, 1])
 
 
 def _unique_k_indices(sidecar: Mapping[str, Any]) -> list[int]:
@@ -328,344 +330,6 @@ def _case_rows(
                 )
     synchronize_device(device, torch_module=torch)
     return rows, time.perf_counter() - started
-
-
-def _structure_scores(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    grouped: dict[tuple[str, str, int, str, str], list[dict[str, Any]]] = defaultdict(list)
-    for row in rows:
-        grouped[
-            (
-                str(row["case"]),
-                str(row["candidate"]),
-                int(row["seed"]),
-                str(row["source_sample_id"]),
-                str(row["source_sample_hash"]),
-            )
-        ].append(row)
-    output: list[dict[str, Any]] = []
-    for key, values in sorted(grouped.items()):
-        target_components = np.asarray(
-            [float(row["target_residual_score_component"]) for row in values],
-            dtype=np.float64,
-        )
-        self_components = np.log1p(
-            np.square(
-                np.asarray([float(row["self_relative_residual"]) for row in values], dtype=np.float64)
-            )
-        )
-        frequency_errors = np.asarray(
-            [float(row["frequency_mre_pct"]) for row in values],
-            dtype=np.float64,
-        )
-        rayleigh_errors = np.asarray(
-            [float(row["rayleigh_target_log_error"]) for row in values],
-            dtype=np.float64,
-        )
-        all_finite = bool(
-            np.isfinite(target_components).all()
-            and np.isfinite(self_components).all()
-            and np.isfinite(frequency_errors).all()
-        )
-        output.append(
-            {
-                "case": key[0],
-                "candidate": key[1],
-                "kind": "pino",
-                "seed": key[2],
-                "source_sample_id": key[3],
-                "source_sample_hash": key[4],
-                "condition_count": len(values),
-                "target_residual_score": float(np.median(target_components)),
-                "self_residual_score": float(np.median(self_components)),
-                "frequency_mre_pct": float(np.mean(frequency_errors)),
-                "rayleigh_target_log_error_median": (
-                    float(np.nanmedian(rayleigh_errors))
-                    if bool(np.isfinite(rayleigh_errors).any())
-                    else float("nan")
-                ),
-                "all_finite": all_finite,
-            }
-        )
-    return output
-
-
-def _bootstrap_structure_ci(
-    rows: list[dict[str, Any]],
-    *,
-    seed: int,
-    repeats: int,
-) -> tuple[float, float, float]:
-    residual = np.asarray([float(row["target_residual_score"]) for row in rows], dtype=np.float64)
-    frequency = np.asarray([float(row["frequency_mre_pct"]) for row in rows], dtype=np.float64)
-    if len(rows) < 3:
-        return float("nan"), float("nan"), float("nan")
-    generator = np.random.default_rng(seed)
-    bootstrapped: list[float] = []
-    for _ in range(repeats):
-        sampled = generator.integers(0, len(rows), size=len(rows))
-        bootstrapped.append(_spearman(residual[sampled], frequency[sampled]))
-    finite = np.asarray([value for value in bootstrapped if np.isfinite(value)], dtype=np.float64)
-    if len(finite) == 0:
-        return _spearman(residual, frequency), float("nan"), float("nan")
-    return (
-        _spearman(residual, frequency),
-        float(np.quantile(finite, 0.025)),
-        float(np.quantile(finite, 0.975)),
-    )
-
-
-def _calibration_rows(
-    structure_rows: list[dict[str, Any]],
-    *,
-    bootstrap_seed: int,
-    bootstrap_repeats: int,
-    thresholds: Mapping[str, Any],
-) -> list[dict[str, Any]]:
-    grouped: dict[tuple[str, str, int], list[dict[str, Any]]] = defaultdict(list)
-    for row in structure_rows:
-        grouped[(str(row["case"]), str(row["candidate"]), int(row["seed"]))].append(row)
-    output: list[dict[str, Any]] = []
-    for key, values in sorted(grouped.items()):
-        residual = np.asarray([float(row["target_residual_score"]) for row in values], dtype=np.float64)
-        frequency = np.asarray([float(row["frequency_mre_pct"]) for row in values], dtype=np.float64)
-        all_finite = bool(
-            all(bool(row["all_finite"]) for row in values)
-            and np.isfinite(residual).all()
-            and np.isfinite(frequency).all()
-        )
-        correlation, lower, upper = _bootstrap_structure_ci(
-            values,
-            seed=bootstrap_seed + int(key[2]),
-            repeats=bootstrap_repeats,
-        )
-        if all_finite:
-            low_threshold, high_threshold = np.quantile(residual, [0.25, 0.75])
-            low_mre = float(np.mean(frequency[residual <= low_threshold]))
-            high_mre = float(np.mean(frequency[residual >= high_threshold]))
-            reduction = 100.0 * (high_mre - low_mre) / max(high_mre, 1.0e-12)
-        else:
-            low_mre = high_mre = reduction = float("nan")
-        passed = bool(
-            all_finite
-            and np.isfinite(lower)
-            and lower > float(thresholds["spearman_ci_lower_min_exclusive"])
-            and np.isfinite(reduction)
-            and reduction >= float(thresholds["quartile_frequency_mre_reduction_min_pct"])
-        )
-        output.append(
-            {
-                "case": key[0],
-                "candidate": key[1],
-                "kind": "pino",
-                "seed": key[2],
-                "structure_count": len(values),
-                "all_finite": all_finite,
-                "spearman_target_residual_frequency_error": correlation,
-                "spearman_bootstrap_ci_lower": lower,
-                "spearman_bootstrap_ci_upper": upper,
-                "lowest_residual_quartile_frequency_mre_pct": low_mre,
-                "highest_residual_quartile_frequency_mre_pct": high_mre,
-                "quartile_frequency_mre_reduction_pct": reduction,
-                "physics_target_residual_64_ready": "pass" if passed else "blocked",
-            }
-        )
-    return output
-
-
-def _candidate_decision(
-    calibration: list[dict[str, Any]],
-    structure_rows: list[dict[str, Any]],
-    *,
-    candidates: Mapping[str, list[dict[str, Any]]],
-    source_decision: Mapping[str, Any],
-    thresholds: Mapping[str, Any],
-    required_seeds: set[int],
-) -> dict[str, Any]:
-    source_candidates = dict(source_decision["candidate_decisions"])
-    candidate_decisions: dict[str, dict[str, Any]] = {}
-    scores: dict[str, float] = {}
-    eligible: list[str] = []
-    for candidate, cases in sorted(candidates.items()):
-        names = {str(case["name"]) for case in cases}
-        candidate_calibration = [row for row in calibration if str(row["case"]) in names]
-        calibration_by_seed = {int(row["seed"]): row for row in candidate_calibration}
-        target_ready = bool(
-            set(calibration_by_seed) == required_seeds
-            and all(
-                str(row["physics_target_residual_64_ready"]) == "pass"
-                for row in calibration_by_seed.values()
-            )
-        )
-        frequency_values = [
-            float(row["frequency_mre_pct"])
-            for row in structure_rows
-            if str(row["case"]) in names
-        ]
-        score = float(np.mean(frequency_values)) if frequency_values else float("inf")
-        scores[candidate] = score
-        if target_ready and math.isfinite(score):
-            eligible.append(candidate)
-        source = dict(source_candidates[candidate])
-        candidate_decisions[candidate] = {
-            "physics_frequency_crosscheck_ready": dict(source["physics_frequency_crosscheck_ready"]),
-            "physics_target_residual_64_ready": {
-                "status": "pass" if target_ready else "blocked",
-                "complete_required_seeds": set(calibration_by_seed) == required_seeds,
-                "all_seed_calibrations_pass": target_ready,
-                "thresholds": dict(thresholds),
-            },
-            "cross_resolution_zero_shot_pass": dict(source["cross_resolution_zero_shot_pass"]),
-            "pino_inverse_adapter_preflight_ready": {"status": "blocked", "reason": "not_run"},
-            "pino_paired_mpb_validation_ready": {"status": "blocked", "reason": "not_run"},
-            "pino_inverse_rerank_64_ready": {"status": "blocked", "reason": "later_gates_not_run"},
-            "pino_inverse_rerank_multires_ready": {
-                "status": "blocked",
-                "reason": "outside_fixed_resolution_diagnostic_scope",
-            },
-            "field_inverse_generation_ready": {
-                "status": "blocked",
-                "reason": "field_generation_is_out_of_scope",
-            },
-            "mean_validation_frequency_mre_pct": score,
-        }
-    selected = min(eligible, key=lambda name: (scores[name], name)) if eligible else None
-    return {
-        "status": "selected" if selected else "blocked",
-        "selection_scope": "fixed_resolution_target_residual_diagnostic",
-        "eligible_candidates": sorted(eligible),
-        "selected_candidate": selected,
-        "selection_rule": "all_three_seed_target_residual_gates_then_lowest_mean_frequency_mre",
-        "selection_scores": {
-            name: {"mean_validation_frequency_mre_pct": scores[name]}
-            for name in sorted(scores)
-        },
-        "candidate_decisions": candidate_decisions,
-        "physics_target_residual_64_ready": {
-            "status": "pass" if selected else "blocked",
-            "selected_candidate": selected,
-        },
-        "pino_inverse_adapter_preflight_ready": {"status": "blocked", "reason": "not_run"},
-        "pino_paired_mpb_validation_ready": {"status": "blocked", "reason": "not_run"},
-        "pino_inverse_rerank_64_ready": {"status": "blocked", "reason": "later_gates_not_run"},
-        "pino_inverse_rerank_multires_ready": {
-            "status": "blocked",
-            "reason": "cross_resolution_gate_is_independent",
-        },
-        "field_inverse_generation_ready": {
-            "status": "blocked",
-            "reason": "field_generation_is_out_of_scope",
-        },
-        "next_required_stage": (
-            "pino_inverse_adapter_preflight_64"
-            if selected
-            else "p6_target_frequency_pde_training"
-        ),
-        "test_accessed": False,
-        "mpb_accessed": False,
-    }
-
-
-def _pilot_candidate_decision(
-    calibration: list[dict[str, Any]],
-    structure_rows: list[dict[str, Any]],
-    *,
-    candidates: Mapping[str, list[dict[str, Any]]],
-    thresholds: Mapping[str, Any],
-) -> dict[str, Any]:
-    """Apply the user-authorized seed-0 conditional adapter-admission rule."""
-
-    candidate_decisions: dict[str, dict[str, Any]] = {}
-    scores: dict[str, float] = {}
-    eligible: list[str] = []
-    for candidate, cases in sorted(candidates.items()):
-        names = {str(case["name"]) for case in cases}
-        candidate_calibration = [
-            row for row in calibration if str(row["case"]) in names
-        ]
-        pilot_pass = bool(
-            len(candidate_calibration) == 1
-            and int(candidate_calibration[0]["seed"]) == 0
-            and str(candidate_calibration[0]["physics_target_residual_64_ready"]) == "pass"
-        )
-        frequency_values = [
-            float(row["frequency_mre_pct"])
-            for row in structure_rows
-            if str(row["case"]) in names
-        ]
-        score = float(np.mean(frequency_values)) if frequency_values else float("inf")
-        scores[candidate] = score
-        if pilot_pass and math.isfinite(score):
-            eligible.append(candidate)
-        candidate_decisions[candidate] = {
-            "seed0_target_residual_pilot": {
-                "status": "pass" if pilot_pass else "blocked",
-                "calibration": candidate_calibration[0] if candidate_calibration else None,
-                "thresholds": dict(thresholds),
-            },
-            "mean_validation_frequency_mre_pct": score,
-            "physics_target_residual_64_ready": {
-                "status": "pass" if pilot_pass else "blocked",
-                "evidence_level": "single_seed_conditional",
-                "reason": (
-                    "user_authorized_seed0_admission"
-                    if pilot_pass
-                    else "seed0_target_residual_gate_failed"
-                ),
-            },
-        }
-    selected = min(eligible, key=lambda name: (scores[name], name)) if eligible else None
-    return {
-        "status": "conditional_inverse_admission" if selected else "pilot_blocked",
-        "pilot_only": True,
-        "evidence_level": "single_seed_conditional",
-        "selection_scope": "fixed_resolution_seed0_target_residual_pilot",
-        "eligible_candidates": sorted(eligible),
-        "selected_candidate": selected,
-        "selection_rule": "seed0_target_residual_gate_then_lowest_validation_frequency_mre",
-        "selection_scores": {
-            name: {"mean_validation_frequency_mre_pct": scores[name]}
-            for name in sorted(scores)
-        },
-        "candidate_decisions": candidate_decisions,
-        "physics_target_residual_64_ready": {
-            "status": "pass" if selected else "blocked",
-            "evidence_level": "single_seed_conditional",
-            "selected_candidate": selected,
-            "reason": (
-                "user_authorized_seed0_admission"
-                if selected
-                else "seed0_target_residual_gate_failed"
-            ),
-        },
-        "pino_inverse_adapter_preflight_ready": {
-            "status": "pass" if selected else "blocked",
-            "reason": (
-                "seed0_conditional_admission_allows_preflight"
-                if selected
-                else "target_residual_gate_failed"
-            ),
-        },
-        "pino_paired_mpb_validation_ready": {"status": "blocked", "reason": "not_run"},
-        "pino_inverse_rerank_64_ready": {
-            "status": "blocked",
-            "reason": "adapter_and_paired_mpb_gates_not_run",
-        },
-        "pino_inverse_rerank_multires_ready": {
-            "status": "blocked",
-            "reason": "outside_fixed_resolution_pilot_scope",
-        },
-        "field_inverse_generation_ready": {
-            "status": "blocked",
-            "reason": "field_generation_is_out_of_scope",
-        },
-        "next_required_stage": (
-            "pino_inverse_adapter_preflight_64"
-            if selected
-            else "analyze_seed0_pilot_failure"
-        ),
-        "test_accessed": False,
-        "mpb_accessed": False,
-    }
 
 
 def run_field_eigen_b4_target_residual(

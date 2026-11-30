@@ -10,7 +10,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from phc2d.forward.field_prediction.active_components import phase_invariant_field_loss
+from phc2d.forward.field_prediction.field_losses import phase_invariant_field_loss
 from phc2d.models import build_model
 from phc2d.physics import evaluate_te_bloch_eigen_residual, evaluate_te_bloch_eigen_residual_torch, pino_te_physics_loss
 

@@ -14,11 +14,15 @@ import pytest
 import yaml
 
 from phc2d.forward.field_prediction.dense_k import is_field_eigen_b4_dense_config
+from phc2d.forward.field_prediction.residual_calibration import (
+    calibration_rows as _calibration_rows,
+    structure_scores as _structure_scores,
+)
+from phc2d.forward.field_prediction.residual_selection import (
+    candidate_decision as _candidate_decision,
+    pilot_candidate_decision as _pilot_candidate_decision,
+)
 from phc2d.forward.field_prediction.target_residual import (
-    _calibration_rows,
-    _candidate_decision,
-    _pilot_candidate_decision,
-    _structure_scores,
     _unique_k_indices,
     _validate_contract,
     is_field_eigen_b4_target_residual_config,

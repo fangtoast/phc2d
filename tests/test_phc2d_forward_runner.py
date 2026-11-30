@@ -23,8 +23,8 @@ from phc2d.forward import (
     run_forward_eval,
     run_forward_train,
 )
-from phc2d.forward.runner import _write_benchmark_report
-from phc2d.forward.runner import _run_forward_train
+from phc2d.workflows.forward.benchmark.evidence import write_benchmark_report as _write_benchmark_report
+from phc2d.forward.training.native import fit_forward_config as _run_forward_train
 from phc2d.models import ModelSpec, get_model_spec, register_model
 
 
