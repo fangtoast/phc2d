@@ -4,10 +4,12 @@ import h5py
 import numpy as np
 
 from phc2d.data.full_cell_mixed import file_sha256
-from phc2d.data.gap_active_enriched_pool import enrich
+from phc2d.data import gap_active_enriched_pool
+from phc2d.workflows.data.gap_acquisition.pools import enrich_active_pool as enrich
 
 
 def test_enrichment_adds_known_positives_without_duplicate_masks(tmp_path):
+    assert gap_active_enriched_pool.enrich is enrich
     rng = np.random.default_rng(7)
     base = tmp_path / "base"
     base.mkdir()

@@ -5,10 +5,12 @@ import numpy as np
 import pytest
 
 from phc2d.data.full_cell_mixed import file_sha256
-from phc2d.data.gap_stock_replay import prepare
+from phc2d.data import gap_stock_replay
+from phc2d.workflows.data.gap_replay.selection import prepare_stock_replay as prepare
 
 
 def test_stock_selection_excludes_validation_and_preserves_identity(tmp_path):
+    assert gap_stock_replay.prepare is prepare
     inventory = tmp_path / 'inventory.h5'
     masks = np.zeros((3, 4, 4), dtype=np.uint8)
     masks[0, 0, 0] = 1
@@ -48,7 +50,8 @@ def test_stock_selection_excludes_validation_and_preserves_identity(tmp_path):
 def test_near_target_tolerance_includes_open_gap_but_not_closed(tmp_path):
     inventory = tmp_path / 'inventory.h5'
     masks = np.zeros((2, 8, 8), dtype=np.uint8)
-    masks[0, 0, :2] = 1; masks[1, 0, :3] = 1
+    masks[0, 0, :2] = 1
+    masks[1, 0, :3] = 1
     with h5py.File(inventory, 'w') as h:
         g = h.create_group('sources/F50')
         g['lower'] = np.array([[.51], [.5]])
@@ -56,7 +59,8 @@ def test_near_target_tolerance_includes_open_gap_but_not_closed(tmp_path):
         g['source_row'] = [0, 1]
         g['sample_id'] = np.array(['near', 'closed'], dtype=h5py.string_dtype())
         g['material_grid'] = masks
-    pool = tmp_path / 'pool'; pool.mkdir()
+    pool = tmp_path / 'pool'
+    pool.mkdir()
     np.savez(pool / 'pool.npz', source=['other'], source_row=[99], split=['pool'], binary_mask=masks[[1]])
     (pool / 'manifest.json').write_text(json.dumps({'pool_sha256': file_sha256(pool / 'pool.npz')}))
     result = prepare(inventory, pool, tmp_path / 'out', targets=[(1, .5)], per_target=1, seed=1, tolerance=.02)

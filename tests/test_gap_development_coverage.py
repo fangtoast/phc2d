@@ -2,10 +2,12 @@ import json
 
 import pytest
 
-from phc2d.data.gap_development_coverage import coverage
+from phc2d.data import gap_development_coverage
+from phc2d.workflows.data.gap_dataset.coverage import coverage
 
 
 def test_coverage_counts_unique_groups_and_excludes_uncertain_edges(tmp_path):
+    assert gap_development_coverage.coverage is coverage
     rows = [{'mask_key': str(i), 'group': 'same', 'valid_pairs': [3],
              'lower': .4, 'upper': .5, 'uncertainty': .01} for i in range(2)]
     manifest = tmp_path / 'manifest.json'

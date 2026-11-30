@@ -3,10 +3,12 @@ import json
 import numpy as np
 
 from phc2d.data.full_cell_mixed import file_sha256
-from phc2d.data.gap_target_label_pool import build
+from phc2d.data import gap_target_label_pool
+from phc2d.workflows.data.gap_acquisition.pools import build_target_label_pool as build
 
 
 def test_target_pool_keeps_validation_mother_out_of_training(tmp_path):
+    assert gap_target_label_pool.build is build
     base = tmp_path / 'base'
     base.mkdir()
     np.savez(base / 'pool.npz', binary_mask=np.zeros((2, 2, 2), dtype=np.uint8),

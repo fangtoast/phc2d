@@ -4,10 +4,12 @@ import numpy as np
 import pytest
 
 from phc2d.data.full_cell_mixed import file_sha256
-from phc2d.data.gap_hard_label_pool import build
+from phc2d.data import gap_hard_label_pool
+from phc2d.workflows.data.gap_acquisition.pools import build_hard_label_pool as build
 
 
 def test_pool_partitions_mother_groups_and_rejects_duplicate_labels(tmp_path):
+    assert gap_hard_label_pool.build is build
     pool = tmp_path / 'source'
     pool.mkdir()
     rows = [{'proposal': 'periodic_warp', 'source': 'F', 'source_row': i // 2} for i in range(20)]

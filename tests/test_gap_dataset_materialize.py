@@ -6,7 +6,8 @@ import pytest
 
 from phc2d.data.full_cell_hashing import hash_raster_content
 from phc2d.data.full_cell_mixed import file_sha256
-from phc2d.data.gap_dataset_materialize import materialize
+from phc2d.data import gap_dataset_materialize
+from phc2d.workflows.data.gap_dataset.materialization import materialize
 
 
 def _fixture(tmp_path):
@@ -42,6 +43,7 @@ def _fixture(tmp_path):
 
 
 def test_materialize_preserves_data_and_allocation(tmp_path):
+    assert gap_dataset_materialize.materialize is materialize
     source, allocation, _ = _fixture(tmp_path)
     output = tmp_path / "out"
     result = materialize(source, allocation, output)

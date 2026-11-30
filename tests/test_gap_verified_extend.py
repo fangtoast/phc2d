@@ -6,7 +6,8 @@ import pytest
 
 from phc2d.data.full_cell_hashing import hash_raster_content
 from phc2d.data.full_cell_mixed import file_sha256
-from phc2d.data.gap_verified_extend import extend
+from phc2d.data import gap_verified_extend
+from phc2d.workflows.data.gap_dataset.materialization import extend
 
 
 def _write_cell(h, name, mask, row, *, wrong_spectrum=False):
@@ -44,6 +45,7 @@ def _fixture(tmp_path, *, variant=None):
 
 
 def test_extend_retains_source_and_adds_traceable_verified_cell(tmp_path):
+    assert gap_verified_extend.extend is extend
     source, batch = _fixture(tmp_path)
     original = file_sha256(source / 'positive.h5')
     result = extend(source, [batch], tmp_path / 'out')
