@@ -1,6 +1,6 @@
 """Check scheduler source shards follow the registered manifest roster."""
 import pytest
-from phc2d.inverse.campaign_source import source_id_for_shard
+from phc2d.workflows.inverse.campaign_source import source_id_for_shard
 
 
 def test_source_shard_uses_manifest_order_and_rejects_invalid_roster():

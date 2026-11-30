@@ -17,7 +17,7 @@ torch = pytest.importorskip('torch')
 from phc2d.generators.full_cell_latent import generate_unified_fourier_binary
 from phc2d.workflows.inverse.candidate_audit.candidate_design import local_fourier_audit_candidates
 from phc2d.workflows.inverse.candidate_audit.offset_case import run_case
-from phc2d.inverse.feedback_gpu_preflight import run
+from phc2d.workflows.inverse.physical_feedback.preflight import run
 from phc2d.workflows.inverse.physical_feedback.journal import read_robust_round
 from phc2d.solvers.full_cell import FullCellMpbBandSolverConfig
 
@@ -69,7 +69,7 @@ def test_preflight_persists_candidate_request_with_frozen_anchor_and_model(tmp_p
             fill=x.mean(dim=(1,2))
             first=torch.stack((.2+.1*fill,.8-.1*fill),dim=1)
             return first[:,None,:].expand(-1,2,-1)
-    monkeypatch.setattr('phc2d.inverse.feedback_gpu_preflight.FrozenBandAdapter',Predictor)
+    monkeypatch.setattr('phc2d.workflows.inverse.physical_feedback.preflight.FrozenBandAdapter',Predictor)
     output=run(manifest_path=mp,manifest_sha256=mh,protocol_path=pp,protocol_sha256=ph,
         anchor_path=ap,anchor_sha256=ah,case_index=0,design_path=dp,design_sha256=dh,
         checkpoint='unused',checkpoint_sha256='model',device='cpu',output_root=tmp_path/'proposal')
