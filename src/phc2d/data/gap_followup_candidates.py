@@ -6,11 +6,10 @@ import json
 from pathlib import Path
 
 import numpy as np
-from scipy.ndimage import map_coordinates
 
 from phc2d.data.full_cell_hashing import hash_raster_content
 from phc2d.data.full_cell_mixed import file_sha256
-from phc2d.data.periodic_geometry import periodic_d4_equivalent, symmetry_signature
+from phc2d.data.periodic_geometry import periodic_d4_equivalent, periodic_warp, symmetry_signature
 
 
 def create(previous: Path, validation_pool: Path, output: Path, *, seed: int = 20261123) -> dict:
@@ -38,14 +37,9 @@ def create(previous: Path, validation_pool: Path, output: Path, *, seed: int = 2
     rng = np.random.default_rng(seed)
     for record in selected:
         parent = original[record["index"]]
-        y, x = np.indices(parent.shape)
-        n = parent.shape[0]
         for amplitude in (1, 2):
             phase = float(rng.uniform(0, 2 * np.pi))
-            coordinates = [y + amplitude * np.sin(2 * np.pi * (x + .5) / n + phase),
-                           x + amplitude * np.sin(2 * np.pi * (y + .5) / n - phase)]
-            candidate = (map_coordinates(parent.astype(float), coordinates, order=1,
-                                         mode="grid-wrap") >= .5).astype(np.uint8)
+            candidate = periodic_warp(parent, amplitudes=(amplitude, amplitude), phases=(phase, -phase))
             signature = symmetry_signature(candidate)
             if any(periodic_d4_equivalent(candidate, reference[i]) for i in signatures.get(signature, [])):
                 continue

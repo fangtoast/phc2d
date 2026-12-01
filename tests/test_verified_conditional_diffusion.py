@@ -9,7 +9,7 @@ import yaml
 from phc2d.data.full_cell_hashing import hash_raster_content
 from phc2d.data.full_cell_mixed import file_sha256
 from phc2d.data.verified_gap_geometry import export
-from phc2d.inverse.generative.verified_diffusion import audit_condition_plan, condition_arrays, create_condition_plan, generate, load_geometry, train
+from phc2d.inverse.generative.verified_diffusion import audit_condition_plan, condition_arrays, create_condition_plan, evaluation_requests, generate, load_geometry, train
 
 
 def test_v51_formal_configs_preserve_requests_and_shared_contract():
@@ -22,6 +22,7 @@ def test_v51_formal_configs_preserve_requests_and_shared_contract():
         assert config['excluded_frequency_intervals'] == first['excluded_frequency_intervals']
         assert len(config['evaluation']['main_requests']) == 17
         assert len(config['evaluation']['reserved_requests']) == 8
+        assert len(evaluation_requests(config, 'all')) == 25
         assert config['training']['steps'] == 50000 and config['training']['batch_size'] == 64
         for target in config['evaluation']['reserved_requests']:
             assert any(a <= target['frequency'] <= b for a, b in

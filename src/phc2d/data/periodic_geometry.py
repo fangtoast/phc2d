@@ -75,6 +75,22 @@ def periodic_binary_offset(grid: Any, *, offset: float) -> np.ndarray:
     return material & (distance > -offset)
 
 
+def periodic_warp(grid: Any, *, amplitudes: tuple[float, float], phases: tuple[float, float]) -> np.ndarray:
+    """Warp a binary square cell with periodic sinusoidal displacements in pixels."""
+    from scipy.ndimage import map_coordinates
+
+    mask = np.asarray(grid)
+    if (mask.ndim != 2 or not mask.size or mask.shape[0] != mask.shape[1]
+            or not np.isin(mask, (0, 1)).all() or len(amplitudes) != 2 or len(phases) != 2
+            or not np.isfinite([*amplitudes, *phases]).all()):
+        raise ValueError('expected a square binary cell and finite displacement parameters')
+    side = mask.shape[0]
+    y, x = np.indices(mask.shape)
+    coords = [y + amplitudes[0] * np.sin(2 * np.pi * (x + .5) / side + phases[0]),
+              x + amplitudes[1] * np.sin(2 * np.pi * (y + .5) / side + phases[1])]
+    return (map_coordinates(mask.astype(float), coords, order=1, mode='grid-wrap') >= .5).astype(np.uint8)
+
+
 def periodic_component_sizes(binary: Any) -> tuple[int, ...]:
     """Return four-neighbor component areas in pixels on a 2D torus."""
     mask = np.asarray(binary, dtype=bool)

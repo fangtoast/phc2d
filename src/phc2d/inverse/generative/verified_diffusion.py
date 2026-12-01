@@ -37,6 +37,20 @@ def _check_geometry_config(data: Path, config: dict) -> None:
         raise ValueError('configured geometry hash mismatch')
 
 
+def evaluation_requests(config: dict, request_set: str) -> list[dict]:
+    """Select a frozen request roster without changing the checkpoint config."""
+    evaluation = config['evaluation']
+    if request_set == 'first':
+        return evaluation['conditions']
+    if request_set == 'main':
+        return evaluation['main_requests']
+    if request_set == 'reserved':
+        return evaluation['reserved_requests']
+    if request_set == 'all':
+        return evaluation['main_requests'] + evaluation['reserved_requests']
+    raise ValueError('unknown request set')
+
+
 def condition_arrays(records: list[dict], *, split: str, count: int, seed: int,
                      num_pairs: int, exclusions: dict[int, list[tuple[float, float]]]) -> tuple[np.ndarray, np.ndarray]:
     """Draw split-local certified conditions and encode pair plus frequency."""
@@ -451,6 +465,7 @@ def main() -> None:
     gen.add_argument('--device', default='cuda')
     gen.add_argument('--batch-size', type=int, default=16)
     gen.add_argument('--noise-offset', type=int, default=0)
+    gen.add_argument('--request-set', choices=('first', 'main', 'reserved', 'all'), default='first')
     args = parser.parse_args()
     if args.command == 'plan':
         print(json.dumps({'condition_plan_sha256': create_condition_plan(args.data, args.config, args.output, seed=args.seed)}))
@@ -466,7 +481,7 @@ def main() -> None:
                                condition_plan_sha256=args.condition_plan_sha256)))
     else:
         config = yaml.safe_load(args.config.read_text(encoding='utf8'))
-        print(json.dumps(generate(args.checkpoint, args.output, conditions=config['evaluation']['conditions'],
+        print(json.dumps(generate(args.checkpoint, args.output, conditions=evaluation_requests(config, args.request_set),
                                   count=config['evaluation']['raw_candidates_per_condition'], seed=args.seed,
                                   device=args.device, batch_size=args.batch_size, expected_config=config,
                                   noise_offset=args.noise_offset)))

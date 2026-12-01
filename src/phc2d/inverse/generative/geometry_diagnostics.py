@@ -106,7 +106,8 @@ def threshold_connectivity(probability: np.ndarray) -> dict:
             'void_components_split_at_low_threshold': int(void_split)}
 
 
-def novel_unique_masks(candidates: np.ndarray, development: np.ndarray, *, max_fraction: float = .01) -> dict:
+def _novel_unique_masks(candidates: np.ndarray, development: np.ndarray, *, max_fraction: float = .01,
+                        reference_index: tuple[np.ndarray, np.ndarray] | None = None) -> dict:
     """Audit a target's confirmed hits for periodic-D4 uniqueness and novelty."""
     masks, references = np.asarray(candidates), np.asarray(development)
     if (masks.ndim != 3 or references.ndim != 3 or not len(masks) or not len(references)
@@ -114,7 +115,9 @@ def novel_unique_masks(candidates: np.ndarray, development: np.ndarray, *, max_f
             or not np.isin(masks, (0, 1)).all() or not np.isin(references, (0, 1)).all()
             or not 0 <= max_fraction <= 1):
         raise ValueError('expected nonempty matching binary square grids and a valid threshold')
-    counts, transformed = periodic_d4_reference_index(references)
+    counts, transformed = reference_index if reference_index is not None else periodic_d4_reference_index(references)
+    if len(counts) != len(references) or len(transformed) != len(references):
+        raise ValueError('reference index does not match development masks')
     candidate_counts, candidate_transformed = periodic_d4_reference_index(masks)
     max_pixels = int(np.floor(max_fraction * masks.shape[1] * masks.shape[2]))
     rows = []
@@ -128,14 +131,51 @@ def novel_unique_masks(candidates: np.ndarray, development: np.ndarray, *, max_f
     return {'max_pixels': max_pixels, 'rows': rows, 'novel_unique_count': sum(row['novel_unique'] for row in rows)}
 
 
+def novel_unique_masks(candidates: np.ndarray, development: np.ndarray, *, max_fraction: float = .01) -> dict:
+    """Audit confirmed hits for periodic-D4 uniqueness and development novelty."""
+    return _novel_unique_masks(candidates, development, max_fraction=max_fraction)
+
+
+def novelty_by_target(summary: dict, masks: np.ndarray, development: np.ndarray, *, max_fraction: float = .01) -> list[dict]:
+    """Count novel confirmed masks by model, training seed, band and target."""
+    groups: dict[tuple, list[int]] = {}
+    for row in summary['occurrences']:
+        source, target = row['source_condition'], row['target']
+        if source['lower_band'] != target['lower_band']:
+            continue
+        if row['frequency_condition'] and source['frequency'] != target['frequency']:
+            continue
+        key = (row['model_name'], row['training_seed'], target['lower_band'], target['frequency'])
+        groups.setdefault(key, [])
+        if row['status'] == 'confirmed_hit':
+            groups[key].append(row['pool_index'])
+    reference_index = periodic_d4_reference_index(development)
+    reports = []
+    for (model, seed, band, frequency), hits in sorted(groups.items(), key=lambda x: str(x[0])):
+        indices = sorted(set(hits))
+        if any(index < 0 or index >= len(masks) for index in indices):
+            raise ValueError('confirmed pool index is out of range')
+        novel = (_novel_unique_masks(masks[indices], development, max_fraction=max_fraction,
+                                     reference_index=reference_index)['novel_unique_count'] if indices else 0)
+        reports.append({'model_name': model, 'training_seed': seed, 'lower_band': band, 'frequency': frequency,
+                        'confirmed_occurrences': len(hits), 'confirmed_exact_masks': len(indices),
+                        'novel_unique_confirmed_masks': novel})
+    return reports
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--mode', choices=('patch', 'threshold', 'pair'), required=True)
+    parser.add_argument('--mode', choices=('patch', 'threshold', 'pair', 'novelty'), required=True)
     parser.add_argument('--source', type=Path, required=True)
     parser.add_argument('--peer', type=Path)
     parser.add_argument('--source-manifest', type=Path)
     parser.add_argument('--peer-manifest', type=Path)
     parser.add_argument('--patch-size', type=int)
+    parser.add_argument('--summary', type=Path)
+    parser.add_argument('--pool-manifest', type=Path)
+    parser.add_argument('--data', type=Path)
+    parser.add_argument('--dataset-manifest-sha256')
+    parser.add_argument('--geometry-sha256')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     with np.load(args.source, allow_pickle=False) as source:
@@ -145,6 +185,20 @@ def main() -> None:
             result = patch_batch_diagnostics(source['binary_mask'], args.patch_size)
         elif args.mode == 'threshold':
             result = {'rows': [threshold_connectivity(raw) for raw in source['raw']]}
+        elif args.mode == 'novelty':
+            if not all((args.summary, args.pool_manifest, args.data, args.dataset_manifest_sha256, args.geometry_sha256)):
+                parser.error('novelty mode requires summary, pool manifest, data and both dataset hashes')
+            from phc2d.inverse.generative.verified_diffusion import load_geometry
+            summary = json.loads(args.summary.read_text(encoding='utf8'))
+            meta = json.loads(args.pool_manifest.read_text(encoding='utf8'))
+            if (summary['pool_manifest_sha256'] != file_sha256(args.pool_manifest)
+                    or meta['candidate_sha256'] != file_sha256(args.source)
+                    or file_sha256(args.data / 'geometry.npz') != args.geometry_sha256):
+                raise ValueError('novelty input identity mismatch')
+            development, records = load_geometry(args.data, source_manifest_sha256=args.dataset_manifest_sha256)
+            development = development[np.array([row['split'] == 'development' for row in records])]
+            result = {'groups': novelty_by_target(summary, source['binary_mask'], development),
+                      'summary_sha256': file_sha256(args.summary), 'geometry_sha256': args.geometry_sha256}
         else:
             if args.peer is None or args.source_manifest is None or args.peer_manifest is None:
                 parser.error('pair mode requires --peer and both sampling manifests')

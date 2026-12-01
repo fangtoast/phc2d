@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from phc2d.inverse.generative.geometry_diagnostics import novel_unique_masks, patch_batch_diagnostics, pixel_differences, patch_jumps, threshold_connectivity
+from phc2d.inverse.generative.geometry_diagnostics import novelty_by_target, novel_unique_masks, patch_batch_diagnostics, pixel_differences, patch_jumps, threshold_connectivity
 
 
 def test_pixel_difference_respects_torus_translation():
@@ -53,3 +53,9 @@ def test_novelty_deduplicates_periodic_symmetries_against_development():
     assert result['novel_unique_count'] == 1
     assert result['rows'][0]['near_development']
     assert result['rows'][2]['duplicate_of'] == 1
+    summary = {'occurrences': [{'source_condition': {'lower_band': 3, 'frequency': .44},
+        'target': {'lower_band': 3, 'frequency': .44}, 'frequency_condition': True,
+        'model_name': 'test', 'training_seed': 1, 'status': 'confirmed_hit', 'pool_index': i} for i in range(3)]}
+    report = novelty_by_target(summary, candidates, reference[None])
+    assert report[0]['confirmed_occurrences'] == 3
+    assert report[0]['novel_unique_confirmed_masks'] == 1

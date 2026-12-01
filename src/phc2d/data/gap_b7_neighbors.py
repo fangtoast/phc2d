@@ -7,11 +7,10 @@ import json
 from pathlib import Path
 
 import numpy as np
-from scipy.ndimage import map_coordinates
 
 from phc2d.data.full_cell_hashing import hash_raster_content
 from phc2d.data.full_cell_mixed import file_sha256
-from phc2d.data.periodic_geometry import periodic_binary_offset, periodic_d4_equivalent, symmetry_signature
+from phc2d.data.periodic_geometry import periodic_binary_offset, periodic_d4_equivalent, periodic_warp, symmetry_signature
 
 
 def build(replay: Path, output: Path, *, seed: int = 20261126,
@@ -51,7 +50,6 @@ def build(replay: Path, output: Path, *, seed: int = 20261126,
         signatures.setdefault(symmetry_signature(image), []).append(i)
     for mask, parent in zip(originals, parents):
         side = mask.shape[0]
-        y, x = np.indices(mask.shape)
         for variant in range(variants_per_parent):
             for attempt in range(100):
                 if variant < 2 and attempt == 0:
@@ -62,9 +60,7 @@ def build(replay: Path, output: Path, *, seed: int = 20261126,
                 else:
                     amplitudes = rng.uniform(-2, 2, size=2)
                     phases = rng.uniform(0, 2 * np.pi, size=2)
-                    coords = [y + amplitudes[0] * np.sin(2 * np.pi * (x + .5) / side + phases[0]),
-                              x + amplitudes[1] * np.sin(2 * np.pi * (y + .5) / side + phases[1])]
-                    candidate = (map_coordinates(mask.astype(float), coords, order=1, mode="grid-wrap") >= .5).astype(np.uint8)
+                    candidate = periodic_warp(mask, amplitudes=tuple(amplitudes), phases=tuple(phases))
                     parameters = {"amplitudes": amplitudes.tolist(), "phases": phases.tolist()}
                     kind = "periodic_warp"
                 signature = symmetry_signature(candidate)

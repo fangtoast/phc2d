@@ -10,11 +10,13 @@ import numpy as np
 import yaml
 
 from phc2d.data.full_cell_mixed import file_sha256
+from phc2d.inverse.generative.verified_diffusion import evaluation_requests
 from phc2d.solvers.mpb_parallel import hash_array
 from phc2d.workflows.data.gap_acquisition.online_batch import prepare
 
 
-def freeze(samples: Path, checkpoint: Path, config_path: Path, output: Path, *, shards: int) -> dict:
+def freeze(samples: Path, checkpoint: Path, config_path: Path, output: Path, *, shards: int,
+           request_set: str = 'first') -> dict:
     """Preserve every generated occurrence while solving exact duplicate masks only once."""
     if output.exists():
         raise FileExistsError(output)
@@ -22,7 +24,7 @@ def freeze(samples: Path, checkpoint: Path, config_path: Path, output: Path, *, 
     evaluation = config["evaluation"]
     manifest_path = samples / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf8"))
-    conditions = evaluation["conditions"]
+    conditions = evaluation_requests(config, request_set)
     count = evaluation["raw_candidates_per_condition"]
     if (manifest["checkpoint_sha256"] != file_sha256(checkpoint)
             or manifest["filtering"] is not False or manifest["shared_noise_across_conditions"] is not True
@@ -71,7 +73,7 @@ def freeze(samples: Path, checkpoint: Path, config_path: Path, output: Path, *, 
                  "training_seed": manifest.get("training_seed"),
                  "model_name": config.get("model_name", "periodic_conditional_ddpm_grid"),
                  "frequency_condition": config.get("training", {}).get("frequency_condition", True), "noise_ids": noise_ids,
-                 "conditions": conditions, "targets": evaluation.get("replay_targets", conditions), "occurrences": occurrences,
+                 "conditions": conditions, "targets": evaluation.get("replay_targets", conditions) if request_set == 'first' else conditions, "occurrences": occurrences,
                  "candidates": [{"mask_hash": hash_array(cell)} for cell in masks]}
     (pool / "manifest.json").write_text(json.dumps(pool_meta, indent=2), encoding="utf8")
     np.savez_compressed(selection / "selected.npz", binary_mask=masks, pool_index=indices)
@@ -101,7 +103,7 @@ def merge_pools(pools: list[Path], output: Path, *, shards: int) -> dict:
         meta = json.loads(meta_path.read_text(encoding='utf8'))
         if meta.get('noise_ids') is not None:
             for condition in meta['conditions']:
-                key = (meta['checkpoint_sha256'], meta.get('sampling_seed'), json.dumps(condition, sort_keys=True))
+                key = (meta['checkpoint_sha256'], meta.get('model_name'), meta.get('sampling_seed'), json.dumps(condition, sort_keys=True))
                 ids = set(meta['noise_ids'])
                 if used_noise.setdefault(key, set()) & ids:
                     raise ValueError('overlapping noise identities for the same checkpoint and condition')
@@ -160,6 +162,64 @@ def merge_pools(pools: list[Path], output: Path, *, shards: int) -> dict:
     (selection / 'selection.json').write_text(json.dumps(selected, indent=2), encoding='utf8')
     prepare(selection, output / 'inputs', shards=shards)
     return {'occurrences': len(occurrences), 'unique_masks': len(cells), 'shards': shards}
+
+
+def freeze_retrieval(source: Path, config_path: Path, output: Path, *, method: str, shards: int) -> dict:
+    """Adapt a frozen retrieval baseline to the shared unfiltered replay pool."""
+    if output.exists():
+        raise FileExistsError(output)
+    if method not in ('retrieval', 'retrieval_warp'):
+        raise ValueError('unknown retrieval baseline')
+    manifest_path = source / 'manifest.json'
+    meta = json.loads(manifest_path.read_text(encoding='utf8'))
+    config = yaml.safe_load(config_path.read_text(encoding='utf8'))
+    if (meta['source_manifest_sha256'] != config['dataset_manifest_sha256']
+            or meta['geometry_sha256'] != config['geometry_sha256']):
+        raise ValueError('retrieval dataset identity mismatch')
+    path = source / f'{method}.npz'
+    if file_sha256(path) != meta[f'{method}_sha256']:
+        raise ValueError('retrieval candidate hash mismatch')
+    with np.load(path, allow_pickle=False) as data:
+        masks = data['binary_mask']
+    if (masks.ndim != 3 or len(masks) != meta['count'] or masks.dtype != np.uint8
+            or not np.isin(masks, (0, 1)).all()):
+        raise ValueError('retrieval candidate raster invalid')
+    targets = config['evaluation']['main_requests'] + config['evaluation']['reserved_requests']
+    condition = {'lower_band': meta['lower_band'], 'frequency': meta['frequency']}
+    if condition not in targets:
+        raise ValueError('retrieval condition is outside frozen targets')
+    cells, lookup, occurrences = [], {}, []
+    for index, mask in enumerate(masks):
+        key = hash_array(mask)
+        if key not in lookup:
+            lookup[key] = len(cells)
+            cells.append(mask.copy())
+        elif not np.array_equal(cells[lookup[key]], mask):
+            raise ValueError('raster hash collision')
+        occurrences.append({'condition_index': 0, 'noise_index': index, 'pool_index': lookup[key]})
+    if not 1 <= shards <= len(cells):
+        raise ValueError('invalid shard count for retrieval pool')
+    output.mkdir(parents=True)
+    pool, selection = output / 'pool', output / 'selection'
+    pool.mkdir()
+    selection.mkdir()
+    unique = np.stack(cells)
+    indices = np.arange(len(unique), dtype=np.int64)
+    np.savez_compressed(pool / 'candidates.npz', binary_mask=unique)
+    pool_hash = file_sha256(pool / 'candidates.npz')
+    pool_meta = {'candidate_sha256': pool_hash, 'sample_manifest_sha256': file_sha256(manifest_path),
+                 'checkpoint_sha256': None, 'config_sha256': file_sha256(config_path),
+                 'sampling_seed': meta['seed'], 'sampling_batch_size': None, 'training_seed': None,
+                 'model_name': method, 'frequency_condition': True, 'noise_ids': list(range(len(masks))),
+                 'conditions': [condition], 'targets': targets, 'occurrences': occurrences,
+                 'candidates': [{'mask_hash': hash_array(cell)} for cell in unique]}
+    (pool / 'manifest.json').write_text(json.dumps(pool_meta, indent=2), encoding='utf8')
+    np.savez_compressed(selection / 'selected.npz', binary_mask=unique, pool_index=indices)
+    selected = {'selected_sha256': file_sha256(selection / 'selected.npz'), 'pool_sha256': pool_hash,
+                'union_pool_indices': indices.tolist(), 'query_only': True}
+    (selection / 'selection.json').write_text(json.dumps(selected, indent=2), encoding='utf8')
+    prepare(selection, output / 'inputs', shards=shards)
+    return {'occurrences': len(occurrences), 'unique_masks': len(unique), 'shards': shards}
 
 
 def summarize(pool: Path, coarse_summary: Path, output: Path) -> dict:
@@ -510,10 +570,16 @@ def main() -> None:
     for name in ("samples", "checkpoint", "config", "output"):
         frozen.add_argument(f"--{name}", type=Path, required=True)
     frozen.add_argument("--shards", type=int, required=True)
+    frozen.add_argument("--request-set", choices=("first", "main", "reserved", "all"), default="first")
     merged = sub.add_parser("merge")
     merged.add_argument("--pools", type=Path, nargs="+", required=True)
     merged.add_argument("--output", type=Path, required=True)
     merged.add_argument("--shards", type=int, required=True)
+    retrieval = sub.add_parser("freeze-retrieval")
+    for name in ("source", "config", "output"):
+        retrieval.add_argument(f"--{name}", type=Path, required=True)
+    retrieval.add_argument("--method", choices=("retrieval", "retrieval_warp"), required=True)
+    retrieval.add_argument("--shards", type=int, required=True)
     gather = sub.add_parser("summarize")
     for name in ("pool", "coarse-summary", "output"):
         gather.add_argument(f"--{name}", type=Path, required=True)
@@ -534,9 +600,12 @@ def main() -> None:
         verified.add_argument(f"--{name}", type=Path, required=True)
     args = parser.parse_args()
     if args.command == "freeze":
-        result = freeze(args.samples, args.checkpoint, args.config, args.output, shards=args.shards)
+        result = freeze(args.samples, args.checkpoint, args.config, args.output, shards=args.shards,
+                        request_set=args.request_set)
     elif args.command == "merge":
         result = merge_pools(args.pools, args.output, shards=args.shards)
+    elif args.command == "freeze-retrieval":
+        result = freeze_retrieval(args.source, args.config, args.output, method=args.method, shards=args.shards)
     elif args.command == "summarize":
         result = summarize(args.pool, args.coarse_summary, args.output)
     elif args.command == "prepare-dense":
