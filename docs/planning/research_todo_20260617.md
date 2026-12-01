@@ -8,7 +8,7 @@ owner: "研究生维护"
 last_reviewed: 2026-08-13
 reading_time: 42 minutes
 primary_layer: L0
-plan_state: active
+plan_state: reference
 effective_date: 2026-06-17
 superseded_by: null
 related_results:
@@ -23,6 +23,8 @@ related_results:
 -->
 
 # Research TODO Checklist
+
+> **历史计划。** 整理早期任务时的清单。起点、条件和过往制品可在原文回查，当前待办由各领域路线图维护。
 
 ## 摘要
 - **目的**：基于原始记录保留实验链路与指标定义，对文档进行中文化结构化重构。

@@ -38,7 +38,7 @@ primary_layer: L4
 | 当前实验、结论、状态与 Experiment ID | [当前结果](结果/README.md) |
 | 结果对应的 run、metrics 与 solver 证据 | [实验与证据库](results/README.md) |
 | 研究概念与稳定方法 | [概念](概念/README.md) · [方法](方法/README.md) |
-| 实验协议与长期计划 | [实验协议与决策记录](planning/README.md) |
+| 实验协议与长期计划 | [研究规划总览](planning/README.md) |
 | 从目标频率反求多种晶胞 | [生成式逆向研究方案](inverse/planning/生成式逆向/逆向设计研究方案.md) |
 | 纯代理、MPB 代理校正与制造鲁棒逆向 | [可微代理与物理反馈研究](inverse/planning/鲁棒带隙逆向/研究总方案.md) |
 | 开始使用与具体操作 | [开始](开始/README.md) · [指南](指南/README.md) |

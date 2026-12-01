@@ -8,7 +8,7 @@ owner: "研究生维护"
 last_reviewed: 2026-08-13
 reading_time: 29 minutes
 primary_layer: L0
-plan_state: active
+plan_state: reference
 effective_date: 2026-06-17
 superseded_by: null
 related_results:
@@ -24,6 +24,8 @@ related_results:
 -->
 
 # 多表征神经算子与生成式逆向设计项目规划书
+
+> **历史计划。** 保留早期 FNO 和生成式逆向的研究合同。当前执行阶段见跨领域规划总览。
 
 ## 摘要
 - **目的**：基于原始记录保留实验链路与指标定义，对文档进行中文化结构化重构。

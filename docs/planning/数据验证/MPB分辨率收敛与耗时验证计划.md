@@ -3,10 +3,11 @@ title: "MPB 分辨率收敛与耗时验证计划"
 summary: "在星仪超算上用 100 个分层全胞结构比较 MPB resolution 的能带差异、耗时与推荐值。"
 page_type: plan
 status: draft
-plan_state: active
+plan_state: completed
 effective_date: 2026-08-17
 superseded_by: null
-related_results: []
+related_results:
+  - docs/results/data-provenance/全胞MPB分辨率收敛验证_20260817.md
 audience: "研究用户、超算执行者与导师"
 owner: "研究生维护，导师确认样本量、容差与算力"
 last_reviewed: 2026-08-17
@@ -22,6 +23,8 @@ primary_layer: L3
 -->
 
 # MPB 分辨率收敛与耗时验证计划
+
+> **历史计划。** 该批 100 结构与五档分辨率的结果见[分辨率收敛验证](../../results/data-provenance/全胞MPB分辨率收敛验证_20260817.md)。
 
 ## 一、目标与非目标
 

@@ -107,6 +107,19 @@ def test_homepages_link_the_same_task_destinations() -> None:
             assert f"]({path})" in content, (page, path)
 
 
+def test_shared_planning_nav_links_overview_and_history() -> None:
+    nav = _load_mkdocs_config()["nav"]
+    research = _find_nav_group(nav, "研究索引")
+    assert _find_nav_group(research, "结果与复现")[-1] == {"研究规划总览": "planning/README.md"}
+    assert "planning/历史计划索引.md" in _flatten_nav_paths(_find_nav_group(research, "历史记录"))
+    shared = REPOSITORY_ROOT / "docs/planning"
+    active_pages = [
+        path for path in shared.rglob("*.md")
+        if re.search(r"^plan_state:s+actives*$", path.read_text(encoding="utf-8"), re.MULTILINE)
+    ]
+    assert active_pages == []
+
+
 def test_material_uses_chinese_search_and_local_math() -> None:
     config = _load_mkdocs_config()
     assert config["theme"]["name"] == "material"

@@ -48,5 +48,5 @@ phc2d 用于预测二维光子晶体的能带、生成候选晶胞，以及用 M
 
 - [项目全景](概念/项目全景.md) · [概念](概念/README.md) · [方法](方法/README.md)
 - [安装环境](开始/安装与环境.md) · [操作指南](指南/README.md) · [分级复现](指南/分级复现.md)
-- [实验协议与决策](planning/README.md) · [实验与证据库](results/README.md) · [历史档案](历史档案.md)
+- [研究规划总览](planning/README.md) · [实验与证据库](results/README.md) · [历史档案](历史档案.md)
 - [核心代码导航](参考/核心代码导航.md) · [项目地图](https://github.com/fangtoast/phc2d/blob/main/PROJECT_MAP.md)

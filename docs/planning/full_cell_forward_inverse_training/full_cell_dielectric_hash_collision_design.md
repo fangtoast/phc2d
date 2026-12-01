@@ -3,7 +3,7 @@ title: "全胞介电常数内容哈希与碰撞设计"
 summary: "设计全胞参数、几何和多分辨率介电常数内容哈希及 split 碰撞审计。"
 page_type: plan
 status: draft
-plan_state: active
+plan_state: reference
 effective_date: 2026-08-16
 superseded_by: null
 related_results: []
@@ -20,6 +20,8 @@ primary_layer: L3
 -->
 
 # 全胞数据随机碰撞与介电常数内容哈希说明
+
+> **历史计划。** 保留哈希标准与碰撞检查的早期设计依据。实现行为见现行代码与测试。
 
 | Metadata | Value |
 |---|---|

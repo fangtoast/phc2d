@@ -3,7 +3,7 @@ title: "B 与 G 各 1 万条 K=20 全胞 Fourier 数据生成计划"
 summary: "统计 Xingyi CPU 资源后，使用 Binary 8 节点与 Graded 8 节点并行生成各 10000 条 K=20 real-MPB 数据，每 30 分钟只读检查，完成后下载最终 HDF5 与 provenance。"
 page_type: plan
 status: draft
-plan_state: active
+plan_state: reference
 effective_date: 2026-08-17
 superseded_by: null
 related_results:
@@ -26,6 +26,8 @@ primary_layer: L3
 -->
 
 # B 与 G 各 1 万条 K=20 全胞 Fourier 数据生成计划
+
+> **历史计划。** 保留 K20 数据生成的阶段合同。实际完成范围从本页对应批次的制品和结果回查。
 
 ## 一、任务与结论
 

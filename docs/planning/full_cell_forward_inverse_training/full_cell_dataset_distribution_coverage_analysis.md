@@ -3,7 +3,7 @@ title: "全胞数据生成方法与分布审查底稿"
 summary: "整理现有 B/G 生成分布，并记录统一周期 Fourier 数据生成的待确认简化建议。"
 page_type: plan
 status: draft
-plan_state: active
+plan_state: reference
 effective_date: 2026-08-16
 superseded_by: null
 related_results: []
@@ -20,6 +20,8 @@ primary_layer: L3
 -->
 
 # 全胞数据生成方法与分布审查底稿
+
+> **历史计划。** 保留早期数据分布与覆盖判断。新版本的适用范围应查看对应数据审计。
 
 | Metadata | Value |
 |---|---|
