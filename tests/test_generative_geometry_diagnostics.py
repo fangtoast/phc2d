@@ -57,5 +57,6 @@ def test_novelty_deduplicates_periodic_symmetries_against_development():
         'target': {'lower_band': 3, 'frequency': .44}, 'frequency_condition': True,
         'model_name': 'test', 'training_seed': 1, 'status': 'confirmed_hit', 'pool_index': i} for i in range(3)]}
     report = novelty_by_target(summary, candidates, reference[None])
+    assert novelty_by_target(summary, candidates, reference[None], workers=2) == report
     assert report[0]['confirmed_occurrences'] == 3
     assert report[0]['novel_unique_confirmed_masks'] == 1

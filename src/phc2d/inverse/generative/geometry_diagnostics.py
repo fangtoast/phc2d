@@ -7,6 +7,7 @@ Copyright (c) 2026 fangtoast. All rights reserved.
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 
@@ -136,7 +137,8 @@ def novel_unique_masks(candidates: np.ndarray, development: np.ndarray, *, max_f
     return _novel_unique_masks(candidates, development, max_fraction=max_fraction)
 
 
-def novelty_by_target(summary: dict, masks: np.ndarray, development: np.ndarray, *, max_fraction: float = .01) -> list[dict]:
+def novelty_by_target(summary: dict, masks: np.ndarray, development: np.ndarray, *, max_fraction: float = .01,
+                      workers: int = 1) -> list[dict]:
     """Count novel confirmed masks by model, training seed, band and target."""
     groups: dict[tuple, list[int]] = {}
     for row in summary['occurrences']:
@@ -149,18 +151,21 @@ def novelty_by_target(summary: dict, masks: np.ndarray, development: np.ndarray,
         groups.setdefault(key, [])
         if row['status'] == 'confirmed_hit':
             groups[key].append(row['pool_index'])
+    if workers < 1:
+        raise ValueError('novelty workers must be positive')
     reference_index = periodic_d4_reference_index(development)
-    reports = []
-    for (model, seed, band, frequency), hits in sorted(groups.items(), key=lambda x: str(x[0])):
+    def evaluate(item):
+        (model, seed, band, frequency), hits = item
         indices = sorted(set(hits))
         if any(index < 0 or index >= len(masks) for index in indices):
             raise ValueError('confirmed pool index is out of range')
         novel = (_novel_unique_masks(masks[indices], development, max_fraction=max_fraction,
                                      reference_index=reference_index)['novel_unique_count'] if indices else 0)
-        reports.append({'model_name': model, 'training_seed': seed, 'lower_band': band, 'frequency': frequency,
-                        'confirmed_occurrences': len(hits), 'confirmed_exact_masks': len(indices),
-                        'novel_unique_confirmed_masks': novel})
-    return reports
+        return {'model_name': model, 'training_seed': seed, 'lower_band': band, 'frequency': frequency,
+                'confirmed_occurrences': len(hits), 'confirmed_exact_masks': len(indices),
+                'novel_unique_confirmed_masks': novel}
+    with ThreadPoolExecutor(max_workers=workers) as executor:
+        return list(executor.map(evaluate, sorted(groups.items(), key=lambda x: str(x[0]))))
 
 
 def main() -> None:
@@ -176,6 +181,7 @@ def main() -> None:
     parser.add_argument('--data', type=Path)
     parser.add_argument('--dataset-manifest-sha256')
     parser.add_argument('--geometry-sha256')
+    parser.add_argument('--workers', type=int, default=1)
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     with np.load(args.source, allow_pickle=False) as source:
@@ -197,7 +203,7 @@ def main() -> None:
                 raise ValueError('novelty input identity mismatch')
             development, records = load_geometry(args.data, source_manifest_sha256=args.dataset_manifest_sha256)
             development = development[np.array([row['split'] == 'development' for row in records])]
-            result = {'groups': novelty_by_target(summary, source['binary_mask'], development),
+            result = {'groups': novelty_by_target(summary, source['binary_mask'], development, workers=args.workers),
                       'summary_sha256': file_sha256(args.summary), 'geometry_sha256': args.geometry_sha256}
         else:
             if args.peer is None or args.source_manifest is None or args.peer_manifest is None:

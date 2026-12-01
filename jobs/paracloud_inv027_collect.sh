@@ -56,6 +56,7 @@ PY
       --data "$PHC2D_DEV_DATA" \
       --dataset-manifest-sha256 5480d3d6ee23be2586962a58f8069b29fe4dcd6491332b41c02cb0594cc4f5df \
       --geometry-sha256 6056615315a34ac4b67ca1b177a6a481fca76c03bfa2b42b8806c436c3ed00fd \
+      --workers "${SLURM_CPUS_PER_TASK:-1}" \
       --output "$PHC2D_UNET_RUN/novelty.json"
     ;;
   *) echo 'Unknown collection stage' >&2; exit 2 ;;
