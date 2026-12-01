@@ -25,7 +25,11 @@ primary_layer: L4
 
 [当前结论](结果/README.md) · [逆向设计下一步](inverse/planning/README.md) · [参数与 API](参考/README.md)
 
-[正向预测](forward/README.md) · [逆向设计](inverse/README.md) · [数据建设](data/README.md) · [物理验证](physics/README.md) · [工程维护](engineering/README.md)
+## 按章节阅读
+
+[开始使用](开始/README.md) → [数据建设](data/README.md) → [正向预测](forward/README.md) → [逆向设计](inverse/README.md) → [物理验证](physics/README.md) → [参考手册](参考/README.md) → [研究索引](结果/README.md) → [工程维护](engineering/README.md)
+
+下表按常见任务提供直达入口。
 
 | 阅读目标 | 入口 |
 |---|---|

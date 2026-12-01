@@ -52,25 +52,40 @@ def _flatten_nav_paths(items: list[object]) -> list[str]:
     return paths
 
 
-def test_task_navigation_links_guides_and_domain_pages() -> None:
+def test_book_navigation_groups_articles_under_chapters() -> None:
     config = _load_mkdocs_config()
     nav = config["nav"]
     assert [next(iter(group)) for group in nav] == [
-        "开始使用", "操作指南", "参考手册", "概念与方法", "研究进展",
+        "开始使用", "数据建设", "正向预测", "逆向设计", "物理验证", "参考手册",
+        "研究索引", "工程维护",
     ]
     paths = _flatten_nav_paths(nav)
     assert len(paths) == len(set(paths))
-    domains = ("forward", "inverse", "data", "engineering", "physics")
-    research = _find_nav_group(nav, "研究进展")
-    planning = _flatten_nav_paths(_find_nav_group(research, "研究规划"))
-    results = _flatten_nav_paths(_find_nav_group(research, "领域结果"))
-    for domain in domains:
-        assert f"{domain}/README.md" in paths
-        assert f"{domain}/planning/README.md" in planning
-        assert f"{domain}/results.md" in results
-    assert "开始/第一次正向预测.md" in _flatten_nav_paths(_find_nav_group(nav, "开始使用"))
-    assert "指南/MPB回放已有候选.md" in _flatten_nav_paths(_find_nav_group(nav, "操作指南"))
-    assert "参考/TargetSpec.md" in _flatten_nav_paths(_find_nav_group(nav, "参考手册"))
+    domains = {
+        "数据建设": "data", "正向预测": "forward", "逆向设计": "inverse",
+        "物理验证": "physics", "工程维护": "engineering",
+    }
+    for chapter in nav:
+        chapter_title, entries = next(iter(chapter.items()))
+        overview = next(iter(entries[0].values()))
+        assert isinstance(overview, str)
+        for group in entries[1:]:
+            articles = next(iter(group.values()))
+            assert articles and all(isinstance(next(iter(article.values())), str) for article in articles)
+        if chapter_title in domains:
+            domain = domains[chapter_title]
+            assert overview == f"{domain}/README.md"
+            assert f"{domain}/planning/README.md" in _flatten_nav_paths(entries)
+            assert f"{domain}/results.md" in _flatten_nav_paths(entries)
+    start = _find_nav_group(nav, "开始使用")
+    assert "开始/第一次正向预测.md" in _flatten_nav_paths(_find_nav_group(start, "首次使用"))
+    inverse = _find_nav_group(nav, "逆向设计")
+    assert _flatten_nav_paths(_find_nav_group(inverse, "复算与进展")) == [
+        "指南/MPB回放已有候选.md", "inverse/results.md", "inverse/evidence/README.md",
+        "inverse/planning/README.md",
+    ]
+    reference = _find_nav_group(nav, "参考手册")
+    assert "参考/TargetSpec.md" in _flatten_nav_paths(_find_nav_group(reference, "接口与配置"))
     assert "not_in_nav" not in config
     assert not any("/EXP-" in path for path in paths)
     for path in paths:
@@ -96,10 +111,11 @@ def test_material_uses_chinese_search_and_local_math() -> None:
     config = _load_mkdocs_config()
     assert config["theme"]["name"] == "material"
     assert config["theme"]["language"] == "zh"
-    assert {"navigation.tabs", "navigation.indexes", "content.code.copy"} <= set(
-        config["theme"]["features"]
-    )
-    assert "navigation.expand" not in config["theme"]["features"]
+    features = set(config["theme"]["features"])
+    assert {"navigation.path", "navigation.footer", "toc.follow", "content.code.copy"} <= features
+    assert features.isdisjoint({"navigation.tabs", "navigation.expand", "navigation.indexes", "toc.integrate"})
+    toc = next(extension["toc"] for extension in config["markdown_extensions"] if "toc" in extension)
+    assert toc["toc_depth"] == "2-3"
     assert "src/phc2d" in config["watch"]
     search = next(plugin["search"] for plugin in config["plugins"] if "search" in plugin)
     assert set(search["lang"]) == {"zh", "en"}

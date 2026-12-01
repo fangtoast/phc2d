@@ -31,7 +31,14 @@ primary_layer: L3
 
 ## 按实验编号查结果
 
-查九带对实验时，可直接打开[多批累计结果](../results/inverse/EXP-INV-022-单模型九带对验证.md)、[首轮采样](../results/inverse/EXP-INV-022-多带对首轮验证.md)或[带边校准](../results/inverse/EXP-INV-022-带边采样校准.md)。[本地验收审计](../../runs/20261117/EXP-INV-022_multiband_202611172130/acceptance_audit.json)分别记录多批累计和固定预算批次。
+查 `EXP-INV-022` 时，先确认要核对哪一项：
+
+| 要核对的结论 | 证据入口 |
+|---|---|
+| 同一检查点经多批采样后，九个带对各获得至少一个通过样本 | [多批累计结果](../results/inverse/EXP-INV-022-单模型九带对验证.md) |
+| 单次固定预算批次的通过带对及停止原因 | [结果页的预算审计](../results/inverse/EXP-INV-022-单模型九带对验证.md) · [本地验收审计](../../runs/20261117/EXP-INV-022_multiband_202611172130/acceptance_audit.json) |
+| 最早一轮冻结目标的通过情况 | [首轮采样](../results/inverse/EXP-INV-022-多带对首轮验证.md) |
+| 加密采样如何改变单个开发晶胞的带边判定 | [带边校准](../results/inverse/EXP-INV-022-带边采样校准.md) |
 
 <!-- evidence-index:start -->
 

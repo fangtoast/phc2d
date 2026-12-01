@@ -21,6 +21,8 @@ primary_layer: L3
 
 各领域的当前结论：[正向预测](../forward/results.md) · [逆向设计](../inverse/results.md) · [数据建设](../data/results.md) · [物理验证](../physics/results.md) · [工程维护](../engineering/results.md)。
 
+查某个实验时，先从领域结论页确认比较对象和适用范围，再沿实验编号核对证据。按[证据等级](../概念/研究主线与证据等级.md)区分代理评估、求解器回放与物理验证。准备复现时，先读[分级复现](../指南/分级复现.md)，再查[实验协议与决策](../planning/README.md)。
+
 <!-- result-overview:start -->
 
 | 领域 | 结论与条件 | 比较或验收门 | 决定与证据 |

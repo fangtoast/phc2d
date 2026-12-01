@@ -41,6 +41,8 @@ spectrum = TargetSpec(
 
 ## 参数与默认值
 
+对全谱目标，`shape` 描述单个样本的轴，因此不含批次维度。`k_points` 记录波矢采样数，`n_bands` 记录能带数。场目标使用 `field_components` 描述分量顺序。默认值与完整字段列表由下方签名从源码生成。
+
 ::: phc2d.data.TargetSpec
     options:
       show_root_heading: true

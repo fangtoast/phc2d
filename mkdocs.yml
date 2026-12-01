@@ -21,8 +21,9 @@ theme:
   language: zh
   font: false
   features:
-    - navigation.tabs
-    - navigation.indexes
+    - navigation.path
+    - navigation.footer
+    - toc.follow
     - search.highlight
     - content.code.copy
 
@@ -49,6 +50,7 @@ markdown_extensions:
   - toc:
       permalink: "#"
       title: 本页目录
+      toc_depth: "2-3"
   - pymdownx.arithmatex:
       generic: true
   - pymdownx.details
@@ -95,54 +97,81 @@ exclude_docs: |
 
 nav:
   - 开始使用:
-      - index.md
-      - 阅读路线: 开始/README.md
-      - 安装环境: 开始/安装与环境.md
-      - 第一次正向预测: 开始/第一次正向预测.md
-      - 快速上手: 开始/快速上手.md
-  - 操作指南:
-      - 指南/README.md
-      - 分级复现: 指南/分级复现.md
-      - 数据生成: 指南/数据生成.md
-      - 训练与评估: 指南/训练与评估.md
-      - 生成晶胞并排序（V2）: 指南/逆向候选与回放.md
-      - MPB 回放已有候选: 指南/MPB回放已有候选.md
-      - 超算物理任务: 指南/超算物理任务.md
-      - 维护与发布: 指南/维护与发布.md
+      - 首页: index.md
+      - 首次使用:
+          - 阅读路线: 开始/README.md
+          - 安装环境: 开始/安装与环境.md
+          - 第一次预测能带: 开始/第一次正向预测.md
+          - 快速上手: 开始/快速上手.md
+      - 基础概念:
+          - 项目全景: 概念/项目全景.md
+          - 光子晶体任务: 概念/光子晶体任务.md
+          - 二维光子晶体与 Maxwell 方程: 概念/物理基础.md
+  - 数据建设:
+      - 数据建设概览: data/README.md
+      - 数据与表征:
+          - 数据与表征: 概念/数据与表征.md
+          - 全胞双路线: data/methods/全胞双路线.md
+      - 生成与验收:
+          - 数据生成: 指南/数据生成.md
+          - 当前结论: data/results.md
+          - 研究规划: data/planning/README.md
+  - 正向预测:
+      - 正向预测概览: forward/README.md
+      - 模型与操作:
+          - 正向与查询代理: forward/methods/正向与查询代理.md
+          - 训练与评估: 指南/训练与评估.md
+      - 结果与进展:
+          - 当前结论: forward/results.md
+          - 研究规划: forward/planning/README.md
+  - 逆向设计:
+      - 逆向设计概览: inverse/README.md
+      - 目标与方法:
+          - 带隙目标与两条设计路线: inverse/methods/README.md
+          - 候选生成与排序原理: 方法/逆向设计与物理回放.md
+          - 生成与排序候选（V2）: 指南/逆向候选与回放.md
+      - 复算与进展:
+          - MPB 回放已有候选: 指南/MPB回放已有候选.md
+          - 当前结论: inverse/results.md
+          - 实验证据: inverse/evidence/README.md
+          - 研究规划: inverse/planning/README.md
+  - 物理验证:
+      - 物理验证概览: physics/README.md
+      - 求解与判读:
+          - MPB 与布里渊区: 概念/MPB与布里渊区.md
+          - Meep 有限阵列与散射: 概念/Meep有限阵列与散射.md
+          - 超算物理任务: 指南/超算物理任务.md
+      - 结果与进展:
+          - 当前结论: physics/results.md
+          - 研究规划: physics/planning/README.md
   - 参考手册:
-      - 参考/README.md
-      - TargetSpec: 参考/TargetSpec.md
-      - 稳定 Python API: 参考/API.md
-      - 公共 API 与兼容性: 参考/公共API与兼容性.md
-      - CLI 与配置: 参考/CLI与配置.md
-      - 数据模式与运行产物: 参考/数据模式与运行产物.md
-      - 公式与指标: 参考/公式与指标/README.md
-      - 核心代码导航: 参考/核心代码导航.md
-      - 参考文献: 参考/参考文献.md
-  - 概念与方法:
-      - 概念/README.md
-      - 项目全景: 概念/项目全景.md
-      - 方法索引: 方法/README.md
-      - 正向预测: forward/README.md
-      - 逆向设计: inverse/README.md
-      - 数据: data/README.md
-      - 工程维护: engineering/README.md
-      - 物理验证: physics/README.md
-  - 研究进展:
-      - 结果/README.md
-      - 领域结果:
-          - 正向预测: forward/results.md
-          - 逆向设计: inverse/results.md
-          - 数据建设: data/results.md
-          - 工程维护: engineering/results.md
-          - 物理验证: physics/results.md
-      - 研究规划:
-          - planning/README.md
-          - 正向预测: forward/planning/README.md
-          - 逆向设计: inverse/planning/README.md
-          - 数据建设: data/planning/README.md
-          - 工程维护: engineering/planning/README.md
-          - 物理验证: physics/planning/README.md
+      - 参考手册概览: 参考/README.md
+      - 接口与配置:
+          - TargetSpec: 参考/TargetSpec.md
+          - 稳定 Python API: 参考/API.md
+          - 公共 API 与兼容性: 参考/公共API与兼容性.md
+          - CLI 与配置: 参考/CLI与配置.md
+      - 数据与指标:
+          - 数据模式与运行产物: 参考/数据模式与运行产物.md
+          - 公式与指标: 参考/公式与指标/README.md
+      - 实现索引:
+          - 核心代码导航: 参考/核心代码导航.md
+          - 参考文献: 参考/参考文献.md
+  - 研究索引:
+      - 当前结果总览: 结果/README.md
+      - 结果与复现:
+          - 证据等级: 概念/研究主线与证据等级.md
+          - 实验与证据库: results/README.md
+          - 分级复现: 指南/分级复现.md
+          - 实验协议与决策: planning/README.md
+      - 历史记录:
           - 历史计划: planning/历史计划索引.md
-      - 实验证据库: results/README.md
-      - 历史档案: 历史档案.md
+          - 历史档案: 历史档案.md
+  - 工程维护:
+      - 工程维护概览: engineering/README.md
+      - 架构与发布:
+          - 架构与兼容: engineering/methods/README.md
+          - 维护与发布: 指南/维护与发布.md
+      - 工程进展:
+          - 核验结果: engineering/results.md
+          - 工程规划: engineering/planning/README.md

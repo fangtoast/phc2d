@@ -30,17 +30,23 @@ phc2d 用于预测二维光子晶体的能带、生成候选晶胞，以及用 M
 - [查看逆向设计的下一步](inverse/planning/README.md) · 查生成与形状优化各自的阶段和验收条件。
 - [查参数与 API](参考/README.md) · 查 [`TargetSpec`](参考/TargetSpec.md)、[CLI 与配置](参考/CLI与配置.md)和[稳定 Python API](参考/API.md)。
 
-## 正向预测与逆向设计
+<a id="_1"></a>
+<a id="_2"></a>
 
-已知晶胞时可查[正向预测](forward/README.md)的频谱和波矢查询方法。给定目标频率或已有初始晶胞时，从[逆向设计](inverse/README.md)进入生成与形状优化两条路线。
+## 按章节阅读 { #reading-chapters }
 
-## 数据从哪里来，设计怎样检验
+1. [开始使用](开始/README.md)从安装到首次预测，再介绍读懂项目所需的光子晶体基础。
+2. [数据建设](data/README.md)说明晶胞怎样表征、能带标签怎样生成，以及如何核对数据划分和频率覆盖。
+3. [正向预测](forward/README.md)从已知晶胞得到能带，或者在指定波矢处查询频率。
+4. [逆向设计](inverse/README.md)从带隙目标出发，生成或优化晶胞，筛选候选并用 MPB 复算。
+5. [物理验证](physics/README.md)解释 MPB 的带边复核和 Meep 的有限阵列计算。
+6. [参考手册](参考/README.md)提供参数、CLI、数据格式、公式和源码入口。
+7. [研究索引](结果/README.md)汇总各领域结论，并链接实验批次、总计划和历史记录。
+8. [工程维护](engineering/README.md)介绍代码归属、兼容性检查和发布流程。
 
-[数据建设](data/README.md)汇总晶胞生成、数据表征与选样。[物理验证](physics/README.md)汇总 MPB 带边复核与 Meep 有限阵列计算。
-
-## 去哪里继续阅读
+## 补充索引 { #_3 }
 
 - [项目全景](概念/项目全景.md) · [概念](概念/README.md) · [方法](方法/README.md)
 - [安装环境](开始/安装与环境.md) · [操作指南](指南/README.md) · [分级复现](指南/分级复现.md)
 - [实验协议与决策](planning/README.md) · [实验与证据库](results/README.md) · [历史档案](历史档案.md)
-- [工程维护](engineering/README.md) · [核心代码导航](参考/核心代码导航.md) · [项目地图](https://github.com/fangtoast/phc2d/blob/main/PROJECT_MAP.md)
+- [核心代码导航](参考/核心代码导航.md) · [项目地图](https://github.com/fangtoast/phc2d/blob/main/PROJECT_MAP.md)

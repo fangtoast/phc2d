@@ -65,3 +65,5 @@ python -m phc2d.cli replay mpb --config "$recipe/replay.yaml"
 | `per_strategy_replay_metrics.csv` | 多策略回放时，比较同一带范围的代理误差、MPB 误差和两者差值。 |
 
 这两份 V2 配置计算 TE 极化下 31 点 k 路径上的十条能带。路径上的带边用于这次频谱对照；全布里渊区带隙应按对应协议加密采样和复核分辨率。[带边采样校准实例](../results/inverse/EXP-INV-022-带边采样校准.md)
+
+先核对候选是否求解成功，再比较预测与复算的频谱。如果要据此声称覆盖目标频率，继续查[波矢采样与带边判据](../概念/MPB与布里渊区.md)。已有批次的结论和求解范围可从[逆向设计结果](../inverse/results.md#inverse-evidence-index)回查。
