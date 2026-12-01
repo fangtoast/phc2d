@@ -21,7 +21,7 @@
 
 ## 当前研究主线
 
-**正向 Global–Local 进入面向逆向选样的改进阶段。** K5 Binary 小样本试点中，指定带边监督改善了目标裕量误差，但仍漏掉全部 6 个验证正例。主动学习保留 ConvNeXt 基线，在相同 MPB 名额下比较实际命中和耗时。这条路线服务于逆向数据生成与生成式硬件设计。[正向改进规划](docs/forward/planning/面向逆向设计的正向代理.md) · [全谱损失试点](docs/results/forward/EXP-FWD-034-指定带边损失试点.md) · [选样骨干回放](docs/results/data-provenance/EXP-DAT-200-带边代理回顾对照.md)
+**正向 Global–Local 已可作为 B4–B5 / 0.57 的候选排序参照。** 在同一个 256 晶胞的历史逆向候选池，全谱 Global–Local 和全谱 ConvNeXt 的前 64 分别找回 11/13 和 12/13 个粗网格命中。只校正 Global–Local 两侧带边使裕量 MAE 降低 17.9%，粗命中持平。主动学习继续保留 ConvNeXt；下一道门是在新的母系和冻结的物理预算上比较确认数、漏报与端到端时间。[正向改进规划](docs/forward/planning/面向逆向设计的正向代理.md) · [候选池诊断](docs/results/forward/EXP-FWD-035-候选池迁移诊断.md) · [跨池校准](docs/results/forward/EXP-FWD-036-跨池带边校准.md)
 
 | 逆向工作的组成 | 要回答的问题 | 当前判断与下一步 |
 |---|---|---|

@@ -14,6 +14,8 @@ superseded_by: null
 related_results:
   - docs/results/forward/EXP-FWD-032-单域分支消融.md
   - docs/results/forward/EXP-FWD-034-指定带边损失试点.md
+  - docs/results/forward/EXP-FWD-035-等量补样对照.md
+  - docs/results/forward/EXP-FWD-036-跨池带边校准.md
   - docs/results/data-provenance/EXP-DAT-200-带边代理回顾对照.md
 ---
 
@@ -33,6 +35,6 @@ related_results:
 | 建立同域基线 | 固定数据划分、训练预算和评估指标 | 已有[七种训练制度的十二域评估](../../results/forward/EXP-FWD-023-七种训练制度十二域完整结果.md) |
 | 区分模型组件的贡献 | 在同家族中比较完整网络、单支和容量对照 | [单域分支消融](../../results/forward/EXP-FWD-032-单域分支消融.md)已形成测试结果 |
 | 验证混合训练与迁移 | 检查冻结测试集及独立来源上的收益是否一致 | 等量混合分支的模型排序仍取决于完整测试和联合审计 |
-| 为逆向设计筛选候选 | 指定带对的整谱训练与直接带边选样分别对照 | [全谱损失试点](../../results/forward/EXP-FWD-034-指定带边损失试点.md)及[带边代理回放](../../results/data-provenance/EXP-DAT-200-带边代理回顾对照.md)已形成首轮结果 |
+| 为逆向设计筛选候选 | 以同名额检验指定带边、候选排序、密核确认和速度 | 已完成[三种子等量补样](../../results/forward/EXP-FWD-035-等量补样对照.md)及[冻结带边跨池校准](../../results/forward/EXP-FWD-036-跨池带边校准.md)，下一步在新母系上前瞻比较 |
 
 原有组件归因继续核对等量混合分支的测试覆盖与模型来源。[混合分支协议](../../../experiments/research/EXP-FWD-033-等量混合分支消融.md) · [组件归因专题](FNO-TFNO-ConvNeXt组件归因计划.md)

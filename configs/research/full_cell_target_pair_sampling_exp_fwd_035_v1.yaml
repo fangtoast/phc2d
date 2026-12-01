@@ -1,0 +1,33 @@
+# EXP-FWD-035 fixed-budget retrospective sampling comparison.
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+
+experiment_id: EXP-FWD-035
+parent_config: configs/research/full_cell_target_pair_exp_fwd_034_v1.yaml
+source_run: runs/20261201/EXP-FWD-034_202612012145/edge
+parent_train_subset_sha256: b35ff7241f12a582e1db48cf5685e299f438f8f72f8101ae6052ea5c680e9e0f
+source_grid: material_area_fraction_grid_64
+target: {lower_band: 4, frequency: 0.57}
+candidate_rows: original_idx_train_excluding_034_train
+base_size: 256
+supplement_size: 64
+seeds: [0, 1, 2]
+random:
+  salt: exp-fwd-035-random-v1
+targeted:
+  positive: {count: 32, margin_gt: 0.0, salt: exp-fwd-035-positive-v1}
+  boundary_negative: {count: 32, margin_min_inclusive: -0.005, margin_max_inclusive: 0.0, salt: exp-fwd-035-near-negative-v1}
+training:
+  base_seed0: reuse_parent_selected_checkpoint
+  epochs: 20
+  base_optimizer_steps: 80
+  supplemented_optimizer_steps: 100
+selection:
+  checkpoint: validation_bands_2_10_mre
+  ranking: predicted_margin_descending_then_source_row_ascending
+  top_k: 64
+  supported_if:
+    mean_top_k_hits_over_random: strictly_positive
+    min_paired_seeds_with_lower_positive_upper_edge_mae: 2
+    max_mean_full_spectrum_relative_regression_pct: 5.0

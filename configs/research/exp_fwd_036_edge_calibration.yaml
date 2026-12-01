@@ -1,0 +1,20 @@
+experiment_id: EXP-FWD-036
+target: {lower_band: 4, frequency: 0.57, wavevectors: 81}
+fit_pool: EXP-DAT-198
+evaluation_pool: EXP-DAT-199
+reference_run: runs/20261201/EXP-FWD-035_202612012223
+fit_subdir: frozen_reference/dat198
+evaluation_subdir: external_dat199
+frozen_selection: runs/20261123/EXP-DAT-198_202611231620/comparison/selection_frozen.json
+frozen_selection_sha256: c3d5a2b90ae13c5fe8d4046976e2adbadd1fca185bd04c13582cad6751ee42d1
+evaluation_csv_sha256:
+  strong_gl_seed0: 0ad69e0cde09a68da927f0938ad1ce038c558e4599c33a55a4f686ad9818bf7f
+  strong_cx_seed0: 18ae70cd959efd295989f44e1c6e20e03869dd112c78055c77153c4a56d99ba9
+fit_arm: b4_random
+fit_count: 64
+pool_size: 256
+models: [strong_gl_seed0, strong_cx_seed0]
+heads: [identity, median_offset, affine_residual]
+ridge_strength: 0.1
+query_budget: 64
+tie_break: pool_index_ascending

@@ -1408,6 +1408,44 @@ experiments:
       state: continue
       summary: 用户已授权同条件三seed与每平台8GPU；运行和收敛状态以新campaign原始证据为准，不覆盖固定预算结果。
     tags: [convergence, validation-only, three-seed, adaptive-optimization]
+  - id: EXP-FWD-036
+    title: 冻结全谱带边跨池校准
+    task: forward
+    status: pilot
+    status_qualification: retrospective_two_pool_calibration
+    mapping_status: complete
+    research_question: 从前池的随机查询学习两个带边的残差，能否改善下一候选池的裕量估计和固定配额命中？
+    spec: [experiments/research/EXP-FWD-036-冻结带边校准.md]
+    config: [configs/research/exp_fwd_036_edge_calibration.yaml]
+    runs:
+      local: [runs/20261201/EXP-FWD-036_202612012228]
+      referenced_not_local: []
+    result: [docs/results/forward/EXP-FWD-036-跨池带边校准.md]
+    report: []
+    related_experiments: [EXP-FWD-035, EXP-DAT-200]
+    decision:
+      state: continue
+      summary: 两个全谱模型的仿射头均通过下一池复验门，粗命中持平，继续按同预算物理确认数与端到端成本判断采用。
+    tags: [global-local, convnext, calibration, solver-replay]
+  - id: EXP-FWD-035
+    title: 指定目标的等量补样对照
+    task: forward
+    status: pilot
+    status_qualification: paired_three_seed_validation_and_archived_pool_replay
+    mapping_status: complete
+    research_question: 已有频谱标签的等量定向补样能否改善紧凑全谱模型的正例带边、留出排序和整谱误差？
+    spec: [experiments/research/EXP-FWD-035-等量补样对照.md]
+    config: [configs/research/full_cell_target_pair_sampling_exp_fwd_035_v1.yaml]
+    runs:
+      local: [runs/20261201/EXP-FWD-035_202612012223]
+      referenced_not_local: []
+    result: [docs/results/forward/EXP-FWD-035-等量补样对照.md, docs/results/forward/EXP-FWD-035-候选池迁移诊断.md]
+    report: []
+    related_experiments: [EXP-FWD-034, EXP-FWD-007, EXP-DAT-200]
+    decision:
+      state: continue
+      summary: 32正例加32近边负例未通过采用判据，后续以历史强全谱权重和独立候选母系比较带边校正。
+    tags: [global-local, sampling, band-edges, ranking]
   - id: EXP-FWD-034
     title: 指定带边损失试点
     task: forward
