@@ -160,7 +160,9 @@ Human-readable documentation has these roles:
 | Research concepts | `docs/概念/` |
 | Methods | `docs/<domain>/methods/`, shared methods in `docs/方法/` |
 | Current conclusions and evidence | `docs/<domain>/results.md` and `docs/<domain>/evidence/`; earlier evidence remains indexed from `docs/results/` |
-| Research decisions and long-term plans | `PROJECT_MAP.md`, `docs/<domain>/planning/`; cross-domain index at `docs/planning/README.md` |
+| Project-wide research status and decisions | `PROJECT_MAP.md` for current state, blockers, and next gates |
+| Current long-term plans | One canonical page under the owning `docs/<domain>/planning/` |
+| Cross-domain planning and historical plan indexes | `docs/planning/README.md` and `docs/planning/历史计划索引.md` |
 | Operational guides | `docs/开始/`, `docs/指南/` |
 | Reference material | `docs/参考/` |
 | Historical archive | `docs/历史档案.md` and explicitly archived pages |
@@ -195,6 +197,7 @@ Human-readable documentation has these roles:
   - experiment campaigns;
   - multi-task roadmaps.
 - Choose one owning domain: `forward`, `inverse`, `data`, or `engineering`. New long-term plans live in its `planning/` directory and are reachable from the cross-domain planning index.
+- Keep each current plan's body and updates in one canonical location. Cross-domain and neighboring domain pages link to that owner. Historical plan records and compatibility pages may retain their original URLs. Compatibility pages link to the current target and preserve referenced anchors.
 - A domain roadmap opens with the goal, phase order and current progress. Keep actionable checkboxes in the current phase. When a checkbox closes, link its delivered result or artifact on the same line.
 - Whoever edits inverse evidence checks the associated roadmap in the same change. Set `planning_ref` to the plan and `planning_sync` to `completed` after checking its TODOs. Retain the actual scientific `evidence_status` even when the experiment misses its objective.
 - Domain conclusions are manually curated (up to three). Run `phc2d report evidence-index --domain inverse` to regenerate the inverse batch list, then repeat with `--check` before committing.
