@@ -62,6 +62,7 @@
 
 ## Inverse 与 replay
 
+- [EXP-INV-027 v51 生成式基线诊断](EXP-INV-027-v51基线诊断.md)：50k U-Net 配对对照及 DiT、cVAE 几何诊断，预检待完成。
 - [EXP-DAT-009 参数化孔形与制造扰动](EXP-DAT-009-参数化孔形与制造扰动.md)：INV-GEN-001 的 D1/D2 数据合同，配置已就绪。
 - [EXP-INV-024 物理引导生成模型比较](EXP-INV-024-物理引导生成模型比较.md)：N56 训练、DiT/U-Net/Fourier/PWE 对照合同，配置已就绪。
 - [EXP-PHY-008 Meep 伴随与 MPB 验证](EXP-PHY-008-Meep-MPB验证.md)：M9 MPB/Meep 资源与验证合同，配置已就绪。

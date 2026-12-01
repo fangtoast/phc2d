@@ -1,0 +1,163 @@
+# EXP-INV-027 baseline configuration.
+# Author: fangtoast; Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+conditional_band_pairs:
+- 1
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+data_conditions:
+  frequency_margin_fraction: 0.1
+  interval: uncertainty_shrunk
+  lineage_balance: uniform_within_pair
+  pair_balance: uniform
+dataset: EXP-DAT-195/v51
+geometry_sha256: 6056615315a34ac4b67ca1b177a6a481fca76c03bfa2b42b8806c436c3ed00fd
+dataset_manifest_sha256: 5480d3d6ee23be2586962a58f8069b29fe4dcd6491332b41c02cb0594cc4f5df
+diffusion:
+  num_train_timesteps: 300
+  schedule: cosine
+evaluation:
+  conditions:
+  - frequency: 0.44
+    lower_band: 3
+  - frequency: 0.54
+    lower_band: 4
+  - frequency: 0.56
+    lower_band: 7
+  final_hidden_test: false
+  main_requests:
+  - frequency: 0.29
+    lower_band: 1
+  - frequency: 0.32
+    lower_band: 1
+  - frequency: 0.39
+    lower_band: 2
+  - frequency: 0.43
+    lower_band: 2
+  - frequency: 0.44
+    lower_band: 3
+  - frequency: 0.49
+    lower_band: 3
+  - frequency: 0.54
+    lower_band: 4
+  - frequency: 0.59
+    lower_band: 4
+  - frequency: 0.61
+    lower_band: 5
+  - frequency: 0.64
+    lower_band: 5
+  - frequency: 0.63
+    lower_band: 6
+  - frequency: 0.67
+    lower_band: 6
+  - frequency: 0.56
+    lower_band: 7
+  - frequency: 0.59
+    lower_band: 7
+  - frequency: 0.76
+    lower_band: 8
+  - frequency: 0.8
+    lower_band: 8
+  - frequency: 0.82
+    lower_band: 9
+  metric: unfiltered_mpb_confirmed_hit_rate
+  physical_solver: mpb_te_81_kpoints_then_dense_as_required
+  physics_guidance: false
+  raw_candidates_per_condition: 32
+  reserved_requests:
+  - frequency: 0.27
+    lower_band: 1
+  - frequency: 0.47
+    lower_band: 2
+  - frequency: 0.46
+    lower_band: 3
+  - frequency: 0.62
+    lower_band: 4
+  - frequency: 0.68
+    lower_band: 5
+  - frequency: 0.75
+    lower_band: 6
+  - frequency: 0.58
+    lower_band: 7
+  - frequency: 0.78
+    lower_band: 8
+  shared_initial_noise: true
+  unresolved_policy: report_lower_bound_and_incomplete
+excluded_frequency_intervals:
+  1:
+  - - 0.315
+    - 0.325
+  - - 0.265
+    - 0.275
+  2:
+  - - 0.425
+    - 0.435
+  - - 0.465
+    - 0.475
+  3:
+  - - 0.485
+    - 0.495
+  - - 0.455
+    - 0.465
+  4:
+  - - 0.585
+    - 0.595
+  - - 0.615
+    - 0.625
+  5:
+  - - 0.635
+    - 0.645
+  - - 0.675
+    - 0.685
+  6:
+  - - 0.665
+    - 0.675
+  - - 0.745
+    - 0.755
+  7:
+  - - 0.585
+    - 0.595
+  - - 0.575
+    - 0.585
+  8:
+  - - 0.795
+    - 0.805
+  - - 0.775
+    - 0.785
+experiment_id: EXP-INV-027
+model:
+  input_shape:
+  - 1
+  - 64
+  - 64
+  condition_dim: 13
+  base_channels: 32
+  depth: 3
+  time_embedding_dim: 128
+  use_attention: false
+representation: periodic_binary_cell
+training:
+  batch_size: 64
+  learning_rate: 0.0002
+  num_pairs: 9
+  retain_steps:
+  - 7000
+  - 25000
+  - 50000
+  seeds:
+  - 20262381
+  - 20262382
+  - 20262383
+  steps: 50000
+  validation_count: 576
+  validation_interval: 500
+  frequency_condition: false
+training_split: development
+validation_split: validation
+model_name: periodic_conditional_ddpm_grid

@@ -1488,6 +1488,25 @@ experiments:
       summary: 不可变部署、数据哈希和 N40 throughput preflight 已通过；prior 远程训练运行中，待几何稳定性门后进入条件训练。
     tags: [inverse, generative, diffusion, mpb, remote, planned]
 
+  - id: EXP-INV-027
+    title: v51生成式基线诊断
+    task: inverse
+    status: planned
+    mapping_status: complete
+    research_question: 频率条件能否改善目标命中，生成与阈值化是否破坏周期几何？
+    spec: [experiments/research/EXP-INV-027-v51基线诊断.md]
+    config: [configs/research/exp_inv_027_v51_unet_pair.yaml, configs/research/exp_inv_027_v51_unet_frequency.yaml, configs/research/exp_inv_027_v51_dit.yaml, configs/research/exp_inv_027_v51_cvae.yaml]
+    runs:
+      local: []
+      referenced_not_local: []
+    result: []
+    report: []
+    related_experiments: []
+    decision:
+      state: pending
+      summary: 计划完成基线诊断后决定创新模块；预检与物理评价尚未完成。
+    tags: [inverse, generative, v51, paired, planned]
+
 deferred_history:
   - scope: 2026-05 至 2026-06 初期的 legacy reproduction、FEM/MPB 与 smoke runs
     reason: 历史价值存在，但不属于当前活跃或论文核心实验，暂不批量登记。

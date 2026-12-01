@@ -317,10 +317,12 @@ def vae_loss(
     logvar: Any,
     *,
     beta: float = 1.0,
+    from_logits: bool = False,
 ) -> tuple[Any, Any, Any]:
     import torch.nn.functional as functional
 
-    reconstruction_loss = functional.binary_cross_entropy(reconstruction, target, reduction="mean")
+    loss_fn = functional.binary_cross_entropy_with_logits if from_logits else functional.binary_cross_entropy
+    reconstruction_loss = loss_fn(reconstruction, target, reduction="mean")
     kl = -0.5 * (1.0 + logvar - mean.pow(2) - logvar.exp()).mean()
     return reconstruction_loss + float(beta) * kl, reconstruction_loss, kl
 

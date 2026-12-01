@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import h5py
 import numpy as np
@@ -8,7 +9,26 @@ import yaml
 from phc2d.data.full_cell_hashing import hash_raster_content
 from phc2d.data.full_cell_mixed import file_sha256
 from phc2d.data.verified_gap_geometry import export
-from phc2d.inverse.generative.verified_diffusion import condition_arrays, generate, load_geometry, train
+from phc2d.inverse.generative.verified_diffusion import condition_arrays, create_condition_plan, generate, load_geometry, train
+
+
+def test_v51_formal_configs_preserve_requests_and_shared_contract():
+    root = Path(__file__).resolve().parents[1] / 'configs/research'
+    configs = [yaml.safe_load((root / f'exp_inv_027_v51_{name}.yaml').read_text(encoding='utf8'))
+               for name in ('unet_pair', 'unet_frequency', 'dit', 'cvae')]
+    first = configs[0]
+    for config in configs:
+        assert config['dataset_manifest_sha256'] == first['dataset_manifest_sha256']
+        assert config['excluded_frequency_intervals'] == first['excluded_frequency_intervals']
+        assert len(config['evaluation']['main_requests']) == 17
+        assert len(config['evaluation']['reserved_requests']) == 8
+        assert config['training']['steps'] == 50000 and config['training']['batch_size'] == 64
+        for target in config['evaluation']['reserved_requests']:
+            assert any(a <= target['frequency'] <= b for a, b in
+                       config['excluded_frequency_intervals'][target['lower_band']])
+    assert len(first['evaluation']['conditions']) == 3
+    assert len(configs[1]['evaluation']['conditions']) == 6
+    assert not first['training']['frequency_condition'] and configs[1]['training']['frequency_condition']
 
 
 def _dataset(tmp_path):
@@ -100,11 +120,60 @@ def test_training_and_unfiltered_sampling_smoke(tmp_path):
         np.testing.assert_array_equal(a['raw'], b['raw'])
         assert a['binary_mask'].shape == (2, 8, 8)
 
+    plan_path = tmp_path / 'shared.npz'
+    digest = create_condition_plan(data, path, plan_path, seed=9)
+    config['training']['frequency_condition'] = False
+    path.write_text(yaml.safe_dump(config))
+    with pytest.raises(ValueError, match='hash mismatch'):
+        train(data, path, tmp_path / 'wrong', seed=9, device='cpu', condition_plan=plan_path,
+              condition_plan_sha256='wrong')
+    train(data, path, tmp_path / 'pair_only', seed=9, device='cpu', condition_plan=plan_path,
+          condition_plan_sha256=digest)
+    assert file_sha256(tmp_path / 'pair_only/condition_plan.npz') == digest
+    generate(tmp_path / 'pair_only/checkpoint_best.pt', tmp_path / 'pair_samples',
+             conditions=[request, {'lower_band': 1, 'frequency': .25}], count=2, seed=11,
+             device='cpu', batch_size=2)
+    with np.load(tmp_path / 'pair_samples/condition_00.npz') as a, np.load(tmp_path / 'pair_samples/condition_01.npz') as b:
+        np.testing.assert_array_equal(a['raw'], b['raw'])
+    second = generate(tmp_path / 'pair_only/checkpoint_best.pt', tmp_path / 'pair_samples_second',
+                      conditions=[request], count=2, seed=11, device='cpu', batch_size=2, noise_offset=2)
+    first = json.loads((tmp_path / 'pair_samples/manifest.json').read_text())
+    assert set(first['noise_ids']).isdisjoint(second['noise_ids'])
+    with np.load(tmp_path / 'pair_samples/condition_00.npz') as a, np.load(tmp_path / 'pair_samples_second/condition_00.npz') as b:
+        assert not np.array_equal(a['raw'], b['raw'])
+
 
 def test_geometry_identity_cannot_be_silently_changed(tmp_path):
     data, _ = _dataset(tmp_path)
     with pytest.raises(ValueError, match='identity mismatch'):
         load_geometry(data, source_manifest_sha256='wrong')
+
+
+@pytest.mark.parametrize('name', ['conditional_patch_dit', 'conditional_vae_grid'])
+def test_other_models_train_and_generate(tmp_path, name):
+    torch = pytest.importorskip('torch')
+    torch.set_num_threads(1)
+    data, _ = _dataset(tmp_path)
+    params = {'input_shape': [1, 8, 8], 'condition_dim': 5}
+    if name == 'conditional_vae_grid':
+        params.update(latent_dim=4, base_channels=4, depth=1)
+    else:
+        params.update(patch_size=4, width=16, depth=1, heads=4)
+    config = {'experiment_id': 'smoke', 'dataset_manifest_sha256': file_sha256(data / 'certified_manifest.json'),
+              'excluded_frequency_intervals': {1: [[.15, .16]]}, 'model_name': name, 'model': params,
+              'diffusion': {'num_train_timesteps': 4, 'schedule': 'cosine'},
+              'training': {'num_pairs': 1, 'steps': 2, 'batch_size': 2, 'validation_interval': 1,
+                           'validation_count': 2, 'learning_rate': .0002, 'retain_steps': [1]}}
+    path = tmp_path / 'config.yaml'
+    path.write_text(yaml.safe_dump(config))
+    train(data, path, tmp_path / 'trained', seed=9, device='cpu')
+    assert (tmp_path / 'trained/checkpoint_step_1.pt').is_file()
+    generate(tmp_path / 'trained/checkpoint_best.pt', tmp_path / 'samples',
+             conditions=[{'lower_band': 1, 'frequency': .2}], count=2, seed=11, device='cpu', batch_size=2)
+    with np.load(tmp_path / 'samples/condition_00.npz') as samples:
+        assert samples['binary_mask'].shape == (2, 8, 8)
+        if name == 'conditional_vae_grid':
+            np.testing.assert_array_equal(samples['binary_mask'], samples['raw'] > .5)
 
 
 def test_interrupted_training_resumes_from_last_complete_checkpoint(tmp_path, monkeypatch):

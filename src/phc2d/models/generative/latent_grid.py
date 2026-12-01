@@ -44,13 +44,16 @@ def _build_grid_decoder(
             self.blocks = nn.Sequential(*blocks)
             self.head = nn.Conv2d(current, channels, 1)
 
-        def forward(self, condition: Any, latent: Any) -> Any:
+        def logits(self, condition: Any, latent: Any) -> Any:
             hidden = self.projection(torch.cat((condition, latent), dim=1))
             hidden = hidden.reshape(condition.shape[0], start_channels, start_height, start_width)
             for index in range(max(int(depth), 1)):
                 hidden = torch.nn.functional.interpolate(hidden, scale_factor=2, mode="nearest")
                 hidden = self.blocks[index * 3 : index * 3 + 3](hidden)
-            return torch.sigmoid(self.head(hidden))
+            return self.head(hidden)
+
+        def forward(self, condition: Any, latent: Any) -> Any:
+            return torch.sigmoid(self.logits(condition, latent))
 
     return Decoder()
 
@@ -105,10 +108,14 @@ def build_conditional_vae_grid(
         def decode(self, latent: Any, condition: Any) -> Any:
             return self.decoder(condition, latent)
 
-        def forward(self, values: Any, condition: Any, *, sample: bool = True) -> tuple[Any, Any, Any]:
+        def decode_logits(self, latent: Any, condition: Any) -> Any:
+            return self.decoder.logits(condition, latent)
+
+        def forward(self, values: Any, condition: Any, *, sample: bool = True, logits: bool = False) -> tuple[Any, Any, Any]:
             mu, logvar = self.encode(values, condition)
             latent = mu + torch.exp(0.5 * logvar) * torch.randn_like(mu) if sample else mu
-            return self.decode(latent, condition), mu, logvar
+            reconstruction = self.decode_logits(latent, condition) if logits else self.decode(latent, condition)
+            return reconstruction, mu, logvar
 
         def sample(self, condition: Any, *, num_samples: int = 1) -> Any:
             expanded = condition.repeat_interleave(int(num_samples), dim=0)

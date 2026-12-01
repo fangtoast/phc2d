@@ -8,8 +8,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import yaml
@@ -17,7 +19,21 @@ import yaml
 from phc2d.data.full_cell_mixed import file_sha256
 from phc2d.data.gap_certified_intervals import certified_interval
 from phc2d.data.verified_gap_conditions import sample as sample_conditions
-from phc2d.inverse.generative.diffusion import DiffusionModel, DiffusionSampler, NoiseScheduler, diffusion_loss
+from phc2d.inverse.generative.diffusion import DiffusionModel, DiffusionSampler, NoiseScheduler, diffusion_loss, vae_loss
+
+
+def _model(config: dict, device: str) -> object:
+    name = config.get('model_name', 'periodic_conditional_ddpm_grid')
+    if name == 'conditional_vae_grid':
+        from phc2d.models import build_model
+        return SimpleNamespace(module=build_model(name, **config['model']).to(device))
+    return DiffusionModel({'model_name': name, 'model_params': config['model']}).to(device)
+
+
+def _check_geometry_config(data: Path, config: dict) -> None:
+    expected = config.get('geometry_sha256')
+    if expected is not None and file_sha256(data / 'geometry.npz') != expected:
+        raise ValueError('configured geometry hash mismatch')
 
 
 def condition_arrays(records: list[dict], *, split: str, count: int, seed: int,
@@ -73,8 +89,46 @@ def load_geometry(data: Path, *, source_manifest_sha256: str) -> tuple[np.ndarra
     return masks, records
 
 
+def create_condition_plan(data: Path, config_path: Path, output: Path, *, seed: int) -> str:
+    """Create a CPU-side plan with the data and sampling contract embedded."""
+    if output.exists():
+        raise FileExistsError(output)
+    config = yaml.safe_load(config_path.read_text(encoding='utf8'))
+    _check_geometry_config(data, config)
+    _, records = load_geometry(data, source_manifest_sha256=config['dataset_manifest_sha256'])
+    training = config['training']
+    pairs = int(training['num_pairs'])
+    exclusions = {int(k): [tuple(map(float, interval)) for interval in values]
+                  for k, values in config['excluded_frequency_intervals'].items()}
+    count = int(training['steps']) * int(training['batch_size'])
+    train_idx = np.empty(count, dtype=np.int64)
+    train_cond = np.empty((count, pairs + 4), dtype=np.float32)
+    for start in range(0, count, 50000):
+        stop = min(start + 50000, count)
+        train_idx[start:stop], train_cond[start:stop] = condition_arrays(
+            records, split='development', count=stop - start, seed=seed + (start // 50000) * 1000000009,
+            num_pairs=pairs, exclusions=exclusions)
+    val_idx, val_cond = condition_arrays(records, split='validation', count=int(training['validation_count']),
+        seed=seed + 1, num_pairs=pairs, exclusions=exclusions)
+    contract = _plan_contract(config, seed, file_sha256(data / 'geometry.npz'))
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with output.open('xb') as handle:
+        np.savez_compressed(handle, train_index=train_idx, train_condition=train_cond,
+                            validation_index=val_idx, validation_condition=val_cond,
+                            contract=np.array(json.dumps(contract, sort_keys=True)))
+    return file_sha256(output)
+
+
+def _plan_contract(config: dict, seed: int, geometry_sha256: str) -> dict:
+    training = config['training']
+    contract = {'dataset_manifest_sha256': config['dataset_manifest_sha256'], 'geometry_sha256': geometry_sha256,
+            'seed': seed, 'excluded_frequency_intervals': config['excluded_frequency_intervals'],
+            **{key: training[key] for key in ('num_pairs', 'steps', 'batch_size', 'validation_count')}}
+    return json.loads(json.dumps(contract, sort_keys=True))
+
+
 def train(data: Path, config_path: Path, output: Path, *, seed: int, device: str,
-          resume: bool = False) -> dict:
+          resume: bool = False, condition_plan: Path | None = None, condition_plan_sha256: str | None = None) -> dict:
     """Train from scratch using only certified development conditions."""
     import torch
 
@@ -83,6 +137,7 @@ def train(data: Path, config_path: Path, output: Path, *, seed: int, device: str
     if resume and not (output / 'checkpoint_last.pt').is_file():
         raise ValueError('resume requires an existing last checkpoint')
     config = yaml.safe_load(config_path.read_text(encoding='utf8'))
+    _check_geometry_config(data, config)
     training = config['training']
     pairs = int(training['num_pairs'])
     masks, records = load_geometry(data, source_manifest_sha256=config['dataset_manifest_sha256'])
@@ -100,6 +155,16 @@ def train(data: Path, config_path: Path, output: Path, *, seed: int, device: str
         with np.load(output / 'condition_plan.npz', allow_pickle=False) as plan:
             train_idx, train_cond = plan['train_index'], plan['train_condition']
             val_idx, val_cond = plan['validation_index'], plan['validation_condition']
+    elif condition_plan is not None:
+        if not condition_plan_sha256 or file_sha256(condition_plan) != condition_plan_sha256:
+            raise ValueError('external condition plan hash mismatch')
+        with np.load(condition_plan, allow_pickle=False) as plan:
+            if json.loads(str(plan['contract'])) != _plan_contract(config, seed, file_sha256(data / 'geometry.npz')):
+                raise ValueError('external condition plan contract mismatch')
+            train_idx, train_cond = plan['train_index'], plan['train_condition']
+            val_idx, val_cond = plan['validation_index'], plan['validation_condition']
+        output.mkdir(parents=True)
+        shutil.copyfile(condition_plan, output / 'condition_plan.npz')
     else:
         train_idx, train_cond = condition_arrays(records, split='development', count=steps * batch,
                                                   seed=seed, num_pairs=pairs, exclusions=exclusions)
@@ -114,10 +179,10 @@ def train(data: Path, config_path: Path, output: Path, *, seed: int, device: str
         raise ValueError('condition plan shape or band coverage invalid')
     torch.manual_seed(seed)
     torch_device = torch.device(device)
-    model = DiffusionModel({'model_name': 'periodic_conditional_ddpm_grid',
-                            'model_params': model_config}).to(torch_device)
-    scheduler = NoiseScheduler(torch=torch, device=torch_device, **config['diffusion'])
-    optimizer = torch.optim.AdamW(model.parameters(), lr=float(training['learning_rate']))
+    model = _model(config, device)
+    is_vae = config.get('model_name') == 'conditional_vae_grid'
+    scheduler = None if is_vae else NoiseScheduler(torch=torch, device=torch_device, **config['diffusion'])
+    optimizer = torch.optim.AdamW(model.module.parameters(), lr=float(training['learning_rate']))
     rng = np.random.default_rng(seed + 2)
     history, best, started, start_step, previous_elapsed = [], float('inf'), time.monotonic(), 0, 0.0
     resolved = {'config': config, 'seed': seed, 'device': device,
@@ -157,10 +222,18 @@ def train(data: Path, config_path: Path, output: Path, *, seed: int, device: str
                                         int(rng.integers(image.shape[1]))), axis=(0, 1))
         x = torch.as_tensor(images[:, None], dtype=torch.float32, device=torch_device) * 2 - 1
         cond = torch.as_tensor(train_cond[section], device=torch_device)
+        if not training.get('frequency_condition', True):
+            cond = cond.clone()
+            cond[:, pairs:pairs + 2] = 0
         model.module.train()
-        t = torch.randint(scheduler.num_train_timesteps, (batch,), device=torch_device)
-        noisy, noise = scheduler.q_sample(x, t)
-        loss = diffusion_loss(model(noisy, t, cond), noise)
+        if is_vae:
+            logits, mu, logvar = model.module((x + 1) / 2, cond, logits=True)
+            beta = float(training.get('kl_weight', .01)) * min((step + 1) / int(training.get('kl_warmup_steps', 1000)), 1)
+            loss = vae_loss(logits, (x + 1) / 2, mu, logvar, beta=beta, from_logits=True)[0]
+        else:
+            t = torch.randint(scheduler.num_train_timesteps, (batch,), device=torch_device)
+            noisy, noise = scheduler.q_sample(x, t)
+            loss = diffusion_loss(model(noisy, t, cond), noise)
         if not torch.isfinite(loss):
             raise ValueError('nonfinite training loss')
         optimizer.zero_grad(set_to_none=True)
@@ -177,10 +250,18 @@ def train(data: Path, config_path: Path, output: Path, *, seed: int, device: str
                 part = slice(start, min(start + batch, val_count))
                 vx = torch.as_tensor(masks[val_idx[part], None], dtype=torch.float32, device=torch_device) * 2 - 1
                 vc = torch.as_tensor(val_cond[part], device=torch_device)
-                vt = torch.randint(scheduler.num_train_timesteps, (len(vx),), generator=generator, device=torch_device)
-                noise = torch.randn(vx.shape, generator=generator, device=torch_device)
-                noisy, _ = scheduler.q_sample(vx, vt, noise)
-                val_losses.append(float(diffusion_loss(model(noisy, vt, vc), noise)))
+                if not training.get('frequency_condition', True):
+                    vc = vc.clone()
+                    vc[:, pairs:pairs + 2] = 0
+                if is_vae:
+                    logits, mu, logvar = model.module((vx + 1) / 2, vc, sample=False, logits=True)
+                    val_losses.append(float(vae_loss(logits, (vx + 1) / 2, mu, logvar,
+                        beta=float(training.get('kl_weight', .01)), from_logits=True)[0]))
+                else:
+                    vt = torch.randint(scheduler.num_train_timesteps, (len(vx),), generator=generator, device=torch_device)
+                    noise = torch.randn(vx.shape, generator=generator, device=torch_device)
+                    noisy, _ = scheduler.q_sample(vx, vt, noise)
+                    val_losses.append(float(diffusion_loss(model(noisy, vt, vc), noise)))
         val_loss = float(np.mean(val_losses))
         if not np.isfinite(val_loss):
             raise ValueError('nonfinite validation loss')
@@ -202,34 +283,41 @@ def train(data: Path, config_path: Path, output: Path, *, seed: int, device: str
         temporary = output / 'checkpoint_last.tmp'
         torch.save(checkpoint, temporary)
         temporary.replace(output / 'checkpoint_last.pt')
+        if step + 1 in training.get('retain_steps', []):
+            temporary = output / f'checkpoint_step_{step + 1}.tmp'
+            torch.save(checkpoint, temporary)
+            temporary.replace(output / f'checkpoint_step_{step + 1}.pt')
         (output / 'history.json').write_text(json.dumps(history, indent=2), encoding='utf8')
         print(json.dumps(row), flush=True)
     result = {'steps': steps, 'best_validation_loss': best, 'elapsed_s': previous_elapsed + time.monotonic() - started,
               'checkpoint_best_sha256': file_sha256(output / 'checkpoint_best.pt'),
               'condition_plan_sha256': resolved['condition_plan_sha256'], 'seed': seed}
+    if torch_device.type == 'cuda':
+        result['peak_cuda_allocated_bytes'] = int(torch.cuda.max_memory_allocated(torch_device))
     (output / 'metrics.json').write_text(json.dumps(result, indent=2), encoding='utf8')
     return result
 
 
 def generate(checkpoint_path: Path, output: Path, *, conditions: list[dict], count: int,
-             seed: int, device: str, batch_size: int, expected_config: dict | None = None) -> dict:
+             seed: int, device: str, batch_size: int, expected_config: dict | None = None,
+             noise_offset: int = 0) -> dict:
     """Generate every requested condition with identical noise seeds, without filtering."""
     import torch
 
     if output.exists():
         raise FileExistsError(output)
-    if count < 1 or batch_size < 1 or not conditions:
+    if count < 1 or batch_size < 1 or not conditions or noise_offset < 0 or noise_offset % batch_size:
         raise ValueError('invalid generation request')
     checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=False)
     config = checkpoint['resolved']['config']
     if expected_config is not None and config != expected_config:
         raise ValueError('sampling config differs from checkpoint config')
     pairs = int(config['training']['num_pairs'])
-    model = DiffusionModel({'model_name': 'periodic_conditional_ddpm_grid',
-                            'model_params': config['model']}).to(device)
+    model = _model(config, device)
+    is_vae = config.get('model_name') == 'conditional_vae_grid'
     model.module.load_state_dict(checkpoint['state_dict'])
     model.module.eval()
-    scheduler = NoiseScheduler(torch=torch, device=device, **config['diffusion'])
+    scheduler = None if is_vae else NoiseScheduler(torch=torch, device=device, **config['diffusion'])
     output.mkdir(parents=True)
     reports = []
     with torch.no_grad():
@@ -242,20 +330,28 @@ def generate(checkpoint_path: Path, output: Path, *, conditions: list[dict], cou
                 size = min(batch_size, count - start)
                 condition = torch.zeros((size, pairs + 4), device=device)
                 condition[:, band - 1] = 1
-                condition[:, pairs] = frequency
-                condition[:, pairs + 1] = 1
-                values = DiffusionSampler(scheduler).sample(model=model, condition=condition,
-                    num_samples=size, seed=seed + start, device=device, clip_x0=True,
-                    variance_type='posterior')
+                if config['training'].get('frequency_condition', True):
+                    condition[:, pairs] = frequency
+                    condition[:, pairs + 1] = 1
+                if is_vae:
+                    generator = torch.Generator(device=device).manual_seed(seed + noise_offset + start)
+                    latent = torch.randn((size, model.module.latent_dim), generator=generator, device=device)
+                    values = model.module.decode(latent, condition)
+                else:
+                    values = DiffusionSampler(scheduler).sample(model=model, condition=condition,
+                        num_samples=size, seed=seed + noise_offset + start, device=device, clip_x0=True,
+                        variance_type='posterior')
                 samples.append(values[:, 0].cpu().numpy())
             raw = np.concatenate(samples)
             if not np.isfinite(raw).all():
                 raise ValueError('nonfinite generated output')
             path = output / f'condition_{i:02d}.npz'
-            np.savez_compressed(path, raw=raw, binary_mask=(raw > 0).astype(np.uint8))
+            np.savez_compressed(path, raw=raw, binary_mask=(raw > (.5 if is_vae else 0)).astype(np.uint8))
             reports.append({'condition': request, 'count': count, 'seed': seed,
                             'file': path.name, 'sha256': file_sha256(path)})
     result = {'checkpoint_sha256': file_sha256(checkpoint_path), 'seed': seed,
+              'noise_offset': noise_offset, 'batch_size': batch_size,
+              'noise_ids': list(range(noise_offset, noise_offset + count)),
               'shared_noise_across_conditions': True, 'filtering': False, 'conditions': reports}
     (output / 'manifest.json').write_text(json.dumps(result, indent=2), encoding='utf8')
     return result
@@ -270,21 +366,32 @@ def main() -> None:
     fit.add_argument('--seed', type=int, required=True)
     fit.add_argument('--device', default='cuda')
     fit.add_argument('--resume', action='store_true')
+    fit.add_argument('--condition-plan', type=Path)
+    fit.add_argument('--condition-plan-sha256')
+    plan = sub.add_parser('plan')
+    for name in ('data', 'config', 'output'):
+        plan.add_argument(f'--{name}', type=Path, required=True)
+    plan.add_argument('--seed', type=int, required=True)
     gen = sub.add_parser('generate')
     for name in ('checkpoint', 'config', 'output'):
         gen.add_argument(f'--{name}', type=Path, required=True)
     gen.add_argument('--seed', type=int, required=True)
     gen.add_argument('--device', default='cuda')
     gen.add_argument('--batch-size', type=int, default=16)
+    gen.add_argument('--noise-offset', type=int, default=0)
     args = parser.parse_args()
-    if args.command == 'train':
+    if args.command == 'plan':
+        print(json.dumps({'condition_plan_sha256': create_condition_plan(args.data, args.config, args.output, seed=args.seed)}))
+    elif args.command == 'train':
         print(json.dumps(train(args.data, args.config, args.output, seed=args.seed,
-                               device=args.device, resume=args.resume)))
+                               device=args.device, resume=args.resume, condition_plan=args.condition_plan,
+                               condition_plan_sha256=args.condition_plan_sha256)))
     else:
         config = yaml.safe_load(args.config.read_text(encoding='utf8'))
         print(json.dumps(generate(args.checkpoint, args.output, conditions=config['evaluation']['conditions'],
                                   count=config['evaluation']['raw_candidates_per_condition'], seed=args.seed,
-                                  device=args.device, batch_size=args.batch_size, expected_config=config)))
+                                  device=args.device, batch_size=args.batch_size, expected_config=config,
+                                  noise_offset=args.noise_offset)))
 
 
 if __name__ == '__main__':
