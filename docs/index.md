@@ -1,11 +1,11 @@
 ---
 title: phc2d 文档
-summary: 预测能带、生成晶胞、用 MPB 回放候选，或查找参数和研究证据。
+summary: 从正向阶段结果进入逆向数据生成、主动学习与生成式硬件设计，查找方法、计算平台与研究证据。
 page_type: landing
 status: draft
 audience: 研究使用者、研究生、开发者与评审者
 owner: 研究生维护，导师审阅研究主张
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-01
 reading_time: 2 minutes
 primary_layer: L4
 ---
@@ -19,7 +19,14 @@ primary_layer: L4
 
 # phc2d 文档
 
-phc2d 用于预测二维光子晶体的能带、生成候选晶胞，以及用 MPB 复算能带和复核带隙。
+phc2d 研究能否从目标带隙出发，设计二维光子晶体的材料布局。正向 Global–Local 已完成阶段性研究，得到从晶胞预测能带的模型和冻结测试结果。[正向阶段结果](forward/results.md)
+
+| 当前研究任务 | 从这里开始 |
+|---|---|
+| 数据生成与主动学习 | 决定下一个 MPB 标签花在哪个晶胞上，在独立候选池上比较主动与随机选样。先看[数据规划](data/planning/README.md#active-learning)，扩展数据域时再看[正方、六方与蜂窝结构](data/planning/README.md#lattice-scope)。 |
+| 生成式硬件设计 | 从带对和频率生成晶胞，用整批输出检验条件控制。[逆向研究规划](inverse/planning/README.md)给出生成模型、已有晶胞优化及其物理判断标准。 |
+
+跨机运行从[服务器选择与数据交接](指南/超算物理任务.md#server-routing)开始。查 FNO、ConvNeXt、主动学习、Attention、DDPM 或 DiT 时，从[方法知识库](方法/README.md#method-map)找到对应实现和实验；新论文的处理示例在[参考文献](参考/参考文献.md#paper-intake)。
 
 <a id="推荐阅读顺序"></a>
 
@@ -27,7 +34,6 @@ phc2d 用于预测二维光子晶体的能带、生成候选晶胞，以及用 M
 - [**用 MPB 回放已有候选**](指南/MPB回放已有候选.md) · 从候选 JSON、配套数据和 WSL 环境开始。
 - [生成与排序候选](指南/逆向候选与回放.md) · 从 V2 目标频谱生成晶胞，再用冻结代理排序。
 - [查看当前结论](结果/README.md) · 按领域读结果，按实验编号回查证据。
-- [查看逆向设计的下一步](inverse/planning/README.md) · 查生成与形状优化各自的阶段和验收条件。
 - [查参数与 API](参考/README.md) · 查 [`TargetSpec`](参考/TargetSpec.md)、[CLI 与配置](参考/CLI与配置.md)和[稳定 Python API](参考/API.md)。
 
 <a id="_1"></a>
@@ -49,4 +55,4 @@ phc2d 用于预测二维光子晶体的能带、生成候选晶胞，以及用 M
 - [项目全景](概念/项目全景.md) · [概念](概念/README.md) · [方法](方法/README.md)
 - [安装环境](开始/安装与环境.md) · [操作指南](指南/README.md) · [分级复现](指南/分级复现.md)
 - [研究规划总览](planning/README.md) · [实验与证据库](results/README.md) · [历史档案](历史档案.md)
-- [核心代码导航](参考/核心代码导航.md) · [项目地图](https://github.com/fangtoast/phc2d/blob/main/PROJECT_MAP.md)
+- [核心代码导航](参考/核心代码导航.md) · [文档与源码如何同步](collaboration.md#docs-source) · [项目地图](https://github.com/fangtoast/phc2d/blob/main/PROJECT_MAP.md)

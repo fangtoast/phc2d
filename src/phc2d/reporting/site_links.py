@@ -14,7 +14,7 @@ from mkdocs.structure.files import File, Files, InclusionLevel
 
 
 _LOCAL_EVIDENCE = {"runs", "data", "checkpoints", ".agent", ".codex_tmp"}
-_SOURCE_TYPES = {".md", ".py", ".toml", ".yaml", ".yml", ".json", ".txt"}
+_SOURCE_TYPES = {".md", ".py", ".sh", ".toml", ".yaml", ".yml", ".json", ".txt"}
 _SOURCE_ROOTS = {"experiments", "configs", "src", "scripts", "jobs", "tests"}
 _SOURCE_CATALOGS = {"data/catalog.yaml", "data/README.md", "runs/README.md"}
 _MAX_SOURCE_BYTES = 1024 * 1024

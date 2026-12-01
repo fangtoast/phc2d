@@ -1,11 +1,11 @@
 ---
 title: 数据建设
-summary: 查阅晶胞数据的生成、频率覆盖、划分与验证。
+summary: 查阅晶胞数据的生成、主动选样、频率覆盖、晶格扩展及其在逆向设计中的用途。
 page_type: landing
 status: draft
 audience: 研究使用者与项目维护者
 owner: 研究生维护
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-01
 reading_time: 2 minutes
 primary_layer: L2
 ---
@@ -19,7 +19,7 @@ primary_layer: L2
 
 # 数据建设
 
-数据建设把晶胞几何、材料和求解配置转换为可追溯的能带标签与训练、验证、测试划分。使用已有数据前，先到[数据目录](../../data/README.md)核对版本、来源和划分。
+数据建设给正向预测提供“晶胞到能带”的训练对，也给逆向设计提供“带对、目标频率到可行晶胞”的训练实例。已有数据的版本、来源和划分可从[数据目录](../../data/README.md)核对。
 
 ## 数据与表征
 
@@ -30,6 +30,7 @@ primary_layer: L2
 
 1. 按[数据生成](../指南/数据生成.md)选生成方式，核对结构、标签、划分与来源字段。
 2. 从[当前结论](results.md)查已有数据的验收范围和带对覆盖。某个带对的样本量与该带对内可用的频率范围需分别核对。
-3. [研究规划](planning/README.md)记录接下来要补齐的数据与验收条件。确认输入合同后，可继续[正向预测](../forward/README.md)训练模型。
+3. 稀缺频段如何补样、选样能否提高预测精度，见[主动学习对照](planning/README.md#active-learning)。首版正方晶格数据与拟扩展的六方、蜂窝结构分别按[晶格规划](planning/README.md#lattice-scope)核对。
+4. 准备好几何、频谱和冻结划分后，按目标进入[正向训练](../forward/README.md)或[生成式硬件设计](../inverse/planning/README.md#generative-design)。
 
 实现入口见[数据读取和表示](../../src/phc2d/data/__init__.py)、[结构生成器](../../src/phc2d/generators/__init__.py)和[求解器接口](../../src/phc2d/solvers/__init__.py)。

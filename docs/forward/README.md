@@ -5,7 +5,7 @@ page_type: landing
 status: draft
 audience: 研究使用者与项目维护者
 owner: 研究生维护
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-01
 reading_time: 2 minutes
 primary_layer: L2
 ---
@@ -27,6 +27,8 @@ primary_layer: L2
 2. [训练与评估](../指南/训练与评估.md)说明如何固定数据划分和模型身份，用冻结权重评估，并核对指标与预测数组。
 
 ## 结果与进展
+
+Global–Local 能带代理的跨域测试和单域分支消融已形成阶段结果。仓库中对应的正向模型名为 `global_local_band_operator_v1`。逆向设计复用代理时，还须检验它能否在目标数据域上正确选出带边和候选。[十二域冻结评估](../results/forward/EXP-FWD-023-七种训练制度十二域完整结果.md) · [分支消融](../results/forward/EXP-FWD-032-单域分支消融.md) · [带边与带隙选择检查](../results/field-physics/EXP-PHY-007-validation带隙标签门.md)
 
 1. [当前结论](results.md)按比较范围查看已有模型结果。比较误差前，先对齐数据域、划分、波矢与能带范围。
 2. [研究规划](planning/README.md)记录下一步要验证的模型和数据条件。

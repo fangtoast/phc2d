@@ -1,11 +1,11 @@
 ---
 title: "文档与人机协作治理"
-summary: "规定知识层级、页面职责、证据升级和人机协作的接受边界。"
+summary: "从研究想法找到实现和验证入口，按源码、协议或证据的变化维护对应文档。"
 page_type: reference
 status: draft
 audience: "研究用户、复现执行者与项目维护者"
 owner: "研究生维护"
-last_reviewed: 2026-11-23
+last_reviewed: 2026-12-01
 reading_time: 7 minutes
 primary_layer: L4
 ---
@@ -26,8 +26,8 @@ primary_layer: L4
 | Status | Draft collaboration contract pending human review |
 | Audience | 导师、研究生、项目协作者与 AI 代理 |
 | Owner | 研究生维护，导师确认研究目标与主张边界 |
-| Last reviewed | 2026-11-23 |
-| Reading time | 6 minutes |
+| Last reviewed | 2026-12-01 |
+| Reading time | 7 minutes |
 
 本文规定项目知识如何分层、证据如何定级，以及 AI 产出怎样经过人工接受。代码、运行、测试和 Git 的固定约束见 [`AGENTS.md`](https://github.com/fangtoast/phc2d/blob/main/AGENTS.md)；目录与文件约定见 [`conventions.md`](conventions.md)。
 
@@ -60,9 +60,9 @@ primary_layer: L4
 | [`README.md`](https://github.com/fangtoast/phc2d/blob/main/README.md) | 稳定项目入口 |
 | [`PROJECT_MAP.md`](https://github.com/fangtoast/phc2d/blob/main/PROJECT_MAP.md) | 当前状态、阻塞和最近 gate |
 | [`docs/index.md`](index.md) | 发布站首页与受众入口 |
-| [`docs/README.md`](index.md) | 完整站点地图与维护入口 |
+| [`docs/README.md`](README.md) | 仓库文档目录与维护入口 |
 | [`docs/概念/`](概念/README.md) | 跨实验稳定的解释与证据等级 |
-| [领域入口](README.md)与[共用方法](方法/README.md) | 四个领域各维护方法、规划与结论；物理概念及求解器说明跨领域共用 |
+| [领域入口](README.md)与[共用方法](方法/README.md) | 数据、正向、逆向、物理和工程各有入口；同一方法的原理与实现可供多个领域引用 |
 | [`docs/指南/`](指南/README.md) | 面向任务的可执行步骤 |
 | [`docs/参考/`](参考/README.md) | CLI、schema、模型和指标契约 |
 | [`planning/README.md`](planning/README.md) | 规划与协议路由 |
@@ -71,6 +71,20 @@ primary_layer: L4
 | [`reports/README.md`](reports/README.md) | 带日期的综合叙述 |
 
 一个文档只承担一种主要职责，细节通过链接下沉，不在多个入口复制。
+
+<a id="docs-source"></a>
+
+## 文档与源码如何同步
+
+例如，想把一篇主动学习论文的选样规则用于稀缺带隙，先查[论文取舍与迁移示例](参考/参考文献.md#paper-intake)，再从[方法知识库](方法/README.md#active-learning)找到现有实现。项目中，评分和挑选索引由 `select_by_edge` 负责，多频率选样工作流负责读取冻结模型、写候选编号及输入哈希。读代码时可以沿同一条链回到研究问题。[规则实现](../src/phc2d/inverse/search/acquisition.py) · [选样工作流](../src/phc2d/workflows/inverse/active_learning/edge_acquisition.py) · [数据侧研究问题](data/planning/README.md#active-learning)
+
+| 这次实际改变了什么 | 同一改动中怎样保持一致 |
+|---|---|
+| 换评分规则或候选输出格式 | 改最近的源码与对应测试，在方法页写清评分输入、候选编号和输出语义；若影响服务器接收的文件，再更新交接指南。现有测试会核对名单双方的掩膜与索引，并验证训练数据身份改变后拒绝继续。[选样合约测试](../tests/test_gap_edge_acquisition.py) · [跨机交接](指南/超算物理任务.md#data-handoff) |
+| 用同一规则试另一个带对、查询预算或对照 | 将科学问题和评价条件写入具名实验协议，具体参数归配置。复现者用 Experiment ID 从配置找到冻结名单与真实标签。[B4 回灌协议](../experiments/research/EXP-DAT-199-B4主动与随机回灌前瞻对照.md) · [配套配置](../configs/research/exp_dat_199_b4_paired_feedback.yaml) |
+| 新物理结果改变了方法判断 | 让结果页指向实际求解产物，在领域规划记录继续、调整或停止的依据。比如 B4 试点收回了有效标签，但相对随机回灌的收益并不稳定，两项事实都要保留。[物理对照与原始名单](results/data-provenance/EXP-DAT-199-B4回灌前瞻对照.md) |
+
+从源码开始改时，先用注册名、函数名或 Experiment ID 在 `src/`、`configs/`、`tests/`、`docs/` 中查调用与说明。接口签名由源码及测试维护，方法页链接实现并解释设计选择；纯内部重构若保持行为，只需检查指向旧位置的链接。改动完成后运行相关合约测试、文档审计及站点构建。[核心代码导航](参考/核心代码导航.md) · [维护与发布](指南/维护与发布.md)
 
 <a id="research-method"></a>
 

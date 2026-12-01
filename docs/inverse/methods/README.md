@@ -5,7 +5,7 @@ page_type: explanation
 status: draft
 audience: 光子晶体研究者与实验复现者
 owner: 研究生维护，导师审阅科学判断
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-01
 reading_time: 2 minutes
 primary_layer: L2
 ---
@@ -26,5 +26,7 @@ primary_layer: L2
 | 已有晶胞优化 | 固定正向代理，从同一几何起点用梯度或无梯度方法修改结构参数，也可用少量 MPB 观测校正带边。 | 以同一起点、相同评价预算比较锁定终点。若要求制造鲁棒性，目标须落入名义、过刻蚀和欠刻蚀三种结构的共同带隙。[代理优化与反馈](../planning/鲁棒带隙逆向/研究总方案.md) |
 
 只指定带对时，按相同候选预算比较 MPB 复核后的最大相对带宽，同时报告整批中有多少晶胞开隙。[指标与比较协议](../planning/生成式逆向/实验矩阵.md)
+
+准备做条件生成时，先确定表示空间，再选择去噪网络与采样设置。比较原库和补样库时，固定这些设置，才能判断新增 MPB 标签对生成质量的影响。[DDPM、注意力与 DiT 的工程入口](../../方法/README.md#diffusion) · [主动学习怎样选标签](../../方法/README.md#active-learning)
 
 [逆向研究规划](../planning/README.md) · [物理复核结果](../results.md) · [逆向目标实现](../../../src/phc2d/inverse/objectives/band_edges.py) · [MPB 回放入口](../../../src/phc2d/replay/__init__.py)

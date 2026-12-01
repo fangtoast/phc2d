@@ -12,7 +12,7 @@
 | Status | Draft current state snapshot pending human review |
 | Audience | 导师、研究生与项目负责人 |
 | Owner | 研究生维护，导师审阅科学主张 |
-| Last reviewed | 2026-11-26 |
+| Last reviewed | 2026-12-01 |
 | Reading time | 6 minutes |
 
 本页只回答当前研究主线、已确认边界和下一道人工 gate。配置、日志、checkpoint、哈希与求解器输出留在 `runs/` 和数据 manifest；旧执行快照移至[项目地图历史快照](docs/reports/项目地图历史快照_20261126.md)，不再堆叠到当前入口。
@@ -21,12 +21,14 @@
 
 ## 当前研究主线
 
-正向研究从晶胞预测能带，重点检验 K 截断、Binary/Graded 路线和结构分布变化下的可靠性。逆向有两条独立路线：
+**正向 Global–Local 已取得阶段成果，当前研究重心转向逆向的数据生成与生成式硬件设计。** 正向留下了可复用的模型、冻结权重评估和分支消融对照。具体使用某个权重为逆向候选排序时，还要核对目标数据域及其预测带边与 MPB 的一致性。[正向阶段结果](docs/forward/results.md) · [模型身份](docs/参考/模型目录.md)
 
-- **生成式逆向 INV-GEN-001**：从目标带对和频率生成多个晶胞，以主动选样补充稀缺实例，再用 MPB 检查最终结构。[研究方案](docs/inverse/planning/生成式逆向/逆向设计研究方案.md)
-- **可微代理与物理反馈**：从初始晶胞出发，利用预测梯度和少量 MPB 观测调整结构，检验目标覆盖与制造扰动下的共同带隙。[研究方案](docs/inverse/planning/鲁棒带隙逆向/研究总方案.md)
+| 逆向工作的组成 | 要回答的问题 | 当前判断与下一步 |
+|---|---|---|
+| 数据生成与主动学习 | 哪些晶胞值得花一次 MPB 预算？新标签能改善预测，还是能补到稀缺目标？ | 正方晶格已有按目标选样和随机回灌对照，收益随目标变化。下一轮在独立候选池、等预算下验证。六方晶格与蜂窝结构先分别定义原胞、波矢和参考算例。[主动学习规划](docs/data/planning/README.md#active-learning) · [晶格扩展](docs/data/planning/README.md#lattice-scope) |
+| 生成式硬件设计 | 给定带对和工作频率，能否稳定生成不同且满足要求的材料布局？ | 已有指定目标的 MPB 通过样本，改变输入频率后，整批输出仍未显示跨种子一致的调频收益。用冻结数据、匹配噪声及一致复核预算比较去噪网络和补样策略；已有晶胞的局部优化继续沿用独立协议。[生成设计规划](docs/inverse/planning/README.md#generative-design) · [可微优化与物理反馈](docs/inverse/planning/鲁棒带隙逆向/研究总方案.md) |
 
-低 surrogate 误差、候选排序、真实 solver replay 和物理设计成功是不同结论。早期 V2、Objective-Bridge、Field/PINO 与 full-cell 结果保留各自实验身份，不由新主线追溯升级。
+两项工作以带版本的开发数据和冻结划分交接。M9 计算物理标签；N40 或 N56 按实验环境训练模型并导出候选，再交 M9 复核。主动查询批次回答选样效率，生成器整批输出回答设计命中率。同一晶胞可进入后续开发，评估保留独立样本。[跨机交接与验收](docs/指南/超算物理任务.md#data-handoff)
 
 ## 当前重点证据
 
@@ -52,19 +54,18 @@
 
 ## 当前人工决策与下一 gate
 
-1. **审阅当前 Draft 结果**：重点接受或要求修正 EXP-DAT-195/199、EXP-INV-016/020、EXP-FWD-023/032 的结论与展示范围。
-2. **完成 EXP-FWD-033 证据链**：测试、来源哈希和联合审计完成后才更新模型比较；不自动提交新远端作业。
-3. **保持新数据验收门**：完成 EXP-DAT-007/008 的 WSL 复核及必要的分辨率评估，再决定其是否支持新的正式训练主张。
-4. **把 gap-selection 纳入 forward→inverse gate**：先检查完整 test split 的 band/k/gap 一致性，再决定是否扩大 real-MPB/Meep replay。
-5. **Field/PINO 保持 blocked**：任一 frequency、dense-k、跨分辨率或 residual–error 门未过，不进入逆向排序。
-6. **完成仓库治理审阅**：接受首批公共 API、数据保留规则和 Draft 维护文档后，再授权治理分支 push 与面向 `main` 的 PR。
+1. **下一轮主动学习**先确定优先目标和物理求解预算，冻结同一候选池上的主动组、随机组与加密复核规则。按新增独立晶胞、目标覆盖和实际求解成本决定是否扩大选样。[数据规划](docs/data/planning/README.md#active-learning)
+2. **下一轮生成设计**固定条件、模型输入和噪声编号，分别报告全部原始输出与筛选后子集的 MPB 确认结果。用匹配对照判断改进来自补入的数据还是生成方法。[逆向规划](docs/inverse/planning/README.md#generative-design)
+3. **正向补充与物理准入**按原协议收尾。EXP-FWD-033 补齐测试与来源审计后再更新模型比较。EXP-DAT-007/008 仍需 WSL 复核及新分布的分辨率评估；正向代理用于候选排序前检查带序、波矢及带隙选择的一致性，Field/PINO 沿用原准入条件。[正向规划](docs/forward/planning/README.md) · [物理验证规划](docs/physics/planning/README.md)
+4. **人工审阅**覆盖上述 Draft 结果的展示范围、公共 API 与数据保留规则。远端作业与仓库发布按各自授权执行。[维护计划](docs/engineering/planning/仓库治理与维护.md)
 
 ## 工程与维护入口
 
-当前源码基线为 `ba63fd9a`，主干训练、评估和物理回放已有独立入口。冻结权重评估、反馈提案、逐轮回放和候选审计分别有源码入口。EXP-FWD-007 的三个历史权重已核对固定输入的 CPU 输出。EXP-FWD-026 的 K5-Graded seed 0 仍待取回指定 SHA 的权重。详见[归属清单与验收](docs/engineering/planning/架构调整与迁移计划.md)。
+主干训练、冻结权重评估、反馈提案、逐轮回放和候选审计各有源码入口。EXP-FWD-007 的三个历史权重已核对固定输入的 CPU 输出。EXP-FWD-026 的 K5-Graded seed 0 仍待取回指定 SHA 的权重。详见[归属清单与验收](docs/engineering/planning/架构调整与迁移计划.md)。
 
 - [系统架构](docs/参考/系统架构.md) · [核心代码导航](docs/参考/核心代码导航.md) · [公共 API 与兼容性](docs/参考/公共API与兼容性.md)
 - [数据目录](data/README.md) · [实验与配置](experiments/README.md) · [工程约定](docs/conventions.md)
+- [跨任务方法知识库](docs/方法/README.md#method-map) · [论文取舍与迁移](docs/参考/参考文献.md#paper-intake) · [文档与源码如何同步](docs/collaboration.md#docs-source)
 - [仓库治理与维护](docs/engineering/planning/仓库治理与维护.md) · [维护与发布](docs/指南/维护与发布.md)
 
 ## 历史与详细内容

@@ -5,7 +5,7 @@ page_type: landing
 status: draft
 audience: 研究使用者与项目维护者
 owner: 研究生维护
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-01
 reading_time: 2 minutes
 primary_layer: L4
 ---
@@ -25,6 +25,8 @@ primary_layer: L4
 
 1. [架构与兼容](methods/README.md)说明如何查模块所有者、兼容入口和调用方向。
 2. [维护与发布](../指南/维护与发布.md)给出从本地检查到文档预览及版本发布的步骤。[工程约定](../conventions.md)说明文件归属和日常维护规则。
+3. [文档与源码如何同步](../collaboration.md#docs-source)用主动选样举例说明，改选样规则、换实验参数、得到新物理结果时分别要维护什么。
+4. [服务器选择与交接](../指南/超算物理任务.md#server-routing)说明怎样在 N40、N56 上训练或采样，怎样把数据和候选交给 M9，并把求解结果交回对应实验。
 
 ## 工程进展
 

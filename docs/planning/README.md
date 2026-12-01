@@ -31,7 +31,7 @@ primary_layer: L4
 
 # 实验协议与决策记录
 
-从所属领域查看当前阶段、下一步和验收条件。跨领域的进展、阻塞和下一道关口维护在[项目地图](../../PROJECT_MAP.md)。
+正向 Global–Local 已有[阶段结果](../forward/results.md)。当前两项工作衔接在同一份冻结的数据划分上。数据侧比较怎样花费 MPB 标注预算，设计侧检验相同生成预算下的目标命中。跨领域的优先级和待决事项见[项目地图](../../PROJECT_MAP.md)。
 
 <a id="current-roadmaps"></a>
 
@@ -39,11 +39,11 @@ primary_layer: L4
 
 | 研究环节 | 维护入口 |
 |---|---|
-| 数据建设 | [数据总体计划](../data/planning/README.md)说明晶胞、波矢采样、频率覆盖和交付要求。 |
-| 正向预测 | [正向总体计划](../forward/planning/README.md)说明同域基线、模型组件比较和迁移评估。 |
-| 逆向设计 | [逆向研究规划](../inverse/planning/README.md)跟踪条件生成与已有晶胞优化的阶段和下一项验收。 |
+| 逆向所需的数据 | [数据总体计划](../data/planning/README.md)维护选样对照、冻结划分、频率覆盖和新晶格的准入条件。 |
+| 生成式硬件设计 | [逆向研究规划](../inverse/planning/README.md)维护生成条件、模型比较与整批复核，也保留已有晶胞的优化协议。 |
+| 正向预测 | [正向总体计划](../forward/planning/README.md)记录已完成的基线与消融，以及继续核对的混合训练证据。 |
 | 物理验证 | [物理验证计划](../physics/planning/README.md)衔接数据和逆向计划中的带边、分辨率及阵列响应检查。 |
-| 工程维护 | [工程总体计划](../engineering/planning/README.md)维护架构迁移、公共接口、源码归属与复现检查。 |
+| 工程维护 | [工程总体计划](../engineering/planning/README.md)维护源码归属和复现检查；具体批次按[服务器与数据交接指南](../指南/超算物理任务.md#data-handoff)执行。 |
 
 <a id="截稿前补充实验"></a>
 
