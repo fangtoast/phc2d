@@ -115,7 +115,7 @@ def test_shared_planning_nav_links_overview_and_history() -> None:
     shared = REPOSITORY_ROOT / "docs/planning"
     active_pages = [
         path for path in shared.rglob("*.md")
-        if re.search(r"^plan_state:s+actives*$", path.read_text(encoding="utf-8"), re.MULTILINE)
+        if re.search(r"^plan_state:[ \t]+active[ \t]*$", path.read_text(encoding="utf-8"), re.MULTILINE)
     ]
     assert active_pages == []
 
