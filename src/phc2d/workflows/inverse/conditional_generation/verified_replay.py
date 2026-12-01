@@ -164,7 +164,8 @@ def merge_pools(pools: list[Path], output: Path, *, shards: int) -> dict:
     return {'occurrences': len(occurrences), 'unique_masks': len(cells), 'shards': shards}
 
 
-def freeze_retrieval(source: Path, config_path: Path, output: Path, *, method: str, shards: int) -> dict:
+def freeze_retrieval(source: Path, config_path: Path, output: Path, *, method: str, shards: int,
+                     request_set: str = 'first') -> dict:
     """Adapt a frozen retrieval baseline to the shared unfiltered replay pool."""
     if output.exists():
         raise FileExistsError(output)
@@ -184,7 +185,11 @@ def freeze_retrieval(source: Path, config_path: Path, output: Path, *, method: s
     if (masks.ndim != 3 or len(masks) != meta['count'] or masks.dtype != np.uint8
             or not np.isin(masks, (0, 1)).all()):
         raise ValueError('retrieval candidate raster invalid')
-    targets = config['evaluation']['main_requests'] + config['evaluation']['reserved_requests']
+    evaluation = config['evaluation']
+    if request_set not in ('first', 'all'):
+        raise ValueError('unknown request set')
+    targets = (evaluation.get('replay_targets', evaluation.get('conditions', evaluation['main_requests']))
+               if request_set == 'first' else evaluation['main_requests'] + evaluation['reserved_requests'])
     condition = {'lower_band': meta['lower_band'], 'frequency': meta['frequency']}
     if condition not in targets:
         raise ValueError('retrieval condition is outside frozen targets')
@@ -580,6 +585,7 @@ def main() -> None:
         retrieval.add_argument(f"--{name}", type=Path, required=True)
     retrieval.add_argument("--method", choices=("retrieval", "retrieval_warp"), required=True)
     retrieval.add_argument("--shards", type=int, required=True)
+    retrieval.add_argument("--request-set", choices=("first", "all"), default="first")
     gather = sub.add_parser("summarize")
     for name in ("pool", "coarse-summary", "output"):
         gather.add_argument(f"--{name}", type=Path, required=True)
@@ -605,7 +611,8 @@ def main() -> None:
     elif args.command == "merge":
         result = merge_pools(args.pools, args.output, shards=args.shards)
     elif args.command == "freeze-retrieval":
-        result = freeze_retrieval(args.source, args.config, args.output, method=args.method, shards=args.shards)
+        result = freeze_retrieval(args.source, args.config, args.output, method=args.method, shards=args.shards,
+                                  request_set=args.request_set)
     elif args.command == "summarize":
         result = summarize(args.pool, args.coarse_summary, args.output)
     elif args.command == "prepare-dense":

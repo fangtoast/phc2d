@@ -34,9 +34,13 @@ def test_retrieval_uses_development_and_warps_each_frozen_parent(tmp_path, monke
         (tmp_path / 'second/manifest.json').read_text())['parents']
     config = tmp_path / 'config.yaml'
     config.write_text(yaml.safe_dump({'dataset_manifest_sha256': 'manifest', 'geometry_sha256': kwargs['geometry_sha256'],
-                                    'evaluation': {'main_requests': [{'lower_band': 1, 'frequency': .2}],
-                                                      'reserved_requests': []}}))
+                                    'evaluation': {'conditions': [{'lower_band': 1, 'frequency': .2}],
+                                                      'main_requests': [{'lower_band': 1, 'frequency': .2}],
+                                                      'reserved_requests': [{'lower_band': 1, 'frequency': .22}]}}))
     freeze_retrieval(tmp_path / 'first', config, tmp_path / 'base', method='retrieval', shards=1)
     freeze_retrieval(tmp_path / 'first', config, tmp_path / 'warp', method='retrieval_warp', shards=1)
     merged = merge_pools([tmp_path / 'base/pool', tmp_path / 'warp/pool'], tmp_path / 'merged', shards=1)
     assert merged['occurrences'] == 4 and 1 <= merged['unique_masks'] <= 4
+    assert json.loads((tmp_path / 'merged/pool/manifest.json').read_text())['targets'] == [{'lower_band': 1, 'frequency': .2}]
+    freeze_retrieval(tmp_path / 'first', config, tmp_path / 'all', method='retrieval', shards=1, request_set='all')
+    assert len(json.loads((tmp_path / 'all/pool/manifest.json').read_text())['targets']) == 2
