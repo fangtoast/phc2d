@@ -13,7 +13,7 @@ planning_sync: completed
 planning_ref: docs/inverse/planning/README.md
 evidence_level: solver_replay
 evidence_date: 2026-12-01
-evidence_scope: 三带对六请求的三种子U-Net配对生成和首轮MPB复核
+evidence_scope: 三带对六请求的三种子U-Net配对生成与检索对照的首轮MPB复核
 dataset_scope: v51九千晶胞及母系划分
 validation_backend: mixed
 evidence_status: completed
@@ -52,4 +52,6 @@ source_artifacts:
 
 M9 与 WSL 对同一批密集结果生成的汇总及评分文件哈希一致；另用 WSL `meep_env` 对四张掩膜独立计算 81 点十带频谱，逐点与 M9 的最大差为约 `6e-8`。[WSL 对照](../../../runs/20261201/EXP-INV-027_202612011735/wsl_physics_crosscheck/spectrum_comparison.json) · [原始首轮物理汇总](../../../runs/20261201/EXP-INV-027_202612011735/unet_analysis/physical_summary.json)
 
-六个训练作业纯训练共约 4.66 GPU 卡时，两组采样分别约 138 秒和 246 秒；M9 实际 CPU 资源和补充复核单独计账。已锁定对 1,055 个此前未加密、会影响同带对配对比较的掩膜与带对进行补充复核；原先的 680 项、数值门、候选分母和不利结果均保留。检索、cVAE、DiT 与全量目标对照尚未完成。
+检索对照按开发库已有认证带边裕量排序，每目标直接取 64 个晶胞，六个目标均为 64/64 确认命中。同一批母体各做一次周期局部变形后，六个目标依次确认 64、63、60、63、60、63 个；另有 0、1、2、0、2、0 个未判定。检索利用已有物理标签，变形候选由已知母体产生，应与随机噪声生成的独立结构数分开解释。[逐候选物理结果](../../../runs/20261201/EXP-INV-027_202612011735/retrieval_summary/physical_summary.json) · [近重复统计](../../../runs/20261201/EXP-INV-027_202612011735/retrieval_summary/novelty.json)
+
+六个训练作业纯训练共约 4.66 GPU 卡时，两组采样分别约 138 秒和 246 秒；U-Net 首轮 M9 粗筛分配约 8.21 CPU 小时，密集复核分配约 513.61 CPU 小时，实际 CPU 时间分别为 5.46 和 368.40 小时。[作业账目](../../../runs/20261201/EXP-INV-027_202612011735/unet_accounting_m9.txt)已锁定对 1,055 个此前未加密、会影响同带对配对比较的掩膜与带对进行补充复核；原先的 680 项、数值门、候选分母和不利结果均保留。cVAE、DiT 与全量目标对照尚未完成。
