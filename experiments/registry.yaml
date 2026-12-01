@@ -1408,6 +1408,60 @@ experiments:
       state: continue
       summary: 用户已授权同条件三seed与每平台8GPU；运行和收敛状态以新campaign原始证据为准，不覆盖固定预算结果。
     tags: [convergence, validation-only, three-seed, adaptive-optimization]
+  - id: EXP-FWD-039
+    title: v51 上的带边监督与受限更新
+    task: forward
+    status: pilot
+    mapping_status: complete
+    research_question: 在同一强全谱权重上，真实极值频率监督及局部或读出更新能否改善 v51 的目标裕量并保持 K5 的整谱精度？
+    spec: [experiments/research/EXP-FWD-039-v51读出层适配.md]
+    config: [configs/research/exp_fwd_039_v51_readout.yaml, configs/research/exp_fwd_039_update_scope.yaml]
+    runs:
+      local: [runs/20261201/EXP-FWD-039_202612012358]
+      referenced_not_local: []
+    result: [docs/results/forward/EXP-FWD-039-v51读出层适配.md, docs/results/forward/EXP-FWD-039-局部与读出微调.md]
+    report: []
+    related_experiments: [EXP-FWD-037, EXP-FWD-038, EXP-FWD-035]
+    decision:
+      state: continue
+      summary: 局部与联合更新改善 v51 裕量，所有微调均越过 K5 回退门，保留原权重并检验原域回放与加密带边监督。
+    tags: [global-local, transfer, local-branch, critical-wavevectors, v51]
+  - id: EXP-FWD-038
+    title: 互易读出与带边误差分解
+    task: forward
+    status: pilot
+    mapping_status: complete
+    research_question: 将反向波矢的物理频率约束写入最后一层，能否减轻强模型的目标裕量误差与漏报？
+    spec: [experiments/research/EXP-FWD-038-互易读出与带边误差.md]
+    config: [configs/research/exp_fwd_038_reciprocal_readout.yaml]
+    runs:
+      local: [runs/20261201/EXP-FWD-038_202612012351]
+      referenced_not_local: []
+    result: [docs/results/forward/EXP-FWD-038-互易读出与带边误差.md]
+    report: []
+    related_experiments: [EXP-FWD-035, EXP-FWD-037]
+    decision:
+      state: continue
+      summary: 两套模型在两个域上均未达到裕量改善门，转向关键波矢频率和加密带边监督。
+    tags: [reciprocity, global-local, spectral-readout, band-edges]
+  - id: EXP-FWD-037
+    title: 正向组件双向置换
+    task: forward
+    status: pilot
+    mapping_status: complete
+    research_question: 改带边损失的效果由哪组已学权重承载，同一方向能否在不同几何域和训练种子复现？
+    spec: [experiments/research/EXP-FWD-037-正向组件双向置换.md]
+    config: [configs/research/exp_fwd_037_component_exchange.yaml, configs/research/exp_fwd_037_component_confirmation.yaml]
+    runs:
+      local: [runs/20261201/EXP-FWD-037_202612012350]
+      referenced_not_local: []
+    result: [docs/results/forward/EXP-FWD-037-正向代理组件置换.md, docs/results/forward/EXP-FWD-037-v51频谱与带边口径.md]
+    report: []
+    related_experiments: [EXP-FWD-034, EXP-FWD-035, EXP-FWD-022]
+    decision:
+      state: continue
+      summary: 投影单装的原域收益未跨种子复现，像素池上局部支路的双向效应三种子一致，用强权重开展受限更新对照。
+    tags: [global-local, loss, factorial, band-edges]
   - id: EXP-FWD-036
     title: 冻结全谱带边跨池校准
     task: forward

@@ -129,6 +129,7 @@ nav:
               - 书目与引用: forward/planning/文献/README.md
               - 光子晶体与物理验证: forward/planning/文献/光子晶体与物理验证.md
               - 算子学习与主动选样: forward/planning/文献/算子学习与主动选样.md
+              - 代理误差的定位与干预: forward/planning/文献/代理误差的定位与干预.md
   - 逆向设计:
       - 逆向设计概览: inverse/README.md
       - 目标与方法:

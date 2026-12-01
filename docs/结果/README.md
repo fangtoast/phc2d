@@ -27,7 +27,7 @@ primary_layer: L3
 
 | 领域 | 结论与条件 | 比较或验收门 | 决定与证据 |
 |---|---|---|---|
-| [正向](../forward/results.md) | 冻结全谱 Global–Local 在新几何历史池按裕量选 64，找回 13 个粗命中的 11 个；全谱 ConvNeXt 找回 12 个 | 用前池 64 个随机标签做带边校正后，Global–Local 裕量 MAE 下降 17.9%，粗命中持平，已确认数由 4 至 5 | 在新母系按相同 MPB 预算复验 [迁移诊断](../results/forward/EXP-FWD-035-候选池迁移诊断.md) · [带边校准](../results/forward/EXP-FWD-036-跨池带边校准.md) |
+| [正向](../forward/results.md) | 同样 256 个 v51 开发样本、80 步，只更新局部分支或再加读出，目标域裕量 MAE 从 0.01220 降至 0.00971 或 0.00802 | 同时 K5 全谱 MRE 从 0.563% 升至 0.850% 或 0.927%；v51 验证仅一个覆盖正例 | 优先验证原域回放与独立加密带边监督 [受限更新对照](../results/forward/EXP-FWD-039-局部与读出微调.md) · [v51 波矢口径](../results/forward/EXP-FWD-037-v51频谱与带边口径.md) |
 | [逆向](../inverse/results.md) | 连续调频尚未显示一致收益，四个条件各有三个训练种子 | B4–B5 / 0.57 增加 626 个开发晶胞后，三个种子命中从 0、4、0 变为 0、1、1，粗筛阴性未全部加密 | 继续核查目标条件和物理复算 [证据](../results/inverse/EXP-INV-026-扩充开发数据对照.md) |
 | [数据](../data/results.md) | v51 候选库有 10,102 个不同晶胞，均衡集有 9,000 个 | 九个主带对达到数量配额，带对内频率覆盖仍有差异 | 继续核查各频段 [证据](../results/data-provenance/EXP-DAT-195-均衡集v51审计.md) |
 | [物理](../physics/results.md) | EXP-PHY-007 的 64 个验证结构中，18 个同时满足带边与分辨率稳定条件 | 标签验收门失败 | 暂停依赖该标签的损失训练。[结果](../results/field-physics/EXP-PHY-007-validation带隙标签门.md) |

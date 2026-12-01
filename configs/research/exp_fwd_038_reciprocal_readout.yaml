@@ -1,0 +1,18 @@
+experiment_id: EXP-FWD-038
+target: {lower_band: 4, frequency: 0.57, shortlist: 64}
+k_coordinate_tolerance: 1.0e-6
+label_pair_max_error: 0.0005
+minimum_relative_margin_mae_gain: 0.05
+readout_equivalence_atol: 0.000002
+k5_file: data/full_cell_binary_fourier_k5_bz9_10000_xingyi_v1.h5
+k5_sha256: 7d2c6bef128c7ee61e0c5ca0eb9561b95992ccf8e53f325274c4889752ea86b6
+candidate_file: runs/20261201/EXP-FWD-035_202612012223/external_dat199/frozen_pool.npz
+candidate_sha256: caa78f8e6d55839676321c96d5594ac32a1e6d12b0c41b4ee96aeccdc16320d9
+k_points_sha256: f5de7cede402e868753397416feefb5fc629e3d5e0a1b9695051eecac92a5173
+models:
+  global_local:
+    path: checkpoints/model_vault_v1/backup_packages/core_models_v1_20260915/models/EXP-FWD-020/k5_binary/kernel3_baseline/seed_0/c8a30e043891.pt
+    sha256: c8a30e043891ad645fefbb8d9285009a90371ace5725a275df1e9986e9a2c79e
+  convnext:
+    path: checkpoints/model_vault_v1/sources/n40/runs/20260824/EXP-FWD-007_K5_20260824080309/formal_12_convnext_band_v1_B_s0/model.pt
+    sha256: 9e3e3058831a967d49a212607d18897ba17ea0fd3f97826315a6efd20bc93fd7

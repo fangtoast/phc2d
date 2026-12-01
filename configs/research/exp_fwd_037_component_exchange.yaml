@@ -1,0 +1,21 @@
+experiment_id: EXP-FWD-037
+parent: runs/20261201/EXP-FWD-034_202612012145
+mse_sha256: 54c4208e471e0e34f8950196887e0e22c1cc3ce8aaaf91247c36c2126c79f25d
+edge_sha256: 5cd43b452910c5c31b0d906b7d7a687404b8aa9e6d5b0448694e3679c3d19181
+dataset_sha256: 7d2c6bef128c7ee61e0c5ca0eb9561b95992ccf8e53f325274c4889752ea86b6
+validation_indices_sha256: 16753ba0e8a8c097800c91a5dd49303918e283282e3e6533b90b36cbd789b638
+external_pool: runs/20261201/EXP-FWD-035_202612012223/external_dat199/frozen_pool.npz
+external_pool_sha256: caa78f8e6d55839676321c96d5594ac32a1e6d12b0c41b4ee96aeccdc16320d9
+lower_band: 4
+frequency: 0.57
+ranking_budget: 64
+batch_size: 32
+groups:
+  lift: ['lift.*']
+  spectral: ['blocks.*.spectral.*']
+  local: ['blocks.*.local.*']
+  block_norm: ['blocks.*.norm.*']
+  pooled_norm: ['norm.*', 'head.norm.*']
+  projection: ['head.projection.*']
+min_effect: 0.0001
+required_directional_fraction: 0.5

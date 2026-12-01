@@ -1,0 +1,12 @@
+experiment_id: EXP-FWD-037
+main_config: configs/research/exp_fwd_037_component_exchange.yaml
+source: runs/20261201/EXP-FWD-035_202612012223
+source_recipe_sha256: 4a14178ec27502888548067aa295c5921c21ae5d229a7292b37d6b9dc158a1e6
+edge_checkpoints:
+  1: 96a6ca6d300254afa8ef689b4bfebc08bffcc22fc537afc259d7b57dfa11ccac
+  2: acd3f63f27b4290d742d335a35efb25db32a0e5d325bd914723256333e046af3
+intervened_groups: [projection, local]
+expected:
+  k5: projection_install_and_restore_each_recover_at_least_half_of_positive_improvement
+  dat199: projection_deteriorates_and_local_improves_in_both_directions
+confirmation: both_new_seeds_must_meet_each_condition

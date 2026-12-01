@@ -1,0 +1,10 @@
+experiment_id: EXP-FWD-039
+training_config: configs/research/exp_fwd_039_v51_readout.yaml
+source_run: runs/20261201/EXP-FWD-039_202612012358
+arms: [local, local_projection]
+reference: true_extrema
+comparison:
+  lower_validation_margin_mae_than_projection: true
+  min_top64_hits: projection_arm
+  max_source_relative_mre_regression_pct: 5
+  source_reference: original_frozen_model

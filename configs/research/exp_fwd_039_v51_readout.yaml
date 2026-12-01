@@ -1,0 +1,12 @@
+experiment_id: EXP-FWD-039
+source_checkpoint: checkpoints/model_vault_v1/backup_packages/core_models_v1_20260915/models/EXP-FWD-020/k5_binary/kernel3_baseline/seed_0/c8a30e043891.pt
+checkpoint_sha256: c8a30e043891ad645fefbb8d9285009a90371ace5725a275df1e9986e9a2c79e
+source_dataset: data/full_cell_binary_fourier_k5_bz9_10000_xingyi_v1.h5
+v51_package: runs/20261123/EXP-DAT-199_202611231730/training_geometry_dat199_v51
+spectrum_index: runs/20261201/EXP-FWD-037_202612012350/v51_audit/spectrum_rows.csv
+selected_family: periodic_field
+salt: exp-fwd-039-field-v1
+counts: {development: 256, validation: 79}
+target: {lower_band: 4, frequency: 0.57, plateau_tolerance: 0.000001}
+training: {steps: 80, batch_size: 64, adam_lr: 0.0003, edge_weight: 0.1, seed: 0}
+next_stage_gate: {v51_margin_mae: lower_than_both_controls, v51_top64_hits: at_least_both_controls, k5_mre_regression_relative_pct_max: 5}
