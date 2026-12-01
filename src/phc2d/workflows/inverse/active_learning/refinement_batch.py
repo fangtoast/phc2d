@@ -13,12 +13,15 @@ import numpy as np
 
 
 def run(inputs: Path, output: Path, *, start: int, stop: int, workers: int,
-        lower_band: int, frequency: float) -> dict:
+        lower_band: int | None, frequency: float | None) -> dict:
     manifest = json.loads((inputs / "manifest.json").read_text(encoding="utf8"))
     rows = manifest["candidates"]
     if not 0 <= start < stop <= len(rows) or workers < 1:
         raise ValueError("invalid candidate range or worker count")
-    if manifest["lower_band"] != lower_band:
+    mixed = lower_band is None and frequency is None
+    if (lower_band is None) != (frequency is None):
+        raise ValueError("band and frequency must both be provided or both be omitted")
+    if not mixed and manifest["lower_band"] != lower_band:
         raise ValueError("candidate band differs from refinement")
     for index in range(start, stop):
         mask = np.load(inputs / f"candidate_{index:04d}.npy", allow_pickle=False)
@@ -26,6 +29,9 @@ def run(inputs: Path, output: Path, *, start: int, stop: int, workers: int,
                 or not np.isin(mask, (0, 1)).all()
                 or hashlib.sha256(np.ascontiguousarray(mask).tobytes()).hexdigest() != rows[index]["mask_sha256"]):
             raise ValueError(f"candidate {index} mask identity mismatch")
+        if mixed and (int(rows[index]['lower_band']) < 1 or not rows[index]['frequencies']
+                      or not np.isfinite(rows[index]['frequencies']).all()):
+            raise ValueError(f"candidate {index} band or frequency invalid")
     output.mkdir(parents=True, exist_ok=True)
 
     def run_candidate(index):
@@ -36,7 +42,8 @@ def run(inputs: Path, output: Path, *, start: int, stop: int, workers: int,
         destination = output / name
         command = [sys.executable, "-u", "-m", "phc2d.replay.generated_masks", "refine",
                    "--mask", str(inputs / f"{name}.npy"), "--output", str(destination),
-                   "--lower-band", str(lower_band), "--frequency", str(frequency),
+                   "--lower-band", str(candidate['lower_band'] if mixed else lower_band),
+                   "--frequency", str(candidate['frequencies'][0] if mixed else frequency),
                    "--base-resolution", "128", "--resolution-levels", "160", "192",
                    "--grid-sides", "9", "17", "25", "33", "--fine-sampling-gate"]
         with (output / f"{name}.log").open("a", encoding="utf8") as stream:
@@ -66,8 +73,8 @@ def main():
     parser.add_argument("--start", type=int, required=True)
     parser.add_argument("--stop", type=int, required=True)
     parser.add_argument("--workers", type=int, required=True)
-    parser.add_argument("--lower-band", type=int, required=True)
-    parser.add_argument("--frequency", type=float, required=True)
+    parser.add_argument("--lower-band", type=int)
+    parser.add_argument("--frequency", type=float)
     args = parser.parse_args()
     result = run(args.inputs, args.output, start=args.start, stop=args.stop,
                  workers=args.workers, lower_band=args.lower_band, frequency=args.frequency)

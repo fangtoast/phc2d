@@ -31,3 +31,24 @@ def test_pack_executes_every_candidate_and_reports_failure(tmp_path, monkeypatch
     assert (tmp_path / "out/pack_0001_0005.json").is_file()
     with pytest.raises(ValueError):
         run(inputs, tmp_path / "invalid", start=0, stop=6, workers=1, lower_band=7, frequency=.57)
+
+
+def test_pack_uses_each_frozen_band_for_shared_refinements(tmp_path, monkeypatch):
+    inputs = tmp_path / 'inputs'
+    inputs.mkdir()
+    mask = np.array([[0, 1], [1, 0]], dtype=np.uint8)
+    digest = hashlib.sha256(mask.tobytes()).hexdigest()
+    for index in range(2):
+        np.save(inputs / f'candidate_{index:04d}.npy', mask)
+    rows = [{'index': 0, 'mask_sha256': digest, 'lower_band': 3, 'frequencies': [.44, .49]},
+            {'index': 1, 'mask_sha256': digest, 'lower_band': 7, 'frequencies': [.56, .59]}]
+    (inputs / 'manifest.json').write_text(json.dumps({'candidates': rows}))
+    commands = []
+    def fake(command, **kwargs):
+        commands.append(command)
+        return SimpleNamespace(returncode=0)
+    monkeypatch.setattr('phc2d.workflows.inverse.active_learning.refinement_batch.subprocess.run', fake)
+    result = run(inputs, tmp_path / 'out', start=0, stop=2, workers=2, lower_band=None, frequency=None)
+    assert all(row['status'] == 'completed' for row in result['candidates'])
+    assert {(cmd[cmd.index('--lower-band') + 1], cmd[cmd.index('--frequency') + 1]) for cmd in commands} == {
+        ('3', '0.44'), ('7', '0.56')}
