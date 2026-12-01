@@ -2,6 +2,7 @@
 
 from dataclasses import asdict
 import json
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -9,6 +10,7 @@ import pytest
 from phc2d.data.full_cell_grid import build_full_bz_grid
 from phc2d.data.full_cell_mixed import file_sha256
 from phc2d.replay.generated_masks import solver_config
+from phc2d.replay.protocol_identity import solver_protocol_identity
 from phc2d.solvers.mpb_parallel import hash_array
 from phc2d.workflows.inverse.conditional_generation.coarse_cache import combine, plan
 
@@ -29,9 +31,12 @@ def test_cache_reuses_only_verified_exact_spectrum(tmp_path):
     prior, current = tmp_path / 'prior', tmp_path / 'current'
     prior_meta = _pool(prior, np.stack([a, b]))
     current_meta = _pool(current, np.stack([a, b, c]))
+    root = Path(__file__).resolve().parents[1]
+    environment_hash = 'a' * 64
+    protocol = solver_protocol_identity(root, environment_hash)
     previous = tmp_path / 'previous.json'
     previous.write_text(json.dumps({'candidate_pool_sha256': prior_meta['candidate_sha256'],
-        'pool_manifest_sha256': file_sha256(prior / 'manifest.json'), 'selection_sha256': 'selection',
+        'pool_manifest_sha256': file_sha256(prior / 'manifest.json'), 'selection_sha256': 'selection', 'solver_protocol': protocol,
         'candidate_results': {'0': {'status': 'computed', 'lower': [.1], 'upper': [.2]},
                               '1': {'status': 'failed', 'error': 'failed'}}}))
     inputs, results = tmp_path / 'inputs', tmp_path / 'results'
@@ -45,16 +50,22 @@ def test_cache_reuses_only_verified_exact_spectrum(tmp_path):
     identity = {'source_sha256': digest, 'solver': asdict(solver_config(64)), 'k_points': points.tolist()}
     (results / 'shard_00/identity.json').write_text(json.dumps(identity))
     cache = tmp_path / 'cache'
-    assert plan(prior, previous, inputs, results, current, cache, shards=1) == {'reused': 1, 'pending': 2, 'shards': 1}
+    with pytest.raises(ValueError, match='implementation or environment'):
+        plan(prior, previous, inputs, results, current, tmp_path / 'wrong_env', shards=1, code_root=root,
+             environment_sha256='b' * 64)
+    assert plan(prior, previous, inputs, results, current, cache, shards=1, code_root=root,
+                environment_sha256=environment_hash) == {'reused': 1, 'pending': 2, 'shards': 1}
     new = tmp_path / 'new.json'
     new.write_text(json.dumps({'candidate_pool_sha256': current_meta['candidate_sha256'],
-        'pool_manifest_sha256': file_sha256(current / 'manifest.json'),
+        'pool_manifest_sha256': file_sha256(current / 'manifest.json'), 'solver_protocol': protocol,
         'candidate_results': {'1': {'status': 'computed'}, '2': {'status': 'failed'}}}))
     combined = combine(cache / 'cache.json', prior, previous, current, new, tmp_path / 'combined.json')
     assert combined['reused_count'] == 1 and combined['physical_unique'] == 2
     assert combined['candidate_results']['0']['reused_from']['pool_index'] == 0
+    assert combined['candidate_results']['0']['solve_time_s'] == 0
     assert combined['candidate_results']['2']['status'] == 'failed'
     identity['solver']['resolution'] = 32
     (results / 'shard_00/identity.json').write_text(json.dumps(identity))
     with pytest.raises(ValueError, match='solver protocol'):
-        plan(prior, previous, inputs, results, current, tmp_path / 'wrong', shards=1)
+        plan(prior, previous, inputs, results, current, tmp_path / 'wrong', shards=1, code_root=root,
+             environment_sha256=environment_hash)

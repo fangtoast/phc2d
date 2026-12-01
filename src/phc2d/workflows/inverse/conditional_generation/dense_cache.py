@@ -22,6 +22,8 @@ def materialize(previous_inputs: Path, previous_results: Path, current_inputs: P
         raise FileExistsError(output)
     old_path, new_path = previous_inputs / 'manifest.json', current_inputs / 'manifest.json'
     old, new = (json.loads(p.read_text(encoding='utf8')) for p in (old_path, new_path))
+    if not old.get('solver_protocol') or old['solver_protocol'] != new.get('solver_protocol'):
+        raise ValueError('dense solver implementation or environment differs')
     lookup = {}
     for row in old['candidates']:
         index = row['index']

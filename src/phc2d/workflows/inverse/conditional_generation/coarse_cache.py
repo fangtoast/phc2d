@@ -16,18 +16,22 @@ import numpy as np
 from phc2d.data.full_cell_mixed import file_sha256
 from phc2d.data.full_cell_grid import build_full_bz_grid
 from phc2d.replay.generated_masks import solver_config
+from phc2d.replay.protocol_identity import solver_protocol_identity
 from phc2d.solvers.mpb_parallel import hash_array
 from phc2d.workflows.data.gap_acquisition.online_batch import prepare
 
 
 def plan(previous_pool: Path, previous_summary: Path, previous_inputs: Path, previous_results: Path,
-         current_pool: Path, output: Path, *, shards: int) -> dict:
+         current_pool: Path, output: Path, *, shards: int, code_root: Path, environment_sha256: str) -> dict:
     """Freeze cache mapping and new queries while preserving current pool identities."""
     if output.exists():
         raise FileExistsError(output)
     prior_path, current_path = previous_pool / 'manifest.json', current_pool / 'manifest.json'
     prior, current = (json.loads(p.read_text(encoding='utf8')) for p in (prior_path, current_path))
     summary = json.loads(previous_summary.read_text(encoding='utf8'))
+    protocol = solver_protocol_identity(code_root, environment_sha256)
+    if summary.get('solver_protocol') != protocol:
+        raise ValueError('prior solver implementation or environment differs')
     if (file_sha256(previous_pool / 'candidates.npz') != prior['candidate_sha256']
             or file_sha256(current_pool / 'candidates.npz') != current['candidate_sha256']
             or summary['candidate_pool_sha256'] != prior['candidate_sha256']
@@ -81,6 +85,7 @@ def plan(previous_pool: Path, previous_summary: Path, previous_inputs: Path, pre
               'previous_summary_sha256': file_sha256(previous_summary),
               'current_pool_manifest_sha256': file_sha256(current_path),
               'current_pool_sha256': current['candidate_sha256'], 'prior_solver_identity_sha256': identity_hashes,
+              'solver_protocol': protocol,
               'reused': reused, 'pending': pending}
     (output / 'cache.json').write_text(json.dumps(result, indent=2), encoding='utf8')
     if pending:
@@ -113,6 +118,7 @@ def combine(cache: Path, previous_pool: Path, previous_summary: Path, current_po
         new = json.loads(new_summary.read_text(encoding='utf8'))
         if (new['candidate_pool_sha256'] != current['candidate_sha256']
                 or new['pool_manifest_sha256'] != file_sha256(current_pool / 'manifest.json')
+                or new.get('solver_protocol') != mapping['solver_protocol']
                 or {int(i) for i in new['candidate_results']} != pending):
             raise ValueError('new coarse results do not match pending queries')
         computed.update(new['candidate_results'])
@@ -120,12 +126,15 @@ def combine(cache: Path, previous_pool: Path, previous_summary: Path, current_po
         row = dict(prior['candidate_results'][str(old_index)])
         if row['status'] != 'computed':
             raise ValueError('failed coarse result cannot be reused')
+        row['original_solve_time_s'] = row.get('solve_time_s')
+        row['solve_time_s'] = 0.0
         row['reused_from'] = {'summary_sha256': file_sha256(previous_summary), 'pool_index': old_index}
         computed[index] = row
     if set(computed) != {str(i) for i in range(len(current['candidates']))}:
         raise ValueError('combined coarse results do not cover current pool')
     result = {'experiment_id': 'EXP-INV-027', 'candidate_pool_sha256': current['candidate_sha256'],
               'pool_manifest_sha256': file_sha256(current_pool / 'manifest.json'), 'candidate_results': computed,
+              'solver_protocol': mapping['solver_protocol'],
               'cache_sha256': file_sha256(cache), 'physical_unique': len(pending), 'reused_count': len(mapping['reused'])}
     output.write_text(json.dumps(result, indent=2), encoding='utf8')
     return result
@@ -138,6 +147,8 @@ def main() -> None:
     for name in ('previous-pool', 'previous-summary', 'previous-inputs', 'previous-results', 'current-pool', 'output'):
         planned.add_argument(f'--{name}', type=Path, required=True)
     planned.add_argument('--shards', type=int, required=True)
+    planned.add_argument('--code-root', type=Path, required=True)
+    planned.add_argument('--environment-sha256', required=True)
     combined = sub.add_parser('combine')
     for name in ('cache', 'previous-pool', 'previous-summary', 'current-pool', 'output'):
         combined.add_argument(f'--{name}', type=Path, required=True)
@@ -145,7 +156,8 @@ def main() -> None:
     args = parser.parse_args()
     if args.command == 'plan':
         result = plan(args.previous_pool, args.previous_summary, args.previous_inputs, args.previous_results,
-                      args.current_pool, args.output, shards=args.shards)
+                      args.current_pool, args.output, shards=args.shards, code_root=args.code_root,
+                      environment_sha256=args.environment_sha256)
     else:
         result = combine(args.cache, args.previous_pool, args.previous_summary, args.current_pool,
                          args.new_summary, args.output)

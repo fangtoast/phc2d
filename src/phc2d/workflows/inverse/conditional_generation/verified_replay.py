@@ -382,7 +382,7 @@ def prepare_shared_dense(pool: Path, coarse_summary: Path, output: Path) -> dict
                       'file_sha256': file_sha256(path), 'reasons': sorted(reasons),
                       'frequencies': sorted({float(t['frequency']) for t in targets if int(t['lower_band']) == band})})
     result = {'pool_manifest_sha256': file_sha256(meta_path), 'coarse_summary_sha256': file_sha256(coarse_summary),
-              'candidates': items, 'negative_controls': controls}
+              'solver_protocol': coarse.get('solver_protocol'), 'candidates': items, 'negative_controls': controls}
     (output / 'manifest.json').write_text(json.dumps(result, indent=2), encoding='utf8')
     return result
 

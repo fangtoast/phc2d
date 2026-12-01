@@ -16,7 +16,7 @@ def _inputs(path, mask, band):
     np.save(target, mask)
     row = {'index': 0, 'mask_sha256': hashlib.sha256(mask.tobytes()).hexdigest(),
            'file_sha256': file_sha256(target), 'lower_band': band, 'frequencies': [.44, .49]}
-    (path / 'manifest.json').write_text(json.dumps({'candidates': [row]}))
+    (path / 'manifest.json').write_text(json.dumps({'candidates': [row], 'solver_protocol': {'identity': 'test'}}))
     return row
 
 

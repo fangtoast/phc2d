@@ -21,15 +21,20 @@ case "$PHC2D_STAGE" in
     python -m phc2d.workflows.data.gap_acquisition.online_batch collect --inputs "$inputs" --selection "$selection" \
       --pool "$pool" --results "$PHC2D_UNET_RUN/coarse" --output "$coarse" --experiment-id EXP-INV-027 \
       --lower-band 3 --frequency 0.44 --frequency 0.49
-    python - "$inputs/manifest.json" "$PHC2D_UNET_RUN/coarse" <<'PY'
+    python - "$inputs/manifest.json" "$PHC2D_UNET_RUN/coarse" "$coarse" "$PHC2D_ROOT" "$PHC2D_ENV_ARCHIVE_SHA256" <<'PY'
 from dataclasses import asdict
 import json, pathlib, sys
 from phc2d.replay.generated_masks import solver_config
+from phc2d.replay.protocol_identity import solver_protocol_identity
 rows = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding='utf8'))['shards']
 for row in rows:
     identity = json.loads((pathlib.Path(sys.argv[2]) / f"shard_{row['index']:02d}" / 'identity.json').read_text(encoding='utf8'))
     if identity['solver'] != asdict(solver_config(64)):
         raise ValueError('coarse solver protocol differs from frozen TE full-cell contract')
+summary_path = pathlib.Path(sys.argv[3])
+summary = json.loads(summary_path.read_text(encoding='utf8'))
+summary['solver_protocol'] = solver_protocol_identity(pathlib.Path(sys.argv[4]), sys.argv[5])
+summary_path.write_text(json.dumps(summary, indent=2), encoding='utf8')
 PY
     python -m phc2d.workflows.inverse.conditional_generation.verified_replay prepare-shared-dense \
       --pool "$pool" --coarse-summary "$coarse" --output "$dense"
