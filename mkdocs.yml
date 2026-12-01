@@ -124,6 +124,11 @@ nav:
       - 结果与进展:
           - 当前结论: forward/results.md
           - 研究规划: forward/planning/README.md
+          - 面向逆向设计的正向代理: forward/planning/面向逆向设计的正向代理.md
+          - 专题文献:
+              - 书目与引用: forward/planning/文献/README.md
+              - 光子晶体与物理验证: forward/planning/文献/光子晶体与物理验证.md
+              - 算子学习与主动选样: forward/planning/文献/算子学习与主动选样.md
   - 逆向设计:
       - 逆向设计概览: inverse/README.md
       - 目标与方法:

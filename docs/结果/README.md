@@ -5,7 +5,7 @@ page_type: landing
 status: draft
 audience: 研究使用者、导师与结果审阅者
 owner: 研究生维护，导师审阅研究主张
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-01
 reading_time: 5 minutes
 primary_layer: L3
 ---
@@ -27,7 +27,7 @@ primary_layer: L3
 
 | 领域 | 结论与条件 | 比较或验收门 | 决定与证据 |
 |---|---|---|---|
-| [正向](../forward/results.md) | 单域分支消融中，普通完整模型的原域均值优于普通单支 | 容量对照改变排序，组件收益需结合模型规模 | 继续核对容量对照 [证据](../results/forward/EXP-FWD-032-单域分支消融.md) |
+| [正向](../forward/results.md) | 单种子紧凑 Global–Local 的指定带边损失使验证集裕量 MAE 降低 18.63% | B4–B5 覆盖 0.57 的 6 个晶胞全部漏报，整谱 B2–B10 MRE 相对回退 1.26% | 在新候选池确认召回与排序 [试点结果](../results/forward/EXP-FWD-034-指定带边损失试点.md) |
 | [逆向](../inverse/results.md) | 连续调频尚未显示一致收益，四个条件各有三个训练种子 | B4–B5 / 0.57 增加 626 个开发晶胞后，三个种子命中从 0、4、0 变为 0、1、1，粗筛阴性未全部加密 | 继续核查目标条件和物理复算 [证据](../results/inverse/EXP-INV-026-扩充开发数据对照.md) |
 | [数据](../data/results.md) | v51 候选库有 10,102 个不同晶胞，均衡集有 9,000 个 | 九个主带对达到数量配额，带对内频率覆盖仍有差异 | 继续核查各频段 [证据](../results/data-provenance/EXP-DAT-195-均衡集v51审计.md) |
 | [物理](../physics/results.md) | EXP-PHY-007 的 64 个验证结构中，18 个同时满足带边与分辨率稳定条件 | 标签验收门失败 | 暂停依赖该标签的损失训练。[结果](../results/field-physics/EXP-PHY-007-validation带隙标签门.md) |

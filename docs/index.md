@@ -23,6 +23,7 @@ phc2d 研究能否从目标带隙出发，设计二维光子晶体的材料布�
 
 | 当前研究任务 | 从这里开始 |
 |---|---|
+| 正向代理改进 | [从全谱预测到带边选样](forward/planning/面向逆向设计的正向代理.md)比较指定带边损失、Global–Local 和 ConvNeXt 在主动学习中的命中与速度。[文献与引用](forward/planning/文献/README.md) |
 | 数据生成与主动学习 | 决定下一个 MPB 标签花在哪个晶胞上，在独立候选池上比较主动与随机选样。先看[数据规划](data/planning/README.md#active-learning)，扩展数据域时再看[正方、六方与蜂窝结构](data/planning/README.md#lattice-scope)。 |
 | 生成式硬件设计 | 从带对和频率生成晶胞，用整批输出检验条件控制。[逆向研究规划](inverse/planning/README.md)给出生成模型、已有晶胞优化及其物理判断标准。 |
 

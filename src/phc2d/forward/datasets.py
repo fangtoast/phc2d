@@ -159,7 +159,7 @@ def read_full_cell_contract(resolved: Mapping[str, Any]) -> dict[str, Any]:
     if grid_shape != (expected_resolution, expected_resolution):
         raise ValueError(f"grid field shape {grid_shape} does not match resolution {expected_resolution}")
     hashes = {
-        "dataset_sha256": str(dataset.get("expected_dataset_sha256") or file_sha256(path)),
+        "dataset_sha256": file_sha256(path),
         "idx_train_hash": split_index_hash(idx_train),
         "idx_val_hash": split_index_hash(idx_val),
         "idx_test_hash": split_index_hash(idx_test),

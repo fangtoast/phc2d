@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 from phc2d.data.full_cell_mixed import file_sha256 as file_digest
 from phc2d.artifacts.forward_tables import write_json
+from phc2d.forward.losses.sampled_edges import MATRIX_MSE
 
 
 def parameter_record(model: Any) -> dict:
@@ -52,4 +53,5 @@ def save_training_diagnostics(out: Path, model: Any, payload: dict, torch: Any) 
         write_json(out / "phase300_evidence.json", dict(
             terminal_sha256=file_digest(out / "epoch300.pt"),
             selected_sha256=file_digest(out / "phase300_best.pt"),
-            selection_metric="validation_bands_2_10_mre", training_loss="normalized_full_matrix_mse"))
+            selection_metric="validation_bands_2_10_mre",
+            training_loss=payload["resolved_config"]["training"].get("loss") or MATRIX_MSE))

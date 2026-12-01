@@ -11,6 +11,7 @@
 
 ## 本轮补充协议
 
+- [指定带边损失试点](EXP-FWD-034-指定带边损失试点.md)比较紧凑 Global–Local 在 K5 Binary 上的 B4–B5 带边、0.57 裕量和整谱精度。
 - [等量混合分支消融](EXP-FWD-033-等量混合分支消融.md)：EXP-FWD-033，K5 与 K20 各 4k、Binary/Graded 分开；训练与测试待授权。
 - [单域全局局部消融协议](EXP-FWD-032-单域全局局部消融.md)规定四域独立分支与容量对照。已完成的代理测试、未收敛的训练和证据入口见[分支消融结果](../../docs/results/forward/EXP-FWD-032-单域分支消融.md)。
 - [官方算子与通道融合对比](EXP-FWD-031-官方算子与通道融合对比.md)：EXP-FWD-031，三模型四域三种子，从零训练；先完成双服务器 12 项准入，再释放 36 项正式训练。
@@ -21,6 +22,8 @@
 - [PCSEL多晶格测试数据](EXP-DAT-008-PCSEL多晶格测试数据.md)：已确认十二族各2000点；M9求解、保留证据并交付N40。
 
 ## 数据与表征
+
+- [EXP-DAT-200 带边代理回顾对照](EXP-DAT-200-带边代理回顾对照.md)在同一历史候选池比较两种主动学习骨干。
 
 - [`full_cell_k5_dual_lane_xingyi.md`](full_cell_k5_dual_lane_xingyi.md)：EXP-DAT-005 K=5 binary/graded 各 10k 的 Xingyi 生成、审计与本地/N40 交付合同。
 - [`EXP-DAT-006-K8-K10-K15配对数据生产.md`](EXP-DAT-006-K8-K10-K15配对数据生产.md)：K8/K10/K15 Binary/Graded 各 10k 的跨 K 配对、Xingyi 分 wave 生产与 WSL 验收合同。

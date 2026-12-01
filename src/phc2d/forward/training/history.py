@@ -26,13 +26,14 @@ def plot_history(
     history: list[Mapping[str, Any]],
     *,
     monitor_label: str = "validation",
+    training_label: str = "training objective",
 ) -> None:
     import matplotlib.pyplot as plt
 
     epochs = [int(row["epoch"]) for row in history]
     fig, axes = plt.subplots(1, 2, figsize=(10, 4))
     axes[0].plot(
-        epochs, [float(row["train_loss"]) for row in history], label="train normalized MSE"
+        epochs, [float(row["train_loss"]) for row in history], label=training_label
     )
     axes[0].plot(
         epochs,

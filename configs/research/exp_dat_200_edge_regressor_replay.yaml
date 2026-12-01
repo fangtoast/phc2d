@@ -1,0 +1,31 @@
+experiment_id: EXP-DAT-200
+protocol: retrospective_development_replay
+source_pool: runs/20261123/EXP-DAT-188_202611231400/data
+source_pool_sha256: b8fa6c88afacbffcb2ae3ab6bbc459dfca8cdba7a1975cc277aa797d75b188a1
+candidate_pool: runs/20261123/EXP-DAT-198_202611231620/comparison/b4_pool
+candidate_pool_sha256: 9bc42cd22e0f301cc44ced5ed9133a465f9751de49a4a0fa8a4fa1a0b7d5b3f7
+labels:
+  coarse: runs/20261123/EXP-DAT-198_202611231620/coarse_summary.json
+  dense: runs/20261123/EXP-DAT-198_202611231620/comparison/dense_comparison.json
+  new_solver_calls: 0
+subset: {seed: 20261201, initial: 384, pool: 128, validation: 128, sample_within_source_splits: true}
+training:
+  models: [convnext, global_local_edge_v1]
+  seed: 20261811
+  members: 3
+  rounds: 1
+  epochs: 12
+  optimizer: AdamW
+  learning_rate: 0.001
+  weight_decay: 0.00001
+  batch_size: 64
+  positive_weight: 1
+  target_band_weight: 1
+  target: {lower_band: 4, frequency: 0.57}
+  output: adjacent_pair_edges
+  input: binary_mask_avg_pool_2x2
+acquisition: {policy: target, seed: 20262412, query_budget_per_arm: 64, shared_random: true}
+timing:
+  batch_sizes: [1, 64]
+  prewarmed_forward: {warmup_batches: 3, timed_batches: 20, members: 3, alternate_model_order: true}
+  fresh_process: {repeats: 1, candidate_count: 256, order: [convnext, global_local_edge_v1]}

@@ -41,7 +41,7 @@ primary_layer: L4
 |---|---|
 | 逆向所需的数据 | [数据总体计划](../data/planning/README.md)维护选样对照、冻结划分、频率覆盖和新晶格的准入条件。 |
 | 生成式硬件设计 | [逆向研究规划](../inverse/planning/README.md)维护生成条件、模型比较与整批复核，也保留已有晶胞的优化协议。 |
-| 正向预测 | [正向总体计划](../forward/planning/README.md)记录已完成的基线与消融，以及继续核对的混合训练证据。 |
+| 正向预测 | [正向总体计划](../forward/planning/README.md)维护全谱基线与消融；[面向逆向设计的正向代理](../forward/planning/面向逆向设计的正向代理.md)维护指定带边、候选排序和计算速度的改进对照。 |
 | 物理验证 | [物理验证计划](../physics/planning/README.md)衔接数据和逆向计划中的带边、分辨率及阵列响应检查。 |
 | 工程维护 | [工程总体计划](../engineering/planning/README.md)维护源码归属和复现检查；具体批次按[服务器与数据交接指南](../指南/超算物理任务.md#data-handoff)执行。 |
 

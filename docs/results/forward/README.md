@@ -5,7 +5,7 @@ page_type: landing
 status: draft
 audience: 模型研究者、复现执行者与结果审阅者
 owner: 研究生维护
-last_reviewed: 2026-09-20
+last_reviewed: 2026-12-01
 reading_time: 3 minutes
 primary_layer: L3
 ---
@@ -23,6 +23,7 @@ primary_layer: L3
 
 | 结果页面 | 主要内容与边界 |
 |---|---|
+| [EXP-FWD-034 指定带边损失试点](EXP-FWD-034-指定带边损失试点.md) | K5 Binary 单种子验证中，B4–B5@0.57 裕量误差降 18.63%，两组均漏报全部 6 个正例 |
 | [EXP-FWD-007：K5训练与六域验证](EXP-FWD-007-K5训练与六域验证.md) | K5 17-task 与 F50=50,000 的六域 510-cell held-out 重推已完成；旧 272-cell 回归通过，bootstrap/resource 汇总仍缺，Draft 不作 promotion |
 | [EXP-FWD-008：K5 固定 200 轮训练与六域验证](EXP-FWD-008-K5固定200轮训练与六域验证.md) | 17/17 完成 200 epoch，但仅 5/17 满足原主收敛门；未按原合同直接进入六域正式排名，后续由 EXP-FWD-009 接续 |
 | [EXP-FWD-009/010/011：K5 权重热启动、joint 公平数据量与六域验证](EXP-FWD-009-K5权重热启动与六域验证.md) | 009 完成 510-cell；010/011 的 joint 各 4k 完成 200/300 轮与两组 6-cell 评估。300 轮 Graded/等权未收敛，六域相对 200 轮五升一降，只在 K5 Binary 击败最佳单路线，Draft |

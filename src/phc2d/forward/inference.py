@@ -98,6 +98,7 @@ def evaluate_full_cell_model(
     torch: Any,
     gap_lower_band_min_one_based: int | None = None,
     gap_lower_band_max_one_based: int | None = None,
+    target_pair: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     return evaluate_full_cell(
         model,
@@ -112,4 +113,5 @@ def evaluate_full_cell_model(
         forward_model=forward_full_cell_model,
         gap_lower_band_min_one_based=gap_lower_band_min_one_based,
         gap_lower_band_max_one_based=gap_lower_band_max_one_based,
+        target_pair=target_pair,
     )

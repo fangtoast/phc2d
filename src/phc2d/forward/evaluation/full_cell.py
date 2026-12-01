@@ -14,6 +14,7 @@ from typing import Any, Callable, Sequence
 import numpy as np
 
 from phc2d.forward.evaluation.band_metrics import compute_gap_decision_metrics
+from phc2d.forward.losses.sampled_edges import sampled_pair_edges
 
 
 def evaluate_full_cell(
@@ -30,6 +31,7 @@ def evaluate_full_cell(
     forward_model: Callable[..., Any],
     gap_lower_band_min_one_based: int | None = None,
     gap_lower_band_max_one_based: int | None = None,
+    target_pair: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Evaluate full-spectrum errors and optional largest-gap decisions."""
 
@@ -43,6 +45,7 @@ def evaluate_full_cell(
     count = 0
     gap_predictions: list[np.ndarray] = []
     gap_targets: list[np.ndarray] = []
+    pair_batches: list[np.ndarray] = []
     inference_start = time.perf_counter()
     with torch_module.no_grad():
         for xb, yb in loader:
@@ -64,6 +67,11 @@ def evaluate_full_cell(
             )
             prediction = prediction_norm * std + mean
             target = yb * std + mean
+            if target_pair is not None:
+                band = target_pair["lower_band"]
+                bounds = (*sampled_pair_edges(prediction, band, band),
+                          *sampled_pair_edges(target, band, band))
+                pair_batches.append(torch_module.cat(bounds, dim=1).cpu().numpy())
             if gap_lower_band_min_one_based is not None:
                 gap_predictions.append(prediction.detach().cpu().numpy())
                 gap_targets.append(target.detach().cpu().numpy())
@@ -117,6 +125,23 @@ def evaluate_full_cell(
                 lower_band_max_one_based=gap_lower_band_max_one_based,
             )
         )
+    if target_pair is not None:
+        pred_l, pred_u, true_l, true_u = np.concatenate(pair_batches).T
+        frequency = target_pair["frequency"]
+        pred_margin = np.minimum(frequency - pred_l, pred_u - frequency)
+        true_margin = np.minimum(frequency - true_l, true_u - frequency)
+        hit, predicted_hit = true_margin > 0, pred_margin > 0
+        metrics["sampled_target_pair"] = {
+            **target_pair,
+            "sample_count": len(hit),
+            "lower_edge_mae": float(np.abs(pred_l - true_l).mean()),
+            "upper_edge_mae": float(np.abs(pred_u - true_u).mean()),
+            "margin_mae": float(np.abs(pred_margin - true_margin).mean()),
+            "true_positive": int(np.sum(hit & predicted_hit)),
+            "false_positive": int(np.sum(~hit & predicted_hit)),
+            "false_negative": int(np.sum(hit & ~predicted_hit)),
+            "true_negative": int(np.sum(~hit & ~predicted_hit)),
+        }
     return metrics
 
 

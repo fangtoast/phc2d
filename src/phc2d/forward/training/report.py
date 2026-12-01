@@ -47,6 +47,7 @@ def publish_training(
         k_points=session.k_points_t,
         lane_index=session.lane_index,
         torch=torch,
+        target_pair=run.resolved.get("evaluation", {}).get("target_pair"),
     )
     peak_mb = (
         float(torch.cuda.max_memory_allocated(session.device) / (1024**2))
@@ -103,6 +104,8 @@ def publish_training(
         run.out,
         result.history,
         monitor_label="training-overlap monitor" if session.final_fit else "validation",
+        training_label=("train MSE + edge Huber" if isinstance(training.get("loss"), dict)
+                        else "train normalized MSE"),
     )
     write_metrics(run.out, metrics)
     (run.out / "model_summary.json").write_text(

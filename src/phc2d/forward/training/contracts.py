@@ -5,6 +5,7 @@ Email: fangtoast@foxmail.com
 Copyright (c) 2026 fangtoast. All rights reserved.
 """
 from __future__ import annotations
+import math
 from typing import Any
 from phc2d.models import get_model_spec
 
@@ -118,6 +119,15 @@ def resolve_full_cell_training_config(
         "continuation": continuation,
         "adaptive_optimization": adaptive,
     }
+    pair = (config.get("evaluation") or {}).get("target_pair")
+    if pair is not None:
+        if not isinstance(pair, dict) or set(pair) != {"lower_band", "frequency"}:
+            raise ValueError("evaluation.target_pair requires lower_band and frequency")
+        band, frequency = pair["lower_band"], pair["frequency"]
+        if (type(band) is not int or band < 1 or type(frequency) not in (int, float)
+                or not math.isfinite(frequency) or frequency <= 0):
+            raise ValueError("invalid one-based band or frequency for evaluation.target_pair")
+        resolved["evaluation"] = {"target_pair": dict(pair)}
     if not admission_probe:
         continuation_enabled = bool(continuation)
         if adaptive:

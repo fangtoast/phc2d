@@ -32,5 +32,6 @@ Global–Local 能带代理的跨域测试和单域分支消融已形成阶段�
 
 1. [当前结论](results.md)按比较范围查看已有模型结果。比较误差前，先对齐数据域、划分、波矢与能带范围。
 2. [研究规划](planning/README.md)记录下一步要验证的模型和数据条件。
+3. [面向逆向设计的正向代理](planning/面向逆向设计的正向代理.md)给出全谱损失、Global–Local 带边头以及与 ConvNeXt 等预算选样的实际对照。[文献目录与 BibTeX](planning/文献/README.md)
 
 实现入口见[正向训练与评估](../../src/phc2d/forward/__init__.py)、[模型目录](../../src/phc2d/models/__init__.py)和[连续查询](../../src/phc2d/query/__init__.py)。

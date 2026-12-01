@@ -1,0 +1,58 @@
+# EXP-FWD-034 paired loss pilot on a frozen K5 binary training subset.
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+
+experiment:
+  experiment_id: EXP-FWD-034
+  family: full_cell_target_pair_loss
+  lane: binary_fourier
+  evidence_status: validation_only_single_seed_pilot
+dataset:
+  path: data/full_cell_binary_fourier_k5_bz9_10000_xingyi_v1.h5
+  grid_field: material_area_fraction_grid_64
+  expected_dataset_sha256: 7d2c6bef128c7ee61e0c5ca0eb9561b95992ccf8e53f325274c4889752ea86b6
+representation:
+  source: material_area_fraction_grid
+  sampling: continuous
+  threshold: null
+  resolution: 64
+  physical_equivalence: true
+  label_semantics: binary_fourier_k5_Wh
+models:
+  global_local_band_operator_v1:
+    width: 16
+    depth: 2
+    modes: [4, 4]
+    factorization_rank: 0.75
+    norm_groups: 4
+    channel_expansion: 4
+    local_kernel: 3
+    drop_path: 0.1
+    head_kind: dense
+    dropout: 0.05
+training:
+  train_size: 256
+  train_subset_salt: exp-fwd-034-k5-binary-pilot-v1
+  max_epochs: 20
+  early_stopping_patience: 0
+  optimizer: adamw
+  learning_rates: {global_local_band_operator_v1: 0.0005}
+  weight_decay: 0.00001
+  micro_batch_size: 32
+  effective_batch_size: 64
+  loss: {name: target_pair_edge_huber_v1, lower_band: 4, edge_weight: 0.1}
+  checkpoint_selection: validation_bands_2_10_mre
+evaluation:
+  target_pair: {lower_band: 4, frequency: 0.57}
+runtime:
+  device: cuda:1
+  require_accelerator: true
+  precision: fp32
+  amp_enabled: false
+  tf32_enabled: false
+  num_workers: 0
+  pin_memory: true
+  non_blocking_transfer: true
+  cache_in_memory: true
+output: {runs_dir: runs}

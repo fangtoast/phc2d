@@ -9,8 +9,7 @@ import numpy as np
 
 from phc2d.data.full_cell_mixed import file_sha256
 from phc2d.inverse.search.acquisition import select_by_edge as select_candidates
-from phc2d.models.band.cnn import build_lifted_cnn
-from phc2d.models.band.convnext import build_convnext_band_v1
+from phc2d.models.band.edge_regression import EDGE_MODEL_KINDS, build_edge_regressor
 
 
 def weighted_edge_loss(prediction, labels, *, targets, positive_weight: float = 1.,
@@ -39,7 +38,7 @@ def run(data: Path, output: Path, *, strategy: str, seed: int, rounds: int = 3,
 
     if output.exists():
         raise FileExistsError(output)
-    if model_kind not in ("lifted_cnn", "convnext"):
+    if model_kind not in EDGE_MODEL_KINDS:
         raise ValueError("unsupported predictor model")
     manifest = json.loads((data / "manifest.json").read_text(encoding="utf8"))
     if file_sha256(data / "pool.npz") != manifest["pool_sha256"]:
@@ -71,16 +70,7 @@ def run(data: Path, output: Path, *, strategy: str, seed: int, rounds: int = 3,
         predictions = []
         for member in range(3):
             torch.manual_seed(seed + member)
-            if model_kind == "lifted_cnn":
-                model = build_lifted_cnn(input_shape=(1, *x.shape[-2:]),
-                                         output_shape=labels.shape[1:], channels=32)
-                for layer in model.modules():
-                    if isinstance(layer, torch.nn.Conv2d):
-                        layer.padding_mode = "circular"
-            else:
-                model = build_convnext_band_v1(input_shape=(1, *x.shape[-2:]),
-                    output_shape=labels.shape[1:], stage_dims=(24, 48, 96), stage_depths=(1, 1, 2),
-                    stem_stride=2, drop_path=0., dropout=0.)
+            model = build_edge_regressor(model_kind, input_shape=tuple(x.shape[1:]), pair_count=labels.shape[1])
             model = model.to(device)
             optimizer = torch.optim.AdamW(model.parameters(), lr=.001, weight_decay=.00001)
             generator = torch.Generator().manual_seed(seed + round_index * 100 + member)
@@ -140,7 +130,7 @@ def main():
     parser.add_argument("--batch-size", type=int, default=64)
     parser.add_argument("--epochs", type=int, default=15)
     parser.add_argument("--device", default="cuda")
-    parser.add_argument("--model-kind", choices=("lifted_cnn", "convnext"), default="lifted_cnn")
+    parser.add_argument("--model-kind", choices=EDGE_MODEL_KINDS, default="lifted_cnn")
     parser.add_argument("--target", action="append", help="one-based pair:frequency; repeat for multiple targets")
     parser.add_argument("--positive-weight", type=float, default=1.)
     parser.add_argument("--target-band-weight", type=float, default=1.)

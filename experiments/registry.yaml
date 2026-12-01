@@ -4,7 +4,7 @@
 # Copyright (c) 2026 fangtoast. All rights reserved.
 
 schema_version: 1
-last_reviewed: 2026-10-21
+last_reviewed: 2026-12-01
 
 registry_scope:
   policy: >-
@@ -72,6 +72,24 @@ schema:
     decision: Current research disposition, separated into a controlled state and concise summary.
 
 experiments:
+  - id: EXP-DAT-200
+    title: 主动学习带边代理回顾对照
+    task: data
+    status: pilot
+    mapping_status: complete
+    research_question: 相同标签与选样规则下，紧凑 Global–Local 能否改善 B4 目标的排序与计算速度？
+    spec: [experiments/research/EXP-DAT-200-带边代理回顾对照.md]
+    config: [configs/research/exp_dat_200_edge_regressor_replay.yaml]
+    runs:
+      local: [runs/20261201/EXP-DAT-200_202612012141]
+      referenced_not_local: []
+    result: [docs/results/data-provenance/EXP-DAT-200-带边代理回顾对照.md]
+    report: []
+    related_experiments: [EXP-FWD-034]
+    decision:
+      state: continue
+      summary: 保留 ConvNeXt 选样基线，按目标误差定位下一项修改。历史密集复核只覆盖部分候选。
+    tags: [active-learning, global-local, band-edge, retrospective]
   - id: EXP-DAT-001
     title: 全胞双路线 64 样本数据链验收
     task: data
@@ -1390,6 +1408,25 @@ experiments:
       state: continue
       summary: 用户已授权同条件三seed与每平台8GPU；运行和收敛状态以新campaign原始证据为准，不覆盖固定预算结果。
     tags: [convergence, validation-only, three-seed, adaptive-optimization]
+  - id: EXP-FWD-034
+    title: 指定带边损失试点
+    task: forward
+    status: pilot
+    status_qualification: paired_validation_only_single_seed
+    mapping_status: complete
+    research_question: 配对的紧凑 Global–Local 在 K5 Binary 上增加 B4–B5 带边损失能否降低目标裕量误差并保持整谱精度？
+    spec: [experiments/research/EXP-FWD-034-指定带边损失试点.md]
+    config: [configs/research/full_cell_target_pair_exp_fwd_034_v1.yaml]
+    runs:
+      local: [runs/20261201/EXP-FWD-034_202612012145]
+      referenced_not_local: []
+    result: [docs/results/forward/EXP-FWD-034-指定带边损失试点.md]
+    report: []
+    related_experiments: [EXP-FWD-032, EXP-FWD-014, EXP-DAT-200]
+    decision:
+      state: continue
+      summary: 三项试点误差门通过，但新旧损失都漏掉六个采样覆盖正例，需独立候选池和 MPB 复核后判断筛选用途。
+    tags: [global-local, band-edges, validation-only, pilot]
   - id: EXP-FWD-033
     title: K5与K20等总量混合分支消融
     task: forward

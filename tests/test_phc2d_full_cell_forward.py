@@ -17,7 +17,7 @@ import pytest
 import yaml
 
 from phc2d.forward.training.epochs import epoch_100_continue_decision as _epoch_100_continue_decision
-from phc2d.forward.datasets import select_full_cell_train_indices as _nested_train_indices
+from phc2d.forward.datasets import read_full_cell_contract, select_full_cell_train_indices as _nested_train_indices
 from phc2d.forward.training.contracts import resolve_full_cell_training_config as _validate_and_resolve
 from phc2d.forward.training.full_cell import run_full_cell_forward
 from phc2d.runs import validate_run_artifacts
@@ -203,6 +203,24 @@ def test_full_cell_forward_cpu_admission_probe_writes_contract(tmp_path: Path) -
     )
     query_meta = json.loads((query_dir / "run.meta.json").read_text(encoding="utf-8"))
     assert query_meta["k_points_sha256"]
+
+    config["models"]["global_local_band_operator_v1"] = {
+        "width": 4, "depth": 1, "modes": [2, 2], "norm_groups": 2, "local_kernel": 3,
+    }
+    config["training"]["learning_rates"]["global_local_band_operator_v1"] = 0.0005
+    config["training"]["loss"] = {"name": "target_pair_edge_huber_v1", "lower_band": 1, "edge_weight": 0.1}
+    config["evaluation"] = {"target_pair": {"lower_band": 1, "frequency": 0.57}}
+    config_path.write_text(yaml.safe_dump(config), encoding="utf-8")
+    pair_run = run_full_cell_forward(config_path, model_name="global_local_band_operator_v1",
+                                     seed=0, run_dir=tmp_path / "pair", admission_probe=True)
+    pair_metrics = json.loads((pair_run / "metrics.json").read_text())["sampled_target_pair"]
+    assert pair_metrics["sample_count"] == len(idx_val)
+    assert sum(pair_metrics[key] for key in ("true_positive", "true_negative", "false_positive",
+                                              "false_negative")) == len(idx_val)
+    resolved = yaml.safe_load((pair_run / "config.resolved.yaml").read_text(encoding="utf8"))
+    resolved["dataset"]["expected_dataset_sha256"] = "0" * 64
+    with pytest.raises(ValueError, match="dataset_sha256 mismatch"):
+        read_full_cell_contract(resolved)
 
 
 def test_threshold_proxy_requires_false_physical_equivalence(tmp_path: Path) -> None:

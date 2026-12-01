@@ -14,8 +14,7 @@ import numpy as np
 
 from phc2d.data.full_cell_mixed import file_sha256
 from phc2d.inverse.search.acquisition import select_by_edge as select_candidates
-from phc2d.models.band.cnn import build_lifted_cnn
-from phc2d.models.band.convnext import build_convnext_band_v1
+from phc2d.models.band.edge_regression import EDGE_MODEL_KINDS, build_edge_regressor
 
 
 def prepare(pool: Path, training_data: Path, model_run: Path, output: Path, *,
@@ -36,7 +35,7 @@ def prepare(pool: Path, training_data: Path, model_run: Path, output: Path, *,
     run = json.loads((model_run / 'results.json').read_text(encoding='utf8'))
     if (file_sha256(pool / 'candidates.npz') != source['candidate_sha256']
             or file_sha256(training_data / 'pool.npz') != train['pool_sha256']
-            or run['pool_sha256'] != train['pool_sha256'] or run['model_kind'] not in ('lifted_cnn', 'convnext')
+            or run['pool_sha256'] != train['pool_sha256'] or run['model_kind'] not in EDGE_MODEL_KINDS
             or round_index > run['rounds']):
         raise ValueError('pool, training data, or model identity mismatch')
     with np.load(pool / 'candidates.npz') as z:
@@ -52,14 +51,7 @@ def prepare(pool: Path, training_data: Path, model_run: Path, output: Path, *,
     checkpoints = [model_run / f'round_{round_index:02d}_member_{i}.pt' for i in range(3)]
     predictions = []
     for checkpoint in checkpoints:
-        if run['model_kind'] == 'lifted_cnn':
-            model = build_lifted_cnn(input_shape=(1, *x.shape[-2:]), output_shape=(band_count, 2), channels=32)
-            for layer in model.modules():
-                if isinstance(layer, torch.nn.Conv2d):
-                    layer.padding_mode = 'circular'
-        else:
-            model = build_convnext_band_v1(input_shape=(1, *x.shape[-2:]), output_shape=(band_count, 2),
-                stage_dims=(24, 48, 96), stage_depths=(1, 1, 2), stem_stride=2, drop_path=0., dropout=0.)
+        model = build_edge_regressor(run['model_kind'], input_shape=tuple(x.shape[1:]), pair_count=band_count)
         model.load_state_dict(torch.load(checkpoint, map_location='cpu', weights_only=True))
         model = model.to(device).eval()
         with torch.no_grad():

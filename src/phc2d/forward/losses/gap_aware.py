@@ -10,6 +10,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Mapping
 
+from phc2d.forward.losses.sampled_edges import sampled_pair_edges
+
 
 BASE_LOSS_NAME = "equal_lane_normalized_full_matrix_mse"
 GAP_AWARE_LOSS_NAME = "equal_lane_gap_aware_v1"
@@ -157,26 +159,6 @@ def resolve_gap_aware_loss_config(raw: Any) -> GapAwareLossConfig | None:
     )
 
 
-def _gap_edges(values: Any, config: GapAwareLossConfig, *, torch_module: Any) -> tuple[Any, Any]:
-    """Return lower maxima and upper minima for every configured adjacent pair."""
-
-    band_count = int(values.shape[-1])
-    lower_limit = band_count - 1
-    lower_max = config.lower_band_max_one_based or lower_limit
-    if lower_max > lower_limit:
-        raise ValueError(
-            f"gap-aware lower-band maximum {lower_max} exceeds {lower_limit} for {band_count} bands"
-        )
-    indices = torch_module.arange(
-        config.lower_band_min_one_based - 1,
-        lower_max,
-        device=values.device,
-    )
-    lower_edges = values.index_select(2, indices).amax(dim=1)
-    upper_edges = values.index_select(2, indices + 1).amin(dim=1)
-    return lower_edges, upper_edges
-
-
 def gap_aware_spectrum_loss(
     prediction: Any,
     target: Any,
@@ -219,12 +201,10 @@ def gap_aware_spectrum_loss(
     scale = std.detach().abs().mean().clamp_min(1.0e-8)
     physical_prediction = prediction * std + mean
     physical_target = target * std + mean
-    pred_lower, pred_upper = _gap_edges(
-        physical_prediction,
-        config,
-        torch_module=torch_module,
-    )
-    true_lower, true_upper = _gap_edges(physical_target, config, torch_module=torch_module)
+    lower_min = config.lower_band_min_one_based
+    lower_max = config.lower_band_max_one_based or prediction.shape[-1] - 1
+    pred_lower, pred_upper = sampled_pair_edges(physical_prediction, lower_min, lower_max)
+    true_lower, true_upper = sampled_pair_edges(physical_target, lower_min, lower_max)
     pred_gaps = pred_upper - pred_lower
     true_gaps = true_upper - true_lower
     selected = true_gaps.argmax(dim=1, keepdim=True)

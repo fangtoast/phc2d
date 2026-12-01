@@ -4,10 +4,10 @@ import numpy as np
 import pytest
 
 from phc2d.data.full_cell_mixed import file_sha256
-from phc2d.workflows.inverse.active_learning.edge_comparison import select_candidates
-from phc2d.workflows.inverse.active_learning.edge_acquisition import prepare
 from phc2d.models.band_cnn import build_lifted_cnn
 from phc2d.models.full_cell_convnext import build_convnext_band_v1
+from phc2d.workflows.inverse.active_learning.edge_acquisition import prepare
+from phc2d.workflows.inverse.active_learning.edge_comparison import run, select_candidates
 
 
 def test_acquisition_freezes_shared_predictions_and_rejects_changed_training_data(tmp_path):
@@ -71,3 +71,41 @@ def test_convnext_checkpoint_is_scored_with_its_registered_architecture(tmp_path
     with np.load(tmp_path / 'out' / 'predictions.npz') as data:
         assert data['predictions'].shape == (3, 8, 2, 2)
         assert np.isfinite(data['predictions']).all()
+
+
+def test_global_local_training_and_frozen_acquisition_agree(tmp_path):
+    pytest.importorskip('torch')
+    training = tmp_path / 'training'
+    training.mkdir()
+    pool = tmp_path / 'pool'
+    pool.mkdir()
+    rng = np.random.default_rng(14)
+    masks = rng.integers(0, 2, (16, 20, 24), dtype=np.uint8)
+    lower = rng.uniform(.2, .6, size=(len(masks), 3)).astype(np.float32)
+    np.savez(training / 'pool.npz', binary_mask=masks, lower=lower, upper=lower + .01,
+             split=['initial'] * 4 + ['pool'] * 8 + ['validation'] * 4,
+             source_row=np.arange(len(masks)))
+    (training / 'manifest.json').write_text(json.dumps({
+        'pool_sha256': file_sha256(training / 'pool.npz'), 'geometry': 'test'}))
+    model_run = tmp_path / 'model'
+    fitted = run(training, model_run, strategy='target', seed=4, rounds=1, batch_size=4,
+                 epochs=1, device='cpu', model_kind='global_local_edge_v1', targets=[(2, .4)])
+
+    np.savez(pool / 'candidates.npz', binary_mask=masks)
+    (pool / 'manifest.json').write_text(json.dumps({
+        'candidate_sha256': file_sha256(pool / 'candidates.npz'), 'candidates': [{} for _ in masks]}))
+    output = tmp_path / 'selection'
+    selection = prepare(pool, training, model_run, output, band=2, frequencies=(.4, .45),
+                        seed=8, batch_size=4, device='cpu')
+    assert fitted['model_kind'] == selection['model_kind'] == 'global_local_edge_v1'
+    assert selection['checkpoint_sha256'] == [
+        file_sha256(model_run / f'round_01_member_{member}.pt') for member in range(3)]
+    with np.load(model_run / 'round_01_predictions.npz') as saved, np.load(output / 'predictions.npz') as replay:
+        predicted = replay['predictions']
+        assert predicted.shape == (3, len(masks), 3, 2)
+        assert np.isfinite(predicted).all()
+        np.testing.assert_allclose(predicted, saved['predictions'], rtol=1e-6, atol=1e-7)
+    for i, frequency in enumerate((.4, .45)):
+        expected = select_candidates(predicted, np.arange(len(masks)), strategy='target', batch_size=4,
+                                     rng=np.random.default_rng(9), targets=[(2, frequency)])
+        np.testing.assert_array_equal(selection['arms'][f'target_{i}'], expected)

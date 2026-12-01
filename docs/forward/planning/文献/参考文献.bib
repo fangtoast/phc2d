@@ -1,0 +1,171 @@
+@article{Christensen2020PhotonicCrystals,
+  abstract = {作者生成 20,000 个二维晶胞，分别训练 TE、TM 网络，将 32 × 32 介电图映射到布里渊区 23 × 23 网格的前六条能带。论文还单独研究了生成具有较大 TM 带隙的晶胞。在这组几何中，前两带之间的 TE 正带隙很少，说明极化和几何分布会改变正样本比例。},
+  author = {Christensen, Thomas and Loh, Charlotte and Picek, Stjepan and Jakobović, Domagoj and Jing, Li and Fisher, Sophie and Ceperic, Vladimir and Joannopoulos, John D. and Soljačić, Marin},
+  title = {Predictive and generative machine learning models for photonic crystals},
+  journal = {Nanophotonics},
+  year = {2020},
+  volume = {9},
+  number = {13},
+  pages = {4183--4192},
+  doi = {10.1515/nanoph-2020-0197},
+  url = {https://doi.org/10.1515/nanoph-2020-0197}
+}
+
+@article{Wang2027PODPhotonic,
+  abstract = {对二值、正方晶格、$p4m$ 对称的二维 TE 晶胞，作者以有限元计算高对称路径的离散频率，用训练谱快照构造 POD 基，分支网络回归展开系数。论文区分了有限阶基底的截断误差和网络逼近系数的误差。作者算例使用 31 个路径点和前十条带，结论对应这个固定离散映射。},
+  author = {Wang, Yueqi and Li, Guanglian and Lin, Guang},
+  title = {A {POD--DeepONet} framework for forward and inverse design of {2D} photonic crystals},
+  journal = {Journal of Computational Physics},
+  year = {2027},
+  volume = {568},
+  pages = {115389},
+  doi = {10.1016/j.jcp.2026.115389},
+  url = {https://doi.org/10.1016/j.jcp.2026.115389},
+  eprint = {2601.00199},
+  archivePrefix = {arXiv}
+}
+
+@article{Wang2026AdaptiveDispersion,
+  abstract = {同一晶胞的有序能带随波矢变化时，交叉处可能失去光滑性。作者在不可约布里渊区内标记可能相交的网格单元并细分，在较光滑的区域提高局部插值多项式阶数。方形及六角晶格算例比较了近交叉区域的重建误差。这里自适应选择的是同一晶胞的波矢，涉及结构选择的主动学习另有采样单位。},
+  author = {Wang, Yueqi and Li, Guanglian},
+  title = {An {$hp$}-Adaptive Sampling Algorithm on Dispersion Relation Reconstruction for {2D} Photonic Crystals},
+  journal = {Journal of Scientific Computing},
+  year = {2026},
+  volume = {109},
+  number = {1},
+  pages = {31},
+  doi = {10.1007/s10915-026-03445-y},
+  url = {https://doi.org/10.1007/s10915-026-03445-y}
+}
+
+@article{Johnson2001MPB,
+  abstract = {作者在平面波基下用预条件块迭代法求解周期介质的 Maxwell 本征问题，并研究介质界面离散及收敛性。每个给定波矢产生一组数值本征频率。MPB 官方示例另列出两类假带隙来源，即交叉附近采样过稀，以及带边位于常规高对称路径未覆盖的布里渊区内部。},
+  author = {Johnson, Steven G. and Joannopoulos, J. D.},
+  title = {Block-iterative frequency-domain methods for {Maxwell's} equations in a planewave basis},
+  journal = {Optics Express},
+  year = {2001},
+  volume = {8},
+  number = {3},
+  pages = {173--190},
+  doi = {10.1364/OE.8.000173},
+  url = {https://doi.org/10.1364/OE.8.000173}
+}
+
+@article{Peano2021TopologicalBands,
+  abstract = {网络由晶胞几何预测受空间对称性约束的紧束缚模型参数，再对各个波矢的小矩阵求本征值。这个中间表示还能编码 Bloch 态对称性，作者用它分析能带反转和拓扑性质。文中二维周期势等算例提供了输出解码的实例，与本项目的二维 TE Maxwell 标签有不同的控制方程和监督量。},
+  author = {Peano, Vittorio and Sapper, Florian and Marquardt, Florian},
+  title = {Rapid Exploration of Topological Band Structures Using Deep Learning},
+  journal = {Physical Review X},
+  year = {2021},
+  volume = {11},
+  number = {2},
+  pages = {021052},
+  doi = {10.1103/PhysRevX.11.021052},
+  url = {https://doi.org/10.1103/PhysRevX.11.021052}
+}
+
+@article{Lopez2026ActivePhotonic,
+  abstract = {作者在 11,376 个二维二相晶胞上，用 MPB 计算的 TM 前十带中最大带隙作为标量标签。近似贝叶斯末层给出预测方差，无须反复抽样前向传播，每轮优先查询高方差结构。作者修订稿与期刊版报告，在所比较的误差水平上，随机选样达到同等精度所需标签数最高约为该方法的 2.7 倍（平均曲线）。},
+  author = {Lopez, Ryan and Loh, Charlotte and Dangovski, Rumen and Soljačić, Marin},
+  title = {Active learning for photonic crystals},
+  journal = {Optics Express},
+  year = {2026},
+  volume = {34},
+  number = {14},
+  pages = {25004--25015},
+  doi = {10.1364/OE.589388},
+  url = {https://doi.org/10.1364/OE.589388}
+}
+
+@article{Chen2022Sensitivity,
+  abstract = {前馈网络生成形状函数，优化早期用有限元计算形状灵敏度，为 U-Net 提供监督，随后用 U-Net 预测灵敏度并继续优化二维光子晶体带隙。这种训练需要额外的灵敏度数据，常规能带频率标签本身没有提供这类信息。},
+  author = {Chen, Jinyue and Hu, Xianliang},
+  title = {Two-stage neural network via sensitivity learning for {2D} photonic crystal bandgap maximization},
+  journal = {Applied Optics},
+  year = {2022},
+  volume = {61},
+  number = {34},
+  pages = {10250--10259},
+  doi = {10.1364/AO.470494},
+  url = {https://doi.org/10.1364/AO.470494}
+}
+
+@inproceedings{li2021fno,
+  abstract = {作者用少量 Fourier 模态参数化全局卷积核，学习从系数或初始场到解场的映射。在 Burgers、Darcy 和 Navier–Stokes 问题上，他们评估了误差和推理耗时，并在湍流算例中测试了跨网格分辨率预测。},
+  author = {Li, Zongyi and Kovachki, Nikola and Azizzadenesheli, Kamyar and Liu, Burigede and Bhattacharya, Kaushik and Stuart, Andrew and Anandkumar, Anima},
+  title = {{Fourier} Neural Operator for Parametric Partial Differential Equations},
+  booktitle = {International Conference on Learning Representations},
+  year = {2021},
+  url = {https://openreview.net/forum?id=c8P9NQVtmnO}
+}
+
+@inproceedings{liuschiaffini2024local,
+  abstract = {作者构造两类局部算子。一类用随网格尺度变化的差分模板逼近微分，另一类用局部支撑的积分核聚合邻域。作者把这些层与全局 Fourier 层组合，在二维湍流与球面浅水方程上观察到场预测误差下降。},
+  author = {Liu-Schiaffini, Miguel and Berner, Julius and Bonev, Boris and Kurth, Thorsten and Azizzadenesheli, Kamyar and Anandkumar, Anima},
+  title = {Neural Operators with Localized Integral and Differential Kernels},
+  booktitle = {Proceedings of the 41st International Conference on Machine Learning},
+  series = {Proceedings of Machine Learning Research},
+  volume = {235},
+  pages = {32576--32594},
+  publisher = {PMLR},
+  year = {2024},
+  url = {https://proceedings.mlr.press/v235/liu-schiaffini24a.html}
+}
+
+@inproceedings{helwig2023gfno,
+  abstract = {作者把群卷积移入频域，通过共享谱核构建对离散旋转、平移和反射等变的 Fourier 层，并在若干 PDE 场预测任务上比较泛化与预测精度。},
+  author = {Helwig, Jacob and Zhang, Xuan and Fu, Cong and Kurtin, Jerry and Wojtowytsch, Stephan and Ji, Shuiwang},
+  title = {Group Equivariant {Fourier} Neural Operators for Partial Differential Equations},
+  booktitle = {Proceedings of the 40th International Conference on Machine Learning},
+  series = {Proceedings of Machine Learning Research},
+  volume = {202},
+  pages = {12907--12930},
+  publisher = {PMLR},
+  year = {2023},
+  url = {https://proceedings.mlr.press/v202/helwig23a.html}
+}
+
+@inproceedings{blondel2020softrank,
+  abstract = {作者将排序和平滑排名表示为向置换多面体的正则化投影，利用保序优化在 $O(n\log n)$ 时间内计算排名及其梯度，并以可微 Spearman 相关展示如何训练模型学习相对顺序。},
+  author = {Blondel, Mathieu and Teboul, Olivier and Berthet, Quentin and Djolonga, Josip},
+  title = {Fast Differentiable Sorting and Ranking},
+  booktitle = {Proceedings of the 37th International Conference on Machine Learning},
+  series = {Proceedings of Machine Learning Research},
+  volume = {119},
+  pages = {950--959},
+  publisher = {PMLR},
+  year = {2020},
+  url = {https://proceedings.mlr.press/v119/blondel20a.html}
+}
+
+@inproceedings{czarnecki2017sobolev,
+  abstract = {作者将函数值与目标函数对输入的导数一起用于监督，比较了常规回归、策略蒸馏和合成梯度等任务中的样本效率与泛化。可用的教师导数是该方法成立的前提。},
+  author = {Czarnecki, Wojciech M. and Osindero, Simon and Jaderberg, Max and Swirszcz, Grzegorz and Pascanu, Razvan},
+  title = {{Sobolev} Training for Neural Networks},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume = {30},
+  year = {2017},
+  url = {https://papers.nips.cc/paper_files/paper/2017/hash/758a06618c69880a6cee5314ee42d52f-Abstract.html}
+}
+
+@inproceedings{lakshminarayanan2017ensembles,
+  abstract = {作者以多个独立训练的网络组合预测分布，并在分类与回归数据上评估校准及分布移动时的不确定性。回归方案可以同时估计各成员的条件方差与成员间分歧。},
+  author = {Lakshminarayanan, Balaji and Pritzel, Alexander and Blundell, Charles},
+  title = {Simple and Scalable Predictive Uncertainty Estimation using Deep Ensembles},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume = {30},
+  year = {2017},
+  url = {https://papers.nips.cc/paper_files/paper/2017/hash/9ef2ed4b7fd2c810847ffa5fa85bce38-Abstract.html}
+}
+
+@article{holzmueller2023bmdal,
+  abstract = {作者将批量选样拆解成样本特征或核、核变换和批次构造，系统比较了不确定性与覆盖准则。他们还用压缩的网络梯度特征辅助聚类，在 15 个大型表格回归数据集上检验了不同批量与选择方法。},
+  author = {Holzmüller, David and Zaverkin, Viktor and Kästner, Johannes and Steinwart, Ingo},
+  title = {A Framework and Benchmark for Deep Batch Active Learning for Regression},
+  journal = {Journal of Machine Learning Research},
+  volume = {24},
+  number = {164},
+  pages = {1--81},
+  year = {2023},
+  url = {https://jmlr.org/papers/v24/22-0937.html}
+}

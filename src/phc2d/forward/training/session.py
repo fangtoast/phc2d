@@ -13,6 +13,7 @@ import numpy as np
 
 from phc2d.forward.datasets import FullCellH5Dataset, read_full_cell_contract
 from phc2d.forward.inference import forward_full_cell_model, full_cell_lane_index
+from phc2d.forward.losses.sampled_edges import make_full_cell_loss
 from phc2d.models import build_model, get_model_spec
 from phc2d.training import DeviceConfig, resolve_device
 
@@ -102,6 +103,9 @@ def prepare_training(run: TrainingRun) -> PreparedTraining:
     device_info = resolve_device(device_cfg, torch_module=torch)
     device = device_info.torch_device
     contract = read_full_cell_contract(run.resolved)
+    target_pair = run.resolved.get("evaluation", {}).get("target_pair")
+    if target_pair and target_pair["lower_band"] >= contract["target_shape"][-1]:
+        raise ValueError("evaluation.target_pair exceeds the dataset band count")
     final_fit = bool(contract["full_dataset_final_fit"])
     layout = str(representation["layout"])
     model_spec = get_model_spec(run.model_name)
@@ -152,7 +156,6 @@ def prepare_training(run: TrainingRun) -> PreparedTraining:
         adaptive = AdaptiveOptimization(
             optimizer, run.resolved["adaptive_optimization"], training["learning_rate"], torch
         )
-    loss_fn = torch.nn.MSELoss()
     dataset_kwargs = {
         "path": contract["path"],
         "grid_field": contract["grid_field"],
@@ -177,6 +180,7 @@ def prepare_training(run: TrainingRun) -> PreparedTraining:
     val_loader = DataLoader(val_dataset, shuffle=False, **loader_kwargs)
     mean_t = torch.as_tensor(contract["target_mean"], dtype=torch.float32, device=device)
     std_t = torch.as_tensor(contract["target_std"], dtype=torch.float32, device=device)
+    loss_fn = make_full_cell_loss(training.get("loss"), mean=mean_t, std=std_t, torch=torch)
     k_points_t = (
         torch.as_tensor(contract["k_points"], dtype=torch.float32, device=device)
         if model_spec.accepts_k_points and contract["k_points"] is not None
