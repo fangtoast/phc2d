@@ -148,6 +148,8 @@ model:
   depth: 2
 representation: periodic_binary_cell
 training:
+  precision: fp32
+  validation_objective: vae_mean_latent_bce_logits_plus_final_kl
   batch_size: 64
   learning_rate: 0.0002
   num_pairs: 9

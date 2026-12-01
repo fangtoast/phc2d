@@ -149,6 +149,8 @@ model:
   heads: 4
 representation: periodic_binary_cell
 training:
+  precision: fp32
+  validation_objective: fixed_noise_diffusion_mse
   batch_size: 64
   learning_rate: 0.0002
   num_pairs: 9

@@ -7,8 +7,70 @@ import yaml
 from phc2d.data.full_cell_grid import build_full_bz_grid
 from phc2d.data.full_cell_mixed import file_sha256
 from phc2d.workflows.data.gap_acquisition.online_batch import collect
-from phc2d.workflows.inverse.conditional_generation.verified_replay import freeze, prepare_dense, summarize, summarize_verified
+from phc2d.workflows.inverse.conditional_generation.verified_replay import freeze, merge_pools, prepare_dense, prepare_shared_dense, score_shared_dense, summarize, summarize_shared, summarize_verified
 from phc2d.solvers.mpb_parallel import hash_array
+
+
+def test_cvae_probability_threshold_and_noise_offsets_are_preserved(tmp_path):
+    condition = {'lower_band': 1, 'frequency': .2}
+    targets = [condition, {'lower_band': 1, 'frequency': .25}]
+    config = {'model_name': 'conditional_vae_grid', 'model': {'input_shape': [1, 2, 2]},
+              'evaluation': {'conditions': [condition], 'replay_targets': targets, 'raw_candidates_per_condition': 2}}
+    config_path = tmp_path / 'config.yaml'
+    config_path.write_text(yaml.safe_dump(config))
+    checkpoint = tmp_path / 'checkpoint.pt'
+    checkpoint.write_bytes(b'checkpoint')
+    samples = tmp_path / 'samples'
+    samples.mkdir()
+    raw = np.array([[[.1, .8], [.3, .7]], [[.8, .1], [.7, .3]]])
+    path = samples / 'condition_00.npz'
+    np.savez_compressed(path, raw=raw, binary_mask=(raw > .5).astype(np.uint8))
+    manifest = {'checkpoint_sha256': file_sha256(checkpoint), 'seed': 11, 'noise_ids': [32, 33],
+                'shared_noise_across_conditions': True, 'filtering': False,
+                'conditions': [{'condition': condition, 'count': 2, 'seed': 11,
+                                'file': path.name, 'sha256': file_sha256(path)}]}
+    (samples / 'manifest.json').write_text(json.dumps(manifest))
+    result = tmp_path / 'frozen'
+    freeze(samples, checkpoint, config_path, result, shards=1)
+    pool = json.loads((result / 'pool/manifest.json').read_text())
+    assert [row['noise_index'] for row in pool['occurrences']] == [32, 33]
+    assert pool['targets'] == targets
+    manifest['noise_ids'] = [34, 35]
+    (samples / 'manifest.json').write_text(json.dumps(manifest))
+    second = tmp_path / 'second'
+    freeze(samples, checkpoint, config_path, second, shards=1)
+    merged = tmp_path / 'merged'
+    assert merge_pools([result / 'pool', second / 'pool'], merged, shards=1) == {
+        'occurrences': 4, 'unique_masks': 2, 'shards': 1}
+    rows = json.loads((merged / 'pool/manifest.json').read_text())['occurrences']
+    assert [row['noise_index'] for row in rows] == [32, 33, 34, 35]
+    merged_meta = json.loads((merged / 'pool/manifest.json').read_text())
+    coarse_path = tmp_path / 'coarse.json'
+    coarse_path.write_text(json.dumps({'candidate_pool_sha256': merged_meta['candidate_sha256'],
+        'pool_manifest_sha256': file_sha256(merged / 'pool/manifest.json'),
+        'candidate_results': {'0': {'status': 'computed', 'lower': [.1], 'upper': [.23]},
+                              '1': {'status': 'computed', 'lower': [.4], 'upper': [.5]}}}))
+    dense = prepare_shared_dense(merged / 'pool', coarse_path, tmp_path / 'shared_dense')
+    assert [(x['pool_index'], x['lower_band']) for x in dense['candidates']] == [(0, 1), (1, 1)]
+    assert dense['candidates'][0]['frequencies'] == [.2, .25]
+    assert 'coarse_hit' in dense['candidates'][0]['reasons']
+    assert len(dense['negative_controls']) == 2
+    folder = tmp_path / 'dense_results/candidate_0000'
+    folder.mkdir(parents=True)
+    (folder / 'identity.json').write_text(json.dumps({'mask_sha256': dense['candidates'][0]['mask_sha256'],
+        'lower_band': 1, 'frequency': .2, 'base_resolution': 128, 'resolution_levels': [160, 192],
+        'grid_sides': [9, 17, 25, 33], 'fine_sampling_gate': True, 'tolerance': .0005}))
+    (folder / 'refinement.json').write_text(json.dumps({'lower_band': 1, 'frequency': .2, 'sampled_grids_and_refinement': [
+        {'lower_edge_frequency': .1, 'upper_edge_frequency': .23}], 'sampling_error': .0001,
+        'resolution_error': .0001, 'numerical_gate': True}))
+    scored = score_shared_dense(tmp_path / 'shared_dense', tmp_path / 'dense_results', tmp_path / 'scored.json')
+    assert [row['status'] for row in scored['rows']] == ['confirmed_hit', 'confirmed_miss', 'unresolved', 'unresolved']
+    summary = summarize_shared(merged / 'pool', coarse_path, tmp_path / 'shared_dense', tmp_path / 'scored.json', tmp_path / 'summary.json')
+    assert len(summary['occurrences']) == 8
+    assert [(row['confirmed_hit'], row['confirmed_miss'], row['unresolved']) for row in summary['matrix']] == [
+        (1, 0, 1), (0, 1, 1), (1, 0, 1), (0, 1, 1)]
+    with pytest.raises(ValueError, match='duplicate source pool'):
+        merge_pools([result / 'pool', result / 'pool'], tmp_path / 'duplicate', shards=1)
 
 
 def test_frozen_outputs_keep_occurrences_and_solver_failures(tmp_path):

@@ -31,6 +31,18 @@ plan="$PHC2D_PLAN_DIR/seed_${seed}.npz"
 (cd "$PHC2D_PLAN_DIR" && sha256sum -c "seed_${seed}.sha256")
 digest="$(sha256sum "$plan" | awk '{print $1}')"
 config="$PHC2D_ROOT/configs/research/exp_inv_027_v51_${model}.yaml"
+python - "$PHC2D_PLAN_DIR/seed_${seed}.audit.json" "$config" "$digest" "$seed" <<'PY'
+import json, sys, yaml
+with open(sys.argv[1], encoding='utf8') as handle:
+    audit = json.load(handle)
+with open(sys.argv[2], encoding='utf8') as handle:
+    training = yaml.safe_load(handle)['training']
+if (audit['condition_plan_sha256'] != sys.argv[3] or audit['seed'] != int(sys.argv[4])
+        or audit['splits']['train']['count'] != training['steps'] * training['batch_size']
+        or audit['splits']['validation']['count'] != training['validation_count']
+        or any(n <= 0 for n in audit['splits']['train']['pair_counts'])):
+    raise ValueError('condition plan audit does not match the formal run')
+PY
 run="$PHC2D_OUTPUT/${model}/seed_${seed}"
 mkdir -p "$run"
 python -u -m phc2d.inverse.generative.verified_diffusion train --data "$PHC2D_DATA" --config "$config" \

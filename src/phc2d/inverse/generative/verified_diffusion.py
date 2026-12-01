@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import time
 from pathlib import Path
@@ -127,6 +128,58 @@ def _plan_contract(config: dict, seed: int, geometry_sha256: str) -> dict:
     return json.loads(json.dumps(contract, sort_keys=True))
 
 
+def audit_condition_plan(data: Path, config_path: Path, plan_path: Path, *, seed: int, expected_sha256: str) -> dict:
+    """Audit every frozen condition against split, certified intervals and holdouts."""
+    config = yaml.safe_load(config_path.read_text(encoding='utf8'))
+    _check_geometry_config(data, config)
+    _, records = load_geometry(data, source_manifest_sha256=config['dataset_manifest_sha256'])
+    digest = file_sha256(plan_path)
+    if digest != expected_sha256:
+        raise ValueError('condition plan hash mismatch')
+    training, pairs = config['training'], int(config['training']['num_pairs'])
+    bounds = np.full((len(records), pairs, 2), np.nan)
+    splits = np.array([row['split'] for row in records])
+    for index, row in enumerate(records):
+        for band in row['valid_pairs']:
+            if 1 <= band <= pairs:
+                lower, upper, uncertainty = certified_interval(row, band)
+                bounds[index, band - 1] = (lower + uncertainty, upper - uncertainty)
+    exclusions = {int(k): [tuple(map(float, interval)) for interval in values]
+                  for k, values in config['excluded_frequency_intervals'].items()}
+    result = {'condition_plan_sha256': digest, 'seed': seed, 'splits': {}}
+    with np.load(plan_path, allow_pickle=False) as plan:
+        if json.loads(str(plan['contract'])) != _plan_contract(config, seed, file_sha256(data / 'geometry.npz')):
+            raise ValueError('condition plan contract mismatch')
+        for prefix, split, count in (('train', 'development', int(training['steps']) * int(training['batch_size'])),
+                                     ('validation', 'validation', int(training['validation_count']))):
+            indices, values = plan[f'{prefix}_index'], plan[f'{prefix}_condition']
+            if indices.shape != (count,) or values.shape != (count, pairs + 4):
+                raise ValueError('condition plan shape mismatch')
+            coverage = np.zeros(pairs, dtype=np.int64)
+            for start in range(0, count, 50000):
+                ix, conditions = indices[start:start + 50000], values[start:start + 50000]
+                if (not np.issubdtype(ix.dtype, np.integer) or (ix < 0).any() or (ix >= len(records)).any()
+                        or not np.isfinite(conditions).all() or not np.isin(conditions[:, :pairs], (0, 1)).all()
+                        or not np.all(conditions[:, :pairs].sum(axis=1) == 1)
+                        or not np.all(conditions[:, pairs + 1] == 1)
+                        or not np.all(conditions[:, pairs + 2:] == 0) or not np.all(splits[ix] == split)):
+                    raise ValueError('condition plan split or encoding invalid')
+                band = conditions[:, :pairs].argmax(axis=1)
+                frequency = conditions[:, pairs].astype(np.float64)
+                low, high = bounds[ix, band, 0], bounds[ix, band, 1]
+                if not np.all((low < frequency) & (frequency < high)):
+                    raise ValueError('condition lies outside its certified interval')
+                for lower_band, intervals in exclusions.items():
+                    for low_excluded, high_excluded in intervals:
+                        if np.any((band == lower_band - 1) & (frequency >= low_excluded) & (frequency <= high_excluded)):
+                            raise ValueError('condition enters a held-out frequency interval')
+                coverage += np.bincount(band, minlength=pairs)
+            result['splits'][prefix] = {'count': count, 'pair_counts': coverage.tolist()}
+    if any(value == 0 for value in result['splits']['train']['pair_counts']):
+        raise ValueError('condition plan does not cover every band pair')
+    return result
+
+
 def train(data: Path, config_path: Path, output: Path, *, seed: int, device: str,
           resume: bool = False, condition_plan: Path | None = None, condition_plan_sha256: str | None = None) -> dict:
     """Train from scratch using only certified development conditions."""
@@ -139,6 +192,12 @@ def train(data: Path, config_path: Path, output: Path, *, seed: int, device: str
     config = yaml.safe_load(config_path.read_text(encoding='utf8'))
     _check_geometry_config(data, config)
     training = config['training']
+    if training.get('precision', 'fp32') != 'fp32':
+        raise ValueError('verified training currently supports fp32 precision only')
+    expected_objective = ('vae_mean_latent_bce_logits_plus_final_kl' if config.get('model_name') == 'conditional_vae_grid'
+                          else 'fixed_noise_diffusion_mse')
+    if training.get('validation_objective', expected_objective) != expected_objective:
+        raise ValueError('unsupported validation objective')
     pairs = int(training['num_pairs'])
     masks, records = load_geometry(data, source_manifest_sha256=config['dataset_manifest_sha256'])
     model_config = dict(config['model'])
@@ -186,6 +245,7 @@ def train(data: Path, config_path: Path, output: Path, *, seed: int, device: str
     rng = np.random.default_rng(seed + 2)
     history, best, started, start_step, previous_elapsed = [], float('inf'), time.monotonic(), 0, 0.0
     resolved = {'config': config, 'seed': seed, 'device': device,
+                'code_commit': os.environ.get('PHC2D_DEPLOYED_GIT_COMMIT'),
                 'geometry_sha256': file_sha256(data / 'geometry.npz'),
                 'certified_manifest_sha256': file_sha256(data / 'certified_manifest.json'),
                 'condition_plan_sha256': file_sha256(output / 'condition_plan.npz')}
@@ -206,6 +266,7 @@ def train(data: Path, config_path: Path, output: Path, *, seed: int, device: str
     else:
         (output / 'config.resolved.yaml').write_text(yaml.safe_dump(resolved, sort_keys=False), encoding='utf8')
         (output / 'run.meta.json').write_text(json.dumps({'experiment_id': config['experiment_id'],
+            'code_commit': resolved['code_commit'],
             'source_manifest_sha256': config['dataset_manifest_sha256'], 'geometry_sha256': resolved['geometry_sha256'],
             'condition_plan_sha256': resolved['condition_plan_sha256'], 'seed': seed, 'device': device}, indent=2),
             encoding='utf8')
@@ -309,6 +370,10 @@ def generate(checkpoint_path: Path, output: Path, *, conditions: list[dict], cou
     if count < 1 or batch_size < 1 or not conditions or noise_offset < 0 or noise_offset % batch_size:
         raise ValueError('invalid generation request')
     checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=False)
+    saved_commit = checkpoint['resolved'].get('code_commit')
+    current_commit = os.environ.get('PHC2D_DEPLOYED_GIT_COMMIT')
+    if saved_commit and current_commit and saved_commit != current_commit:
+        raise ValueError('sampling code commit differs from training checkpoint')
     config = checkpoint['resolved']['config']
     if expected_config is not None and config != expected_config:
         raise ValueError('sampling config differs from checkpoint config')
@@ -350,6 +415,8 @@ def generate(checkpoint_path: Path, output: Path, *, conditions: list[dict], cou
             reports.append({'condition': request, 'count': count, 'seed': seed,
                             'file': path.name, 'sha256': file_sha256(path)})
     result = {'checkpoint_sha256': file_sha256(checkpoint_path), 'seed': seed,
+              'training_seed': checkpoint['resolved']['seed'],
+              'code_commit': checkpoint['resolved'].get('code_commit'),
               'noise_offset': noise_offset, 'batch_size': batch_size,
               'noise_ids': list(range(noise_offset, noise_offset + count)),
               'shared_noise_across_conditions': True, 'filtering': False, 'conditions': reports}
@@ -372,6 +439,11 @@ def main() -> None:
     for name in ('data', 'config', 'output'):
         plan.add_argument(f'--{name}', type=Path, required=True)
     plan.add_argument('--seed', type=int, required=True)
+    audit = sub.add_parser('audit-plan')
+    for name in ('data', 'config', 'plan', 'output'):
+        audit.add_argument(f'--{name}', type=Path, required=True)
+    audit.add_argument('--seed', type=int, required=True)
+    audit.add_argument('--sha256', required=True)
     gen = sub.add_parser('generate')
     for name in ('checkpoint', 'config', 'output'):
         gen.add_argument(f'--{name}', type=Path, required=True)
@@ -382,6 +454,12 @@ def main() -> None:
     args = parser.parse_args()
     if args.command == 'plan':
         print(json.dumps({'condition_plan_sha256': create_condition_plan(args.data, args.config, args.output, seed=args.seed)}))
+    elif args.command == 'audit-plan':
+        result = audit_condition_plan(args.data, args.config, args.plan, seed=args.seed, expected_sha256=args.sha256)
+        if args.output.exists():
+            raise FileExistsError(args.output)
+        args.output.write_text(json.dumps(result, indent=2), encoding='utf8')
+        print(json.dumps(result))
     elif args.command == 'train':
         print(json.dumps(train(args.data, args.config, args.output, seed=args.seed,
                                device=args.device, resume=args.resume, condition_plan=args.condition_plan,

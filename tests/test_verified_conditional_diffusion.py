@@ -9,7 +9,7 @@ import yaml
 from phc2d.data.full_cell_hashing import hash_raster_content
 from phc2d.data.full_cell_mixed import file_sha256
 from phc2d.data.verified_gap_geometry import export
-from phc2d.inverse.generative.verified_diffusion import condition_arrays, create_condition_plan, generate, load_geometry, train
+from phc2d.inverse.generative.verified_diffusion import audit_condition_plan, condition_arrays, create_condition_plan, generate, load_geometry, train
 
 
 def test_v51_formal_configs_preserve_requests_and_shared_contract():
@@ -83,7 +83,7 @@ def test_unrepresentable_intervals_are_resampled_deterministically():
     np.testing.assert_array_equal(conditions, repeated)
 
 
-def test_training_and_unfiltered_sampling_smoke(tmp_path):
+def test_training_and_unfiltered_sampling_smoke(tmp_path, monkeypatch):
     torch = pytest.importorskip('torch')
     torch.set_num_threads(1)
     data, _ = _dataset(tmp_path)
@@ -97,6 +97,7 @@ def test_training_and_unfiltered_sampling_smoke(tmp_path):
                            'validation_interval': 1, 'validation_count': 2, 'learning_rate': .0002}}
     path = tmp_path / 'config.yaml'
     path.write_text(yaml.safe_dump(config))
+    monkeypatch.setenv('PHC2D_DEPLOYED_GIT_COMMIT', 'training-commit')
     result = train(data, path, tmp_path / 'trained', seed=9, device='cpu')
     assert result['steps'] == 1
     checkpoint_hash = file_sha256(tmp_path / 'trained/checkpoint_last.pt')
@@ -119,9 +120,25 @@ def test_training_and_unfiltered_sampling_smoke(tmp_path):
     with np.load(tmp_path / 'samples/condition_00.npz') as a, np.load(tmp_path / 'samples/condition_01.npz') as b:
         np.testing.assert_array_equal(a['raw'], b['raw'])
         assert a['binary_mask'].shape == (2, 8, 8)
+    monkeypatch.setenv('PHC2D_DEPLOYED_GIT_COMMIT', 'different-commit')
+    with pytest.raises(ValueError, match='code commit differs'):
+        generate(tmp_path / 'trained/checkpoint_best.pt', tmp_path / 'different_code',
+                 conditions=[request], count=2, seed=11, device='cpu', batch_size=2)
+    with pytest.raises(ValueError, match='resume config'):
+        train(data, path, tmp_path / 'trained', seed=9, device='cpu', resume=True)
+    monkeypatch.setenv('PHC2D_DEPLOYED_GIT_COMMIT', 'training-commit')
 
     plan_path = tmp_path / 'shared.npz'
     digest = create_condition_plan(data, path, plan_path, seed=9)
+    audit = audit_condition_plan(data, path, plan_path, seed=9, expected_sha256=digest)
+    assert audit['splits']['train']['count'] == 2
+    with np.load(plan_path, allow_pickle=False) as plan:
+        corrupted = {key: plan[key] for key in plan.files}
+    corrupted['train_condition'][0, 1] = .155
+    bad_plan = tmp_path / 'leaked.npz'
+    np.savez_compressed(bad_plan, **corrupted)
+    with pytest.raises(ValueError, match='held-out'):
+        audit_condition_plan(data, path, bad_plan, seed=9, expected_sha256=file_sha256(bad_plan))
     config['training']['frequency_condition'] = False
     path.write_text(yaml.safe_dump(config))
     with pytest.raises(ValueError, match='hash mismatch'):
@@ -141,6 +158,11 @@ def test_training_and_unfiltered_sampling_smoke(tmp_path):
     assert set(first['noise_ids']).isdisjoint(second['noise_ids'])
     with np.load(tmp_path / 'pair_samples/condition_00.npz') as a, np.load(tmp_path / 'pair_samples_second/condition_00.npz') as b:
         assert not np.array_equal(a['raw'], b['raw'])
+        combined = np.concatenate([a['raw'], b['raw']])
+    generate(tmp_path / 'pair_only/checkpoint_best.pt', tmp_path / 'pair_samples_combined',
+             conditions=[request], count=4, seed=11, device='cpu', batch_size=2)
+    with np.load(tmp_path / 'pair_samples_combined/condition_00.npz') as combined_batch:
+        np.testing.assert_array_equal(combined, combined_batch['raw'])
 
 
 def test_geometry_identity_cannot_be_silently_changed(tmp_path):
@@ -176,7 +198,8 @@ def test_other_models_train_and_generate(tmp_path, name):
             np.testing.assert_array_equal(samples['binary_mask'], samples['raw'] > .5)
 
 
-def test_interrupted_training_resumes_from_last_complete_checkpoint(tmp_path, monkeypatch):
+@pytest.mark.parametrize('name', ['periodic_conditional_ddpm_grid', 'conditional_patch_dit', 'conditional_vae_grid'])
+def test_interrupted_training_resumes_from_last_complete_checkpoint(tmp_path, monkeypatch, name):
     torch = pytest.importorskip('torch')
     torch.set_num_threads(1)
     data, _ = _dataset(tmp_path)
@@ -187,6 +210,13 @@ def test_interrupted_training_resumes_from_last_complete_checkpoint(tmp_path, mo
               'diffusion': {'num_train_timesteps': 4, 'schedule': 'cosine'},
               'training': {'num_pairs': 1, 'steps': 2, 'batch_size': 2,
                            'validation_interval': 1, 'validation_count': 2, 'learning_rate': .0002}}
+    config['model_name'] = name
+    if name == 'conditional_patch_dit':
+        config['model'] = {'input_shape': [1, 8, 8], 'condition_dim': 5,
+                           'patch_size': 4, 'width': 16, 'depth': 1, 'heads': 4}
+    elif name == 'conditional_vae_grid':
+        config['model'] = {'input_shape': [1, 8, 8], 'condition_dim': 5,
+                           'latent_dim': 4, 'base_channels': 4, 'depth': 1}
     path = tmp_path / 'config.yaml'
     path.write_text(yaml.safe_dump(config))
     train(data, path, tmp_path / 'uninterrupted', seed=9, device='cpu')

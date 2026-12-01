@@ -89,6 +89,19 @@ evaluation:
     lower_band: 8
   shared_initial_noise: true
   unresolved_policy: report_lower_bound_and_incomplete
+  replay_targets:
+  - frequency: 0.44
+    lower_band: 3
+  - frequency: 0.49
+    lower_band: 3
+  - frequency: 0.54
+    lower_band: 4
+  - frequency: 0.59
+    lower_band: 4
+  - frequency: 0.56
+    lower_band: 7
+  - frequency: 0.59
+    lower_band: 7
 excluded_frequency_intervals:
   1:
   - - 0.315
@@ -143,6 +156,8 @@ model:
   use_attention: false
 representation: periodic_binary_cell
 training:
+  precision: fp32
+  validation_objective: fixed_noise_diffusion_mse
   batch_size: 64
   learning_rate: 0.0002
   num_pairs: 9
