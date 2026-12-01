@@ -69,3 +69,6 @@ def test_cache_reuses_only_verified_exact_spectrum(tmp_path):
     with pytest.raises(ValueError, match='solver protocol'):
         plan(prior, previous, inputs, results, current, tmp_path / 'wrong', shards=1, code_root=root,
              environment_sha256=environment_hash)
+    (current / 'candidates.npz').write_bytes(b'tampered')
+    with pytest.raises(ValueError, match='candidate pool changed'):
+        combine(cache / 'cache.json', prior, previous, current, new, tmp_path / 'tampered.json')

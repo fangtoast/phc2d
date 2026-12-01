@@ -110,6 +110,10 @@ def combine(cache: Path, previous_pool: Path, previous_summary: Path, current_po
         raise ValueError('coarse cache inputs changed')
     prior = json.loads(previous_summary.read_text(encoding='utf8'))
     current = json.loads((current_pool / 'manifest.json').read_text(encoding='utf8'))
+    previous_meta = json.loads((previous_pool / 'manifest.json').read_text(encoding='utf8'))
+    if (file_sha256(previous_pool / 'candidates.npz') != previous_meta['candidate_sha256']
+            or file_sha256(current_pool / 'candidates.npz') != current['candidate_sha256']):
+        raise ValueError('coarse cache candidate pool changed')
     pending = set(mapping['pending'])
     computed = {}
     if pending:
