@@ -65,7 +65,7 @@ primary_layer: L3
 | 2026-11-20 | [EXP-INV-024 训练、采样与 MPB 结果](../results/inverse/EXP-INV-024-训练采样与MPB结果.md) | 三个弱条件模型的 72 个无引导候选和 72 个 PWE 引导候选，在 9×9 MPB 上均未覆盖指定频率。 | solver_replay / blocked | [completed](planning/README.md) |
 | 2026-11-23 | [EXP-INV-025 连续频率生成粗筛](../results/inverse/EXP-INV-025-连续频率生成粗筛.md) | 768 个原始输出完成 81 点 MPB，每个条件和种子的 64 个输出有 0–4 个密集复核确认命中，粗阴性未全部加密。 | solver_replay / pilot | [completed](planning/README.md) |
 | 2026-11-23 | [EXP-INV-026 扩充开发数据对照](../results/inverse/EXP-INV-026-扩充开发数据对照.md) | 加入 626 个开发晶胞后，四个条件、三个匹配种子的已确认命中数有增有减，粗阴性未全部加密。 | solver_replay / pilot | [completed](planning/README.md) |
-| 2026-12-01 | [EXP-INV-027 U-Net 首轮诊断](../results/inverse/EXP-INV-027-U-Net首轮诊断.md) | 三种子 U-Net 完成 50k 训练及首轮物理复核；频率收益因未判定样本仍不确定。 | solver_replay / completed | [completed](planning/README.md) |
+| 2026-12-02 | [EXP-INV-027 U-Net 首轮诊断](../results/inverse/EXP-INV-027-U-Net首轮诊断.md) | 三种子 U-Net 的配对补充复核显示 B3 频率条件收益可重复，其他带对仍有不确定性。 | solver_replay / completed | [completed](planning/README.md) |
 
 </details>
 
