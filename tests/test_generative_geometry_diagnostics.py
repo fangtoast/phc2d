@@ -60,3 +60,7 @@ def test_novelty_deduplicates_periodic_symmetries_against_development():
     assert novelty_by_target(summary, candidates, reference[None], workers=2) == report
     assert report[0]['confirmed_occurrences'] == 3
     assert report[0]['novel_unique_confirmed_masks'] == 1
+    pair_row = dict(summary['occurrences'][0], frequency_condition=False)
+    separate = novelty_by_target({'occurrences': summary['occurrences'] + [pair_row]}, candidates, reference[None], workers=2)
+    assert len(separate) == 2
+    assert {row['frequency_condition']: row['confirmed_occurrences'] for row in separate} == {True: 3, False: 1}

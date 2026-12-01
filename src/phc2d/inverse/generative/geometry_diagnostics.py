@@ -147,7 +147,7 @@ def novelty_by_target(summary: dict, masks: np.ndarray, development: np.ndarray,
             continue
         if row['frequency_condition'] and source['frequency'] != target['frequency']:
             continue
-        key = (row['model_name'], row['training_seed'], target['lower_band'], target['frequency'])
+        key = (row['model_name'], row['training_seed'], row['frequency_condition'], target['lower_band'], target['frequency'])
         groups.setdefault(key, [])
         if row['status'] == 'confirmed_hit':
             groups[key].append(row['pool_index'])
@@ -155,13 +155,14 @@ def novelty_by_target(summary: dict, masks: np.ndarray, development: np.ndarray,
         raise ValueError('novelty workers must be positive')
     reference_index = periodic_d4_reference_index(development)
     def evaluate(item):
-        (model, seed, band, frequency), hits = item
+        (model, seed, frequency_condition, band, frequency), hits = item
         indices = sorted(set(hits))
         if any(index < 0 or index >= len(masks) for index in indices):
             raise ValueError('confirmed pool index is out of range')
         novel = (_novel_unique_masks(masks[indices], development, max_fraction=max_fraction,
                                      reference_index=reference_index)['novel_unique_count'] if indices else 0)
-        return {'model_name': model, 'training_seed': seed, 'lower_band': band, 'frequency': frequency,
+        return {'model_name': model, 'training_seed': seed, 'frequency_condition': frequency_condition,
+                'lower_band': band, 'frequency': frequency,
                 'confirmed_occurrences': len(hits), 'confirmed_exact_masks': len(indices),
                 'novel_unique_confirmed_masks': novel}
     with ThreadPoolExecutor(max_workers=workers) as executor:
