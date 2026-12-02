@@ -1636,6 +1636,25 @@ experiments:
       summary: 计划完成基线诊断后决定创新模块；预检与物理评价尚未完成。
     tags: [inverse, generative, v51, paired, planned]
 
+  - id: EXP-INV-028
+    title: B7频率控制复验
+    task: inverse
+    status: planned
+    mapping_status: complete
+    research_question: B7两个频率方向的匹配收益能否跨三个既有U-Net训练种子复现？
+    spec: [experiments/research/EXP-INV-028-B7频率控制复验.md]
+    config: [configs/research/exp_inv_028_b7_frequency_replication.yaml]
+    runs:
+      local: []
+      referenced_not_local: []
+    result: []
+    report: []
+    related_experiments: [EXP-INV-027]
+    decision:
+      state: pending
+      summary: 待核验检查点、冻结候选清单与计算预算并取得远端执行授权。
+    tags: [inverse, generative, v51, paired, planned]
+
 deferred_history:
   - scope: 2026-05 至 2026-06 初期的 legacy reproduction、FEM/MPB 与 smoke runs
     reason: 历史价值存在，但不属于当前活跃或论文核心实验，暂不批量登记。

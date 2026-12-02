@@ -1,0 +1,50 @@
+# EXP-INV-028 prospective protocol; sampling and solver identities require preflight.
+# Author: fangtoast; Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+experiment_id: EXP-INV-028
+protocol_status: draft_pending_identity_and_budget
+dataset: EXP-DAT-195/v51
+dataset_manifest_sha256: 5480d3d6ee23be2586962a58f8069b29fe4dcd6491332b41c02cb0594cc4f5df
+geometry_sha256: 6056615315a34ac4b67ca1b177a6a481fca76c03bfa2b42b8806c436c3ed00fd
+training_seeds: [20262381, 20262382, 20262383]
+training_configs:
+  frequency: {path: configs/research/exp_inv_027_v51_unet_frequency.yaml, sha256: 152707a6f533d4969e34b175e0c23b93f814c0a901321f13002d63ce6eb18b70}
+  pair_only: {path: configs/research/exp_inv_027_v51_unet_pair.yaml, sha256: 53f4eebff025d537aef7d7856ca645aa7641a323191877924c1252236741fc36}
+checkpoint_sha256:
+  frequency:
+    20262381: 597a190e5894f23fd248aa4fc9f7fae188c86140e4d8c0a07104690bc831c19e
+    20262382: e5b2dc1e1b503d2338aca62a62636e00a3414a901b5d8c0c782d454c512831d4
+    20262383: e76597c4689edfd8772e6bda3ba489ee396014f8d1ce5061afbb393becc9d0f4
+  pair_only:
+    20262381: 6de630bc4a1e63e722bb13d5c541b2d5b5467c4679a59ac49c97a27bf2a715e0
+    20262382: 718dec6ef251f5746e949cae244b68944ddb7c31d20ccadab23f6948f43b01b4
+    20262383: b525df34852bdfd20647f819fc5833dd67aba07d4fdf4dbff36b215e9b00f8ee
+sampling:
+  code_commit: 0f02164cff1ff41fb739223eb11637e5c39e0935
+  seed: 20827001
+  offsets: [0, 32]
+  count_per_offset: 32
+  batch_size: 16
+  lower_band: 7
+  frequency_conditions: [0.56, 0.59]
+  pair_only_requests: [0.56]
+  instances: 576
+  shared_random_stream_across_arms: true
+  filtering: false
+evaluation:
+  target_frequencies: [0.56, 0.59]
+  coarse_kpoints: 81
+  dense_grid_sides: [9, 17, 25, 33]
+  dense_base_resolution: 128
+  dense_edge_resolutions: [160, 192]
+  tolerance: 0.0005
+  dense_selection: exp_inv_027_original_protocol
+  denominator: 64
+  interval: bonferroni_clopper_pearson_unresolved_bounds
+  material_gain_pp: 5
+  reserved_requests_used: false
+budget:
+  initial_dense_mask_band_upper_bound: 576
+  estimate_allocated_cpu_hours_with_reserve: 630
+  estimate_status: provisional_before_candidate_list
+  execution_authorized: false
