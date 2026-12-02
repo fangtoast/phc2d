@@ -1655,6 +1655,25 @@ experiments:
       summary: 576 项密集 MPB 完成；两个逐种子方向下界为正、四个跨零；WSL 已独立复核四例密集带边。
     tags: [inverse, generative, v51, paired, planned]
 
+  - id: EXP-INV-029
+    title: B4频率条件分配对照
+    task: inverse
+    status: planned
+    mapping_status: complete
+    research_question: 固定数据与模型时，B4目标邻域条件重加权能否改善配对物理命中？
+    spec: [experiments/research/EXP-INV-029-B4条件分配对照.md]
+    config: [configs/research/exp_inv_029_b4_condition_reweight.yaml]
+    runs:
+      local: [runs/20261202/EXP-INV-029_202612022315]
+      referenced_not_local: []
+    result: []
+    report: []
+    related_experiments: [EXP-INV-027, EXP-INV-028]
+    decision:
+      state: pending
+      summary: 三种子条件计划已审计，训练和物理验证待完成。
+    tags: [inverse, generative, v51, paired, planned]
+
 deferred_history:
   - scope: 2026-05 至 2026-06 初期的 legacy reproduction、FEM/MPB 与 smoke runs
     reason: 历史价值存在，但不属于当前活跃或论文核心实验，暂不批量登记。
