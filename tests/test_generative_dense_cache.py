@@ -54,7 +54,7 @@ def test_merge_scores_reuses_matching_masks_and_rejects_conflicting_evidence(tmp
         folder = tmp_path / f'{name}_inputs'; folder.mkdir()
         (folder / 'manifest.json').write_text(json.dumps({'pool_manifest_sha256': file_sha256(pool / 'manifest.json'),
             'solver_protocol': {'identity': 'same'}, 'candidates': [{'pool_index': 0 if name == 'old' else 1,
-                'lower_band': 3, 'frequencies': [.44]}]}))
+                'mask_sha256': hashlib.sha256(masks[0].tobytes()).hexdigest(), 'lower_band': 3, 'frequencies': [.44]}]}))
         path = tmp_path / f'{name}_scores.json'
         row = {'pool_index': 0 if name == 'old' else 1, 'lower_band': 3, 'frequency': .44,
                'status': 'confirmed_hit' if name == 'old' else 'unresolved', 'margin': .01 if name == 'old' else None}

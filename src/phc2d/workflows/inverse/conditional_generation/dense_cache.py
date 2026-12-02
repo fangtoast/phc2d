@@ -7,6 +7,7 @@ Copyright (c) 2026 fangtoast. All rights reserved.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import shutil
 from pathlib import Path
@@ -46,6 +47,12 @@ def merge_scores(previous_pool: Path, previous_inputs: Path, previous_scores: Pa
         new_masks = data['binary_mask']
     if len(old_masks) != len(old_meta['candidates']) or len(new_masks) != len(new_meta['candidates']):
         raise ValueError('dense score pool length mismatch')
+    for inputs, masks in ((old_input, old_masks), (new_input, new_masks)):
+        for row in inputs['candidates']:
+            index = row['pool_index']
+            if (not 0 <= index < len(masks)
+                    or hashlib.sha256(np.ascontiguousarray(masks[index]).tobytes()).hexdigest() != row['mask_sha256']):
+                raise ValueError('dense score input mask mismatch')
     lookup = {}
     for index, mask in enumerate(new_masks):
         digest = hash_array(mask)
