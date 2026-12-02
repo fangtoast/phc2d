@@ -13,11 +13,13 @@ source "$PHC2D_ROOT/jobs/paracloud_m9_common.sh"
 [[ "$PHC2D_DEPLOYED_GIT_COMMIT" == "$PHC2D_EXPECTED_COMMIT" ]]
 previous_pool="$PHC2D_PREVIOUS/merged/pool"
 current_pool="$PHC2D_CURRENT/merged/pool"
+previous_summary="${PHC2D_PREVIOUS_SUMMARY:-$PHC2D_PREVIOUS/coarse_summary.json}"
+previous_inputs="${PHC2D_PREVIOUS_INPUTS:-$PHC2D_PREVIOUS/merged/inputs}"
 case "$PHC2D_STAGE" in
   plan)
     python -m phc2d.workflows.inverse.conditional_generation.coarse_cache plan \
-      --previous-pool "$previous_pool" --previous-summary "$PHC2D_PREVIOUS/coarse_summary.json" \
-      --previous-inputs "$PHC2D_PREVIOUS/merged/inputs" --previous-results "$PHC2D_PREVIOUS/coarse" \
+      --previous-pool "$previous_pool" --previous-summary "$previous_summary" \
+      --previous-inputs "$previous_inputs" --previous-results "$PHC2D_PREVIOUS/coarse" \
       --current-pool "$current_pool" --output "$PHC2D_CURRENT/cache" --shards 16 \
       --code-root "$PHC2D_ROOT" --environment-sha256 "$PHC2D_ENV_ARCHIVE_SHA256"
     ;;
@@ -25,7 +27,7 @@ case "$PHC2D_STAGE" in
     if [[ ! -e "$PHC2D_CURRENT/cache/inputs/manifest.json" ]]; then
       python -m phc2d.workflows.inverse.conditional_generation.coarse_cache combine \
         --cache "$PHC2D_CURRENT/cache/cache.json" --previous-pool "$previous_pool" \
-        --previous-summary "$PHC2D_PREVIOUS/coarse_summary.json" --current-pool "$current_pool" \
+        --previous-summary "$previous_summary" --current-pool "$current_pool" \
         --output "$PHC2D_CURRENT/coarse_summary.json"
       exit 0
     fi
@@ -48,7 +50,7 @@ path.write_text(json.dumps(summary, indent=2), encoding='utf8')
 PY
     python -m phc2d.workflows.inverse.conditional_generation.coarse_cache combine \
       --cache "$PHC2D_CURRENT/cache/cache.json" --previous-pool "$previous_pool" \
-      --previous-summary "$PHC2D_PREVIOUS/coarse_summary.json" --current-pool "$current_pool" \
+      --previous-summary "$previous_summary" --current-pool "$current_pool" \
       --new-summary "$PHC2D_CURRENT/new_coarse.json" --output "$PHC2D_CURRENT/coarse_summary.json"
     ;;
   dense)
