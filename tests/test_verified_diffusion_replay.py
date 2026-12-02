@@ -11,6 +11,35 @@ from phc2d.workflows.inverse.conditional_generation.verified_replay import freez
 from phc2d.solvers.mpb_parallel import hash_array
 
 
+def test_full_roster_freeze_keeps_main_and_reserved_conditions(tmp_path):
+    main = {'lower_band': 1, 'frequency': .2}
+    reserved = {'lower_band': 1, 'frequency': .25}
+    config = {'model_name': 'periodic_seam_dit', 'model': {'input_shape': [1, 2, 2]},
+              'evaluation': {'conditions': [main], 'main_requests': [main], 'reserved_requests': [reserved],
+                             'raw_candidates_per_condition': 1}}
+    config_path = tmp_path / 'config.yaml'
+    config_path.write_text(yaml.safe_dump(config))
+    checkpoint = tmp_path / 'checkpoint.pt'
+    checkpoint.write_bytes(b'checkpoint')
+    samples = tmp_path / 'samples'
+    samples.mkdir()
+    conditions = []
+    for index, condition in enumerate((main, reserved)):
+        path = samples / f'condition_{index:02d}.npz'
+        raw = np.array([[[1., -1.], [-1., 1. if index == 0 else -1.]]])
+        np.savez_compressed(path, raw=raw, binary_mask=(raw > 0).astype(np.uint8))
+        conditions.append({'condition': condition, 'count': 1, 'seed': 9,
+                           'file': path.name, 'sha256': file_sha256(path)})
+    manifest = {'checkpoint_sha256': file_sha256(checkpoint), 'seed': 9, 'noise_ids': [32],
+                'shared_noise_across_conditions': True, 'filtering': False, 'conditions': conditions}
+    (samples / 'manifest.json').write_text(json.dumps(manifest))
+    frozen = tmp_path / 'frozen'
+    freeze(samples, checkpoint, config_path, frozen, shards=1, request_set='all')
+    meta = json.loads((frozen / 'pool/manifest.json').read_text())
+    assert meta['conditions'] == meta['targets'] == [main, reserved]
+    assert [row['noise_index'] for row in meta['occurrences']] == [32, 32]
+
+
 def test_cvae_probability_threshold_and_noise_offsets_are_preserved(tmp_path):
     condition = {'lower_band': 1, 'frequency': .2}
     targets = [condition, {'lower_band': 1, 'frequency': .25}]

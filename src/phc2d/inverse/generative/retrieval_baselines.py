@@ -15,7 +15,23 @@ import numpy as np
 from phc2d.data.full_cell_mixed import file_sha256
 from phc2d.data.gap_certified_intervals import certified_interval
 from phc2d.data.periodic_geometry import periodic_warp
-from phc2d.inverse.generative.verified_diffusion import load_geometry
+from phc2d.inverse.generative.verified_diffusion import evaluation_requests, load_geometry
+
+
+def retrieval_roster(config: dict, request_set: str, *, base_seed: int = 20262451) -> list[dict]:
+    """Keep first-stage warp seeds stable when expanding the frozen request roster."""
+    if request_set not in ('first', 'all'):
+        raise ValueError('retrieval roster must be first or all')
+    first = evaluation_requests(config, 'first')
+    all_requests = evaluation_requests(config, 'all')
+    keys = lambda rows: [(int(row['lower_band']), float(row['frequency'])) for row in rows]
+    first_keys, all_keys = keys(first), keys(all_requests)
+    if (len(set(first_keys)) != len(first_keys) or len(set(all_keys)) != len(all_keys)
+            or not set(first_keys).issubset(all_keys)):
+        raise ValueError('retrieval roster contains duplicate or unfrozen requests')
+    stable = first_keys + [key for key in all_keys if key not in set(first_keys)]
+    selected = first if request_set == 'first' else all_requests
+    return [{'condition': row, 'seed': base_seed + stable.index(key)} for row, key in zip(selected, keys(selected))]
 
 
 def freeze(data: Path, output: Path, *, source_manifest_sha256: str, geometry_sha256: str,

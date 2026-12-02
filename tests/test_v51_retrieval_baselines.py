@@ -3,10 +3,11 @@
 import json
 
 import numpy as np
+import pytest
 import yaml
 
 from phc2d.data.full_cell_mixed import file_sha256
-from phc2d.inverse.generative.retrieval_baselines import freeze
+from phc2d.inverse.generative.retrieval_baselines import freeze, retrieval_roster
 from phc2d.workflows.inverse.conditional_generation.verified_replay import freeze_retrieval, merge_pools
 
 
@@ -44,3 +45,18 @@ def test_retrieval_uses_development_and_warps_each_frozen_parent(tmp_path, monke
     assert json.loads((tmp_path / 'merged/pool/manifest.json').read_text())['targets'] == [{'lower_band': 1, 'frequency': .2}]
     freeze_retrieval(tmp_path / 'first', config, tmp_path / 'all', method='retrieval', shards=1, request_set='all')
     assert len(json.loads((tmp_path / 'all/pool/manifest.json').read_text())['targets']) == 2
+
+
+def test_expanded_roster_preserves_first_stage_warp_seeds():
+    a = {'lower_band': 3, 'frequency': .44}
+    b = {'lower_band': 4, 'frequency': .54}
+    c = {'lower_band': 1, 'frequency': .29}
+    d = {'lower_band': 3, 'frequency': .46}
+    config = {'evaluation': {'conditions': [a, b], 'main_requests': [c, a, b], 'reserved_requests': [d]}}
+    first, all_rows = retrieval_roster(config, 'first'), retrieval_roster(config, 'all')
+    assert [x['seed'] for x in first] == [20262451, 20262452]
+    assert {(x['condition']['lower_band'], x['condition']['frequency']): x['seed'] for x in all_rows} == {
+        (1, .29): 20262453, (3, .44): 20262451, (4, .54): 20262452, (3, .46): 20262454}
+    config['evaluation']['reserved_requests'].append(a)
+    with pytest.raises(ValueError, match='duplicate'):
+        retrieval_roster(config, 'all')
