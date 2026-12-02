@@ -34,7 +34,7 @@ primary_layer: L4
 | 阅读目标 | 入口 |
 |---|---|
 | 为逆向设计补数据，比较主动与随机选样，扩展到新晶格 | [主动学习与比较条件](data/planning/README.md#active-learning) · [正方、六方与蜂窝](data/planning/README.md#lattice-scope) |
-| 从目标训练生成器，判断整批设计能否命中 | [生成式硬件设计](inverse/planning/README.md#generative-design) · [已取得的物理结果](inverse/results.md) |
+| 从目标训练生成器，判断整批设计能否命中 | [生成式硬件设计](inverse/planning/README.md#generative-design) · [已取得的物理结果](inverse/results.md) · [v51 图文阶段报告](reports/生成式逆向设计阶段报告_20261202.md) |
 | 选择 M9、N40 或 N56，交接候选、数据和求解结果 | [服务器选择](指南/超算物理任务.md#server-routing) · [跨机数据交接](指南/超算物理任务.md#data-handoff) |
 | 查找实现、了解架构及后续迁移 | [核心代码导航](参考/核心代码导航.md) · [系统架构](参考/系统架构.md) · [架构迁移计划](engineering/planning/架构调整与迁移计划.md) |
 | 项目全景与当前研究主线 | [文档首页](index.md) |

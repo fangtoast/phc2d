@@ -139,6 +139,7 @@ nav:
       - 复算与进展:
           - MPB 回放已有候选: 指南/MPB回放已有候选.md
           - 当前结论: inverse/results.md
+          - v51 生成式阶段报告: reports/生成式逆向设计阶段报告_20261202.md
           - 实验证据: inverse/evidence/README.md
           - 研究规划: inverse/planning/README.md
   - 物理验证:

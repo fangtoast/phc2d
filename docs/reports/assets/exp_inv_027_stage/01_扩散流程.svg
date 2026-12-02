@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="739.8pt" height="208.44pt" viewBox="0 0 739.8 208.44" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-02T16:29:40.388627</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 208.44
+L 739.8 208.44
+L 739.8 0
+L 0 0
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 51.4494 103.05576
+L 151.5546 103.05576
+Q 169.6896 103.05576 169.6896 98.20476
+L 169.6896 63.66564
+Q 169.6896 58.81464 151.5546 58.81464
+L 51.4494 58.81464
+Q 33.3144 58.81464 33.3144 63.66564
+L 33.3144 98.20476
+Q 33.3144 103.05576 51.4494 103.05576
+z
+" clip-path="url(#p183dbc6400)" style="fill: #edf4f5; stroke: #c8dadd; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 225.5454 103.05576
+L 325.6506 103.05576
+Q 343.7856 103.05576 343.7856 98.20476
+L 343.7856 63.66564
+Q 343.7856 58.81464 325.6506 58.81464
+L 225.5454 58.81464
+Q 207.4104 58.81464 207.4104 63.66564
+L 207.4104 98.20476
+Q 207.4104 103.05576 225.5454 103.05576
+z
+" clip-path="url(#p183dbc6400)" style="fill: #edf4f5; stroke: #c8dadd; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 406.8954 103.05576
+L 507.0006 103.05576
+Q 525.1356 103.05576 525.1356 98.20476
+L 525.1356 63.66564
+Q 525.1356 58.81464 507.0006 58.81464
+L 406.8954 58.81464
+Q 388.7604 58.81464 388.7604 63.66564
+L 388.7604 98.20476
+Q 388.7604 103.05576 406.8954 103.05576
+z
+" clip-path="url(#p183dbc6400)" style="fill: #edf4f5; stroke: #c8dadd; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 588.2454 103.05576
+L 688.3506 103.05576
+Q 706.4856 103.05576 706.4856 98.20476
+L 706.4856 63.66564
+Q 706.4856 58.81464 688.3506 58.81464
+L 588.2454 58.81464
+Q 570.1104 58.81464 570.1104 63.66564
+L 570.1104 98.20476
+Q 570.1104 103.05576 588.2454 103.05576
+z
+" clip-path="url(#p183dbc6400)" style="fill: #edf4f5; stroke: #c8dadd; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 168.784798 80.9352
+Q 184.919393 80.9352 199.376937 80.9352
+" clip-path="url(#p183dbc6400)" style="fill: none; stroke: #17607b; stroke-width: 1.5; stroke-linecap: round"/>
+    <path d="M 193.776937 78.1352
+L 199.376937 80.9352
+L 193.776937 83.7352
+z
+" clip-path="url(#p183dbc6400)" style="fill: #17607b; stroke: #17607b; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 342.880798 80.9352
+Q 359.015393 80.9352 373.472937 80.9352
+" clip-path="url(#p183dbc6400)" style="fill: none; stroke: #17607b; stroke-width: 1.5; stroke-linecap: round"/>
+    <path d="M 367.872937 78.1352
+L 373.472937 80.9352
+L 367.872937 83.7352
+z
+" clip-path="url(#p183dbc6400)" style="fill: #17607b; stroke: #17607b; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 524.230798 80.9352
+Q 540.365393 80.9352 554.822937 80.9352
+" clip-path="url(#p183dbc6400)" style="fill: none; stroke: #17607b; stroke-width: 1.5; stroke-linecap: round"/>
+    <path d="M 549.222937 78.1352
+L 554.822937 80.9352
+L 549.222937 83.7352
+z
+" clip-path="url(#p183dbc6400)" style="fill: #17607b; stroke: #17607b; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 16px; font-family: 'Microsoft YaHei', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #16364a" x="28.962" y="22.7232" transform="rotate(-0 28.962 22.7232)">条件扩散：学习去噪，再从随机噪声生成晶胞</text>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Microsoft YaHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #16364a" x="101.502" y="78.538846" transform="rotate(-0 101.502 78.538846)">已知晶胞</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #687a85" x="101.502" y="93.080642" transform="rotate(-0 101.502 93.080642)">二值材料图 x0</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Microsoft YaHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #16364a" x="275.598" y="78.538846" transform="rotate(-0 275.598 78.538846)">逐步加噪</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #687a85" x="275.598" y="93.080642" transform="rotate(-0 275.598 93.080642)">xt：加噪状态</text>
+   </g>
+   <g id="text_6">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Microsoft YaHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #16364a" x="456.948" y="78.538846" transform="rotate(-0 456.948 78.538846)">去噪网络</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #687a85" x="456.948" y="93.080642" transform="rotate(-0 456.948 93.080642)">输入 xt、t 与条件</text>
+   </g>
+   <g id="text_8">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Microsoft YaHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #16364a" x="638.298" y="78.538846" transform="rotate(-0 638.298 78.538846)">预测噪声</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #687a85" x="638.298" y="93.080642" transform="rotate(-0 638.298 93.080642)">训练目标 ε</text>
+   </g>
+   <g id="text_10">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'Microsoft YaHei', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #17607b" x="43.47" y="139.1472" transform="rotate(-0 43.47 139.1472)">训练</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'Microsoft YaHei', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #168b80" x="43.47" y="176.0148" transform="rotate(-0 43.47 176.0148)">生成</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 10px; font-family: 'Microsoft YaHei', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #687a85" x="116.01" y="139.1472" transform="rotate(-0 116.01 139.1472)">频率条件 = 带对 + 目标频率；仅带对组在输入端屏蔽频率</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 11px; font-family: 'Microsoft YaHei', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #16364a" x="116.01" y="176.0148" transform="rotate(-0 116.01 176.0148)">随机噪声 x300  →  300 步条件去噪  →  二值晶胞  →  MPB 粗筛与密集复核</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p183dbc6400">
+   <rect x="7.2" y="7.2" width="725.4" height="194.04"/>
+  </clipPath>
+ </defs>
+</svg>
