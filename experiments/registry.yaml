@@ -1658,7 +1658,7 @@ experiments:
   - id: EXP-INV-029
     title: B4频率条件分配对照
     task: inverse
-    status: planned
+    status: completed
     mapping_status: complete
     research_question: 固定数据与模型时，B4目标邻域条件重加权能否改善配对物理命中？
     spec: [experiments/research/EXP-INV-029-B4条件分配对照.md]
@@ -1666,12 +1666,12 @@ experiments:
     runs:
       local: [runs/20261202/EXP-INV-029_202612022315]
       referenced_not_local: []
-    result: []
+    result: [docs/results/inverse/EXP-INV-029-B4条件分配对照.md]
     report: []
     related_experiments: [EXP-INV-027, EXP-INV-028]
     decision:
-      state: pending
-      summary: 三种子条件计划已审计，训练和物理验证待完成。
+      state: continue
+      summary: B4 邻域重加权未通过物理改进 gate，保留其他目标的退化风险并继续诊断。
     tags: [inverse, generative, v51, paired, planned]
 
 deferred_history:
