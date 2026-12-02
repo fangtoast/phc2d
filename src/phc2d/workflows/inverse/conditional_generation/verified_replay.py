@@ -186,10 +186,8 @@ def freeze_retrieval(source: Path, config_path: Path, output: Path, *, method: s
             or not np.isin(masks, (0, 1)).all()):
         raise ValueError('retrieval candidate raster invalid')
     evaluation = config['evaluation']
-    if request_set not in ('first', 'all'):
-        raise ValueError('unknown request set')
     targets = (evaluation.get('replay_targets', evaluation.get('conditions', evaluation['main_requests']))
-               if request_set == 'first' else evaluation['main_requests'] + evaluation['reserved_requests'])
+               if request_set == 'first' else evaluation_requests(config, request_set))
     condition = {'lower_band': meta['lower_band'], 'frequency': meta['frequency']}
     if condition not in targets:
         raise ValueError('retrieval condition is outside frozen targets')
@@ -585,7 +583,7 @@ def main() -> None:
         retrieval.add_argument(f"--{name}", type=Path, required=True)
     retrieval.add_argument("--method", choices=("retrieval", "retrieval_warp"), required=True)
     retrieval.add_argument("--shards", type=int, required=True)
-    retrieval.add_argument("--request-set", choices=("first", "all"), default="first")
+    retrieval.add_argument("--request-set", choices=("first", "main", "reserved", "all"), default="first")
     gather = sub.add_parser("summarize")
     for name in ("pool", "coarse-summary", "output"):
         gather.add_argument(f"--{name}", type=Path, required=True)

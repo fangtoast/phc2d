@@ -20,8 +20,8 @@ from phc2d.inverse.generative.verified_diffusion import evaluation_requests, loa
 
 def retrieval_roster(config: dict, request_set: str, *, base_seed: int = 20262451) -> list[dict]:
     """Keep first-stage warp seeds stable when expanding the frozen request roster."""
-    if request_set not in ('first', 'all'):
-        raise ValueError('retrieval roster must be first or all')
+    if request_set not in ('first', 'main', 'reserved', 'all'):
+        raise ValueError('unknown retrieval roster')
     first = evaluation_requests(config, 'first')
     all_requests = evaluation_requests(config, 'all')
     keys = lambda rows: [(int(row['lower_band']), float(row['frequency'])) for row in rows]
@@ -30,7 +30,7 @@ def retrieval_roster(config: dict, request_set: str, *, base_seed: int = 2026245
             or not set(first_keys).issubset(all_keys)):
         raise ValueError('retrieval roster contains duplicate or unfrozen requests')
     stable = first_keys + [key for key in all_keys if key not in set(first_keys)]
-    selected = first if request_set == 'first' else all_requests
+    selected = evaluation_requests(config, request_set)
     return [{'condition': row, 'seed': base_seed + stable.index(key)} for row, key in zip(selected, keys(selected))]
 
 

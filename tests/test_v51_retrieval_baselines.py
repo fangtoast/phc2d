@@ -45,6 +45,10 @@ def test_retrieval_uses_development_and_warps_each_frozen_parent(tmp_path, monke
     assert json.loads((tmp_path / 'merged/pool/manifest.json').read_text())['targets'] == [{'lower_band': 1, 'frequency': .2}]
     freeze_retrieval(tmp_path / 'first', config, tmp_path / 'all', method='retrieval', shards=1, request_set='all')
     assert len(json.loads((tmp_path / 'all/pool/manifest.json').read_text())['targets']) == 2
+    freeze_retrieval(tmp_path / 'first', config, tmp_path / 'main', method='retrieval', shards=1, request_set='main')
+    assert json.loads((tmp_path / 'main/pool/manifest.json').read_text())['targets'] == [{'lower_band': 1, 'frequency': .2}]
+    with pytest.raises(ValueError, match='outside frozen targets'):
+        freeze_retrieval(tmp_path / 'first', config, tmp_path / 'reserved', method='retrieval', shards=1, request_set='reserved')
 
 
 def test_expanded_roster_preserves_first_stage_warp_seeds():
@@ -54,6 +58,8 @@ def test_expanded_roster_preserves_first_stage_warp_seeds():
     d = {'lower_band': 3, 'frequency': .46}
     config = {'evaluation': {'conditions': [a, b], 'main_requests': [c, a, b], 'reserved_requests': [d]}}
     first, all_rows = retrieval_roster(config, 'first'), retrieval_roster(config, 'all')
+    main_rows = retrieval_roster(config, 'main')
+    assert [x['condition'] for x in main_rows] == [c, a, b]
     assert [x['seed'] for x in first] == [20262451, 20262452]
     assert {(x['condition']['lower_band'], x['condition']['frequency']): x['seed'] for x in all_rows} == {
         (1, .29): 20262453, (3, .44): 20262451, (4, .54): 20262452, (3, .46): 20262454}
