@@ -1652,7 +1652,7 @@ experiments:
     related_experiments: [EXP-INV-027]
     decision:
       state: pending
-      summary: 576 个候选采样完成；粗筛与密集求解待授权，密集清单待粗筛后确定。
+      summary: 576 个候选采样完成，粗筛已提交；密集清单待粗筛后确定。
     tags: [inverse, generative, v51, paired, planned]
 
 deferred_history:
