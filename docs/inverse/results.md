@@ -21,7 +21,7 @@ primary_layer: L3
 
 | 结论与条件 | 比较或验收门 | 决定与证据 |
 |---|---|---|
-| v51 的 U-Net 在 B3–B4 两个目标上显示跨三种子频率响应；其他带对仍有不确定性 | 同噪声的匹配输入相对交叉频率输入在 B3 的逐种子保守区间下界均为正 | 保留未判定范围并对照检索和变形 [首轮证据](../results/inverse/EXP-INV-027-U-Net首轮诊断.md) · [图文阶段报告](../reports/生成式逆向设计阶段报告_20261202.md) |
+| v51 的 U-Net 在 B3–B4 两个目标上显示跨三种子频率响应；B7 新批次的 2/6 个区间下界为正 | 同噪声的匹配输入相对交叉频率输入在 B3 的逐种子保守区间下界均为正 | 保留未判定范围并对照检索和变形；WSL 密集独立复核进行中 [B7 新批次](../results/inverse/EXP-INV-028-B7频率控制复验.md) · [首轮证据](../results/inverse/EXP-INV-027-U-Net首轮诊断.md) |
 | 九个带对各至少一个晶胞通过加密 MPB 复核 | 固定预算批次中 B7–B8 和 B9–B10 未通过，部分任务预算耗尽 | 继续验证固定预算命中率 [九带对结果与预算审计](../results/inverse/EXP-INV-022-单模型九带对验证.md) |
 | 物理反馈降低带边误差，五个独立来源的优化终点未命中 | 三个目标频率下各路线均未取得覆盖目标的名义或三场景共同带隙 | 继续评估反馈方法 [证据](../results/inverse/EXP-INV-016-独立来源与物理反馈结果.md) |
 
@@ -43,7 +43,7 @@ primary_layer: L3
 <!-- evidence-index:start -->
 
 <details markdown="1">
-<summary>全部实验记录（22 条）</summary>
+<summary>全部实验记录（23 条）</summary>
 
 | 证据日期 | 实验与记录 | 结论 | 证据层级与状态 | 规划同步 |
 |---|---|---|---|---|
@@ -69,6 +69,7 @@ primary_layer: L3
 | 2026-12-02 | [EXP-INV-027 U-Net 主请求扩域](../results/inverse/EXP-INV-027-U-Net主请求扩域.md) | 17 个主请求的检索和局部变形对照强于多数已判定 U-Net 候选，新增请求仍有较多未判定。 | solver_replay / completed | [completed](planning/README.md) |
 | 2026-12-02 | [EXP-INV-027 U-Net 首轮诊断](../results/inverse/EXP-INV-027-U-Net首轮诊断.md) | 三种子 U-Net 的配对补充复核显示 B3 频率条件收益可重复，其他带对仍有不确定性。 | solver_replay / completed | [completed](planning/README.md) |
 | 2026-12-02 | [EXP-INV-027 周期接缝读出消融](../results/inverse/EXP-INV-027-周期接缝消融.md) | 周期卷积读出未改善 DiT 图块边界统计，六请求物理比较尚不支持其收益。 | solver_replay / completed | [completed](planning/README.md) |
+| 2026-12-02 | [EXP-INV-028 B7 频率控制复验](../results/inverse/EXP-INV-028-B7频率控制复验.md) | 新噪声下 B7 双频配对收益部分跨零，未判定和样本量均影响判断。 | solver_replay / completed | [completed](planning/README.md) |
 
 </details>
 

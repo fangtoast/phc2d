@@ -1647,12 +1647,12 @@ experiments:
     runs:
       local: [runs/20261202/EXP-INV-028_202612022040]
       referenced_not_local: []
-    result: []
+    result: [docs/results/inverse/EXP-INV-028-B7频率控制复验.md]
     report: []
     related_experiments: [EXP-INV-027]
     decision:
       state: pending
-      summary: 576 个候选采样完成，粗筛已提交；密集清单待粗筛后确定。
+      summary: 576 项密集 MPB 完成；两个逐种子方向下界为正、四个跨零；WSL 密集独立复核进行中。
     tags: [inverse, generative, v51, paired, planned]
 
 deferred_history:
