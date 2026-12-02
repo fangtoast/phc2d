@@ -38,6 +38,15 @@ def test_full_roster_freeze_keeps_main_and_reserved_conditions(tmp_path):
     meta = json.loads((frozen / 'pool/manifest.json').read_text())
     assert meta['conditions'] == meta['targets'] == [main, reserved]
     assert [row['noise_index'] for row in meta['occurrences']] == [32, 32]
+    main_only = tmp_path / 'main_only'
+    freeze(samples, checkpoint, config_path, main_only, shards=1, request_set='main')
+    main_meta = json.loads((main_only / 'pool/manifest.json').read_text())
+    assert main_meta['conditions'] == main_meta['targets'] == [main]
+    assert len(main_meta['occurrences']) == 1
+    reserved_only = tmp_path / 'reserved_only'
+    freeze(samples, checkpoint, config_path, reserved_only, shards=1, request_set='reserved')
+    reserved_meta = json.loads((reserved_only / 'pool/manifest.json').read_text())
+    assert reserved_meta['conditions'] == reserved_meta['targets'] == [reserved]
 
 
 def test_cvae_probability_threshold_and_noise_offsets_are_preserved(tmp_path):

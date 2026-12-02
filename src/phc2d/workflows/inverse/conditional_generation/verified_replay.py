@@ -25,10 +25,20 @@ def freeze(samples: Path, checkpoint: Path, config_path: Path, output: Path, *, 
     manifest_path = samples / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf8"))
     conditions = evaluation_requests(config, request_set)
+    recorded = manifest['conditions']
+    recorded_conditions = [row['condition'] for row in recorded]
+    if recorded_conditions == conditions:
+        selected_rows = recorded
+    elif request_set in ('main', 'reserved') and recorded_conditions == evaluation_requests(config, 'all'):
+        # A full sample roster may be partitioned before any physical scoring.
+        if any(recorded_conditions.count(condition) != 1 for condition in conditions):
+            raise ValueError('sample roster contains ambiguous duplicate conditions')
+        selected_rows = [recorded[recorded_conditions.index(condition)] for condition in conditions]
+    else:
+        raise ValueError('sample manifest does not match frozen evaluation')
     count = evaluation["raw_candidates_per_condition"]
     if (manifest["checkpoint_sha256"] != file_sha256(checkpoint)
-            or manifest["filtering"] is not False or manifest["shared_noise_across_conditions"] is not True
-            or len(manifest["conditions"]) != len(conditions)):
+            or manifest["filtering"] is not False or manifest["shared_noise_across_conditions"] is not True):
         raise ValueError("sample manifest does not match frozen evaluation")
     noise_ids = manifest.get("noise_ids", list(range(count)))
     if len(noise_ids) != count or len(set(noise_ids)) != count:
@@ -36,7 +46,7 @@ def freeze(samples: Path, checkpoint: Path, config_path: Path, output: Path, *, 
     threshold = .5 if config.get("model_name") == "conditional_vae_grid" else 0.
     cells, lookup, occurrences = [], {}, []
     expected_shape = tuple(config["model"]["input_shape"][1:])
-    for condition_index, (row, condition) in enumerate(zip(manifest["conditions"], conditions)):
+    for condition_index, (row, condition) in enumerate(zip(selected_rows, conditions)):
         path = samples / row["file"]
         if (row["condition"] != condition or row["count"] != count or row["seed"] != manifest["seed"]
                 or path.parent != samples or file_sha256(path) != row["sha256"]):

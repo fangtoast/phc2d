@@ -30,6 +30,9 @@ formal = Path(os.environ['PHC2D_FORMAL'])
 roster = Path(os.environ['PHC2D_ROSTER'])
 output = Path(os.environ['PHC2D_OUTPUT'])
 suffix = os.environ.get('PHC2D_ROSTER_SUFFIX', '')
+request_set = os.environ.get('PHC2D_REQUEST_SET', 'all')
+if request_set not in ('main', 'reserved', 'all'):
+    raise ValueError('invalid frozen roster partition')
 output.mkdir(parents=True, exist_ok=False)
 tasks = [(seed, offset) for seed in (20262381, 20262382, 20262383) for offset in (0, 32)]
 def make(task):
@@ -37,7 +40,7 @@ def make(task):
     target = output / 'batches' / f'seed_{seed}' / f'samples_{offset}'
     freeze(roster / f'seed_{seed}{suffix}' / f'samples_{offset}',
            formal / f'seed_{seed}' / 'training/checkpoint_best.pt',
-           root / f'configs/research/exp_inv_027_v51_{model}.yaml', target, shards=1, request_set='all')
+           root / f'configs/research/exp_inv_027_v51_{model}.yaml', target, shards=1, request_set=request_set)
     return target / 'pool'
 with ThreadPoolExecutor(max_workers=6) as executor:
     pools = list(executor.map(make, tasks))
