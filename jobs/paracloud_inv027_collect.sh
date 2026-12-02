@@ -46,10 +46,12 @@ PY
     python -m phc2d.workflows.inverse.conditional_generation.verified_replay summarize-shared \
       --pool "$pool" --coarse-summary "$coarse" --dense-inputs "$dense" --dense-scores "$scores" \
       --output "$PHC2D_UNET_RUN/physical_summary.json"
+    pair_args=()
+    if [[ "${PHC2D_WITHOUT_PAIR_ONLY:-0}" == 1 ]]; then pair_args+=(--without-pair-only); fi
     for spec in '3 0.44 0.49' '4 0.54 0.59' '7 0.56 0.59'; do
       read -r band first second <<< "$spec"
       python -m phc2d.inverse.generative.paired_diagnostics --summary "$PHC2D_UNET_RUN/physical_summary.json" \
-        --lower-band "$band" --frequencies "$first" "$second" --output "$PHC2D_UNET_RUN/paired_b${band}.json"
+        --lower-band "$band" --frequencies "$first" "$second" --output "$PHC2D_UNET_RUN/paired_b${band}.json" "${pair_args[@]}"
     done
     python -m phc2d.inverse.generative.geometry_diagnostics --mode novelty --source "$pool/candidates.npz" \
       --pool-manifest "$pool/manifest.json" --summary "$PHC2D_UNET_RUN/physical_summary.json" \

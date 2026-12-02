@@ -43,6 +43,12 @@ def test_frequency_report_keeps_both_directions_and_pair_baseline():
     seam_report = paired_frequency_report(seam_rows, lower_band=3, frequencies=(.44, .49))[0]
     assert seam_report['model_name'] == 'periodic_seam_dit'
     assert all(direction['matching_minus_other']['identified_gain_lower'] == .5 for direction in seam_report['directions'])
+    unet_frequency_only = [row for row in rows if row['frequency_condition']]
+    with pytest.raises(ValueError, match='pair-only comparison'):
+        paired_frequency_report(unet_frequency_only, lower_band=3, frequencies=(.44, .49))
+    main_report = paired_frequency_report(unet_frequency_only, lower_band=3, frequencies=(.44, .49),
+                                          include_pair_only=False)[0]
+    assert all('matching_minus_pair_only' not in direction for direction in main_report['directions'])
 
 
 def test_model_ablation_requires_matching_noise_and_preserves_unresolved():

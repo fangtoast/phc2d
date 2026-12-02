@@ -52,7 +52,8 @@ def paired_hit_gain(left: list[str], right: list[str], *, alpha: float = .05) ->
             'interval_lower': lower, 'interval_upper': upper, 'confidence': 1 - alpha}
 
 
-def paired_frequency_report(rows: list[dict], *, lower_band: int, frequencies: tuple[float, float]) -> list[dict]:
+def paired_frequency_report(rows: list[dict], *, lower_band: int, frequencies: tuple[float, float],
+                            include_pair_only: bool = True) -> list[dict]:
     """Compare matched, swapped and pair-only conditions for each training seed."""
     f0, f1 = frequencies
     if f0 == f1:
@@ -100,7 +101,7 @@ def paired_frequency_report(rows: list[dict], *, lower_band: int, frequencies: t
                        and a['margin'] is not None and b['margin'] is not None]
             direction['paired_margin_difference_mean'] = sum(margins) / len(margins) if margins else None
             direction['paired_margin_count'] = len(margins)
-            if model == 'periodic_conditional_ddpm_grid':
+            if model == 'periodic_conditional_ddpm_grid' and include_pair_only:
                 keys = [(model, False, seed, s, n, None, target_frequency) for s, n in identities]
                 if not all(key in indexed for key in keys):
                     raise ValueError('pair-only comparison has missing noise identities')
@@ -174,10 +175,12 @@ def main() -> None:
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--lower-band', type=int, required=True)
     parser.add_argument('--frequencies', type=float, nargs=2, required=True)
+    parser.add_argument('--without-pair-only', action='store_true',
+                        help='Report frequency switching when the frozen roster has no pair-only arm')
     args = parser.parse_args()
     summary = json.loads(args.summary.read_text(encoding='utf8'))
     reports = paired_frequency_report(summary['occurrences'], lower_band=args.lower_band,
-                                      frequencies=tuple(args.frequencies))
+                                      frequencies=tuple(args.frequencies), include_pair_only=not args.without_pair_only)
     args.output.write_text(json.dumps({'reports': reports}, indent=2), encoding='utf8')
 
 
