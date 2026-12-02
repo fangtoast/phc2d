@@ -1652,7 +1652,7 @@ experiments:
     related_experiments: [EXP-INV-027]
     decision:
       state: pending
-      summary: 576 项密集 MPB 完成；两个逐种子方向下界为正、四个跨零；WSL 密集独立复核进行中。
+      summary: 576 项密集 MPB 完成；两个逐种子方向下界为正、四个跨零；WSL 已独立复核四例密集带边。
     tags: [inverse, generative, v51, paired, planned]
 
 deferred_history:
