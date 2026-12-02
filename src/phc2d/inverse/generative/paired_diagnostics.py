@@ -125,6 +125,49 @@ def paired_frequency_report(rows: list[dict], *, lower_band: int, frequencies: t
     return reports
 
 
+def paired_models_report(rows: list[dict], *, model_a: str, model_b: str) -> list[dict]:
+    """Compare two models on matched target, training seed, sampling seed and noise ID."""
+    if not model_a or not model_b or model_a == model_b:
+        raise ValueError('two distinct model identities are required')
+    indexed: dict[tuple, dict] = {}
+    identities: dict[tuple, set] = {}
+    for row in rows:
+        model = row['model_name']
+        if (model not in (model_a, model_b) or not row['frequency_condition']
+                or row['source_condition'] != row['target']):
+            continue
+        target = row['target']
+        group = (row['training_seed'], int(target['lower_band']), float(target['frequency']))
+        noise = (row['sampling_seed'], row['noise_id'])
+        key = (model, group, noise)
+        if key in indexed:
+            raise ValueError('duplicate model comparison occurrence')
+        indexed[key] = row
+        identities.setdefault((model, group), set()).add(noise)
+    groups_a = {group for model, group in identities if model == model_a}
+    groups_b = {group for model, group in identities if model == model_b}
+    if not groups_a or groups_a != groups_b:
+        raise ValueError('models have different target or training-seed groups')
+    reports = []
+    for group in sorted(groups_a):
+        noise_ids = identities[(model_a, group)]
+        if noise_ids != identities[(model_b, group)]:
+            raise ValueError('model comparison noise identities differ')
+        pairs = [(indexed[(model_a, group, noise)], indexed[(model_b, group, noise)])
+                 for noise in sorted(noise_ids)]
+        if any(a.get('sampling_batch_size') != b.get('sampling_batch_size') for a, b in pairs):
+            raise ValueError('model comparison sampling batch sizes differ')
+        gain = paired_hit_gain([a['status'] for a, _ in pairs], [b['status'] for _, b in pairs])
+        margins = [a['margin'] - b['margin'] for a, b in pairs
+                   if a['status'] != 'unresolved' and b['status'] != 'unresolved'
+                   and a['margin'] is not None and b['margin'] is not None]
+        reports.append({'training_seed': group[0], 'lower_band': group[1], 'frequency': group[2],
+                        'model_a': model_a, 'model_b': model_b, 'hit_gain': gain,
+                        'margin_difference_mean': sum(margins) / len(margins) if margins else None,
+                        'margin_difference_count': len(margins)})
+    return reports
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--summary', type=Path, required=True)

@@ -2,7 +2,7 @@
 
 import pytest
 
-from phc2d.inverse.generative.paired_diagnostics import paired_frequency_report, paired_hit_gain
+from phc2d.inverse.generative.paired_diagnostics import paired_frequency_report, paired_hit_gain, paired_models_report
 
 
 def test_pairing_produces_gain_and_conservative_uncertainty():
@@ -43,3 +43,21 @@ def test_frequency_report_keeps_both_directions_and_pair_baseline():
     seam_report = paired_frequency_report(seam_rows, lower_band=3, frequencies=(.44, .49))[0]
     assert seam_report['model_name'] == 'periodic_seam_dit'
     assert all(direction['matching_minus_other']['identified_gain_lower'] == .5 for direction in seam_report['directions'])
+
+
+def test_model_ablation_requires_matching_noise_and_preserves_unresolved():
+    rows = []
+    for model in ('periodic_seam_dit', 'conditional_patch_dit'):
+        for noise in (0, 1):
+            condition = {'lower_band': 3, 'frequency': .44}
+            rows.append({'model_name': model, 'frequency_condition': True, 'training_seed': 1,
+                         'sampling_seed': 2, 'sampling_batch_size': 2, 'noise_id': noise,
+                         'source_condition': condition, 'target': condition,
+                         'status': 'unresolved' if noise else ('confirmed_hit' if model == 'periodic_seam_dit' else 'confirmed_miss'),
+                         'margin': None if noise else (.1 if model == 'periodic_seam_dit' else -.1)})
+    report = paired_models_report(rows, model_a='periodic_seam_dit', model_b='conditional_patch_dit')[0]
+    assert report['hit_gain']['identified_gain_lower'] == 0
+    assert report['hit_gain']['identified_gain_upper'] == 1
+    assert report['margin_difference_mean'] == pytest.approx(.2)
+    with pytest.raises(ValueError, match='noise identities differ'):
+        paired_models_report(rows[:-1], model_a='periodic_seam_dit', model_b='conditional_patch_dit')
