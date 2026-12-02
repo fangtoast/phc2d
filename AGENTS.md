@@ -148,7 +148,7 @@ experiment spec -> config -> run artifacts -> curated result
 - Smoke, preflight, dry-run, config readiness, and single-seed pilots must not be promoted into formal completion claims.
 - MPB/Meep and formal acceptance must run in WSL `Ubuntu` with conda `meep_env`.
 - Windows `.venv` output may support editing or local diagnostics but is not project acceptance evidence.
-- Remote or expensive experiments require explicit authorization. Reuse existing authorization and continue covered stages within the agreed budget. Monitoring is read-only by default; retry, cancellation, resubmission, or resource changes require authorization covering those actions.
+- When the user asks to execute a research task, its necessary remote training, sampling, solver runs, monitoring, and follow-on stages are authorized within the requested scope. Estimate and record resource use and stopping conditions before submission; use any user-specified budget as a hard limit, and set a proportionate working budget when none was specified. Continue the covered stages without repeated permission. Routine retries, cancellation of task-owned jobs, resubmission, and resource adjustments are allowed within that scope and budget after diagnosing failures; record the reason. Ask before exceeding a user-set limit, changing the scientific scope, incurring new external charges, or affecting unrelated jobs.
 
 ## 6. Documentation Rules
 
