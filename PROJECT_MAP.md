@@ -26,7 +26,7 @@
 | 逆向工作的组成 | 要回答的问题 | 当前判断与下一步 |
 |---|---|---|
 | 数据生成与主动学习 | 哪些晶胞值得花一次 MPB 预算？新标签能改善预测，还是能补到稀缺目标？ | 正方晶格已有按目标选样和随机回灌对照，收益随目标变化。下一轮在独立候选池、等预算下验证。六方晶格与蜂窝结构先分别定义原胞、波矢和参考算例。[主动学习规划](docs/data/planning/README.md#active-learning) · [晶格扩展](docs/data/planning/README.md#lattice-scope) |
-| 生成式硬件设计 | 给定带对和工作频率，能否稳定生成不同且满足要求的材料布局？ | v51 固定噪声试验中，周期 U-Net 在 B3 两方向的频率条件收益跨三种子可重复，其他首轮带对仍有不确定性；周期接缝 DiT 消融未显示可重复收益。17 个主请求的 U-Net 回放存在较多未判定，检索对照正在汇总。[U-Net 诊断](docs/results/inverse/EXP-INV-027-U-Net首轮诊断.md) · [接缝消融](docs/results/inverse/EXP-INV-027-周期接缝消融.md) · [扩域评价](docs/results/inverse/EXP-INV-027-U-Net主请求扩域.md) · [生成设计规划](docs/inverse/planning/README.md#generative-design) |
+| 生成式硬件设计 | 给定带对和工作频率，能否稳定生成不同且满足要求的材料布局？ | v51 固定噪声试验中，周期 U-Net 在 B3 两方向的频率条件收益跨三种子可重复，其他首轮带对仍有不确定性；周期接缝 DiT 消融未显示可重复收益。17 个主请求的 U-Net 回放存在较多未判定；检索及局部变形对照已完成，后者在多数请求和种子组的确认下界高于 U-Net 上界。[U-Net 诊断](docs/results/inverse/EXP-INV-027-U-Net首轮诊断.md) · [接缝消融](docs/results/inverse/EXP-INV-027-周期接缝消融.md) · [扩域评价](docs/results/inverse/EXP-INV-027-U-Net主请求扩域.md) · [生成设计规划](docs/inverse/planning/README.md#generative-design) |
 
 两项工作以带版本的开发数据和冻结划分交接。M9 计算物理标签；N40 或 N56 按实验环境训练模型并导出候选，再交 M9 复核。主动查询批次回答选样效率，生成器整批输出回答设计命中率。同一晶胞可进入后续开发，评估保留独立样本。[跨机交接与验收](docs/指南/超算物理任务.md#data-handoff)
 

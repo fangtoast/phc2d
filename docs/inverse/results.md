@@ -66,7 +66,7 @@ primary_layer: L3
 | 2026-11-23 | [EXP-INV-025 连续频率生成粗筛](../results/inverse/EXP-INV-025-连续频率生成粗筛.md) | 768 个原始输出完成 81 点 MPB，每个条件和种子的 64 个输出有 0–4 个密集复核确认命中，粗阴性未全部加密。 | solver_replay / pilot | [completed](planning/README.md) |
 | 2026-11-23 | [EXP-INV-026 扩充开发数据对照](../results/inverse/EXP-INV-026-扩充开发数据对照.md) | 加入 626 个开发晶胞后，四个条件、三个匹配种子的已确认命中数有增有减，粗阴性未全部加密。 | solver_replay / pilot | [completed](planning/README.md) |
 | 2026-12-02 | [EXP-INV-027 DiT 与 cVAE 诊断](../results/inverse/EXP-INV-027-DiT与cVAE诊断.md) | 三种子物理复核显示两种基线的匹配命中很少；图块边界与阈值连接现象值得单独检验。 | solver_replay / completed | [completed](planning/README.md) |
-| 2026-12-02 | [EXP-INV-027 U-Net 主请求扩域](../results/inverse/EXP-INV-027-U-Net主请求扩域.md) | 17 个主请求的 U-Net 物理回放已完成，十一项新增请求仍有较多未判定候选。 | solver_replay / completed | [completed](planning/README.md) |
+| 2026-12-02 | [EXP-INV-027 U-Net 主请求扩域](../results/inverse/EXP-INV-027-U-Net主请求扩域.md) | 17 个主请求的检索和局部变形对照强于多数已判定 U-Net 候选，新增请求仍有较多未判定。 | solver_replay / completed | [completed](planning/README.md) |
 | 2026-12-02 | [EXP-INV-027 U-Net 首轮诊断](../results/inverse/EXP-INV-027-U-Net首轮诊断.md) | 三种子 U-Net 的配对补充复核显示 B3 频率条件收益可重复，其他带对仍有不确定性。 | solver_replay / completed | [completed](planning/README.md) |
 | 2026-12-02 | [EXP-INV-027 周期接缝读出消融](../results/inverse/EXP-INV-027-周期接缝消融.md) | 周期卷积读出未改善 DiT 图块边界统计，六请求物理比较尚不支持其收益。 | solver_replay / completed | [completed](planning/README.md) |
 
