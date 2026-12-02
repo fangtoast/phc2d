@@ -71,7 +71,7 @@ search:
 
 ## 待解决的问题
 
-- [ ] **连续调频。** 研究执行者按[实验矩阵](生成式逆向/实验矩阵.md)和 [EXP-INV-027 基线诊断](../../../experiments/research/EXP-INV-027-v51基线诊断.md)比较冻结的新批次。在可行频段内固定噪声、切换目标，以全部原始输出为分母，检验覆盖新目标的收益能否跨训练种子重复。U-Net [配对复核](../../results/inverse/EXP-INV-027-U-Net首轮诊断.md)显示 B3 频率条件收益可重复，B4 和 B7 仍有不确定性；[DiT 与 cVAE 诊断](../../results/inverse/EXP-INV-027-DiT与cVAE诊断.md)已完成；先单独检验周期接缝读出。
+- [ ] **连续调频。** 研究执行者按[实验矩阵](生成式逆向/实验矩阵.md)和 [EXP-INV-027 基线诊断](../../../experiments/research/EXP-INV-027-v51基线诊断.md)比较冻结的新批次。在可行频段内固定噪声、切换目标，以全部原始输出为分母，检验覆盖新目标的收益能否跨训练种子重复。U-Net [配对复核](../../results/inverse/EXP-INV-027-U-Net首轮诊断.md)显示 B3 频率条件收益可重复，B4 和 B7 仍有不确定性；[DiT 与 cVAE 诊断](../../results/inverse/EXP-INV-027-DiT与cVAE诊断.md)及[周期接缝读出消融](../../results/inverse/EXP-INV-027-周期接缝消融.md)已完成；接缝读出未显示可重复收益，继续 U-Net 主请求扩域评价并保留未判定范围。
 - [ ] **已有晶胞的目标可达性。** 项目负责人先根据[独立来源对照](../../results/inverse/EXP-INV-016-独立来源与物理反馈结果.md)审阅目标和几何参数范围，确定是否进入新一轮设计。研究执行者再按冻结的目标、来源和物理预算比较名义及扰动后的终点。
 
 [方法与指标](../methods/README.md) · [主要结果](../results.md) · [全部实验证据](../evidence/README.md)
