@@ -52,3 +52,29 @@ def test_pack_uses_each_frozen_band_for_shared_refinements(tmp_path, monkeypatch
     assert all(row['status'] == 'completed' for row in result['candidates'])
     assert {(cmd[cmd.index('--lower-band') + 1], cmd[cmd.index('--frequency') + 1]) for cmd in commands} == {
         ('3', '0.44'), ('7', '0.56')}
+
+
+def test_pack_reuses_verified_dense_result_without_launching_solver(tmp_path, monkeypatch):
+    inputs, output = tmp_path / 'inputs', tmp_path / 'output'
+    inputs.mkdir()
+    folder = output / 'candidate_0000'
+    folder.mkdir(parents=True)
+    mask = np.array([[0, 1], [1, 0]], dtype=np.uint8)
+    digest = hashlib.sha256(mask.tobytes()).hexdigest()
+    np.save(inputs / 'candidate_0000.npy', mask)
+    manifest = {'candidates': [{'index': 0, 'mask_sha256': digest, 'lower_band': 3, 'frequencies': [.44, .49]}]}
+    (inputs / 'manifest.json').write_text(json.dumps(manifest))
+    (folder / 'identity.json').write_text(json.dumps({'mask_sha256': digest, 'lower_band': 3, 'frequency': .44}))
+    (folder / 'refinement.json').write_text(json.dumps({'numerical_gate': True}))
+    sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+    (output / 'dense_cache.json').write_text(json.dumps({'current_manifest_sha256': sha(inputs / 'manifest.json'),
+        'reused': [{'index': 0, 'prior_identity_sha256': sha(folder / 'identity.json'),
+                    'prior_result_sha256': sha(folder / 'refinement.json')}]}))
+    def unexpected_solver(*_args, **_kwargs):
+        raise AssertionError('cached candidate must not launch MPB')
+    monkeypatch.setattr('phc2d.workflows.inverse.active_learning.refinement_batch.subprocess.run', unexpected_solver)
+    result = run(inputs, output, start=0, stop=1, workers=1, lower_band=None, frequency=None)
+    assert result['candidates'][0]['reused'] is True
+    (folder / 'refinement.json').write_text('{}')
+    with pytest.raises(ValueError, match='identity changed'):
+        run(inputs, output, start=0, stop=1, workers=1, lower_band=None, frequency=None)

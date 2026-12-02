@@ -33,11 +33,35 @@ def run(inputs: Path, output: Path, *, start: int, stop: int, workers: int,
                       or not np.isfinite(rows[index]['frequencies']).all()):
             raise ValueError(f"candidate {index} band or frequency invalid")
     output.mkdir(parents=True, exist_ok=True)
+    cached = {}
+    cache_file = output / 'dense_cache.json'
+    if cache_file.is_file():
+        cache = json.loads(cache_file.read_text(encoding='utf8'))
+        manifest_hash = hashlib.sha256((inputs / 'manifest.json').read_bytes()).hexdigest()
+        if cache.get('current_manifest_sha256') != manifest_hash:
+            raise ValueError('dense cache belongs to a different input manifest')
+        for item in cache['reused']:
+            index = item['index']
+            if index in cached or not 0 <= index < len(rows):
+                raise ValueError('invalid cached dense candidate index')
+            folder = output / f'candidate_{index:04d}'
+            identity_path, result_path = folder / 'identity.json', folder / 'refinement.json'
+            if (hashlib.sha256(identity_path.read_bytes()).hexdigest() != item['prior_identity_sha256']
+                    or hashlib.sha256(result_path.read_bytes()).hexdigest() != item['prior_result_sha256']):
+                raise ValueError('cached dense result identity changed')
+            identity = json.loads(identity_path.read_text(encoding='utf8'))
+            row = rows[index]
+            if (identity['mask_sha256'] != row['mask_sha256'] or identity['lower_band'] != row['lower_band']
+                    or identity['frequency'] != row['frequencies'][0]):
+                raise ValueError('cached dense candidate differs from the frozen input')
+            cached[index] = True
 
     def run_candidate(index):
         candidate = rows[index]
         if candidate["index"] != index:
             raise ValueError("candidate manifest ordering differs")
+        if index in cached:
+            return {"index": index, "exit_code": 0, "status": "completed", "reused": True}
         name = f"candidate_{index:04d}"
         destination = output / name
         command = [sys.executable, "-u", "-m", "phc2d.replay.generated_masks", "refine",
