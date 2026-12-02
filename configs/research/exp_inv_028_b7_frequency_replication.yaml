@@ -47,4 +47,5 @@ budget:
   initial_dense_mask_band_upper_bound: 576
   estimate_allocated_cpu_hours_with_reserve: 630
   estimate_status: provisional_before_candidate_list
-  execution_authorized: false
+  sampling_authorized: true
+  coarse_and_dense_execution_authorized: false

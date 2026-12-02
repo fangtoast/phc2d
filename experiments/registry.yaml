@@ -1639,20 +1639,20 @@ experiments:
   - id: EXP-INV-028
     title: B7频率控制复验
     task: inverse
-    status: planned
+    status: active
     mapping_status: complete
     research_question: B7两个频率方向的匹配收益能否跨三个既有U-Net训练种子复现？
     spec: [experiments/research/EXP-INV-028-B7频率控制复验.md]
     config: [configs/research/exp_inv_028_b7_frequency_replication.yaml]
     runs:
-      local: []
+      local: [runs/20261202/EXP-INV-028_202612022040]
       referenced_not_local: []
     result: []
     report: []
     related_experiments: [EXP-INV-027]
     decision:
       state: pending
-      summary: 待核验检查点、冻结候选清单与计算预算并取得远端执行授权。
+      summary: 576 个候选采样完成；粗筛与密集求解待授权，密集清单待粗筛后确定。
     tags: [inverse, generative, v51, paired, planned]
 
 deferred_history:
