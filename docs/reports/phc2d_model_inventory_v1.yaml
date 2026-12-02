@@ -940,6 +940,24 @@ entries:
     source_artifacts: [{path: runs/20261118/EXP-INV-018_202611182036/results.json, sha256: 11192b5e894f585e568a68e538b541d2702d9bec883ed557ebb184aed333454f}]
     claim_boundary: Two requested TE B4-B5 intervals in an exploratory MPB replay.
 
+  - id: periodic_seam_dit
+    display_name: Periodic seam diffusion transformer
+    category: generative_model
+    family: diffusion
+    task: inverse
+    input_output: physical condition + noisy patches -> predicted noise
+    registry_status: registered
+    implementation_status: implemented
+    evidence_status: no_result
+    report_scope: future
+    report_tokens: ["periodic_seam_dit"]
+    implementation: src/phc2d/models/generative/transformer.py
+    configs: [configs/research/exp_inv_027_v51_seam_dit.yaml]
+    data: {}
+    headline_metrics: {}
+    source_artifacts: []
+    claim_boundary: Candidate mechanism; no formal training or physical result yet.
+
   - id: conditional_vae_grid
     display_name: conditional_vae_grid
     category: generative_model

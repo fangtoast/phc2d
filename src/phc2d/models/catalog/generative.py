@@ -31,6 +31,12 @@ def _build_lattice_relative_dit(**kwargs: Any) -> Any:
     return ConditionalPatchDiT(lattice=True, **kwargs)
 
 
+def _build_periodic_seam_dit(**kwargs: Any) -> Any:
+    from phc2d.models.generative.transformer import PeriodicSeamDiT
+
+    return PeriodicSeamDiT(**kwargs)
+
+
 def _dit_spec(name: str, lattice: bool) -> tuple[str, ModelFactory, ModelSpec]:
     factory = _build_lattice_relative_dit if lattice else _build_patch_dit
     return name, factory, ModelSpec(
@@ -90,6 +96,17 @@ def model_specs() -> tuple[tuple[str, ModelFactory, ModelSpec], ...]:
     return (
         _dit_spec("conditional_patch_dit", False),
         _dit_spec("lattice_relative_dit", True),
+        (
+            "periodic_seam_dit",
+            _build_periodic_seam_dit,
+            ModelSpec(
+                name="periodic_seam_dit", family="diffusion",
+                input_repr="periodic_binary_mask_or_sdf_grid+physical_condition",
+                output_target="grid_noise", supports_variable_grid=True, input_layout="image", requires=("torch",),
+                defaults=dict(input_shape=(1, 32, 32), condition_dim=8, patch_size=8, width=96, depth=4, heads=4),
+                source="Patch DiT with residual toroidal convolutional readout",
+            ),
+        ),
         (
             "standard_conditional_ddpm_grid",
             _build_standard_conditional_ddpm_grid,

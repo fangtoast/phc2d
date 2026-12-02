@@ -59,3 +59,5 @@ primary_layer: L3
 - [EXP-INV-022 带边采样校准](EXP-INV-022-带边采样校准.md)：B3–B4 与 B4–B5 的开发结构密 BZ 和分辨率证据。
 - [EXP-INV-022 多带对首轮验证](EXP-INV-022-多带对首轮验证.md)：九带对的第一轮生成和 MPB 复核结果。
 - [EXP-INV-022 单模型九带对验证](EXP-INV-022-单模型九带对验证.md)：同检查点多批次生成及九组本机 MPB 证据。
+
+- [EXP-INV-027 DiT 与 cVAE 诊断](EXP-INV-027-DiT与cVAE诊断.md)：三种子物理复核、图块接缝与阈值连接。

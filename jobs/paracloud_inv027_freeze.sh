@@ -25,7 +25,7 @@ formal = Path(os.environ['PHC2D_FORMAL'])
 output = Path(os.environ['PHC2D_OUTPUT'])
 output.mkdir(parents=True, exist_ok=False)
 models = os.environ.get('PHC2D_MODELS', 'unet_pair unet_frequency').split()
-if not models or any(model not in ('unet_pair', 'unet_frequency', 'dit', 'cvae') for model in models):
+if not models or any(model not in ('unet_pair', 'unet_frequency', 'dit', 'cvae', 'seam_dit') for model in models):
     raise ValueError('invalid frozen model roster')
 tasks = [(model, seed, offset) for model in models
          for seed in (20262381, 20262382, 20262383) for offset in (0, 32)]

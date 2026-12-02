@@ -65,7 +65,7 @@ def paired_frequency_report(rows: list[dict], *, lower_band: int, frequencies: t
                 or float(target['frequency']) not in frequencies):
             continue
         model, conditional = row['model_name'], row['frequency_condition']
-        if model not in ('periodic_conditional_ddpm_grid', 'conditional_patch_dit', 'conditional_vae_grid'):
+        if model not in ('periodic_conditional_ddpm_grid', 'conditional_patch_dit', 'periodic_seam_dit', 'conditional_vae_grid'):
             continue
         noise_key = (row['training_seed'], row['sampling_seed'], row['noise_id'])
         batch_sizes.setdefault(noise_key, set()).add(row.get('sampling_batch_size'))

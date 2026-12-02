@@ -172,7 +172,7 @@ def test_geometry_identity_cannot_be_silently_changed(tmp_path):
         load_geometry(data, source_manifest_sha256='wrong')
 
 
-@pytest.mark.parametrize('name', ['conditional_patch_dit', 'conditional_vae_grid'])
+@pytest.mark.parametrize('name', ['conditional_patch_dit', 'periodic_seam_dit', 'conditional_vae_grid'])
 def test_other_models_train_and_generate(tmp_path, name):
     torch = pytest.importorskip('torch')
     torch.set_num_threads(1)
@@ -199,7 +199,7 @@ def test_other_models_train_and_generate(tmp_path, name):
             np.testing.assert_array_equal(samples['binary_mask'], samples['raw'] > .5)
 
 
-@pytest.mark.parametrize('name', ['periodic_conditional_ddpm_grid', 'conditional_patch_dit', 'conditional_vae_grid'])
+@pytest.mark.parametrize('name', ['periodic_conditional_ddpm_grid', 'conditional_patch_dit', 'periodic_seam_dit', 'conditional_vae_grid'])
 def test_interrupted_training_resumes_from_last_complete_checkpoint(tmp_path, monkeypatch, name):
     torch = pytest.importorskip('torch')
     torch.set_num_threads(1)
@@ -212,7 +212,7 @@ def test_interrupted_training_resumes_from_last_complete_checkpoint(tmp_path, mo
               'training': {'num_pairs': 1, 'steps': 2, 'batch_size': 2,
                            'validation_interval': 1, 'validation_count': 2, 'learning_rate': .0002}}
     config['model_name'] = name
-    if name == 'conditional_patch_dit':
+    if name in ('conditional_patch_dit', 'periodic_seam_dit'):
         config['model'] = {'input_shape': [1, 8, 8], 'condition_dim': 5,
                            'patch_size': 4, 'width': 16, 'depth': 1, 'heads': 4}
     elif name == 'conditional_vae_grid':

@@ -96,6 +96,20 @@ class ConditionalPatchDiT(nn.Module):
         return pixels.reshape(b, rows, cols, -1, p, p).permute(0, 3, 1, 4, 2, 5).reshape_as(x)
 
 
+class PeriodicSeamDiT(ConditionalPatchDiT):
+    """Patch DiT with a residual toroidal convolution across patch boundaries."""
+
+    def __init__(self, input_shape, condition_dim, patch_size=8, width=96, depth=4, heads=4):
+        super().__init__(input_shape, condition_dim, patch_size, width, depth, heads, lattice=False)
+        channels = self.input_shape[0]
+        self.seam_readout = nn.Conv2d(channels, channels, kernel_size=3, bias=False)
+        nn.init.zeros_(self.seam_readout.weight)
+
+    def forward(self, x, timestep, condition):
+        pixels = super().forward(x, timestep, condition)
+        return pixels + self.seam_readout(F.pad(pixels, (1, 1, 1, 1), mode="circular"))
+
+
 class ParametricDiffusionDiT(nn.Module):
     """Token mixer for fixed-width parametric hole-slot diffusion states."""
     __phc2d_architecture_module__ = "phc2d.models.diffusion_transformer"
@@ -137,4 +151,4 @@ class ParametricDiffusionDiT(nn.Module):
         return self.readout(self.norm(tokens) * (1 + scale) + bias).squeeze(-1)
 
 
-__all__ = ["ConditionalPatchDiT", "ParametricDiffusionDiT", "timestep_features"]
+__all__ = ["ConditionalPatchDiT", "PeriodicSeamDiT", "ParametricDiffusionDiT", "timestep_features"]

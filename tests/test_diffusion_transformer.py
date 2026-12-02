@@ -8,7 +8,7 @@ from phc2d.inverse.generative.diffusion import DiffusionModel, DiffusionSampler,
 from phc2d.models import get_model_factory_identity  # noqa: E402
 
 
-@pytest.mark.parametrize("name", ["conditional_patch_dit", "lattice_relative_dit"])
+@pytest.mark.parametrize("name", ["conditional_patch_dit", "lattice_relative_dit", "periodic_seam_dit"])
 def test_patch_dit_sampler_reload_and_gradient(name):
     config = dict(model_name=name, model_params=dict(input_shape=(1, 8, 12), condition_dim=2,
                   patch_size=4, width=16, heads=2, depth=1))
@@ -38,3 +38,29 @@ def test_patch_dit_sampler_reload_and_gradient(name):
 def test_invalid_patch_shape():
     with pytest.raises(ValueError, match="patch size"):
         DiffusionModel(dict(model_name="conditional_patch_dit", model_params=dict(input_shape=(1, 8, 13))))
+
+
+def test_periodic_seam_readout_is_initially_identity_and_wraps():
+    from phc2d.models.generative.transformer import ConditionalPatchDiT, PeriodicSeamDiT
+    from torch.nn import functional as F
+
+    model = PeriodicSeamDiT((1, 8, 12), 2, patch_size=4, width=16, heads=2, depth=1)
+    baseline = ConditionalPatchDiT((1, 8, 12), 2, patch_size=4, width=16, heads=2, depth=1)
+    with torch.no_grad():
+        baseline.readout.weight.normal_()
+        baseline.readout.bias.normal_()
+    missing, unexpected = model.load_state_dict(baseline.state_dict(), strict=False)
+    assert missing == ["seam_readout.weight"] and not unexpected
+    x, timestep, condition = torch.randn(2, 1, 8, 12), torch.tensor([1, 2]), torch.randn(2, 2)
+    torch.testing.assert_close(model(x, timestep, condition), baseline(x, timestep, condition))
+    pixels = torch.zeros(1, 1, 8, 12)
+    pixels[..., 0, 0] = 1
+    torch.testing.assert_close(model.seam_readout(F.pad(pixels, (1, 1, 1, 1), mode="circular")), torch.zeros_like(pixels))
+    with torch.no_grad():
+        model.seam_readout.weight[0, 0, 0, 1] = 1
+    result = model.seam_readout(F.pad(pixels, (1, 1, 1, 1), mode="circular"))
+    assert result[0, 0, 1, 0] == 1 and result.sum() == 1
+    pixels.zero_()
+    pixels[..., -1, 0] = 1
+    result = model.seam_readout(F.pad(pixels, (1, 1, 1, 1), mode="circular"))
+    assert result[0, 0, 0, 0] == 1 and result.sum() == 1

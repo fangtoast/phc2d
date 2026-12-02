@@ -38,3 +38,8 @@ def test_frequency_report_keeps_both_directions_and_pair_baseline():
     assert [cell['confirmed_hit'] for cell in report['matrix']] == [1, 0, 0, 1]
     assert all(direction['matching_minus_other']['identified_gain_lower'] == .5 for direction in report['directions'])
     assert all(direction['matching_minus_pair_only']['identified_gain_lower'] == .5 for direction in report['directions'])
+
+    seam_rows = [{**row, 'model_name': 'periodic_seam_dit'} for row in rows if row['frequency_condition']]
+    seam_report = paired_frequency_report(seam_rows, lower_band=3, frequencies=(.44, .49))[0]
+    assert seam_report['model_name'] == 'periodic_seam_dit'
+    assert all(direction['matching_minus_other']['identified_gain_lower'] == .5 for direction in seam_report['directions'])
