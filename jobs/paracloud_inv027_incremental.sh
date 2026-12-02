@@ -15,6 +15,8 @@ previous_pool="$PHC2D_PREVIOUS/merged/pool"
 current_pool="$PHC2D_CURRENT/merged/pool"
 previous_summary="${PHC2D_PREVIOUS_SUMMARY:-$PHC2D_PREVIOUS/coarse_summary.json}"
 previous_inputs="${PHC2D_PREVIOUS_INPUTS:-$PHC2D_PREVIOUS/merged/inputs}"
+previous_dense_inputs="${PHC2D_PREVIOUS_DENSE_INPUTS:-$PHC2D_PREVIOUS/dense_inputs}"
+previous_dense_results="${PHC2D_PREVIOUS_DENSE_RESULTS:-$PHC2D_PREVIOUS/dense_results}"
 case "$PHC2D_STAGE" in
   plan)
     python -m phc2d.workflows.inverse.conditional_generation.coarse_cache plan \
@@ -57,7 +59,7 @@ PY
     python -m phc2d.workflows.inverse.conditional_generation.verified_replay prepare-shared-dense \
       --pool "$current_pool" --coarse-summary "$PHC2D_CURRENT/coarse_summary.json" --output "$PHC2D_CURRENT/dense_inputs"
     python -m phc2d.workflows.inverse.conditional_generation.dense_cache \
-      --previous-inputs "$PHC2D_PREVIOUS/dense_inputs" --previous-results "$PHC2D_PREVIOUS/dense_results" \
+      --previous-inputs "$previous_dense_inputs" --previous-results "$previous_dense_results" \
       --current-inputs "$PHC2D_CURRENT/dense_inputs" --output "$PHC2D_CURRENT/dense_results"
     ;;
   *) echo 'Unknown incremental stage' >&2; exit 2 ;;
