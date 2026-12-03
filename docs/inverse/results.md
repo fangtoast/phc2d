@@ -43,7 +43,7 @@ primary_layer: L3
 <!-- evidence-index:start -->
 
 <details markdown="1">
-<summary>全部实验记录（25 条）</summary>
+<summary>全部实验记录（26 条）</summary>
 
 | 证据日期 | 实验与记录 | 结论 | 证据层级与状态 | 规划同步 |
 |---|---|---|---|---|
@@ -72,6 +72,7 @@ primary_layer: L3
 | 2026-12-02 | [EXP-INV-027 跨带对条件诊断](../results/inverse/EXP-INV-027-跨带对条件诊断.md) | 对照 v51 母系覆盖、实际条件抽样和配对 MPB，确定 B4 条件分配实验。 | solver_replay / completed | [completed](planning/README.md) |
 | 2026-12-02 | [EXP-INV-028 B7 频率控制复验](../results/inverse/EXP-INV-028-B7频率控制复验.md) | 新噪声下 B7 双频配对收益部分跨零，未判定和样本量均影响判断。 | solver_replay / completed | [completed](planning/README.md) |
 | 2026-12-03 | [EXP-INV-029 B4 条件分配对照](../results/inverse/EXP-INV-029-B4条件分配对照.md) | 提高 B4 目标邻域条件比例未显示可靠物理收益，并观察到其他目标退化风险。 | solver_replay / completed | [completed](planning/README.md) |
+| 2026-12-03 | [EXP-INV-030 B4 母系控制对照](../results/inverse/EXP-INV-030-B4母系控制对照.md) | 同母系补样与 B4 损失加权均未显示可重复的命中或开隙收益；不能据此排除其他模型或数据路线。 | solver_replay / completed | [completed](planning/README.md) |
 
 </details>
 

@@ -1677,20 +1677,20 @@ experiments:
   - id: EXP-INV-030
     title: B4母系控制因子对照
     task: inverse
-    status: active
-    mapping_status: partial
+    status: completed
+    mapping_status: complete
     research_question: 保持母系及频率序列时，同母系补样与B4损失加权能否改善开隙和目标命中？
     spec: [experiments/research/EXP-INV-030-B4母系控制因子对照.md]
     config: [configs/research/exp_inv_030_b4_baseline_evaluation.yaml, configs/research/exp_inv_030_b4_model.yaml, configs/research/exp_inv_030_b4_data.yaml, configs/research/exp_inv_030_b4_combined.yaml]
     runs:
       local: [runs/20261203/EXP-INV-030_202612030852]
       referenced_not_local: []
-    result: []
+    result: [docs/results/inverse/EXP-INV-030-B4母系控制对照.md]
     report: []
     related_experiments: [EXP-INV-027, EXP-INV-029]
     decision:
-      state: pending
-      summary: 方案及同母系子结构清单已冻结，训练和物理评价待完成。
+      state: continue
+      summary: 两种干预的B4收益区间均跨零，继续诊断开隙表示与新增母系；保留其他目标回退风险。
     tags: [inverse, generative, v51, paired]
 
 deferred_history:
