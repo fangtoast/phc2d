@@ -43,7 +43,7 @@ primary_layer: L3
 <!-- evidence-index:start -->
 
 <details markdown="1">
-<summary>全部实验记录（28 条）</summary>
+<summary>全部实验记录（29 条）</summary>
 
 | 证据日期 | 实验与记录 | 结论 | 证据层级与状态 | 规划同步 |
 |---|---|---|---|---|
@@ -75,6 +75,7 @@ primary_layer: L3
 | 2026-12-03 | [EXP-INV-029 B4 条件分配对照](../results/inverse/EXP-INV-029-B4条件分配对照.md) | 提高 B4 目标邻域条件比例未显示可靠物理收益，并观察到其他目标退化风险。 | solver_replay / completed | [completed](planning/README.md) |
 | 2026-12-03 | [EXP-INV-030 B4 母系控制对照](../results/inverse/EXP-INV-030-B4母系控制对照.md) | 同母系补样与 B4 损失加权均未显示可重复的命中或开隙收益；不能据此排除其他模型或数据路线。 | solver_replay / completed | [completed](planning/README.md) |
 | 2026-12-03 | [EXP-INV-031 B4 带隙重建诊断](../results/inverse/EXP-INV-031-B4带隙重建诊断.md) | 周期 U-Net 在低、中噪声下保住本批 B4 认证晶胞的开隙和目标覆盖，未触发跨母系复验。 | solver_replay / completed | [completed](planning/README.md) |
+| 2026-12-04 | [EXP-INV-032 B4 纯噪声采样与母系增量](../results/inverse/EXP-INV-032-B4纯噪声采样与母系增量.md) | 原采样与七母系短续训均在三个 64 候选批次交付 B4 确认解，后验均值采样三批均无确认解。 | solver_replay / completed | [completed](planning/README.md) |
 
 </details>
 

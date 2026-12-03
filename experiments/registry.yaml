@@ -1715,7 +1715,7 @@ experiments:
   - id: EXP-INV-032
     title: B4纯噪声采样与母系增量
     task: inverse
-    status: active
+    status: completed
     mapping_status: complete
     research_question: 纯噪声反向采样方式和七个独立开发母系的短续训，分别怎样影响固定64候选的B4交付？
     spec: [experiments/research/EXP-INV-032-B4纯噪声采样与母系增量.md]
@@ -1723,12 +1723,12 @@ experiments:
     runs:
       local: [runs/20261203/EXP-INV-032_202612032250]
       referenced_not_local: []
-    result: []
+    result: [docs/results/inverse/EXP-INV-032-B4纯噪声采样与母系增量.md]
     report: []
     related_experiments: [EXP-INV-027, EXP-INV-030, EXP-INV-031, EXP-DAT-199]
     decision:
-      state: pending
-      summary: 三种子、三请求、每批64个纯噪声候选，分别检验采样和母系增量。
+      state: continue
+      summary: 保留原随机后验作为64候选交付基线。后验均值采样三批无确认解，七母系短续训未达到5个百分点关注量级。
     tags: [inverse, generative, v51, reconstruction, lineage]
 
 deferred_history:
