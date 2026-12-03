@@ -1712,6 +1712,25 @@ experiments:
       summary: B4 低、中噪声下无确认闭合或阈值恢复，复验门槛未触发；后续比较纯噪声搜寻与独立母系覆盖。
     tags: [inverse, generative, v51, reconstruction]
 
+  - id: EXP-INV-032
+    title: B4纯噪声采样与母系增量
+    task: inverse
+    status: active
+    mapping_status: complete
+    research_question: 纯噪声反向采样方式和七个独立开发母系的短续训，分别怎样影响固定64候选的B4交付？
+    spec: [experiments/research/EXP-INV-032-B4纯噪声采样与母系增量.md]
+    config: [configs/research/exp_inv_032_b4_noise_and_lineage.yaml]
+    runs:
+      local: [runs/20261203/EXP-INV-032_202612032250]
+      referenced_not_local: []
+    result: []
+    report: []
+    related_experiments: [EXP-INV-027, EXP-INV-030, EXP-INV-031, EXP-DAT-199]
+    decision:
+      state: pending
+      summary: 三种子、三请求、每批64个纯噪声候选，分别检验采样和母系增量。
+    tags: [inverse, generative, v51, reconstruction, lineage]
+
 deferred_history:
   - scope: 2026-05 至 2026-06 初期的 legacy reproduction、FEM/MPB 与 smoke runs
     reason: 历史价值存在，但不属于当前活跃或论文核心实验，暂不批量登记。

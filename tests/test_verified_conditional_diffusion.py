@@ -104,6 +104,17 @@ def test_training_and_unfiltered_sampling_smoke(tmp_path, monkeypatch):
     checkpoint_hash = file_sha256(tmp_path / 'trained/checkpoint_last.pt')
     assert train(data, path, tmp_path / 'trained', seed=9, device='cpu', resume=True)['steps'] == 1
     assert file_sha256(tmp_path / 'trained/checkpoint_last.pt') == checkpoint_hash
+    initial = tmp_path / 'trained/checkpoint_best.pt'
+    initial_hash = file_sha256(initial)
+    with pytest.raises(ValueError, match='initial checkpoint hash'):
+        train(data, path, tmp_path / 'bad_initial', seed=9, device='cpu',
+              initialize_from=initial, initialize_sha256='wrong')
+    train(data, path, tmp_path / 'initialized', seed=9, device='cpu',
+          initialize_from=initial, initialize_sha256=initial_hash)
+    warm = torch.load(tmp_path / 'initialized/checkpoint_last.pt', weights_only=False)
+    assert warm['resolved']['initial_checkpoint_sha256'] == initial_hash
+    assert warm['step'] == 1 and len(warm['history']) == 1
+    assert file_sha256(initial) == initial_hash
     with pytest.raises(ValueError, match='resume config'):
         train(data, path, tmp_path / 'trained', seed=10, device='cpu', resume=True)
     with np.load(tmp_path / 'trained/condition_plan.npz') as plan:

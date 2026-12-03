@@ -74,3 +74,24 @@ def test_partial_sampling_replays_existing_reverse_steps():
     assert torch.equal(generator.get_state(), resumed_generator.get_state())
     with pytest.raises(ValueError, match="outside the diffusion schedule"):
         sampler.sample(**options, initial_state=initial_state, start_timestep=8)
+
+
+def test_posterior_mean_reuses_the_clipped_mean_without_consuming_randomness():
+    torch = pytest.importorskip("torch")
+    from phc2d.inverse.generative.diffusion import NoiseScheduler
+
+    scheduler = NoiseScheduler(num_train_timesteps=8, schedule="cosine", torch=torch)
+    sample = torch.tensor([[[[.25, 2.0]]]])
+    timestep = torch.tensor([5])
+    prediction = torch.full_like(sample, .1)
+    generator = torch.Generator().manual_seed(7)
+    state = generator.get_state().clone()
+    mean = scheduler.step(prediction, timestep, sample, clip_x0=True,
+                          variance_type="posterior_mean", generator=generator)
+    assert torch.equal(generator.get_state(), state)
+    noisy = scheduler.step(prediction, timestep, sample, clip_x0=True,
+                           variance_type="posterior", generator=generator)
+    generator.set_state(state)
+    noise = torch.randn(sample.shape, generator=generator)
+    variance = scheduler.betas[5] * (1 - scheduler.alpha_bars[4]) / (1 - scheduler.alpha_bars[5])
+    torch.testing.assert_close(noisy, mean + variance.sqrt() * noise)

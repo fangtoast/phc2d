@@ -233,8 +233,9 @@ def audit_condition_plan(data: Path, config_path: Path, plan_path: Path, *, seed
 
 
 def train(data: Path, config_path: Path, output: Path, *, seed: int, device: str,
-          resume: bool = False, condition_plan: Path | None = None, condition_plan_sha256: str | None = None) -> dict:
-    """Train from scratch using only certified development conditions."""
+          resume: bool = False, condition_plan: Path | None = None, condition_plan_sha256: str | None = None,
+          initialize_from: Path | None = None, initialize_sha256: str | None = None) -> dict:
+    """Train with certified development conditions, optionally initializing model weights."""
     import torch
 
     if output.exists() and not resume:
@@ -242,6 +243,10 @@ def train(data: Path, config_path: Path, output: Path, *, seed: int, device: str
     if resume and not (output / 'checkpoint_last.pt').is_file():
         raise ValueError('resume requires an existing last checkpoint')
     config = yaml.safe_load(config_path.read_text(encoding='utf8'))
+    if (initialize_from is None) != (initialize_sha256 is None):
+        raise ValueError('initial checkpoint path and SHA-256 must be provided together')
+    if initialize_from is not None and file_sha256(initialize_from) != initialize_sha256:
+        raise ValueError('initial checkpoint hash mismatch')
     _check_geometry_config(data, config)
     training = config['training']
     if training.get('precision', 'fp32') != 'fp32':
@@ -310,6 +315,8 @@ def train(data: Path, config_path: Path, output: Path, *, seed: int, device: str
                 'geometry_sha256': file_sha256(data / 'geometry.npz'),
                 'certified_manifest_sha256': file_sha256(data / 'certified_manifest.json'),
                 'condition_plan_sha256': file_sha256(output / 'condition_plan.npz')}
+    if initialize_from is not None:
+        resolved['initial_checkpoint_sha256'] = initialize_sha256
     if resume:
         saved = torch.load(output / 'checkpoint_last.pt', map_location=torch_device, weights_only=False)
         if saved['resolved'] != resolved:
@@ -325,6 +332,16 @@ def train(data: Path, config_path: Path, output: Path, *, seed: int, device: str
             raise ValueError('checkpoint history or step is invalid')
         previous_elapsed = float(history[-1]['elapsed_s'])
     else:
+        if initialize_from is not None:
+            initial = torch.load(initialize_from, map_location=torch_device, weights_only=False)
+            source = initial['resolved']
+            source_config = source['config']
+            if (source['seed'] != seed
+                    or any(source_config.get(key) != config.get(key) for key in ('model_name', 'model', 'diffusion'))
+                    or any(source_config['training'].get(key) != training.get(key)
+                           for key in ('num_pairs', 'frequency_condition'))):
+                raise ValueError('initial checkpoint model, conditioning, or seed differs')
+            model.module.load_state_dict(initial['state_dict'])
         (output / 'config.resolved.yaml').write_text(yaml.safe_dump(resolved, sort_keys=False), encoding='utf8')
         (output / 'run.meta.json').write_text(json.dumps({'experiment_id': config['experiment_id'],
             'code_commit': resolved['code_commit'],
@@ -427,7 +444,7 @@ def train(data: Path, config_path: Path, output: Path, *, seed: int, device: str
 
 def generate(checkpoint_path: Path, output: Path, *, conditions: list[dict], count: int,
              seed: int, device: str, batch_size: int, expected_config: dict | None = None,
-             noise_offset: int = 0) -> dict:
+             noise_offset: int = 0, variance_type: str = 'posterior') -> dict:
     """Generate every requested condition with identical noise seeds, without filtering."""
     import torch
 
@@ -446,6 +463,8 @@ def generate(checkpoint_path: Path, output: Path, *, conditions: list[dict], cou
     pairs = int(config['training']['num_pairs'])
     model = _model(config, device)
     is_vae = config.get('model_name') == 'conditional_vae_grid'
+    if variance_type not in {'posterior', 'posterior_mean'} or (is_vae and variance_type != 'posterior'):
+        raise ValueError('unsupported sampling variance for checkpoint model')
     model.module.load_state_dict(checkpoint['state_dict'])
     model.module.eval()
     scheduler = None if is_vae else NoiseScheduler(torch=torch, device=device, **config['diffusion'])
@@ -471,7 +490,7 @@ def generate(checkpoint_path: Path, output: Path, *, conditions: list[dict], cou
                 else:
                     values = DiffusionSampler(scheduler).sample(model=model, condition=condition,
                         num_samples=size, seed=seed + noise_offset + start, device=device, clip_x0=True,
-                        variance_type='posterior')
+                        variance_type=variance_type)
                 samples.append(values[:, 0].cpu().numpy())
             raw = np.concatenate(samples)
             if not np.isfinite(raw).all():
@@ -486,6 +505,8 @@ def generate(checkpoint_path: Path, output: Path, *, conditions: list[dict], cou
               'noise_offset': noise_offset, 'batch_size': batch_size,
               'noise_ids': list(range(noise_offset, noise_offset + count)),
               'shared_noise_across_conditions': True, 'filtering': False, 'conditions': reports}
+    if not is_vae:
+        result['variance_type'] = variance_type
     (output / 'manifest.json').write_text(json.dumps(result, indent=2), encoding='utf8')
     return result
 

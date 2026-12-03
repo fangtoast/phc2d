@@ -188,7 +188,7 @@ class NoiseScheduler:
 
     def step(self, predicted_noise: Any, timestep: Any, sample: Any, *, generator: Any | None = None,
              clip_x0: bool = False, variance_type: str = "fixed_large") -> Any:
-        if variance_type not in {"fixed_large", "posterior"}:
+        if variance_type not in {"fixed_large", "posterior", "posterior_mean"}:
             raise ValueError(f"unsupported variance_type: {variance_type}")
         timestep = timestep.to(device=sample.device, dtype=self.torch.long)
         beta = self._extract(self.betas, timestep, tuple(sample.shape), device=sample.device)
@@ -209,6 +209,8 @@ class NoiseScheduler:
             )
         else:
             mean = (sample - beta * predicted_noise / self.torch.sqrt(1.0 - alpha_bar)) / self.torch.sqrt(alpha)
+        if variance_type == "posterior_mean":
+            return mean
         noise = self.torch.randn(sample.shape, generator=generator, device=sample.device, dtype=sample.dtype)
         nonzero = (timestep > 0).to(dtype=sample.dtype).reshape((sample.shape[0],) + (1,) * (sample.ndim - 1))
         variance = beta if variance_type == "fixed_large" else beta * (1.0 - previous_alpha_bar) / (1.0 - alpha_bar)
