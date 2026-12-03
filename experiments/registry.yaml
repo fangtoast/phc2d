@@ -1681,7 +1681,7 @@ experiments:
     mapping_status: partial
     research_question: 保持母系及频率序列时，同母系补样与B4损失加权能否改善开隙和目标命中？
     spec: [experiments/research/EXP-INV-030-B4母系控制因子对照.md]
-    config: [configs/research/exp_inv_030_b4_model.yaml, configs/research/exp_inv_030_b4_data.yaml, configs/research/exp_inv_030_b4_combined.yaml]
+    config: [configs/research/exp_inv_030_b4_baseline_evaluation.yaml, configs/research/exp_inv_030_b4_model.yaml, configs/research/exp_inv_030_b4_data.yaml, configs/research/exp_inv_030_b4_combined.yaml]
     runs:
       local: [runs/20261203/EXP-INV-030_202612030852]
       referenced_not_local: []
