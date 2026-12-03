@@ -62,3 +62,4 @@ primary_layer: L3
 
 - [EXP-INV-027 DiT 与 cVAE 诊断](EXP-INV-027-DiT与cVAE诊断.md)：三种子物理复核、图块接缝与阈值连接。
 - [EXP-INV-027 B4 单请求三模型对照](EXP-INV-027-B4单请求三模型对照.md)：固定 64 候选的交付记录、晶胞图册和成本。
+- [EXP-INV-031 B4 带隙重建诊断](EXP-INV-031-B4带隙重建诊断.md)：认证母系加噪对照、U-Net 重建及第二轮门槛。

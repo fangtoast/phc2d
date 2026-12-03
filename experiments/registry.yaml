@@ -1620,21 +1620,21 @@ experiments:
   - id: EXP-INV-027
     title: v51生成式基线诊断
     task: inverse
-    status: planned
+    status: active
     mapping_status: complete
     research_question: 频率条件能否改善目标命中，生成与阈值化是否破坏周期几何？
     spec: [experiments/research/EXP-INV-027-v51基线诊断.md]
     config: [configs/research/exp_inv_027_v51_unet_pair.yaml, configs/research/exp_inv_027_v51_unet_frequency.yaml, configs/research/exp_inv_027_v51_dit.yaml, configs/research/exp_inv_027_v51_cvae.yaml]
     runs:
-      local: []
+      local: [runs/20261201/EXP-INV-027_202612011735]
       referenced_not_local: []
-    result: []
+    result: [docs/results/inverse/EXP-INV-027-U-Net首轮诊断.md, docs/results/inverse/EXP-INV-027-DiT与cVAE诊断.md, docs/results/inverse/EXP-INV-027-B4单请求三模型对照.md]
     report: []
     related_experiments: []
     decision:
-      state: pending
-      summary: 计划完成基线诊断后决定创新模块；预检与物理评价尚未完成。
-    tags: [inverse, generative, v51, paired, planned]
+      state: continue
+      summary: B4–B5 / 0.54 已完成三模型 576 个原始候选的 MPB 回放审计、晶胞图册和成本对照。
+    tags: [inverse, generative, v51, paired]
 
   - id: EXP-INV-028
     title: B7频率控制复验
@@ -1692,6 +1692,25 @@ experiments:
       state: continue
       summary: 两种干预的B4收益区间均跨零，继续诊断开隙表示与新增母系；保留其他目标回退风险。
     tags: [inverse, generative, v51, paired]
+
+  - id: EXP-INV-031
+    title: B4带隙重建诊断
+    task: inverse
+    status: completed
+    mapping_status: complete
+    research_question: 认证开隙晶胞经过加噪和既有周期U-Net重建后是否保住开隙和目标频率？
+    spec: [experiments/research/EXP-INV-031-B4带隙重建诊断.md]
+    config: [configs/research/exp_inv_031_b4_reconstruction.yaml]
+    runs:
+      local: [runs/20261203/EXP-INV-031_202612032024]
+      referenced_not_local: []
+    result: [docs/results/inverse/EXP-INV-031-B4带隙重建诊断.md]
+    report: []
+    related_experiments: [EXP-INV-027, EXP-INV-030]
+    decision:
+      state: continue
+      summary: B4 低、中噪声下无确认闭合或阈值恢复，复验门槛未触发；后续比较纯噪声搜寻与独立母系覆盖。
+    tags: [inverse, generative, v51, reconstruction]
 
 deferred_history:
   - scope: 2026-05 至 2026-06 初期的 legacy reproduction、FEM/MPB 与 smoke runs
