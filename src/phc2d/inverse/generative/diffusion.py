@@ -257,8 +257,20 @@ class DiffusionSampler:
         variance_type: str = "fixed_large",
         trajectory_callback: Any | None = None,
         guidance_callback: Any | None = None,
+        initial_state: Any | None = None,
+        start_timestep: int | None = None,
+        generator: Any | None = None,
     ) -> Any:
+        """Sample from noise, or resume from x_t using the supplied random stream."""
         torch = self.scheduler.torch
+        if (initial_state is None) != (start_timestep is None):
+            raise ValueError("initial_state and start_timestep must be provided together")
+        if initial_state is not None:
+            if not isinstance(start_timestep, int) or not 0 <= start_timestep < self.scheduler.num_train_timesteps:
+                raise ValueError("start_timestep outside the diffusion schedule")
+            if shape is not None and tuple(shape) != tuple(initial_state.shape):
+                raise ValueError("shape must match initial_state")
+            shape = tuple(initial_state.shape)
         if shape is None:
             module = getattr(model, "module", model)
             input_shape = getattr(module, "input_shape", None)
@@ -268,20 +280,29 @@ class DiffusionSampler:
         if len(shape) < 2:
             raise ValueError("shape must contain a batch dimension and at least one state dimension")
         batch = int(shape[0] if num_samples is None else num_samples)
+        if initial_state is not None and batch != shape[0]:
+            raise ValueError("num_samples must match initial_state")
         if condition.shape[0] == 1 and batch > 1:
             condition = condition.expand(batch, -1)
         if condition.shape[0] != batch:
             raise ValueError("condition batch size must match num_samples")
         if device is None:
             device = condition.device
-        generator = torch.Generator(device=str(device))
+        if seed is not None and generator is not None:
+            raise ValueError("provide either seed or generator")
+        if generator is None:
+            generator = torch.Generator(device=str(device))
         if seed is not None:
             generator.manual_seed(int(seed))
-        sample = torch.randn(shape, generator=generator, device=device, dtype=condition.dtype)
+        if initial_state is None:
+            sample = torch.randn(shape, generator=generator, device=device, dtype=condition.dtype)
+            start_timestep = self.scheduler.num_train_timesteps - 1
+        else:
+            sample = initial_state.to(device=device, dtype=condition.dtype)
         if trajectory_callback is not None:
-            trajectory_callback(self.scheduler.num_train_timesteps, sample.detach())
+            trajectory_callback(start_timestep + 1, sample.detach())
         unconditional = torch.zeros_like(condition)
-        for index in range(self.scheduler.num_train_timesteps - 1, -1, -1):
+        for index in range(start_timestep, -1, -1):
             timestep = torch.full((batch,), index, device=device, dtype=torch.long)
             conditional_prediction = model(sample, timestep, condition)
             if float(guidance_scale) == 0.0:

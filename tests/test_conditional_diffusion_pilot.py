@@ -45,3 +45,32 @@ def test_sampling_trajectory_preserves_random_stream():
     b=DiffusionSampler(scheduler).sample(model=Net(),condition=condition,seed=3,clip_x0=True)
     assert torch.equal(a,b) and [t for t,_ in seen]==[4,3,2,1,0]
     assert torch.equal(a,seen[-1][1])
+
+
+def test_partial_sampling_replays_existing_reverse_steps():
+    torch = pytest.importorskip("torch")
+    from phc2d.inverse.generative.diffusion import DiffusionSampler, NoiseScheduler
+
+    sampler = DiffusionSampler(NoiseScheduler(num_train_timesteps=8, schedule="cosine", torch=torch))
+    condition = torch.zeros((2, 1))
+    generator = torch.Generator().manual_seed(7)
+    resumed_generator = torch.Generator()
+    initial_state = None
+
+    def remember(step, state):
+        nonlocal initial_state
+        if step == 3:
+            initial_state = state.clone()
+            resumed_generator.set_state(generator.get_state())
+
+    def predict(sample, timestep, condition):
+        return sample * 0.1
+
+    options = dict(model=predict, condition=condition, clip_x0=True, variance_type="posterior")
+    full = sampler.sample(**options, shape=(2, 1, 4, 4), generator=generator, trajectory_callback=remember)
+    resumed = sampler.sample(**options, initial_state=initial_state, start_timestep=2,
+                             generator=resumed_generator)
+    assert torch.equal(full, resumed)
+    assert torch.equal(generator.get_state(), resumed_generator.get_state())
+    with pytest.raises(ValueError, match="outside the diffusion schedule"):
+        sampler.sample(**options, initial_state=initial_state, start_timestep=8)

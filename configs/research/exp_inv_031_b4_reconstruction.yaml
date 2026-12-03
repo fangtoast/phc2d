@@ -1,0 +1,38 @@
+# Frozen design for B4/B3 certified-parent reconstruction.
+# Author: fangtoast; Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+experiment_id: EXP-INV-031
+source_experiment: EXP-INV-027
+dataset_manifest_sha256: 5480d3d6ee23be2586962a58f8069b29fe4dcd6491332b41c02cb0594cc4f5df
+geometry_sha256: 6056615315a34ac4b67ca1b177a6a481fca76c03bfa2b42b8806c436c3ed00fd
+requests:
+  affected: {lower_band: 4, frequency: 0.54}
+  control: {lower_band: 3, frequency: 0.44}
+alpha_bars: [0.9, 0.5, 0.1]
+thresholds: [0, -0.1, 0.1]
+reverse: {clip_x0: true, variance_type: posterior}
+round_1:
+  split: development
+  lineage_count_per_request: 4
+  checkpoint_seeds: [20262381]
+  noise_seed: 20263101
+  max_mask_band_pairs: 200
+  min_repeat_lineages: 2
+round_2:
+  split: validation
+  lineage_count_per_request: 11
+  checkpoint_seeds: [20262381, 20262382, 20262383]
+  noise_seed: 20263102
+  max_mask_band_pairs: 462
+noise_repeats: 2
+solver:
+  base_resolution: 128
+  resolution_levels: [160, 192]
+  fine_sampling_gate: true
+  grid_sides: [9, 17, 25, 33]
+  tolerance: 0.0005
+limits:
+  allocated_cpu_hours: 700
+  gpu_card_hours: 4
+  additional_wsl_spot_checks_per_round: 4
+  mask_band_pairs_with_wsl_spot_checks: 670

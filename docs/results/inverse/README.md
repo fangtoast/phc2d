@@ -61,3 +61,4 @@ primary_layer: L3
 - [EXP-INV-022 单模型九带对验证](EXP-INV-022-单模型九带对验证.md)：同检查点多批次生成及九组本机 MPB 证据。
 
 - [EXP-INV-027 DiT 与 cVAE 诊断](EXP-INV-027-DiT与cVAE诊断.md)：三种子物理复核、图块接缝与阈值连接。
+- [EXP-INV-027 B4 单请求三模型对照](EXP-INV-027-B4单请求三模型对照.md)：固定 64 候选的交付记录、晶胞图册和成本。
