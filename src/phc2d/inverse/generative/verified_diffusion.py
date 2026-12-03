@@ -37,6 +37,44 @@ def _check_geometry_config(data: Path, config: dict) -> None:
         raise ValueError('configured geometry hash mismatch')
 
 
+def daughter_replacements(path: Path, expected_sha256: str, indices: np.ndarray,
+                          conditions: np.ndarray, masks: np.ndarray, records: list[dict]) -> tuple[np.ndarray, np.ndarray]:
+    """Map B4 draws to verified same-parent cells without changing their conditions."""
+    if file_sha256(path) != expected_sha256:
+        raise ValueError('daughter archive hash mismatch')
+    with np.load(path, allow_pickle=False) as archive:
+        daughters, parents = archive['binary_mask'], archive['parent_index']
+        lower, upper = archive['lower'], archive['upper']
+    n = len(parents)
+    if (daughters.shape != (n, *masks.shape[1:]) or daughters.dtype != np.uint8
+            or not np.isin(daughters, (0, 1)).all() or lower.shape != (n,) or upper.shape != (n,)
+            or not np.issubdtype(parents.dtype, np.integer) or (parents < 0).any()
+            or (parents >= len(records)).any() or not np.isfinite(lower).all()
+            or not np.isfinite(upper).all() or not (lower < upper).all()
+            or any(records[int(i)]['split'] != 'development' or 4 not in records[int(i)]['valid_pairs'] for i in parents)):
+        raise ValueError('invalid certified daughter archive')
+    frequency_column = conditions.shape[1] - 4
+    if frequency_column < 4 or conditions.shape[0] != len(indices):
+        raise ValueError('invalid condition encoding')
+    choice = np.full(len(indices), -1, dtype=np.int32)
+    for number, parent in enumerate(parents):
+        eligible = ((indices == parent) & (conditions[:, 3] == 1)
+                    & (conditions[:, frequency_column] > lower[number])
+                    & (conditions[:, frequency_column] < upper[number]))
+        choice[(choice < 0) & eligible] = number
+    return daughters, choice
+
+
+def weighted_diffusion_loss(prediction: object, noise: object, condition: object,
+                            *, pair: int, weight: float, num_pairs: int) -> object:
+    """Weight one band's per-example denoising loss without resampling lineages."""
+    if not 1 <= pair <= num_pairs or not np.isfinite(weight) or weight <= 0:
+        raise ValueError('invalid band loss weight')
+    per_example = diffusion_loss(prediction, noise, reduction='none').flatten(1).mean(1)
+    weights = 1 + (weight - 1) * condition[:, pair - 1]
+    return (per_example * weights).mean() / (1 + (weight - 1) / num_pairs)
+
+
 def evaluation_requests(config: dict, request_set: str) -> list[dict]:
     """Select a frozen request roster without changing the checkpoint config."""
     evaluation = config['evaluation']
@@ -250,10 +288,19 @@ def train(data: Path, config_path: Path, output: Path, *, seed: int, device: str
             or val_idx.shape != (val_count,) or val_cond.shape != (val_count, pairs + 4)
             or set(np.flatnonzero(train_cond[:, :pairs].sum(axis=0))) != set(range(pairs))):
         raise ValueError('condition plan shape or band coverage invalid')
+    daughters = replacements = None
+    daughter_cfg = training.get('daughter_augmentation')
+    if daughter_cfg:
+        daughters, replacements = daughter_replacements(
+            Path(daughter_cfg['path']), daughter_cfg['sha256'], train_idx, train_cond, masks, records)
+        if not np.any(replacements >= 0):
+            raise ValueError('daughter augmentation has no eligible training rows')
     torch.manual_seed(seed)
     torch_device = torch.device(device)
     model = _model(config, device)
     is_vae = config.get('model_name') == 'conditional_vae_grid'
+    if is_vae and training.get('band_loss_weight'):
+        raise ValueError('band loss weighting requires diffusion training')
     scheduler = None if is_vae else NoiseScheduler(torch=torch, device=torch_device, **config['diffusion'])
     optimizer = torch.optim.AdamW(model.module.parameters(), lr=float(training['learning_rate']))
     rng = np.random.default_rng(seed + 2)
@@ -289,7 +336,8 @@ def train(data: Path, config_path: Path, output: Path, *, seed: int, device: str
         section = slice(step * batch, (step + 1) * batch)
         images = np.empty((batch, *masks.shape[1:]), dtype=np.uint8)
         for j, index in enumerate(train_idx[section]):
-            image = masks[index]
+            replacement = -1 if replacements is None else replacements[step * batch + j]
+            image = masks[index] if replacement < 0 else daughters[replacement]
             if rng.integers(2):
                 image = np.fliplr(image)
             image = np.rot90(image, int(rng.integers(4)))
@@ -308,7 +356,11 @@ def train(data: Path, config_path: Path, output: Path, *, seed: int, device: str
         else:
             t = torch.randint(scheduler.num_train_timesteps, (batch,), device=torch_device)
             noisy, noise = scheduler.q_sample(x, t)
-            loss = diffusion_loss(model(noisy, t, cond), noise)
+            prediction = model(noisy, t, cond)
+            weight_cfg = training.get('band_loss_weight')
+            loss = (diffusion_loss(prediction, noise) if not weight_cfg else
+                    weighted_diffusion_loss(prediction, noise, cond, pair=int(weight_cfg['band']),
+                                            weight=float(weight_cfg['weight']), num_pairs=pairs))
         if not torch.isfinite(loss):
             raise ValueError('nonfinite training loss')
         optimizer.zero_grad(set_to_none=True)
