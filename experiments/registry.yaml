@@ -1753,20 +1753,20 @@ experiments:
   - id: EXP-INV-034
     title: 前十条TE能带交付测试
     task: inverse
-    status: active
-    mapping_status: partial
+    status: completed
+    mapping_status: complete
     research_question: 固定周期U-Net后，64个纯噪声候选能否在九个相邻TE带对按频率或开隙要求交付？
     spec: [experiments/research/EXP-INV-034-前十条TE能带交付测试.md]
     config: [configs/research/exp_inv_034_v51_ten_te_bands.yaml]
     runs:
       local: [runs/20261204/EXP-INV-034_202612041213]
       referenced_not_local: []
-    result: []
+    result: [docs/results/inverse/EXP-INV-034-九带对交付测试.md]
     report: [docs/reports/前十条TE能带逆向设计测试报告.md]
     related_experiments: [EXP-INV-027, EXP-INV-032, EXP-INV-033]
     decision:
       state: continue
-      summary: 核验历史证据，首种子覆盖九带对后按实测MPB单价计算三种子总预算。
+      summary: 九个仅开隙任务三种子均交付。优先检查B8–B9的开隙生成，用B2–B3和B3–B4的双向调频证据监测回退。
     tags: [inverse, generative, v51, delivery, paired]
 
 deferred_history:
