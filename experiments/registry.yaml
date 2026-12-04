@@ -1769,6 +1769,25 @@ experiments:
       summary: 九个仅开隙任务三种子均交付。优先检查B8–B9的开隙生成，用B2–B3和B3–B4的双向调频证据监测回退。
     tags: [inverse, generative, v51, delivery, paired]
 
+  - id: EXP-INV-035
+    title: B8开隙重建诊断
+    task: inverse
+    status: active
+    mapping_status: partial
+    research_question: B8–B9的已认证晶胞在加噪和去噪后能否保住开隙与指定目标？
+    spec: [experiments/research/EXP-INV-035-B8开隙重建诊断.md]
+    config: [configs/research/exp_inv_035_b8_reconstruction.yaml]
+    runs:
+      local: [runs/20261204/EXP-INV-035_202612041927]
+      referenced_not_local: []
+    result: []
+    report: []
+    related_experiments: [EXP-INV-027, EXP-INV-031, EXP-INV-032, EXP-INV-034]
+    decision:
+      state: continue
+      summary: 先核对原晶胞的密集带边，再进行两档扰动后的局部重建。
+    tags: [inverse, generative, v51, reconstruction, paired]
+
 deferred_history:
   - scope: 2026-05 至 2026-06 初期的 legacy reproduction、FEM/MPB 与 smoke runs
     reason: 历史价值存在，但不属于当前活跃或论文核心实验，暂不批量登记。

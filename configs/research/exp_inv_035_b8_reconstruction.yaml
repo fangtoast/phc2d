@@ -1,0 +1,50 @@
+# Frozen design for the B8–B9 certified-cell reconstruction pilot.
+# Author: fangtoast; Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+experiment_id: EXP-INV-035
+data_run: runs/20261201/EXP-INV-027_202612011735
+checkpoint_run: runs/20261203/EXP-INV-032_202612032250
+baseline_run: runs/20261204/EXP-INV-034_202612041213
+dataset_manifest_sha256: 5480d3d6ee23be2586962a58f8069b29fe4dcd6491332b41c02cb0594cc4f5df
+geometry_sha256: 6056615315a34ac4b67ca1b177a6a481fca76c03bfa2b42b8806c436c3ed00fd
+training_seeds: [20262381, 20262382, 20262383]
+checkpoint_seed: 20262381
+checkpoint_sha256: a6141dccb9d60fe975d1f978619f43a2bcd699ba2810d72477ae6cd3593ecfaf
+requests:
+  primary: {lower_band: 8, frequency: 0.80}
+  same_band: {lower_band: 8, frequency: 0.76}
+  heldout_control: {lower_band: 3, frequency: 0.49}
+selection:
+  split: development
+  lineages_per_request: 4
+  min_certified_margin: 0.001
+sampling:
+  num_train_timesteps: 300
+  schedule: cosine
+  alpha_bars: [0.9, 0.5]
+  repeats: 2
+  forward_seed: 20263501
+  reverse_seed: 20273501
+  threshold: 0
+  clip_x0: true
+  variance_type: posterior
+solver:
+  base_resolution: 128
+  resolution_levels: [160, 192]
+  grid_sides: [9, 17, 25, 33]
+  fine_sampling_gate: true
+  tolerance: 0.0005
+  coarse_resolution: 64
+  coarse_grid_side: 9
+  num_bands: 10
+  polarization: TE
+  epsilon_air: 1.0
+  epsilon_material: 8.9
+gates:
+  repeated_failure_lineages: 2
+  repeated_recovery_lineages: 3
+budget:
+  max_occurrences: 108
+  max_allocated_cpu_hours: 190
+  max_gpu_card_hours: 0.25
+  independent_wsl_dense_checks: 2
