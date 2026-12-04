@@ -1731,6 +1731,25 @@ experiments:
       summary: 保留原随机后验作为64候选交付基线。后验均值采样三批无确认解，七母系短续训未达到5个百分点关注量级。
     tags: [inverse, generative, v51, reconstruction, lineage]
 
+  - id: EXP-INV-033
+    title: B4母系数量与抽样份额
+    task: inverse
+    status: active
+    mapping_status: complete
+    research_question: 固定B4条件位置与纯噪声候选，母系数量和母系训练抽样份额分别怎样影响交付？
+    spec: [experiments/research/EXP-INV-033-B4母系数量与抽样份额.md]
+    config: [configs/research/exp_inv_033_b4_lineage_factorial.yaml]
+    runs:
+      local: [runs/20261204/EXP-INV-033_202612040815]
+      referenced_not_local: []
+    result: []
+    report: []
+    related_experiments: [EXP-INV-032, EXP-DAT-199]
+    decision:
+      state: pending
+      summary: 分开比较3与7个母系、约6.4%与12.8%的替换份额，保留原随机后验并检查B3和B7。
+    tags: [inverse, generative, v51, lineage, paired]
+
 deferred_history:
   - scope: 2026-05 至 2026-06 初期的 legacy reproduction、FEM/MPB 与 smoke runs
     reason: 历史价值存在，但不属于当前活跃或论文核心实验，暂不批量登记。

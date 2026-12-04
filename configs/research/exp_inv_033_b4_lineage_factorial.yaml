@@ -1,0 +1,38 @@
+# Matched comparison of the number and sampling share of B4 development lineages.
+# Author: fangtoast; Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+experiment_id: EXP-INV-033
+reference_run: runs/20261203/EXP-INV-032_202612032250
+training_seeds: [20262381, 20262382, 20262383]
+design_seed: 20263307
+replacement_band: 4
+replacement_frequency_window: [0.52, 0.56]
+added_lineage_pool: 7
+subset_lineages: 3
+high_share_multiplier: 2
+arms:
+  control: {lineages: 0, share: 0, reuse_arm: control, reuse_plan: unchanged}
+  three_low: {lineages: 3, share: 1}
+  seven_low: {lineages: 7, share: 1, reuse_arm: lineage, reuse_plan: replace_with_independent}
+  three_high: {lineages: 3, share: 2}
+  seven_high: {lineages: 7, share: 2}
+contrasts:
+  - {name: count_at_low_share, treatment: seven_low, reference: three_low}
+  - {name: count_at_high_share, treatment: seven_high, reference: three_high}
+  - {name: share_at_three_lineages, treatment: three_high, reference: three_low}
+  - {name: share_at_seven_lineages, treatment: seven_high, reference: seven_low}
+evaluation:
+  seed: 20263211
+  batch_size: 16
+  raw_candidates_per_condition: 64
+  variance_type: posterior
+  conditions:
+    - {lower_band: 4, frequency: 0.54}
+    - {lower_band: 3, frequency: 0.49}
+    - {lower_band: 7, frequency: 0.59}
+  reference_gain_percentage_points: 5
+  final_hidden_test: false
+budget:
+  gpu_card_hours: 4
+  max_allocated_cpu_hours: 2400
+  max_new_dense_mask_band_pairs: 1728
