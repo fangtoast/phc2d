@@ -1734,7 +1734,7 @@ experiments:
   - id: EXP-INV-033
     title: B4母系数量与抽样份额
     task: inverse
-    status: active
+    status: completed
     mapping_status: complete
     research_question: 固定B4条件位置与纯噪声候选，母系数量和母系训练抽样份额分别怎样影响交付？
     spec: [experiments/research/EXP-INV-033-B4母系数量与抽样份额.md]
@@ -1742,12 +1742,12 @@ experiments:
     runs:
       local: [runs/20261204/EXP-INV-033_202612040815]
       referenced_not_local: []
-    result: []
+    result: [docs/results/inverse/EXP-INV-033-B4母系数量与抽样份额.md]
     report: []
     related_experiments: [EXP-INV-032, EXP-DAT-199]
     decision:
-      state: pending
-      summary: 分开比较3与7个母系、约6.4%与12.8%的替换份额，保留原随机后验并检查B3和B7。
+      state: continue
+      summary: 四项数量与份额对比均未显示5个百分点改善。保留原随机后验和零母系增量基线，记录高份额的B3和B7回退。
     tags: [inverse, generative, v51, lineage, paired]
 
 deferred_history:
