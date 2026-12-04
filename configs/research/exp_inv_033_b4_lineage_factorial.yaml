@@ -26,6 +26,7 @@ evaluation:
   batch_size: 16
   raw_candidates_per_condition: 64
   variance_type: posterior
+  checkpoint_steps: {20262381: 4500, 20262382: 5000, 20262383: 4500}
   conditions:
     - {lower_band: 4, frequency: 0.54}
     - {lower_band: 3, frequency: 0.49}
