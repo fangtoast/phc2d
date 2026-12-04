@@ -1778,14 +1778,14 @@ experiments:
     spec: [experiments/research/EXP-INV-035-B8开隙重建诊断.md]
     config: [configs/research/exp_inv_035_b8_reconstruction.yaml]
     runs:
-      local: [runs/20261204/EXP-INV-035_202612041927]
+      local: [runs/20261204/EXP-INV-035_202612041927, runs/20261204/EXP-INV-035_202612042139]
       referenced_not_local: []
     result: [docs/results/inverse/EXP-INV-035-B8开隙重建诊断.md]
     report: []
     related_experiments: [EXP-INV-027, EXP-INV-031, EXP-INV-032, EXP-INV-034]
     decision:
       state: accepted
-      summary: 低噪声4/4、中噪声2/4母系重复覆盖目标。按冻结规则结束小试，下一轮优先复核中噪声分辨率未收敛的一例。
+      summary: 固定F50:36166重建掩膜提高分辨率后确认覆盖0.80。低噪声4/4、中噪声3/4母系重复覆盖目标。
     tags: [inverse, generative, v51, reconstruction, paired]
 
 deferred_history:
