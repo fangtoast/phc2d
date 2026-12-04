@@ -1750,6 +1750,25 @@ experiments:
       summary: 四项数量与份额对比均未显示5个百分点改善。保留原随机后验和零母系增量基线，记录高份额的B3和B7回退。
     tags: [inverse, generative, v51, lineage, paired]
 
+  - id: EXP-INV-034
+    title: 前十条TE能带交付测试
+    task: inverse
+    status: active
+    mapping_status: partial
+    research_question: 固定周期U-Net后，64个纯噪声候选能否在九个相邻TE带对按频率或开隙要求交付？
+    spec: [experiments/research/EXP-INV-034-前十条TE能带交付测试.md]
+    config: [configs/research/exp_inv_034_v51_ten_te_bands.yaml]
+    runs:
+      local: [runs/20261204/EXP-INV-034_202612041213]
+      referenced_not_local: []
+    result: []
+    report: [docs/reports/前十条TE能带逆向设计测试报告.md]
+    related_experiments: [EXP-INV-027, EXP-INV-032, EXP-INV-033]
+    decision:
+      state: continue
+      summary: 核验历史证据，首种子覆盖九带对后按实测MPB单价计算三种子总预算。
+    tags: [inverse, generative, v51, delivery, paired]
+
 deferred_history:
   - scope: 2026-05 至 2026-06 初期的 legacy reproduction、FEM/MPB 与 smoke runs
     reason: 历史价值存在，但不属于当前活跃或论文核心实验，暂不批量登记。

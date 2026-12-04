@@ -1,0 +1,58 @@
+# Fixed-budget delivery audit for the first ten TE bands.
+experiment_id: EXP-INV-034
+dataset: EXP-DAT-195/v51
+training_seeds: [20262381, 20262382, 20262383]
+models:
+  frequency:
+    source_run: runs/20261203/EXP-INV-032_202612032250
+    evaluation_seed: 20263211
+    checkpoint_sha256:
+      - a6141dccb9d60fe975d1f978619f43a2bcd699ba2810d72477ae6cd3593ecfaf
+      - 1956ed8ea115961b21ce1d9e4460c1a167949c5077e8da06d1fb96096c74026d
+      - 1888fc414c4f60b1689177168e4ed9770d0a1251f6a1ff02421372f7ab74f734
+  pair:
+    source_run: runs/20261201/EXP-INV-027_202612011735
+    evaluation_seed: 20262401
+    checkpoint_sha256:
+      - 6de630bc4a1e63e722bb13d5c541b2d5b5467c4679a59ac49c97a27bf2a715e0
+      - 718dec6ef251f5746e949cae244b68944ddb7c31d20ccadab23f6948f43b01b4
+      - b525df34852bdfd20647f819fc5833dd67aba07d4fdf4dbff36b215e9b00f8ee
+requests:
+  1: [0.29, 0.32, null]
+  2: [0.39, 0.43, null]
+  3: [0.44, 0.49, null]
+  4: [0.54, 0.59, null]
+  5: [0.61, 0.64, null]
+  6: [0.63, 0.67, null]
+  7: [0.56, 0.59, null]
+  8: [0.76, 0.80, null]
+  9: [0.82, 0.85, null]
+exploratory: {lower_band: 9, frequency: 0.85}
+sampling:
+  count: 64
+  batch_size: 16
+  num_train_timesteps: 300
+  schedule: cosine
+  variance_type: posterior
+  threshold: 0
+physics:
+  polarization: TE
+  num_bands: 10
+  epsilon_air: 1.0
+  epsilon_material: 8.9
+  coarse_resolution: 64
+  eigensolver_tolerance: 0.0000001
+  band_guard_count: 4
+  band_order_policy: frequency_ascending
+  mesh_size: 3
+  edge_tolerance: 0.0005
+  base_resolution: 128
+  coarse_grid_side: 9
+  resolution_levels: [160, 192]
+  grid_sides: [9, 17, 25, 33]
+  fine_sampling_gate: true
+  m9_solver_commit: 5d6c0f17ee104cc0ccc842c96733b07a80f41da6
+  m9_environment_sha256: b2fd8f0cf039d27d7f203bab16ae1428b9f8cd470777475c92169e6833611117
+budget:
+  max_allocated_cpu_hours: 4200
+  max_local_gpu_card_hours: 2

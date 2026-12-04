@@ -125,6 +125,11 @@ def test_training_and_unfiltered_sampling_smoke(tmp_path, monkeypatch):
         generate(tmp_path / 'trained/checkpoint_best.pt', tmp_path / 'invalid_samples',
                  conditions=[request], count=2, seed=11, device='cpu', batch_size=2, expected_config={})
     assert not (tmp_path / 'invalid_samples').exists()
+    with pytest.raises(ValueError, match='invalid generation condition'):
+        generate(tmp_path / 'trained/checkpoint_best.pt', tmp_path / 'missing_frequency',
+                 conditions=[{'lower_band': 1, 'frequency': None}], count=2, seed=11,
+                 device='cpu', batch_size=2)
+    assert not (tmp_path / 'missing_frequency').exists()
     manifest = generate(tmp_path / 'trained/checkpoint_best.pt', tmp_path / 'samples',
                         conditions=[request, request], count=2, seed=11, device='cpu', batch_size=2,
                         expected_config=config)
@@ -160,10 +165,13 @@ def test_training_and_unfiltered_sampling_smoke(tmp_path, monkeypatch):
           condition_plan_sha256=digest)
     assert file_sha256(tmp_path / 'pair_only/condition_plan.npz') == digest
     generate(tmp_path / 'pair_only/checkpoint_best.pt', tmp_path / 'pair_samples',
-             conditions=[request, {'lower_band': 1, 'frequency': .25}], count=2, seed=11,
+             conditions=[request, {'lower_band': 1, 'frequency': None}, {'lower_band': 1}], count=2, seed=11,
              device='cpu', batch_size=2)
-    with np.load(tmp_path / 'pair_samples/condition_00.npz') as a, np.load(tmp_path / 'pair_samples/condition_01.npz') as b:
-        np.testing.assert_array_equal(a['raw'], b['raw'])
+    with np.load(tmp_path / 'pair_samples/condition_00.npz') as legacy:
+        for name in ('condition_01.npz', 'condition_02.npz'):
+            with np.load(tmp_path / 'pair_samples' / name) as current:
+                np.testing.assert_array_equal(legacy['raw'], current['raw'])
+                np.testing.assert_array_equal(legacy['binary_mask'], current['binary_mask'])
     second = generate(tmp_path / 'pair_only/checkpoint_best.pt', tmp_path / 'pair_samples_second',
                       conditions=[request], count=2, seed=11, device='cpu', batch_size=2, noise_offset=2)
     first = json.loads((tmp_path / 'pair_samples/manifest.json').read_text())

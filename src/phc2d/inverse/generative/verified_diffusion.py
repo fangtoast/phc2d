@@ -461,6 +461,13 @@ def generate(checkpoint_path: Path, output: Path, *, conditions: list[dict], cou
     if expected_config is not None and config != expected_config:
         raise ValueError('sampling config differs from checkpoint config')
     pairs = int(config['training']['num_pairs'])
+    frequency_conditioned = config['training'].get('frequency_condition', True)
+    for request in conditions:
+        band = int(request['lower_band'])
+        frequency = request.get('frequency')
+        if (not 1 <= band <= pairs or (frequency is None and frequency_conditioned)
+                or (frequency is not None and (not np.isfinite(float(frequency)) or float(frequency) < 0))):
+            raise ValueError('invalid generation condition')
     model = _model(config, device)
     is_vae = config.get('model_name') == 'conditional_vae_grid'
     if variance_type not in {'posterior', 'posterior_mean'} or (is_vae and variance_type != 'posterior'):
@@ -472,16 +479,14 @@ def generate(checkpoint_path: Path, output: Path, *, conditions: list[dict], cou
     reports = []
     with torch.no_grad():
         for i, request in enumerate(conditions):
-            band, frequency = int(request['lower_band']), float(request['frequency'])
-            if not 1 <= band <= pairs or not np.isfinite(frequency) or frequency < 0:
-                raise ValueError('invalid generation condition')
+            band = int(request['lower_band'])
             samples = []
             for start in range(0, count, batch_size):
                 size = min(batch_size, count - start)
                 condition = torch.zeros((size, pairs + 4), device=device)
                 condition[:, band - 1] = 1
-                if config['training'].get('frequency_condition', True):
-                    condition[:, pairs] = frequency
+                if frequency_conditioned:
+                    condition[:, pairs] = float(request['frequency'])
                     condition[:, pairs + 1] = 1
                 if is_vae:
                     generator = torch.Generator(device=device).manual_seed(seed + noise_offset + start)
