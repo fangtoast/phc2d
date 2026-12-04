@@ -1772,20 +1772,20 @@ experiments:
   - id: EXP-INV-035
     title: B8开隙重建诊断
     task: inverse
-    status: active
-    mapping_status: partial
+    status: completed
+    mapping_status: complete
     research_question: B8–B9的已认证晶胞在加噪和去噪后能否保住开隙与指定目标？
     spec: [experiments/research/EXP-INV-035-B8开隙重建诊断.md]
     config: [configs/research/exp_inv_035_b8_reconstruction.yaml]
     runs:
       local: [runs/20261204/EXP-INV-035_202612041927]
       referenced_not_local: []
-    result: []
+    result: [docs/results/inverse/EXP-INV-035-B8开隙重建诊断.md]
     report: []
     related_experiments: [EXP-INV-027, EXP-INV-031, EXP-INV-032, EXP-INV-034]
     decision:
-      state: continue
-      summary: 先核对原晶胞的密集带边，再进行两档扰动后的局部重建。
+      state: accepted
+      summary: 低噪声4/4、中噪声2/4母系重复覆盖目标。按冻结规则结束小试，下一轮优先复核中噪声分辨率未收敛的一例。
     tags: [inverse, generative, v51, reconstruction, paired]
 
 deferred_history:
