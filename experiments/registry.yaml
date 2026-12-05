@@ -1791,20 +1791,20 @@ experiments:
   - id: EXP-INV-036
     title: B8纯噪声采样轨迹诊断
     task: inverse
-    status: active
-    mapping_status: partial
+    status: completed
+    mapping_status: complete
     research_question: B8–B9 / 0.80 的纯噪声去噪轨迹在哪些区间出现开隙、闭合或目标移出？
     spec: [experiments/research/EXP-INV-036-B8纯噪声采样轨迹.md]
     config: [configs/research/exp_inv_036_b8_trajectory.yaml]
     runs:
       local: [runs/20261205/EXP-INV-036_202612050938]
       referenced_not_local: []
-    result: []
+    result: [docs/results/inverse/EXP-INV-036-B8纯噪声采样轨迹.md]
     report: []
     related_experiments: [EXP-INV-032, EXP-INV-034, EXP-INV-035]
     decision:
-      state: continue
-      summary: 先逐张复现三组各64个终点，通过后并行求解MPB，不自动重试或变更作业。
+      state: accepted
+      summary: 三组192个终点逐张复现。主组t=224确认一例开隙但0.80落在隙外，三组t=19掩膜均与终点一致。
     tags: [inverse, generative, v51, trajectory, paired]
 
 deferred_history:

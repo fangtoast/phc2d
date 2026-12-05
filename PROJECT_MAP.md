@@ -41,6 +41,7 @@
 | B4–B5 / 0.54 单请求 | 原随机后验在三个 64 候选批次均交付确认解，合计 24/192。3 与 7 母系的两档抽样份额对照均未显示 5 个百分点改善。保留原采样和零母系增量基线 | [三模型对照](docs/results/inverse/EXP-INV-027-B4单请求三模型对照.md) · [重建诊断](docs/results/inverse/EXP-INV-031-B4带隙重建诊断.md) · [纯噪声采样](docs/results/inverse/EXP-INV-032-B4纯噪声采样与母系增量.md) · [母系数量与份额](docs/results/inverse/EXP-INV-033-B4母系数量与抽样份额.md) |
 | 九个相邻 TE 带对 | 三种子固定 64 候选，九个仅开隙任务均交付，18 个指定频率任务中 13 个三种子均交付。B8–B9 / 0.80 三批无确认解 | [EXP-INV-034 结果](docs/results/inverse/EXP-INV-034-九带对交付测试.md) · [九带对总表](docs/reports/前十条TE能带逆向设计测试报告.md) |
 | B8–B9 / 0.80 局部重建 | 固定掩膜复核分辨率后，低、中噪声两次重建均覆盖目标的母系分别为 4/4 和 3/4，达到预定门槛 | [EXP-INV-035 结果](docs/results/inverse/EXP-INV-035-B8开隙重建诊断.md) |
+| B8–B9 / 0.80 纯噪声轨迹 | 固定批次的密集复核在 t=224 确认一例开隙且目标落在隙外。三组 t=19 掩膜均与终点一致，重复转变门槛未通过 | [EXP-INV-036 结果](docs/results/inverse/EXP-INV-036-B8纯噪声采样轨迹.md) |
 | 十二域正向 | 63 个冻结 seed0 checkpoint 的 756/756 个十二域 cell 已完成；K8/K10/K15 未进入训练、validation、normalizer 或选模，结果仍限 surrogate | [EXP-FWD-023 完整结果](docs/results/forward/EXP-FWD-023-七种训练制度十二域完整结果.md) |
 | 单域与分支消融 | 72 个新增 checkpoint 的 432 个测试 cell 完成；普通 Full 的原域均值优于普通单支，但容量对照不保持该顺序 | [EXP-FWD-032](docs/results/forward/EXP-FWD-032-单域分支消融.md) |
 | 等量混合分支 | EXP-FWD-033 的训练与 validation 证据已建立，测试及联合审计尚未全部完成，不提前形成新排序结论 | [实验协议](experiments/research/EXP-FWD-033-等量混合分支消融.md) |

@@ -43,7 +43,7 @@ primary_layer: L3
 <!-- evidence-index:start -->
 
 <details markdown="1">
-<summary>全部实验记录（32 条）</summary>
+<summary>全部实验记录（33 条）</summary>
 
 | 证据日期 | 实验与记录 | 结论 | 证据层级与状态 | 规划同步 |
 |---|---|---|---|---|
@@ -79,6 +79,7 @@ primary_layer: L3
 | 2026-12-04 | [EXP-INV-033 B4 母系数量与抽样份额](../results/inverse/EXP-INV-033-B4母系数量与抽样份额.md) | 固定每批 64 个纯噪声候选，比较 3 与 7 个独立母系及两档训练份额。四项配对比较均未显示 5 个百分点改善。 | solver_replay / completed | [completed](planning/README.md) |
 | 2026-12-04 | [EXP-INV-034 九带对固定预算交付](../results/inverse/EXP-INV-034-九带对交付测试.md) | 九个相邻 TE 带对的仅开隙任务均在三种子交付。18 个指定频率任务中有 13 个在三种子交付。 | solver_replay / completed | [completed](planning/README.md) |
 | 2026-12-04 | [EXP-INV-035 B8–B9 开隙与目标覆盖诊断](../results/inverse/EXP-INV-035-B8开隙重建诊断.md) | B8–B9 / 0.80 的低噪声双重复命中为 4/4 个母系。提高分辨率复核后，中噪声由 2/4 升至 3/4，达到预定门槛。 | solver_replay / completed | [completed](planning/README.md) |
+| 2026-12-05 | [EXP-INV-036 B8 纯噪声采样轨迹诊断](../results/inverse/EXP-INV-036-B8纯噪声采样轨迹.md) | 主组在 t=224 已有确认开隙样本，目标 0.80 仍落在隙外。三组 t=19 与终点掩膜逐张相同。 | solver_replay / completed | [completed](planning/README.md) |
 
 </details>
 
