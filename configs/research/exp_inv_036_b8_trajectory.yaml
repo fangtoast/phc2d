@@ -1,0 +1,38 @@
+# Freeze the pure-noise trajectory replay of the B8 frequency checkpoint.
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+experiment_id: EXP-INV-036
+baseline_run: runs/20261204/EXP-INV-034_202612041213
+checkpoint_run: runs/20261203/EXP-INV-032_202612032250
+checkpoint_sha256: a6141dccb9d60fe975d1f978619f43a2bcd699ba2810d72477ae6cd3593ecfaf
+training_seed: 20262381
+sampling_seed: 20263211
+batch_size: 16
+count: 64
+timesteps: [299, 224, 174, 148, 99, 59, 19, 0]
+requests:
+  primary: {lower_band: 8, frequency: 0.80}
+  same_band: {lower_band: 8, frequency: 0.76}
+  heldout_control: {lower_band: 3, frequency: 0.49}
+solver:
+  num_bands: 10
+  coarse_resolution: 64
+  coarse_grid_side: 9
+  polarization: TE
+  epsilon_air: 1.0
+  epsilon_material: 8.9
+  base_resolution: 128
+  resolution_levels: [160, 192]
+  grid_sides: [9, 17, 25, 33]
+  tolerance: 0.0005
+  fine_sampling_gate: true
+limits:
+  coarse_masks: 1408
+  dense_spectra: 36
+  coarse_allocated_cpu_hours: 40
+  dense_allocated_cpu_hours: 60
+  total_allocated_cpu_hours: 100
+  gpu_card_hours: 0.25
+  automatic_retry: false
+  automatic_job_changes: false

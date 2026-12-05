@@ -1788,6 +1788,25 @@ experiments:
       summary: 固定F50:36166重建掩膜提高分辨率后确认覆盖0.80。低噪声4/4、中噪声3/4母系重复覆盖目标。
     tags: [inverse, generative, v51, reconstruction, paired]
 
+  - id: EXP-INV-036
+    title: B8纯噪声采样轨迹诊断
+    task: inverse
+    status: active
+    mapping_status: partial
+    research_question: B8–B9 / 0.80 的纯噪声去噪轨迹在哪些区间出现开隙、闭合或目标移出？
+    spec: [experiments/research/EXP-INV-036-B8纯噪声采样轨迹.md]
+    config: [configs/research/exp_inv_036_b8_trajectory.yaml]
+    runs:
+      local: [runs/20261205/EXP-INV-036_202612050938]
+      referenced_not_local: []
+    result: []
+    report: []
+    related_experiments: [EXP-INV-032, EXP-INV-034, EXP-INV-035]
+    decision:
+      state: continue
+      summary: 先逐张复现三组各64个终点，通过后并行求解MPB，不自动重试或变更作业。
+    tags: [inverse, generative, v51, trajectory, paired]
+
 deferred_history:
   - scope: 2026-05 至 2026-06 初期的 legacy reproduction、FEM/MPB 与 smoke runs
     reason: 历史价值存在，但不属于当前活跃或论文核心实验，暂不批量登记。
