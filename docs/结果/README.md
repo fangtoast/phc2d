@@ -28,7 +28,7 @@ primary_layer: L3
 | 领域 | 结论与条件 | 比较或验收门 | 决定与证据 |
 |---|---|---|---|
 | [正向](../forward/results.md) | 同样 256 个 v51 开发样本、80 步，只更新局部分支或再加读出，目标域裕量 MAE 从 0.01220 降至 0.00971 或 0.00802 | 同时 K5 全谱 MRE 从 0.563% 升至 0.850% 或 0.927%；v51 验证仅一个覆盖正例 | 优先验证原域回放与独立加密带边监督 [受限更新对照](../results/forward/EXP-FWD-039-局部与读出微调.md) · [v51 波矢口径](../results/forward/EXP-FWD-037-v51频谱与带边口径.md) |
-| [逆向](../inverse/results.md) | 连续调频尚未显示一致收益，四个条件各有三个训练种子 | B4–B5 / 0.57 增加 626 个开发晶胞后，三个种子命中从 0、4、0 变为 0、1、1，粗筛阴性未全部加密 | 继续核查目标条件和物理复算 [证据](../results/inverse/EXP-INV-026-扩充开发数据对照.md) |
+| [逆向](../inverse/results.md) | v51 的 U-Net 在 B3–B4 两个目标上显示跨三种子频率响应；B7 新批次的 2/6 个区间下界为正 | 同噪声的匹配输入相对交叉频率输入在 B3 的逐种子保守区间下界均为正 | 保留未判定范围并对照检索和变形；WSL 已独立复核四例密集带边 [B7 新批次](../results/inverse/EXP-INV-028-B7频率控制复验.md) · [首轮证据](../results/inverse/EXP-INV-027-U-Net首轮诊断.md) |
 | [数据](../data/results.md) | v51 候选库有 10,102 个不同晶胞，均衡集有 9,000 个 | 九个主带对达到数量配额，带对内频率覆盖仍有差异 | 继续核查各频段 [证据](../results/data-provenance/EXP-DAT-195-均衡集v51审计.md) |
 | [物理](../physics/results.md) | EXP-PHY-007 的 64 个验证结构中，18 个同时满足带边与分辨率稳定条件 | 标签验收门失败 | 暂停依赖该标签的损失训练。[结果](../results/field-physics/EXP-PHY-007-validation带隙标签门.md) |
 | [工程](../engineering/results.md) | EXP-FWD-007 三个历史模型的固定 CPU 输出逐字节一致 | EXP-FWD-026 的 K5-Graded seed 0 缺少指定 SHA 权重 | 取回权重后核验 [证据](../engineering/planning/架构调整与迁移计划.md) |
