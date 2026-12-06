@@ -71,7 +71,7 @@ def test_book_navigation_groups_articles_under_chapters() -> None:
         assert isinstance(overview, str)
         for group in entries[1:]:
             articles = next(iter(group.values()))
-            assert articles and all(isinstance(next(iter(article.values())), str) for article in articles)
+            assert articles and _flatten_nav_paths(articles)
         if chapter_title in domains:
             domain = domains[chapter_title]
             assert overview == f"{domain}/README.md"
@@ -81,7 +81,7 @@ def test_book_navigation_groups_articles_under_chapters() -> None:
     assert "开始/第一次正向预测.md" in _flatten_nav_paths(_find_nav_group(start, "首次使用"))
     inverse = _find_nav_group(nav, "逆向设计")
     assert _flatten_nav_paths(_find_nav_group(inverse, "复算与进展")) == [
-        "指南/MPB回放已有候选.md", "inverse/results.md", "inverse/evidence/README.md",
+        "指南/MPB回放已有候选.md", "inverse/results.md", "reports/生成式逆向设计阶段报告_20261202.md", "inverse/evidence/README.md",
         "inverse/planning/README.md",
     ]
     reference = _find_nav_group(nav, "参考手册")
