@@ -13,6 +13,21 @@ from typing import Any
 import numpy as np
 
 
+def homometric_tile_pair(occupancy: np.ndarray, motif: np.ndarray) -> np.ndarray:
+    """Repeat a binary motif and its inversion on the same occupied sites.
+
+    A full-cell Fourier coefficient factors into the site sum and a motif
+    sum. Inversion conjugates the latter up to a shift phase, so the two
+    arrays have identical Fourier magnitudes. Callers must still exclude
+    equivalent pairs under rigid symmetries.
+    """
+    sites, tile = np.asarray(occupancy), np.asarray(motif)
+    for grid in (sites, tile):
+        if grid.ndim != 2 or not grid.size or not np.isin(grid, (0, 1)).all():
+            raise ValueError("Expected nonempty binary site and motif matrices")
+    return np.stack([np.kron(sites, t) for t in (tile, tile[::-1, ::-1])]).astype(np.uint8)
+
+
 def symmetry_signature(mask: np.ndarray) -> bytes:
     """Hash a periodic translation and square-D4 invariant spectrum."""
     power = np.floor(np.abs(np.fft.fft2(mask)) ** 2 + 0.5000001).astype(np.int64)
@@ -73,6 +88,65 @@ def periodic_binary_offset(grid: Any, *, offset: float) -> np.ndarray:
     if offset > 0:
         return material | (distance <= offset)
     return material & (distance > -offset)
+
+
+def periodic_signed_distance(
+    values: Any,
+    *,
+    is_levelset: bool = False,
+    upsample: int = 4,
+) -> np.ndarray:
+    """Return an Eikonal-calibrated periodic Euclidean SDF in unit-cell coordinates (a=1).
+
+    Positive values lie inside the high-dielectric phase; negative values lie in air.
+    For continuous level sets (``is_levelset=True``), the field is upsampled on the
+    periodic torus prior to half-pixel-centered Euclidean distance re-distancing so
+    arbitrary non-unit-gradient fields satisfy ``||grad(phi)||_2 ~= 1`` and boundary
+    shifts ``(sdf + delta_r_over_a) >= 0`` match physical normal offsets ``+-delta_r``.
+    """
+    from scipy.ndimage import distance_transform_edt, map_coordinates
+
+    arr = np.asarray(values, dtype=np.float64)
+    if arr.ndim != 2 or arr.shape[0] != arr.shape[1] or arr.shape[0] < 4:
+        raise ValueError("expected square 2D grid with side >= 4")
+    if not np.isfinite(arr).all():
+        raise ValueError("input array must be finite")
+    if int(upsample) < 1:
+        raise ValueError("upsample must be >= 1")
+
+    side = int(arr.shape[0])
+    if not is_levelset:
+        if not np.isin(arr, (0.0, 1.0)).all():
+            raise ValueError("binary mask must contain only 0 and 1 when is_levelset=False")
+        mat = arr >= 0.5
+        work_side = side
+        factor = 1
+    else:
+        factor = int(upsample)
+        work_side = side * factor
+        if factor == 1:
+            mat = arr >= 0.0
+        else:
+            # Map cell-center coordinates from fine grid back to coarse periodic torus.
+            fine_idx = (np.arange(work_side, dtype=np.float64) + 0.5) / factor - 0.5
+            yy, xx = np.meshgrid(fine_idx, fine_idx, indexing="ij")
+            fine_level = map_coordinates(arr, [yy, xx], order=1, mode="grid-wrap")
+            mat = fine_level >= 0.0
+
+    if mat.all():
+        return np.ones((side, side), dtype=np.float64)
+    if not mat.any():
+        return -np.ones((side, side), dtype=np.float64)
+
+    tiled = np.tile(mat, (3, 3))
+    h = 1.0 / float(work_side)
+    dist_in = distance_transform_edt(tiled, sampling=h)[work_side : 2 * work_side, work_side : 2 * work_side]
+    dist_out = distance_transform_edt(~tiled, sampling=h)[work_side : 2 * work_side, work_side : 2 * work_side]
+    sdf_fine = np.where(mat, np.maximum(dist_in - 0.5 * h, 0.0), -np.maximum(dist_out - 0.5 * h, 0.0))
+
+    if factor == 1:
+        return sdf_fine.astype(np.float64, copy=False)
+    return sdf_fine.reshape(side, factor, side, factor).mean(axis=(1, 3)).astype(np.float64, copy=False)
 
 
 def periodic_warp(grid: Any, *, amplitudes: tuple[float, float], phases: tuple[float, float]) -> np.ndarray:
@@ -187,3 +261,38 @@ def periodic_d4_matches(mask: np.ndarray, counts: np.ndarray, transformed: np.nd
                 best[start:start + len(ids)] = np.minimum(best[start:start + len(ids)], distance)
     return [{'reference_index': int(i), 'distance_pixels': int(d)}
             for i, d in zip(eligible, best) if d <= max_pixels]
+
+
+def periodic_winding_rank(binary: Any) -> int:
+    """Rank of lattice translations realized by four-neighbor closed paths."""
+    from scipy.ndimage import label
+
+    labels, _ = label(np.asarray(binary, dtype=bool))
+    graph = {}
+    for dx, dy, left, right in ((1, 0, labels[:, -1], labels[:, 0]),
+                               (0, 1, labels[-1], labels[0])):
+        for a, b in zip(left, right):
+            if a and b:
+                graph.setdefault(a, set()).add((b, dx, dy))
+                graph.setdefault(b, set()).add((a, -dx, -dy))
+    offsets = {}
+    first = None
+    for start in graph:
+        if start in offsets:
+            continue
+        offsets[start] = (0, 0)
+        stack = [start]
+        while stack:
+            a = stack.pop()
+            x, y = offsets[a]
+            for b, dx, dy in graph[a]:
+                if b not in offsets:
+                    offsets[b] = (x + dx, y + dy)
+                    stack.append(b)
+                    continue
+                u, v = x + dx - offsets[b][0], y + dy - offsets[b][1]
+                if first is None and (u or v):
+                    first = (u, v)
+                elif first and first[0] * v != first[1] * u:
+                    return 2
+    return int(first is not None)
