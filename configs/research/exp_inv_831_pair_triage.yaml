@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-831
+source: ../EXP-INV-819_202612211337
+fixed: ../EXP-INV-828_202612211449
+replay: ../EXP-INV-830_202612211454
+seed: 831
+replicates: 20000
+budget: 36

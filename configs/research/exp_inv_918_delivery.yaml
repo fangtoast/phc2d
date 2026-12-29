@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-918
+source: runs/20261228/EXP-INV-908_202612280225
+first: runs/20261228/EXP-INV-912_202612280247
+dense: runs/20261228/EXP-INV-913_202612280255
+features: runs/20261228/EXP-INV-910_202612280239
+spectra: runs/20261228/EXP-INV-914_202612280309
+timing: runs/20261228/EXP-INV-916_202612280315
+arms: [pwe, cnn]
+limit: 32
+budget: {cpu_core_h: 0.1, gpu_h: 0, new_mpb: 0}

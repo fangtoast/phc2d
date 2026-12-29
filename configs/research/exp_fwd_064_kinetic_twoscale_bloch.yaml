@@ -1,0 +1,97 @@
+experiment_id: EXP-FWD-064
+dataset:
+  path: data/full_cell_binary_fourier_k5_bz9_10000_xingyi_v1.h5
+  grid_field: material_area_fraction_grid_64
+  expected_dataset_sha256: 7d2c6bef128c7ee61e0c5ca0eb9561b95992ccf8e53f325274c4889752ea86b6
+  expected_idx_train_hash: c10cf4b64bd1cebe56b53fc18d79e5dbffdf7e64a39c2bbd1be042bf80980e16
+  expected_idx_val_hash: 16753ba0e8a8c097800c91a5dd49303918e283282e3e6533b90b36cbd789b638
+  expected_idx_test_hash: 7ea301a929126e5daa85338782849d4aaeb80afe6eb26d5a53cc3d0b7f8d5e90
+representation:
+  layout: image
+  resolution: 64
+  sampling: continuous
+k_points_sha256: f5de7cede402e868753397416feefb5fc629e3d5e0a1b9695051eecac92a5173
+evaluation:
+  target_pair: 4
+  target_frequency: 0.57
+  plateau_tolerance: 1.0e-06
+benchmark:
+  batch_size: 32
+  warmup: 5
+  repeats: 50
+model:
+  name: hybrid_bloch_pwe_gl_v1
+  params:
+    width: 20
+    depth: 2
+    modes:
+    - 10
+    - 10
+    max_g2: 32
+    backend: chunked
+    norm_groups: 4
+training:
+  train_size: 8000
+  train_subset_salt: exp-fwd-020-k5_binary-v1
+  max_epochs: 300
+  save_every_epochs: 10
+  micro_batch_size: 64
+  effective_batch_size: 64
+  optimizer: adamw
+  learning_rate: 0.0005
+  weight_decay: 1.0e-05
+  early_stopping_patience: 0
+  checkpoint_selection: validation_bands_2_10_mre
+  lr_schedule: cosine
+  min_lr: 1.0e-05
+runtime:
+  device: cuda:0
+  require_accelerator: true
+  num_workers: 0
+  cache_in_memory: true
+  pin_memory: false
+  precision: fp32
+  amp_enabled: false
+  tf32_enabled: false
+arms:
+  Arm1_OriginSingle_Edge:
+    model_params: {}
+    loss: &id001
+      name: relative_extrema_v1
+      alpha: 0.05
+      beta: 0.05
+      tolerance: 1.0e-06
+      selection: predicted
+      predicted_top_k: 4
+      component: shape
+      component_weight: 0.05
+  Arm2_KineticSingle_Edge:
+    model_params:
+      kinetic_window:
+      - 19.0
+      - 25.0
+      - 16.0
+    loss: *id001
+  Arm3_KineticTwoScale_MSE:
+    model_params:
+      kinetic_window:
+      - 19.0
+      - 25.0
+      - 16.0
+      kinetic_scales: 2
+      tanh_scale: 0.55
+    loss: normalized_full_matrix_mse
+  Arm4_KineticTwoScale_Edge:
+    model_params:
+      kinetic_window:
+      - 19.0
+      - 25.0
+      - 16.0
+      kinetic_scales: 2
+      tanh_scale: 0.55
+    loss: *id001
+f0: runs/20261226/EXP-PHY-011_202612261828
+baseline: runs/20261216/EXP-FWD-060_202612160216/seed_0
+bare: runs/20261226/EXP-PHY-012_202612261815/g18_ani1.npz
+seed: 0
+gpu_hours: 14

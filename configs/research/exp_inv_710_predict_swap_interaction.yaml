@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-710
+pairs: ../EXP-INV-702_202612210651
+single: ../EXP-INV-679_202612210542
+full: ../EXP-INV-680_202612210544
+seed: 710
+folds: 5
+ridge: 100
+replicates: 20000

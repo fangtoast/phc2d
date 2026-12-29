@@ -1,0 +1,11 @@
+experiment_id: EXP-INV-151
+source: runs/20261215/EXP-INV-141_202612152149
+locks:
+  runs/20261215/EXP-INV-141_202612152149/freeze.json: a28d4a2c53535d1ea08179e665b36237690283efabb31a43cf6e3474de292ab9
+  src/phc2d/workflows/inverse/design_diagnostics/pooled_bounds.py: 5dd2b373d65413eaac31e5b9a354648424ffca03ea60432c54740222a02187f3
+  src/phc2d/workflows/inverse/design_diagnostics/generated_spectra.py: 3300c9505f26bd145ea7ffc385baa19174f8d47a913c2079d463523e13e077f8
+panels: ["20262381", "20262382", "20262383", "126_B2", "126_B3", "135_B2", "135_B3"]
+primary: best
+control: parent_stop
+bootstrap: {seed: 20261216, draws: 10000}
+budget: {local_minutes: 5, remote_jobs: 0, mpb_calls: 0, new_fees: false}

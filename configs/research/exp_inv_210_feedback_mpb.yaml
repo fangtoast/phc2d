@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-210
+epsilon: 8.9
+grid: 16
+levels: 4
+resolutions: [192,160]
+tolerance: 0.0005
+center_tol: 0.001
+prior: ../EXP-INV-208_202612191737
+bootstrap: 20000
+seed: 209

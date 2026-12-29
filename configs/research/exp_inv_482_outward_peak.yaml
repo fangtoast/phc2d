@@ -1,0 +1,14 @@
+experiment_id: EXP-INV-482
+source: ../EXP-INV-467_202612201512
+epsilon: 8.9
+mesh: 128
+fine: 192
+changes: 8
+steps: 5
+rounds: 2
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+seed: 482
+comparison: ../EXP-INV-468_202612201513
+allocation: 32
+workers: 14
+budget: M9 32 cores up to 35 minutes maximum 18.67 core hours

@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-843
+prior: ../EXP-INV-839_202612211717
+source: ../EXP-INV-805_202612211242
+mpb: ../EXP-INV-840_202612211730
+target_tolerance: 0.001
+seed: 841
+replicates: 20000
+budget: WSL Ubuntu meep_env local replay only
+
+locked: ../EXP-INV-841_202612211735

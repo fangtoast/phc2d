@@ -1,0 +1,16 @@
+# Paired single-seed pilot of final-step plane-wave width guidance.
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+experiment_id: EXP-INV-057
+source_run: runs/20261209/EXP-INV-052_202612091917
+physics_gate_run: runs/20261209/EXP-INV-056_202612092142
+checkpoint: runs/20261209/EXP-INV-052_202612091917/high/checkpoint_step_4500.pt
+checkpoint_sha256: 1f6fbba08f2dc06bc7e7610fa8c41a9bfaf47f34bd152003cbe3aa8658eb2b41
+baseline_sample_sha256: 2615e5b63dbd5fd7dd0264f93bc17ffe37c0bbd337a630b46765a1fab7fd5445
+training_seed: 20262381
+sampling_seed: 20263211
+request: {lower_band: 8, frequency: 0.80}
+sampling: {count: 64, batch_size: 16, variance_type: posterior}
+guidance: {cutoff: 15, max_pixels: 8, timestep: 0, grid_side: 9}
+budget: {max_new_dense_masks: 64, max_allocated_cpu_hours: 106, wsl_reserved_cpu_hours: 4, max_gpu_card_hours: 0.5, estimated_cpu_hours_per_new_mask: 1.1136}

@@ -1,0 +1,12 @@
+experiment_id: EXP-INV-878
+source: ../EXP-INV-877_202612220801
+model: ../../20261221/EXP-INV-738_202612210822
+direction: ../../20261221/EXP-INV-762_202612210936
+epsilon: 8.9
+minimum_groups: 48
+sizes: [4,8,12,16,20,24]
+slots: 8
+width: 0.0005
+ratio: 0.5
+tolerance: 0.001
+budget: WSL Ubuntu meep_env 1 thread 30 min

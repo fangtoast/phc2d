@@ -1,0 +1,11 @@
+experiment_id: EXP-INV-614
+source: ../../20261220/EXP-INV-589_202612202310
+parent: ../../20261220/EXP-INV-588_202612202309
+exclude: field:214001269260
+epsilon: 8.9
+workers: 32
+shards: 32
+fine: 192
+steps: 7
+distance: 0.125
+budget: M9 16 x 64 cores 20 minutes max 341.34 core hours

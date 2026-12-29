@@ -1,0 +1,22 @@
+experiment_id: EXP-INV-102
+pool_seed: 2026121410200
+pool_size: 4096
+source: independent_periodic_field
+selection_model: EXP-FWD-040
+targets: [0.76, 0.80]
+lower_band: 8
+sample_count: 32
+cpu_threads: 3
+exclusion_fraction: 0.01
+reference: runs/20261213/EXP-INV-086_202612132239
+weights: [original, refit]
+methods: [forward, siamese, response, ordered, direct]
+conditions: [proxy, sparse84, known]
+secondary: [sparse81, center_only]
+bootstrap: {seed: 20261214, draws: 10000}
+solver: {resolution: 128, higher: [160, 192], grid_sides: [9, 17, 25, 33], k_workers: 8, mesh_size: 3, tolerance: 0.0005}
+budget:
+  sparse: {prior_limit: 400, shards: 4, cores: 128, minutes: 6, max_core_hours: 51.2}
+  full: {shards: 6, cores: 128, minutes: 18, max_core_hours: 230.4}
+  new_fees: false
+  stop: stop affected campaign on failure or cap, no automatic retry

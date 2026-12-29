@@ -1,0 +1,19 @@
+experiment_id: EXP-INV-353
+source: ../EXP-INV-349_202612200528
+reuse: ../EXP-INV-347_202612200519
+lower_band: 3
+polarization: TE
+epsilon: [1,8.9]
+tolerance: 0.0005
+base_resolution: 128
+resolution_levels: [160,192]
+grid_sides: [9,17,25,33]
+workers: 12
+slices: 3
+bootstrap: 353
+replicates: 20000
+goals: [0.44,0.49]
+methods: [rings,energy]
+structures: 34
+count: 32
+budget: M9 3 slices x 12 workers each 120 minutes maximum 72 core hours

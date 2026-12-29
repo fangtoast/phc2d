@@ -1,0 +1,11 @@
+experiment_id: EXP-INV-522
+sources: [../EXP-INV-494_202612201633, ../EXP-INV-511_202612201714]
+selection: ../EXP-INV-519_202612201812
+replay: ../EXP-INV-521_202612201820
+epsilon: 8.9
+fine: 192
+rounds: 2
+workers: 96
+replicates: 20000
+seed: 522
+budget: M9 96 cores 50 minutes maximum 80 core hours

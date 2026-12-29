@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-163
+source: runs/20261219/EXP-INV-162_202612190257
+lower_band: 3
+half_window: 0.01
+seeds: [20262381,20262382,20262383]
+permutations: 2000
+seed: 163
+budget: M9 4 CPUs x 5 min max 0.334 core hours, estimated 45 seconds, no new charges

@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-673
+source: ../EXP-INV-672_202612210535
+epsilon: 8.9
+workers: 32
+shards: 32
+fine: 192
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+budget: M9 16 x 64 cores 10 minutes maximum 170.67 core hours
+
+allocation: 16 jobs x 64 cores x 10 minutes, two concurrent shards per job

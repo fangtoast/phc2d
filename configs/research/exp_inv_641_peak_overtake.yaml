@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-641
+source: ../EXP-INV-633_202612210244
+anchors: ../EXP-INV-631_202612210242
+model: ../EXP-INV-626_202612210229
+epsilon: 8.9
+seed: 641
+replicates: 20000
+threshold: 0.0000001
+budget: WSL CPU single thread 5 minutes

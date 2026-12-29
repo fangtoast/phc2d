@@ -1,0 +1,15 @@
+# Paired new-noise B8 bias-corrected guidance pilot.
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+experiment_id: EXP-INV-067
+stable_run: runs/20261210/EXP-INV-058_202612100101
+bias_run: runs/20261210/EXP-INV-066_202612101027
+training_seed: 20262381
+sampling_seed: 20268901
+frequencies: [0.76, 0.80]
+proxy_biases: {0.76: 0.012008368968963623, 0.80: 0.013196736574172974}
+arms: [uncorrected, corrected]
+sampling: {count: 64, batch_size: 16, variance_type: posterior}
+guidance: {cutoff: 15, width_max_pixels: 8, width_steps: 4, center_max_pixels: 8, timestep: 0, grid_side: 9}
+budget: {max_new_dense_spectra: 256, max_allocated_cpu_hours: 430, m9_reserved_cpu_hours: 405.3333333333, wsl_reserved_cpu_hours: 16, max_gpu_card_hours: 2.0}

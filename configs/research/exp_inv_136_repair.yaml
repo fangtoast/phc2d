@@ -1,0 +1,15 @@
+experiment_id: EXP-INV-136
+source: runs/20261215/EXP-INV-135_202612151949
+template: runs/20261215/EXP-INV-126_202612151158/full/b2part0/batch.py
+template_sha: 868064270f3f7ca43e74e759e261566dd30070ef227a2eb76b32c02368a90740
+solver_sha: 2a17d9f90d7d0e29a003d4fca1e39bdb102436e958056aa01d1788e55925537a
+locks:
+  skip_results.json: 151bf80cbe82f6bc894f308d0ffd5259fa41d5c3adf23c11b3d2f4742d1414d0
+  history.csv: 5f1f2bb4838c2aeda82cc04eb7f4643c6f8533b6af0962625e53da92de9b2937
+  metrics.json: 8e8f832cc794ea3e8d50d4249d1502b6690b550b413b921a485c49f72ce5c58f
+control: original/siamese/adaptive68
+solver: {resolution: 128, tolerance: 0.0005, workers: 8}
+grid_sides: [9, 17, 25, 33]
+resolution_levels: [160, 192]
+fine_sampling_gate: true
+budget: {cores: 128, minutes: 18, memory_gib: 240, jobs: 1, ceiling_hours: 38.4, new_fees: false}

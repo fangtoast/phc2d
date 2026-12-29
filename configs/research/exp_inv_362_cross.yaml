@@ -1,0 +1,17 @@
+experiment_id: EXP-INV-362
+parents: ../EXP-INV-304_202612200150
+solver: ../../20261219/EXP-INV-222_202612192019
+workers: 64
+count: 64
+train: 32
+seed: 362
+epsilon: 8.9
+mesh: 128
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+shared: 24
+extra: 40
+per_center: 4
+rings: [1,2,4]
+ridge: 0.001
+replicates: 20000
+budget: M9 64 single-thread workers 10 minutes max 10.67 core hours

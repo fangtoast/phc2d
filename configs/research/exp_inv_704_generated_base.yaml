@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-704
+source: ../EXP-INV-703_202612210652
+epsilon: 8.9
+workers: 32
+shards: 32
+fine: 192
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+budget: M9 16 jobs x 64 cores 25 min max 426.67 core hours

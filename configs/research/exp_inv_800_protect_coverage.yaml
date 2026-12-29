@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-800
+truth: ../EXP-INV-779_202612211041
+lock: ../EXP-INV-780_202612211048
+model: ../EXP-INV-782_202612211057
+result: ../EXP-INV-783_202612211057
+seed: 800
+replicates: 20000
+arms: [direction, keep, margin, guard]
+quantile: 0.95

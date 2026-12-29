@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-184
+threshold: 0.0005
+direct_ratio: 0.5
+validation_range: [32,64]
+source: ../EXP-INV-181_202612191444
+cpu: 4
+minutes: 5

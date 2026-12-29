@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-916
+source: runs/20261228/EXP-INV-915_202612280312
+max_g2: [4, 9, 16, 25, 36]
+direct_weight: 0.25
+batch: 8
+bootstrap: {seed: 20269187, iterations: 10000}
+budget: {cpu_core_h: 0.12, gpu_h: 0, new_mpb: 0}

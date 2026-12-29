@@ -1,0 +1,4 @@
+experiment_id: EXP-INV-203
+sources: [../EXP-INV-201_202612191626, ../EXP-INV-202_202612191628]
+resolutions: [192,160]
+tolerance: 0.0005

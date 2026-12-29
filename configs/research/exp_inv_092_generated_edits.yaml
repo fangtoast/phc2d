@@ -1,0 +1,18 @@
+experiment_id: EXP-INV-092
+stage: development_transfer
+parent_run: runs/20261213/EXP-INV-089_202612132221
+weights: runs/20261213/EXP-INV-086_202612132239/training_replay
+generators: [unet_flow, unet_ddpm]
+training_seeds: [20262381, 20262382, 20262383]
+band: 8
+targets: [0.76, 0.80]
+noise_count: 64
+sampling_seed: 2026121309
+actions: [original, thin, broad]
+pixels: 8
+add_on_even_offset: true
+random_seed: 20261214
+selectors: [original, random, forward, siamese, response]
+pilot_offsets: [0, 1, 2, 3]
+m9: {shard: 16, cores: 128, k_workers: 8, minutes: 18, max_pilot_core_hours: 76.8, new_fees: false}
+stop: pilot_then_account_before_expansion

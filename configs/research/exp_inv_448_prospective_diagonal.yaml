@@ -1,0 +1,17 @@
+experiment_id: EXP-INV-448
+source: ../EXP-INV-447_202612201320
+epsilon: 8.9
+mesh: 128
+fine: 192
+changes: 8
+steps: 5
+rounds: 2
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+diag: [[-1,-1],[-1,1]]
+denominator: 9
+threshold: 0.0005
+margin: 0.003
+seed: 448
+allocation: 128
+workers: 60
+budget: M9 128 cores 120 minutes maximum 256 core hours

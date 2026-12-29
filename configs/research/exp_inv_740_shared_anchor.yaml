@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-740
+source: ../EXP-INV-706_202612210700
+workers: 128
+mesh: 192
+epsilon: 8.9
+seed: 740
+replicates: 20000
+budget: M9 128 cores 45 min max 96 core hours

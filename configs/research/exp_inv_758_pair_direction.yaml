@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-758
+source: ../EXP-INV-757_202612210917
+field: ../EXP-INV-676_202612210537
+parent: ../EXP-INV-679_202612210542
+ridge: 1.0
+seed: 758
+replicates: 20000
+budget: WSL Ubuntu meep_env single thread 5 minutes

@@ -175,3 +175,52 @@ def test_empty_candidate_pool_and_all_failed_selection_are_recorded(tmp_path):
     selected = select_for_refinement(source, scores, tmp_path / "failed_selection")
     assert selected["selected"] == []
     assert selected["registered"] == 1
+
+
+def test_blocked_stage_preserves_order_duplicates_and_resume_identity(tmp_path, monkeypatch):
+    import phc2d.replay.generated_masks as gm
+    from types import SimpleNamespace
+
+    def fake_run(jobs, *, config, **kwargs):
+        assert config.workers == 3
+        assert [len(j.k_points) for j in jobs] == [3, 2, 2]
+        return [SimpleNamespace(sample_index=j.sample_index, sample_id=j.sample_id,
+                                status="computed", shard_payload=lambda: {},
+                                bands=np.repeat(j.k_points[:, :1], j.solver_config.num_bands, axis=1))
+                for j in reversed(jobs)], {}
+
+    monkeypatch.setattr(gm, "run_mpb_worker_jobs", fake_run)
+    monkeypatch.setattr(gm.os, "sched_getaffinity", lambda pid: {2, 7, 9}, raising=False)
+    points = np.array([[i, 0.] for i in (4, 2, 1, 1, 7, 3, 0)])
+    mask = np.eye(4, dtype=np.uint8)
+    def solve(n):
+        return gm.solve_mask_stage(mask, points, tmp_path, resolution=64, stage="test", k_workers=n)
+    bands, report = solve(3)
+    np.testing.assert_array_equal(bands[:, 0], points[:, 0])
+    assert len(report["blocks"]) == 3
+    with pytest.raises(ValueError, match="identity"):
+        solve(2)
+    with pytest.raises(ValueError, match="affinity"):
+        solve(4)
+    with pytest.raises(ValueError, match="positive"):
+        solve(0)
+    monkeypatch.setattr(gm, "run_mpb_worker_jobs", lambda *a, **k: ([], {}))
+    with pytest.raises(RuntimeError, match="incomplete"):
+        solve(3)
+
+
+def test_only_largest_grid_uses_k_workers(tmp_path, monkeypatch):
+    calls = {}
+    def solve(mask, points, output, *, resolution, stage, k_workers=1):
+        calls[stage] = k_workers
+        return np.tile(np.linspace(.1, 1., 10), (len(points), 1)), {}
+    monkeypatch.setattr("phc2d.replay.generated_masks.solve_mask_stage", solve)
+    refine_mask(np.eye(8, dtype=np.uint8), tmp_path, grid_sides=(9, 17, 25, 33), k_workers=8)
+    assert calls.pop("grid_33") == 8
+    assert set(calls.values()) == {1}
+
+    refine_mask(np.eye(8, dtype=np.uint8), tmp_path / "all", grid_sides=(9, 17, 25, 33),
+                k_workers=8, parallel_grids=True)
+    for side in (9, 17, 25, 33):
+        assert calls.pop(f"grid_{side}") == 8
+    assert set(calls.values()) == {1}

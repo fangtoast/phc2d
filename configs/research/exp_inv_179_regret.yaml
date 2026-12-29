@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-179
+data: ../EXP-INV-177_202612191157/design_cases.csv
+frozen: ../EXP-INV-175_202612191104
+families: 32
+targets: [0.44, 0.49]
+threads: 1
+allocated: 4
+minutes: 4

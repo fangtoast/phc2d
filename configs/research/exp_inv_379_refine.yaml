@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-379
+source: ../EXP-INV-320_202612200236
+tolerance: 0.0005
+workers: 31
+extension: 41
+recompute: [192,224,256]
+budget: M9 31 cores 180 minutes max 93 core hours

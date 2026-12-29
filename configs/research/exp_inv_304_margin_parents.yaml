@@ -1,0 +1,15 @@
+experiment_id: EXP-INV-304
+seed_base: 214000131072
+count: 65536
+minimum: 32
+max_fraction: 0.02
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+epsilon: 8.9
+mesh: 64
+slices: 16
+workers: 12
+
+prior: ../../20261219/EXP-INV-273_202612192321
+paths: [../EXP-INV-287_202612200056, ../EXP-INV-290_202612200106]
+branches: [../EXP-INV-298_202612200129, ../EXP-INV-299_202612200133]
+extra: ../EXP-INV-302_202612200143

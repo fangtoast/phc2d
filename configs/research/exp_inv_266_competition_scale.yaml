@@ -1,0 +1,12 @@
+experiment_id: EXP-INV-266
+source: ../EXP-INV-243_202612192141
+selection: ../EXP-INV-242_202612192138
+training: ../EXP-INV-217_202612191807
+fields: ../EXP-INV-216_202612191805
+reference: ../EXP-INV-263_202612192240
+baseline: ../EXP-INV-265_202612192301
+lower_band: 3
+polarization: TE
+epsilon: [1,8.9]
+tolerance: 0.0005
+split: [0,32,48]

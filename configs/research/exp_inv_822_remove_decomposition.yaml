@@ -1,0 +1,12 @@
+experiment_id: EXP-INV-822
+field: ../EXP-INV-805_202612211242
+source: ../EXP-INV-809_202612211251
+result: ../EXP-INV-810_202612211251
+model: ../EXP-INV-762_202612210936
+case: ../EXP-INV-821_202612211353
+workers: 32
+mesh: 192
+epsilon: 8.9
+replicates: 20000
+seed: 822
+budget: M9 32 cores 20 min max 10.67 core hours

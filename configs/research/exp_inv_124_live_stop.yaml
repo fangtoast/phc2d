@@ -1,0 +1,16 @@
+experiment_id: EXP-INV-124
+generated: runs/20261214/EXP-INV-092_202612141006
+archive: runs/20261215/EXP-INV-118_202612150935
+screen: runs/20261215/EXP-INV-119_202612151015
+feedback: runs/20261215/EXP-INV-121_202612151033
+replay: runs/20261215/EXP-INV-122_202612151058
+seeds: [20262381, 20262382]
+sample: {seed: 20261215, each: 2, order_seed: 124}
+solver: {workers: 4, resolution: 128, lower_band: 8, tolerance: 0.0005}
+methods:
+  full: [8]
+  split: [4, 8]
+  two_then_six: [2, 8]
+primary: two_then_six
+bootstrap: {seed: 12415, draws: 10000}
+budget: {local_minutes: 25, remote_jobs: 0, new_fees: false}

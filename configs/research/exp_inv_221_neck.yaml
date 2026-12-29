@@ -1,0 +1,14 @@
+experiment_id: EXP-INV-221
+source: ../EXP-INV-220_202612192009
+batch_sha256: 453f99edc3bf3b0adb3c3ff1d75100fede8d05d037502182f788c77d5f1ba1ac
+parent: 26
+child: 286
+resolutions: [128,192]
+lower_band: 3
+epsilon: [1, 8.9]
+polarization: TE
+k: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5],[-0.12121212121212122,0],[0.12121212121212122,0]]
+sites: [[48,53,54],[49,53,54],[48,52,54],[49,52,54],[48,51,52],[49,50,51],[50,51,52]]
+workers: 14
+tolerance: 0.0005
+budget: M9 14 CPUs x 6 minutes maximum 1.4 core hours

@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-233
+source: ../EXP-INV-230_202612192040
+features: ../EXP-INV-232_202612192056
+seed: 233
+draws: 20000
+quantiles: [0.0125, 0.9875]
+families: 32
+budget: WSL 1 CPU 180 seconds

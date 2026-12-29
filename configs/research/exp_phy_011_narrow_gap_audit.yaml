@@ -1,0 +1,13 @@
+experiment_id: EXP-PHY-011
+baseline: runs/20261216/EXP-FWD-060_202612160216/seed_0
+source: configs/research/exp_fwd_060_shape_weight.yaml
+previous: runs/20261215/EXP-FWD-058_202612151525/seed_0/D
+controls: 32
+resolutions: [64, 96, 128]
+levels: 4
+workers: 4
+core_hours: 12
+tolerance: 1.0e-9
+floor: 0.00005
+prior_core_hours: 1.50
+resume: runs/20261226/EXP-PHY-011_202612261816

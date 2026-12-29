@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-283
+selection: ../../20261219/EXP-INV-274_202612192323
+dense: ../../20261219/EXP-INV-275_202612192324
+scope: retrospective
+parents: 32
+tolerance: 1.0e-10

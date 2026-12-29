@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-582
+parent: ../EXP-INV-576_202612202217
+source: ../EXP-INV-579_202612202230
+reference: ../EXP-INV-581_202612202244
+distance: 0.125
+counts: [1,2,4,8]

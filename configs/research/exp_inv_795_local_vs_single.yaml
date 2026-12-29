@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-795
+source: ../EXP-INV-774_202612211025
+evaluation: ../EXP-INV-775_202612211025
+local: ../EXP-INV-750_202612210859
+seed: 795
+replicates: 20000

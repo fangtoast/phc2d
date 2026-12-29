@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-936
+reference: runs/20261228/EXP-INV-922_202612280342
+bases: [9, 36]
+seed: 20269361
+iterations: 10000
+budget: {cpu_core_h: 0.05, gpu_h: 0, new_mpb: 0, shards: 3}

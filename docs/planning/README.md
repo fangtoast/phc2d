@@ -5,7 +5,7 @@ page_type: landing
 status: draft
 audience: 研究用户、复现执行者与项目维护者
 owner: 研究生维护
-last_reviewed: 2026-12-01
+last_reviewed: 2026-12-12
 reading_time: 2 minutes
 primary_layer: L4
 ---
@@ -40,8 +40,9 @@ primary_layer: L4
 | 研究环节 | 维护入口 |
 |---|---|
 | 逆向所需的数据 | [数据总体计划](../data/planning/README.md)维护选样对照、冻结划分、频率覆盖和新晶格的准入条件。 |
-| 生成式硬件设计 | [逆向研究规划](../inverse/planning/README.md)维护生成条件、模型比较与整批复核，也保留已有晶胞的优化协议。 |
-| 正向预测 | [正向总体计划](../forward/planning/README.md)维护全谱基线与消融；[面向逆向设计的正向代理](../forward/planning/面向逆向设计的正向代理.md)维护指定带边、候选排序和计算速度的改进对照。 |
+| 带隙几何规律 | [B3–B4 规律发现与验证](../inverse/planning/带隙几何规律.md) |
+| 生成式硬件设计 | [逆向研究规划](../inverse/planning/README.md)维护生成条件、模型比较与整批复核。[极端带隙与制造鲁棒生成发现计划](../inverse/planning/极端带隙与制造鲁棒生成发现计划.md)安排强鲁棒拓扑优化基线、无标签工艺几何先验、带边刻蚀漂移抑制与三维 SOI 验证。[从几何编辑到可控逆向设计](../inverse/planning/从几何编辑到可控逆向设计.md)安排九带对测试之后的机制实验、生成验证与论文取舍。 |
+| 正向预测 | [正向模型重构计划](../forward/planning/正向模型重构计划.md)维护优化目标、损失函数、输出头、连续查询与电磁场验证顺序。[正向总体计划](../forward/planning/README.md)索引全谱基线与组件消融。 |
 | 物理验证 | [物理验证计划](../physics/planning/README.md)衔接数据和逆向计划中的带边、分辨率及阵列响应检查。 |
 | 工程维护 | [工程总体计划](../engineering/planning/README.md)维护源码归属和复现检查；具体批次按[服务器与数据交接指南](../指南/超算物理任务.md#data-handoff)执行。 |
 

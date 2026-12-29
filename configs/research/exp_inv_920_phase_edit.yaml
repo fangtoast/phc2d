@@ -1,0 +1,15 @@
+experiment_id: EXP-INV-920
+source: runs/20261228/EXP-INV-908_202612280225
+dense: runs/20261228/EXP-INV-913_202612280255
+features: runs/20261228/EXP-INV-910_202612280239
+arms: [pwe, cnn]
+seed: 20269201
+swaps: 8
+proposals: 4096
+amplitude_ratio: 0.15
+direct_weight: 0.25
+max_g2: 9
+tau: 0.002
+bootstrap: {seed: 20269202, iterations: 10000}
+mpb: {resolution: 64, polarization: te, bands: 11, epsilon: [1, 8.9], tolerance: 1.0e-7}
+budget: {cpu_core_h: 2.5, workers: 24, wall_minutes: 5, gpu_h: 0, max_mpb: 192}

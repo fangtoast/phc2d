@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-933
+base: runs/20261228/EXP-INV-930_202612280434
+reference: runs/20261228/EXP-INV-932_202612280442
+source: runs/20261228/EXP-INV-928_202612280425
+max_g2: [16, 25]
+band: 4
+direct_weight: 0.25
+k_grid_side: 9
+batch_size: 8
+budget: {cpu_core_h: 0.1, gpu_h: 0, new_mpb: 0, shards: 3}

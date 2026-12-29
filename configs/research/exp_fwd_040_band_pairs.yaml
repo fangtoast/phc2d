@@ -1,0 +1,29 @@
+experiment_id: EXP-FWD-040
+dataset:
+  path: data/full_cell_binary_fourier_k5_bz9_10000_xingyi_v1.h5
+  grid_field: material_area_fraction_grid_64
+  expected_dataset_sha256: 7d2c6bef128c7ee61e0c5ca0eb9561b95992ccf8e53f325274c4889752ea86b6
+  expected_idx_train_hash: c10cf4b64bd1cebe56b53fc18d79e5dbffdf7e64a39c2bbd1be042bf80980e16
+  expected_idx_val_hash: 16753ba0e8a8c097800c91a5dd49303918e283282e3e6533b90b36cbd789b638
+  expected_idx_test_hash: 7ea301a929126e5daa85338782849d4aaeb80afe6eb26d5a53cc3d0b7f8d5e90
+representation: {layout: image, resolution: 64, sampling: continuous}
+k_points_sha256: f5de7cede402e868753397416feefb5fc629e3d5e0a1b9695051eecac92a5173
+evaluation: {target_pair: 4, target_frequency: 0.57, plateau_tolerance: 0.000001}
+benchmark: {batch_size: 32, warmup: 5, repeats: 50}
+training: {train_size: 8000}
+device: cuda:0
+gpu_name: NVIDIA GeForce RTX 5090
+model_name: global_local_band_operator_v1
+checkpoint: checkpoints/model_vault_v1/backup_packages/core_models_v1_20260915/models/EXP-FWD-020/k5_binary/kernel3_baseline/seed_0/c8a30e043891.pt
+checkpoint_sha256: c8a30e043891ad645fefbb8d9285009a90371ace5725a275df1e9986e9a2c79e
+reference:
+  predictions: runs/20261201/EXP-FWD-039_202612012358/predictions.npz
+  predictions_sha256: 02a11d991f9d35640fe888ee6ae20a110424f6607cadd65ef3da51939d4ac465
+  edges: runs/20261201/EXP-FWD-038_202612012351/edge_terms.npz
+  edges_sha256: 21f9fd43650ed9fbc97cbc5ff18adf9d0f65dab717b165339d1facb972590647
+  atol: 0.000002
+  micro: {tp: 124, fn: 129, fp: 153, tn: 8594, fn_at_true: 55, fn_after_search: 74}
+  target: {tp: 39, fn: 22, fp: 31, fn_at_true: 12, fn_after_search: 10}
+  coverage: {tp: 3, fn: 3, fp: 4}
+  examples: {1233: fn, 436: fp}
+pca_ranks: [128, 256]

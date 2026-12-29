@@ -1,0 +1,5 @@
+experiment_id: EXP-INV-192
+source: ../EXP-INV-187_202612191534
+cases: [774,206,776]
+mesh: 128
+epsilon: 8.9

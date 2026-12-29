@@ -1,0 +1,14 @@
+experiment_id: EXP-INV-932
+base: runs/20261228/EXP-INV-930_202612280434
+mix: runs/20261228/EXP-INV-931_202612280437
+source: runs/20261228/EXP-INV-928_202612280425
+reference: runs/20261228/EXP-INV-927_202612280419
+max_g2: 36
+k_grid_side: 9
+direct_weight: 0.25
+band: 4
+limit: 32
+batch_size: 8
+quota: [16, 8]
+bootstrap: {seed: 20269321, iterations: 10000}
+budget: {cpu_core_h: 0.12, gpu_h: 0, new_mpb: 0, shards: 3}

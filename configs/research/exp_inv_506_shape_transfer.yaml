@@ -1,0 +1,5 @@
+experiment_id: EXP-INV-506
+sources: [../EXP-INV-478_202612201557, ../EXP-INV-490_202612201628, ../EXP-INV-494_202612201633]
+seed: 506
+replicates: 20000
+n: 67

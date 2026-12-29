@@ -1,0 +1,14 @@
+experiment_id: EXP-INV-172
+source: runs/20261219/EXP-INV-171_202612190657
+task_sha256: ab78b05d8eeb61b1d7a01ea65b4efbe42618561a78771283664bf6295c3bef6f
+parent_sha256: 5bc415b87af5e866bcb546cb1cd6c493ca52404ea6005dc3d93372790ddcc2bf
+solver: runs/20261215/EXP-INV-127_202612151513/kit/fe.py
+epsilon: 8.9
+meshes: [64, 128]
+min_separation: 0.0005
+max_integral_residual: 0.0005
+quadrature: 3
+workers: 6
+chunk: 2
+threads: 1
+budget: M9 6 CPUs x 10 min max 1 core hour, estimate 100 seconds including startup. Stop on failed identity, normalization, finite checks or timeout.

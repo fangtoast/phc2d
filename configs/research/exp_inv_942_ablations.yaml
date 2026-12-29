@@ -1,0 +1,45 @@
+experiment_id: EXP-INV-942
+status: draft
+assets: EXP-INV-901
+reuse_runs:
+  baseline_938: runs/20261228/EXP-INV-938_202612280726
+targets:
+  2: [0.46659]
+  3: [0.48659]
+priors: [20262381, 20262382, 20262383]
+noise: [20269371, 20269372, 20269373]
+count: 64
+steps: 50
+subexperiments:
+  truncation_942a:
+    arm: pwe
+    binary_forward: true
+    direct_weight: 0.25
+    schedule: [4, 5, 6, 7, 8, 9, 10, 11]
+    max_g2_grid: [4, 9, 16, 25]
+    expected_planewaves: [13, 29, 49, 81]
+    reuse_max_g2: [9]
+  regularization_942b:
+    arms: [pwe, cnn]
+    modes:
+      none: {tv_l2: 0.0, isolation_l2: 0.0}
+      tv_only: {tv_l2: 0.6, isolation_l2: 0.0}
+      iso_only: {tv_l2: 0.0, isolation_l2: 1.0}
+      tv_plus_iso: {tv_l2: 0.6, isolation_l2: 1.0}
+    reuse_modes: [tv_plus_iso]
+guidance:
+  step_l2: 0.55
+  tau: 0.002
+  delta: 0.008
+mpb:
+  resolution: 64
+  polarization: te
+  bands: 11
+  epsilon: [1.0, 8.9]
+  tolerance: 1.0e-7
+  centered_side: 9
+wsl_audit_samples: 8
+budget:
+  gpu_h: 0.4
+  cpu_core_h: 12.0
+  status: pending_user_confirmation

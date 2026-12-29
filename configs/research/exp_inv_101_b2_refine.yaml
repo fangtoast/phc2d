@@ -1,0 +1,45 @@
+experiment_id: EXP-INV-101
+reference: EXP-INV-099
+lattice: square
+polarization: TE
+epsilon_air: 1
+materials: [8.9,11.4]
+bands: [2,3]
+objective: 2*(min(B3)-max(B2))/(min(B3)+max(B2))
+frequency_A_aux: 0.43
+seed: 202610101
+budget_cumulative: [600,8]
+prior_used: [85.804,0.815]
+remote_cap: [510,7]
+roles: {M9: FEM-MPB, N56: proposal}
+design_grids: [64,128,256]
+acceptance: {sampling: 0.0005, resolution: 0.0005, strict_interval: true}
+mesh: [9,17,25,33,49]
+baseline: [0.23943167199950025,0.3259351773493469]
+
+cpu_partition: amd_m9_768
+gpu_partition: gpu_4090
+mpb:
+  grid_64: [128, 160, 192, 256]
+  grid_128_or_256: [256, 384, 512, 768]
+  local_steps: [0.02, 0.01, 0.005]
+  tolerance: 1.0e-7
+geometry:
+  initial_sobol_per_worker: 64
+  subsequent_proposals_per_worker: 24
+  rounds: 7
+  high_grid_evaluations_max: [128, 48]
+  boundary_steps: [64, 42]
+feedback:
+  initial_models: EXP-INV-034
+  seeds: [20262381, 20262382, 20262383]
+  samples_per_seed: 96
+  optimizer: AdamW
+  batch: 16
+  learning_rate: 0.00004
+  snapshots: [0, 200, 600]
+  weighting: exp_relative_to_group_best
+  temperature: 0.003
+  progress_checks: [four_point_fem, coarse_mpb, dense_mpb]
+  coarse_rerank_top: 2
+  additional_edit_steps: 80

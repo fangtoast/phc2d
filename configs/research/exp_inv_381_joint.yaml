@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-381
+source: ../EXP-INV-338_202612200424
+goal: 0.44
+epsilon: 8.9
+offset: 0.000511917256122876
+sizes: {old: [8,16,32], new: [8,16,32,48,64,96]}
+steps: 1000
+resolution: 128
+workers: 12
+budget: M9 12 cores 10 minutes maximum 2 core hours

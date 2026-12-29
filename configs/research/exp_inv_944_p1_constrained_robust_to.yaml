@@ -1,0 +1,134 @@
+experiment_id: EXP-INV-944
+title: A-P1 无扩散多起点工艺约束三场景鲁棒拓扑优化基线
+stage: A-P1
+seed: 20269440
+
+fabrication:
+  reference_wavelength_nm: 1550.0
+  etch_offset_nm: 10.0
+  design_grid_side: 64
+  drc_audit_side: 128
+  tiers:
+    ebl_100kv:
+      name: tier_ebl_100kv
+      min_bridge_nm: 60.0
+      min_hole_nm: 70.0
+      min_curvature_radius_nm: 35.0
+      etch_offset_nm: 10.0
+    foundry_duv:
+      name: tier_foundry_duv
+      min_bridge_nm: 120.0
+      min_hole_nm: 140.0
+      min_curvature_radius_nm: 70.0
+      etch_offset_nm: 10.0
+
+tasks:
+  - task_id: T1_B2B3_EBL_AIR
+    lower_band: 2
+    tier: ebl_100kv
+    period_nm: 720.0
+    upper_frequency_ceiling: 0.65
+    cladding_3d: air_suspended
+  - task_id: T2_B2B3_EBL_BOX
+    lower_band: 2
+    tier: ebl_100kv
+    period_nm: 720.0
+    upper_frequency_ceiling: 0.45
+    cladding_3d: sio2_box
+  - task_id: T3_B3B4_EBL_AIR
+    lower_band: 3
+    tier: ebl_100kv
+    period_nm: 730.0
+    upper_frequency_ceiling: 0.65
+    cladding_3d: air_suspended
+  - task_id: T4_B4B5_EBL_LC
+    lower_band: 4
+    tier: ebl_100kv
+    period_nm: 960.0
+    upper_frequency_ceiling: 0.63
+    cladding_3d: air_suspended
+  - task_id: T5_B4B5_FOUNDRY_LC
+    lower_band: 4
+    tier: foundry_duv
+    period_nm: 960.0
+    upper_frequency_ceiling: 0.63
+    cladding_3d: air_suspended
+
+optimization:
+  n_clusters: 10
+  families: [gaussian_field, voronoi_network, harmonic_torus, warped_holes]
+  robust_steps: 36
+  nominal_steps: 72
+  learning_rate: 0.085
+  filter_scale_factor: 1.05
+  beta_start: 16.0
+  beta_end: 48.0
+  envelope_temperature: 0.004
+  lambda_ceiling: 12.0
+  lambda_tv: 0.02
+  fill_bounds: [0.22, 0.85]
+  lambda_fill: 8.0
+  max_g2: 25
+  k_grid_side: 9
+  epsilon_material: 11.4
+
+classical_baseline:
+  top_k_mpb: 3
+  circle_radii: [0.20, 0.24, 0.28, 0.31, 0.34, 0.37, 0.40, 0.43]
+  square_half_widths: [0.22, 0.26, 0.30, 0.34, 0.38]
+  bridged_rings:
+    - {r_outer: 0.44, r_inner: 0.22, bridge_width: 0.09}
+    - {r_outer: 0.43, r_inner: 0.20, bridge_width: 0.11}
+    - {r_outer: 0.42, r_inner: 0.18, bridge_width: 0.13}
+    - {r_outer: 0.40, r_inner: 0.16, bridge_width: 0.15}
+    - {r_outer: 0.38, r_inner: 0.15, bridge_width: 0.16}
+  dual_circles:
+    - {r_center: 0.28, r_corner: 0.20}
+    - {r_center: 0.30, r_corner: 0.24}
+    - {r_center: 0.32, r_corner: 0.26}
+    - {r_center: 0.34, r_corner: 0.22}
+    - {r_center: 0.26, r_corner: 0.26}
+    - {r_center: 0.30, r_corner: 0.16}
+    - {r_center: 0.35, r_corner: 0.18}
+  diagonal_veins:
+    - {w_diag: 0.14, w_orth: 0.00}
+    - {w_diag: 0.18, w_orth: 0.00}
+    - {w_diag: 0.22, w_orth: 0.00}
+    - {w_diag: 0.13, w_orth: 0.11}
+    - {w_diag: 0.16, w_orth: 0.14}
+
+mpb_2d:
+  k_grid_side: 9
+  resolution: 64
+  convergence_resolution: 128
+  convergence_k_grid_sides: [9, 13]
+  mesh_size: 3
+  eigensolver_tolerance: 1.0e-7
+  band_guard_count: 2
+
+slab_3d_soi:
+  slab_thickness_nm: 220.0
+  epsilon_si_1550: 12.1
+  epsilon_sio2_1550: 2.085136
+  supercell_lz_over_a: 3.5
+  resolution_xy: 20
+  resolution_z: 16
+  mesh_size: 3
+  eigensolver_tolerance: 1.0e-5
+  k_points_2d:
+    - [0.25, 0.0]
+    - [0.375, 0.0]
+    - [0.5, 0.0]
+    - [0.5, 0.167]
+    - [0.5, 0.333]
+    - [0.5, 0.5]
+    - [0.375, 0.375]
+    - [0.25, 0.25]
+    - [0.375, 0.1875]
+
+resources:
+  device: cuda
+  max_workers: 8
+  max_wall_clock_seconds: 1800.0
+  max_gpu_hours: 0.5
+  max_cpu_core_hours: 4.0

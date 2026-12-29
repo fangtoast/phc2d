@@ -1,0 +1,19 @@
+# Dense verification of a two-target edit panel
+
+Draft for internal research review. The builder makes a standalone ZIP only after the full acquisition and analysis of EXP-INV-148. The preflight checks the original 96 structures and one previously selected edit. It provides no estimate of the unfinished comparison.
+
+## Offline verification
+
+In a clean extraction of the completed archive, run `python -I verify.py` with Python 3.11 or newer and NumPy 2.x. Keep logs outside the extraction. Verification reads numerical arrays only. It does not invoke a solver or load model weights. A successful check confirms consistency of the tables and calculations, including negative outcomes. Check the actual decision in `results.json` under `all.comparisons.broad-original.passed`.
+
+The panel contains 32 families with two target frequencies, 0.76 and 0.80. The original three actions are retention, a thin-bridge edit and an ordinary boundary edit. All but families 2, 11 and 18 also have a pair in the opposite direction. The original actions, sparse measurements, and the extra edit in family 9 were already known. The full comparison is a completion of that panel. The sensitivity calculation drops family 9 entirely.
+
+## Inputs and outputs
+
+- `transfer.npz` and `history.csv` contain frozen observations, geometry flags, masks and sparse actions from 145. The verifier independently reconstructs ten policies and their separate and shared query counts. The geometry flags are inputs.
+- `grid.npy` maps sparse indices to wave vectors. In `measurements.npz`, each family and action has a prefix such as `9_3_`. The arrays store coordinates, bands 8 and 9, cumulative stage lengths, and the two higher-resolution probes at the recorded extremal locations. The verifier recomputes extrema, sampling and resolution differences, and compares sparse observations at the same coordinates.
+- `ledger.json` records mask hashes, source experiments, solver checks and timing. The total covers the 57 new structures. For family 24, action 4, the controller stopped before writing a completion record. The total includes a conservative 1,000 seconds covering the first attempt and downtime until detection, plus the measured continuation. The builder verifies that 13 saved blocks match the final spectrum. The reused edit in family 9 is timed separately.
+- `requests.csv` contains one row per family, target and policy. The denominator for statuses includes every request. Regret uses only families where every available action converged. The best dense margin in this common pool is the reference for all ten policies.
+- `results.json` contains paired changes in regret. Negative differences favor the candidate. Two targets stay together when resampling families. For the adverse comparison, identical actions cancel and different choices incur both recorded error radii. A primary improvement also requires retained hits, repairs and screened hits to stay at least as high and unresolved counts to stay at most as high.
+
+These are finite-grid checks. The two higher resolutions probe previously located extrema. Neither error radius guarantees a continuum bound. The bundle is intended for the authors. AI assistance was used to implement verification. Review identity and redistribution rights before sharing.

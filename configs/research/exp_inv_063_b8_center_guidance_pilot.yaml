@@ -1,0 +1,14 @@
+# Paired B8 center-guidance development pilot.
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+experiment_id: EXP-INV-063
+stable_run: runs/20261210/EXP-INV-058_202612100101
+frequency_run: runs/20261210/EXP-INV-059_202612100319
+center_gate_run: runs/20261210/EXP-INV-062_202612100442
+training_seed: 20262381
+sampling_seed: 20267901
+frequencies: [0.76, 0.80]
+sampling: {count: 64, batch_size: 16, variance_type: posterior}
+guidance: {cutoff: 15, width_max_pixels: 8, center_max_pixels: 8, timestep: 0, grid_side: 9}
+budget: {max_new_dense_spectra: 128, max_allocated_cpu_hours: 213, m9_reserved_cpu_hours: 202.6666666667, wsl_reserved_cpu_hours: 8, max_gpu_card_hours: 1.0}

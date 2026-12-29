@@ -1,0 +1,7 @@
+budget: M9 8 cores 74 min after 8850769 environment OOM, total under 10 core hours
+experiment_id: EXP-INV-509
+shards: 1
+source: ../EXP-INV-494_202612201633
+structures: 8
+task_sha256: 1756156fc1b37ff13d03b61837fcd8a6abf7c6ab90da17ccf352d23016fba3a5
+workers: 8

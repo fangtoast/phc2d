@@ -1,0 +1,28 @@
+experiment_id: EXP-INV-132
+scope: post_hoc_replay
+seeds: [20262381, 20262382, 20262383]
+masks: runs/20261214/EXP-INV-092_202612141006
+rosters:
+  20262381: d6911f19b90fd95adf9a89a8f90adc859451cc9583b5f0288f6454b759e3f1fe
+  20262382: 88b87212b38ea6b73d454f61f5ea3b16cb13c6fe15332ca9f5d5bd9009b84d33
+  20262383: 9873e2d083874d02fc7def8f4156e2046657fab2055e91e4e79fd32aba04478b
+archive: runs/20261215/EXP-INV-118_202612150935
+feedback: runs/20261215/EXP-INV-121_202612151033
+stopping: runs/20261215/EXP-INV-122_202612151058
+transfer: runs/20261215/EXP-INV-130_202612151644
+lock: 364b2830602dd58f25ecbfea1328cadd97e19a5fc6c4b3146e910112528be0c9
+ready: 485a5120746619254fd725efac57b453670ddf025c372465713b4130ef1cba84
+primary: direction
+control: two
+schedules:
+  full: [8]
+  four: [4, 8]
+  two: [2, 8]
+  lower: [1, 8]
+  upper: [1, 8]
+  limiting: [1, 8]
+  direction: [1, 8]
+  reverse: [1, 8]
+  sequential: [1, 2, 3, 4, 5, 6, 7, 8]
+bootstrap: {seed: 20261215, draws: 10000}
+budget: {local_minutes: 5, remote_jobs: 0, mpb_calls: 0, new_fees: false}

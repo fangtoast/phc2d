@@ -1,0 +1,11 @@
+experiment_id: EXP-INV-382
+source: ../EXP-INV-381_202612200753
+initial: ../EXP-INV-338_202612200424
+labels: [old_32_both,new_32_both,new_48_both,new_64_both]
+primary: new_48_both
+resolutions: [128,160,192]
+workers: 12
+goal: 0.44
+epsilon: 8.9
+mesh: 128
+budget: M9 12 cores 12 minutes maximum 2.4 core hours

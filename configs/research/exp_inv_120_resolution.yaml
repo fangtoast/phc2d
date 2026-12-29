@@ -1,0 +1,13 @@
+experiment_id: EXP-INV-120
+source: runs/20261215/EXP-INV-119_202612151015
+measurements: runs/20261215/EXP-INV-118_202612150935
+seed: 20262382
+cases:
+  27: runs/20261214/EXP-INV-092_202612141006/20262382/block04/b04part1/mpb/out/cell_2
+  99: runs/20261214/EXP-INV-092_202612141006/20262382/block05/b05part1/mpb/out/cell_4
+windows:
+  original: [128, 160, 192]
+  middle: [192, 224, 256]
+  fine: [256, 320, 384]
+solver: {lower_band: 8, mesh_size: 3, tolerance: 0.0005, replay_atol: 0.00001}
+budget: {workers: 2, local_minutes: 25, remote_jobs: 0, new_fees: false}

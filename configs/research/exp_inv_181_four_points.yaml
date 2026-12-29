@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-181
+points: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+threshold: 0.0005
+rows: 1361
+allocated: 4
+minutes: 5

@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-749
+source: .
+predict: .
+field: ../EXP-INV-748_202612210859
+table: ../EXP-INV-674_202612210537
+epsilon: 8.9
+size: 336
+groups: 56

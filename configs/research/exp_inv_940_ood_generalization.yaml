@@ -1,0 +1,54 @@
+experiment_id: EXP-INV-940
+status: draft
+assets: EXP-INV-901
+reuse_runs:
+  split_indices: runs/20261228/EXP-INV-897_202612280033
+  unseen_freq_panel: runs/20261228/EXP-INV-938_202612280726
+dataset:
+  path: data/gap_balanced_9000_v51_frequency/positive.h5
+  samples_per_band: 800
+  bands: [1, 2, 3, 4]
+subexperiments:
+  unseen_geometry_940a:
+    train_winding_families: [[2, 0]]
+    heldout_winding_families: [[1, 1], [0, 2], [1, 0], [0, 1]]
+    verified_counts:
+      in_domain_2_0: 1783
+      heldout_non_2_0: 1417
+      per_band_2_0: {1: 716, 2: 133, 3: 647, 4: 287}
+    models: [cnn, convnext, fno, pwe]
+    targets_source: EXP-INV-938
+  unseen_task_940b:
+    option: A_default
+    train_bands: [1, 2, 3]
+    heldout_bands: [4]
+    targets:
+      4: [0.59341, 0.61659]
+    models: [none, cnn, convnext, fno, pwe]
+    dense_mpb_side: 15
+priors: [20262381, 20262382, 20262383]
+noise: [20269371, 20269372, 20269373]
+count: 64
+steps: 50
+guidance:
+  schedule: [4, 5, 6, 7, 8, 9, 10, 11]
+  step_l2: 0.55
+  tv_l2: 0.6
+  isolation_l2: 1.0
+  tau: 0.002
+  delta: 0.008
+  direct_weight: 0.25
+  max_g2: 9
+  binary_forward: [pwe]
+mpb:
+  resolution: 64
+  polarization: te
+  bands: 11
+  epsilon: [1.0, 8.9]
+  tolerance: 1.0e-7
+  centered_side: 9
+wsl_audit_samples: 16
+budget:
+  gpu_h: 1.0
+  cpu_core_h: 35.0
+  status: pending_user_confirmation

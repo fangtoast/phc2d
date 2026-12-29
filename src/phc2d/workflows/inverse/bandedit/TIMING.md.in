@@ -1,0 +1,18 @@
+# Paired MPB timing for two target frequencies
+
+Draft for author review. Run `python -I verify.py` from an otherwise empty extraction using Python 3.11 or newer and NumPy 2.x. Keep logs outside this directory. The check reads saved spectra and times without invoking MPB. It cannot reproduce elapsed times on a different workstation.
+
+## What is compared
+
+The two panels contain 46 development families and 32 previously opened families. Each family has two requests, at 0.76 and 0.80. Both policies reuse the same timed 52-point parent measurement. The parent is charged to each policy when comparing totals and counted once in actual acquisition. A separate four-point warmup counts toward the acquisition budget only.
+
+- `best` samples two positions on each edit. Its upper bound is the smallest observed distance to either band edge for that target. It completes the most promising remaining edits in rounds until none can beat a fully measured choice. The two targets can share an edit.
+- `directed` determines the edit direction separately from each target's limiting parent edge, then measures the union of the required edits at all eight positions. Three families without opposite edits use the available pair.
+
+Both can keep the parent. The reference uses every available edit at eight points. This experiment tests sparse decisions and measurement time on fixed inputs. It does not establish dense feasibility or include geometry generation, parent sampling design, process-pool startup, warmup, archiving or offline validation in policy times.
+
+## What to inspect
+
+`results.json` separates wall time, child-only wall time, solver CPU time, points, rounds and order effects for each panel. The sign is best minus directed. The paired interval resamples whole families 10,000 times within each panel. A timing advantage requires both panels to have an upper 95% interval endpoint below zero and both policies to match every reference choice. The final PASS from the verifier means the arithmetic and records agree. Read the separate Boolean decision for the research outcome.
+
+The verifier checks the exact file inventory and digests. It binds the roster, reference observations and earlier traces to the original lock. It recomputes 156 reference choices, replays both policies on the measured arrays, accounts for every query and checks both panels' statistics. `case_0` through `case_77` follow roster order. The start record retains only the input lock. The original lock also identifies acquisition dependencies that are not needed to replay the records. AI assistance was used to implement the checks. Review identity and redistribution permissions before sharing.

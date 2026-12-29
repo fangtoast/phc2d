@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 292" role="img" aria-labelledby="title description" font-family="Segoe UI,Microsoft YaHei,sans-serif" fill="#13394c">
+  <title id="title">圆柱半径变化前后的第一处 TM 带隙</title>
+  <desc id="description">沿相同采样路径，频率 0.38 在左侧间隔内，在右侧间隔上方。</desc>
+  <rect width="720" height="292" rx="8" fill="#f7fafb"/>
+  <g font-size="17" font-weight="600" text-anchor="middle">
+    <text x="231" y="31">r/a = 0.20</text>
+    <text x="515" y="31">r/a = 0.26</text>
+  </g>
+  <!-- Frequency f is plotted at y = 460 - 900 f. -->
+  <g stroke="#c6d6dd" fill="none">
+    <path d="M75 55H666M75 100H666M75 145H666M75 190H666M75 235H666"/>
+  </g>
+  <g font-size="14" text-anchor="end">
+    <text x="58" y="31">a/λ</text>
+    <text x="58" y="60">0.45</text><text x="58" y="105">0.40</text>
+    <text x="58" y="150">0.35</text><text x="58" y="195">0.30</text><text x="58" y="240">0.25</text>
+  </g>
+  <g fill="#c8ecde">
+    <rect x="134" y="84.601" width="194" height="122.544"/>
+    <rect x="418" y="151.426" width="194" height="87.444"/>
+  </g>
+  <path d="M134 84.601h194M134 207.145h194M418 151.426h194M418 238.87h194" stroke="#146b5d" stroke-width="2.5"/>
+  <path d="M75 118H633" stroke="#b94d16" stroke-width="2.5" stroke-dasharray="8 5"/>
+  <text x="642" y="123" font-size="16" font-weight="bold" fill="#a24110">0.38</text>
+  <g font-size="16" text-anchor="middle">
+    <text x="231" y="76">0.41711</text><text x="231" y="228">0.28095</text>
+    <text x="515" y="144">0.34286</text><text x="515" y="259">0.24570</text>
+    <text x="231" y="173" fill="#14584a">目标在间隔内</text>
+    <text x="515" y="201" fill="#14584a">目标高于上带边</text>
+  </g>
+</svg>

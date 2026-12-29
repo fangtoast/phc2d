@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-307
+fixed: ../EXP-INV-288_202612200101
+symmetric: ../EXP-INV-292_202612200110
+replicates: 20000
+bootstrap: 307
+budget: WSL single thread 120 seconds

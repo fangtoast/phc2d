@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-449
+source: ../EXP-INV-448_202612201321
+n: 78
+seed: 449
+replicates: 20000
+axis: [13, 14]
+diag: [15, 16]

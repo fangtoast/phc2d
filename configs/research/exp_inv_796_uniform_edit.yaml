@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-796
+source: ../EXP-INV-748_202612210859
+reference: ../EXP-INV-782_202612211057
+development: ../EXP-INV-740_202612210825
+scale: ../EXP-INV-774_202612211025
+evaluation: ../EXP-INV-783_202612211057
+epsilon: 8.9

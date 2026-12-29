@@ -1,0 +1,5 @@
+experiment_id: EXP-INV-820
+source: ../EXP-INV-809_202612211251
+result: ../EXP-INV-810_202612211251
+seed: 820
+replicates: 20000

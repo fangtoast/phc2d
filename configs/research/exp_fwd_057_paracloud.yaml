@@ -1,0 +1,10 @@
+base: configs/research/exp_fwd_057_translation_edge.yaml
+base_sha256: e28d5737dbd0ea985f090dcd735f870d4fe77a3af8f678df7aef4ef0cb2dae20
+platform: n40
+partition: gpu_4090
+gpu_name: NVIDIA GeForce RTX 4090
+torch: 2.1.2+cu118
+cpus_per_task: 6
+minutes_per_task: 148
+checkpoint_margin_minutes: 5
+max_parallel: 8

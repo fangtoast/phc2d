@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-376
+sources: [../EXP-INV-362_202612200641, ../EXP-INV-365_202612200655, ../EXP-INV-367_202612200703, ../EXP-INV-375_202612200731]
+cache: ../EXP-INV-373_202612200726
+starts: [32,0,0,0]
+counts: [32,64,32,22]
+epsilon: 8.9
+seed: 376
+replicates: 20000
+budget: WSL meep_env one thread 300 s

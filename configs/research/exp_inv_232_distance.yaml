@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-232
+source: ../EXP-INV-230_202612192040
+single: ../EXP-INV-218_202612191814
+families: 32
+side: 4
+pixels: 32
+seed: 232
+draws: 20000
+quantiles: [0.0125, 0.9875]
+budget: WSL 1 CPU 180 seconds

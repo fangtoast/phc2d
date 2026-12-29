@@ -1,0 +1,24 @@
+experiment_id: EXP-INV-897
+manifest: 5480d3d6ee23be2586962a58f8069b29fe4dcd6491332b41c02cb0594cc4f5df
+geometry: 6056615315a34ac4b67ca1b177a6a481fca76c03bfa2b42b8806c436c3ed00fd
+targets: [0.29, 0.43, 0.49, 0.59]
+seed: 20269001
+prior: EXP-INV-089/unet_flow/20262381
+steps: 50
+windows: [[4,42],[4,29]]
+isolation: [35,45]
+pwe_steps: [4,9,15,20,26,31,37,42]
+bases: [1,2,4,5,10,25]
+points: [6,7,41]
+fork_step: 16
+small: 13
+dense: 81
+tau: 0.002
+delta: 0
+tv_l2: 0.6
+physics_l2: 3.0
+isolation_l2: 1.0
+grid: centered_9
+mpb: {resolution: 64, polarization: te, bands: 11, epsilon: [1, 8.9], tolerance: 1.0e-7}
+budget: {cpu_core_h: 6, gpu_h: 1, candidates: 1024}
+cnn_script_sha256: 0e5801ce3f068171095a78fb4a00a2cc817526bfdfadf0b232839c1aa0b736db

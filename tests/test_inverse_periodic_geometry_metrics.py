@@ -56,3 +56,18 @@ def test_empty_phase_and_invalid_raster_are_explicit():
         periodic_binary_geometry_metrics(np.full((12, 12), .5), opening_radius_pixels=1)
     with pytest.raises(ValueError, match='radius'):
         periodic_binary_geometry_metrics(np.ones((12, 12)), opening_radius_pixels=3)
+
+
+def test_winding_distinguishes_seam_islands_stripes_and_networks():
+    from phc2d.data.periodic_geometry import periodic_winding_rank
+
+    a = np.zeros((12, 12), bool)
+    a[3, [0, -1]] = True
+    assert periodic_winding_rank(a) == 0
+    a[3] = True
+    assert periodic_winding_rank(a) == 1
+    a[:, 6] = True
+    assert periodic_winding_rank(a) == 2
+    diagonal = np.eye(12, dtype=bool)
+    assert periodic_winding_rank(diagonal) == 0
+    assert periodic_winding_rank(diagonal | np.roll(diagonal, 1, axis=0)) == 1

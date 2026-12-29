@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-348
+source: ../EXP-INV-346_202612200506
+methods: [rings,energy]
+goals: [0.44,0.49]
+steps: 6
+parents: 32
+tie: 1.0e-8
+seed: 348
+replicates: 20000

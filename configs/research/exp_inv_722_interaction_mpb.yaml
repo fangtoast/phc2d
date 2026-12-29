@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-722
+sources: [../EXP-INV-709_202612210710, ../EXP-INV-712_202612210713]
+reference: ../EXP-INV-681_202612210549
+workers: 83
+seed: 722
+replicates: 20000
+budget: M9 83 cores 90 min maximum 124.5 core hours

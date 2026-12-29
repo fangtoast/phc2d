@@ -1,0 +1,23 @@
+experiment_id: EXP-INV-108
+training: runs/20261213/EXP-INV-086_202612132239/training_replay/pairs.npz
+historical: runs/20261212/EXP-INV-081_202612121204/edit_pairs.csv
+development: runs/20261213/EXP-INV-083_202612132214
+seeds: [106001, 106002, 106003, 106004, 106005, 106006, 106007, 106008, 106009]
+partition: {seed: 2026121405, folds: 3, sizes: [30], exclude_fraction: 0.01}
+band: 8
+targets: [0.76, 0.80]
+arms: [forward, siamese]
+model: {bands: 10, width: 32, antisymmetric: false}
+epochs: 24
+batch: 128
+draws: 120
+lr: 0.002
+support: {side: 9, boundary: true}
+neighbors: 8
+primary: idw/paired_minus_siamese
+bootstrap: {seed: 20261214, draws: 10000}
+budget: {max_local_minutes: 30, device: '5090', remote_jobs: 0}
+reference: runs/20261214/EXP-INV-106_202612142321
+reference_freeze: ac68d37e9f320380d1b3437d759baca21ff93c22dd6ad09a1c5427a60f70b3b7
+reference_labels: ae2214190ba6f5ca20f3d4adca128c60996a1e117f63e449b20d6d7cab83e185
+reference_meta: adaa7de48cb19a51c6cc94b8ef9ae529bca772625b5344ae2516bf10a5dd142a

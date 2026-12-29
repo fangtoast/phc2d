@@ -1,0 +1,13 @@
+experiment_id: EXP-INV-595
+source: ../EXP-INV-588_202612202309
+baseline: ../EXP-INV-589_202612202310
+raw: ../EXP-INV-591_202612202316
+fit: ../EXP-INV-594_202612202350
+epsilon: 8.9
+workers: 32
+shards: 32
+fine: 192
+seed: 595
+pairs: 16
+steps: 64
+budget: M9 16 x 64 cores 15 minutes maximum 256 core hours

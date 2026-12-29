@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-593
+source: ../EXP-INV-589_202612202310
+parent: ../EXP-INV-588_202612202309
+structures: 279
+shards: 16
+workers: 18
+seed: 593
+replicates: 20000
+budget: M9 16 x 18 cores 75 minutes maximum 360 core hours

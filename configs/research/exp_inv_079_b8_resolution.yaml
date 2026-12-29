@@ -1,0 +1,17 @@
+experiment_id: EXP-INV-079
+sources: [runs/20261210/EXP-INV-072_202612102337, runs/20261211/EXP-INV-074_202612110320, runs/20261211/EXP-INV-078_202612111230]
+selection: any_unresolved_in_074_sorted_by_mask_sha256
+base_resolution: 256
+resolution_levels: [288, 320]
+grid_sides: [9, 17, 25, 33]
+fine_sampling_gate: true
+tolerance: 0.0005
+budget: {cpu_hours: 160, gpu_hours: 0, pilot: 1, remaining: 11, minutes_per_task: 360}
+parallel_resume:
+  previous_cpu_hours_limit: 120
+  k_workers: 8
+  parallel_grid_side: 33
+  cpus: 88
+  memory_gib: 110
+  max_minutes: 50
+  validation: {reference_index: 0, grid_side: 9, max_band_delta: 0.00001, max_edge_delta: 0.000001, same_sampled_hit: true, require_speedup: true}

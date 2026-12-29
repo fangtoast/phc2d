@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-840
+source: ../EXP-INV-839_202612211717
+baseline: ../EXP-INV-815_202612211309
+shards: 32
+workers: 32
+seed: 840
+replicates: 20000
+budget: M9 32 x 32 cores 120 min max 2048 core hours

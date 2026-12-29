@@ -1,0 +1,5 @@
+experiment_id: EXP-INV-935
+reference: runs/20261228/EXP-INV-921_202612280334
+bases: [9, 36]
+bootstrap: {seed: 20269351, iterations: 10000}
+budget: {cpu_core_h: 0.05, gpu_h: 0, new_mpb: 0, shards: 3}

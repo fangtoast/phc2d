@@ -1,0 +1,46 @@
+experiment_id: EXP-INV-939
+status: draft
+assets: EXP-INV-901
+reuse_runs:
+  id_panel: runs/20261228/EXP-INV-906_202612280202
+  unseen_freq_panel: runs/20261228/EXP-INV-938_202612280726
+  split_indices: runs/20261228/EXP-INV-897_202612280033
+dataset:
+  path: data/gap_balanced_9000_v51_frequency/positive.h5
+  samples_per_band: 800
+  bands: [1, 2, 3, 4]
+  train_count: 2724
+  val_count: 476
+models:
+  reused:
+    - pwe
+    - cnn
+  added:
+    - convnext
+    - fno
+priors: [20262381, 20262382, 20262383]
+noise: [20269371, 20269372, 20269373]
+count: 64
+steps: 50
+guidance:
+  schedule: [4, 5, 6, 7, 8, 9, 10, 11]
+  step_l2: 0.55
+  tv_l2: 0.6
+  isolation_l2: 1.0
+  tau: 0.002
+  delta: 0.008
+  direct_weight: 0.25
+  max_g2: 9
+  binary_forward: [pwe]
+mpb:
+  resolution: 64
+  polarization: te
+  bands: 11
+  epsilon: [1.0, 8.9]
+  tolerance: 1.0e-7
+  centered_side: 9
+wsl_audit_samples: 12
+budget:
+  gpu_h: 0.8
+  cpu_core_h: 25.0
+  status: pending_user_confirmation

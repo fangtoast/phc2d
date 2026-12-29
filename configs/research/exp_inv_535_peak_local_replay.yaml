@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-535
+source: ../EXP-INV-532_202612201910
+epsilon: 8.9
+workers: 64
+mesh: 192
+budget: M9 64 cores 12 minutes maximum 12.8 core hours

@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-880
+path: ../EXP-INV-879_202612220806
+source: ../EXP-INV-877_202612220801
+workers: 32
+shards: 32
+seed: 871
+replicates: 20000
+max_cases: 4524
+budget: M9 32 x 32 cores 330 min max 5632 core hours

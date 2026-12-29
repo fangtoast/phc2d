@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-503
+source: ../EXP-INV-468_202612201513
+shape: ../EXP-INV-478_202612201557
+index: 2
+contact: 1
+seed: 503
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+budget: archived FEM only

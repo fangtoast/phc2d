@@ -1,0 +1,11 @@
+experiment_id: EXP-INV-625
+source: ../EXP-INV-624_202612210228
+base: ../EXP-INV-620_202612210159
+grid: ../EXP-INV-615_202612210112
+reuse: ../EXP-INV-622_202612210211
+epsilon: 8.9
+fine: 192
+workers: 32
+shards: 32
+seed: 625
+budget: M9 16 x 64 cores 20 minutes max 341.34 core hours

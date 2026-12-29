@@ -1,0 +1,17 @@
+# Validate local PWE center-gradient directions against dense MPB.
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+experiment_id: EXP-INV-062
+stable_run: runs/20261210/EXP-INV-058_202612100101
+frequency_run: runs/20261210/EXP-INV-059_202612100319
+proxy_gate_run: runs/20261210/EXP-INV-061_202612100429
+parents:
+  - {training_seed: 20262381, frequency: 0.76, noise_id: 43, category: target_below}
+  - {training_seed: 20262381, frequency: 0.80, noise_id: 51, category: target_above}
+  - {training_seed: 20262382, frequency: 0.76, noise_id: 53, category: target_below}
+  - {training_seed: 20262382, frequency: 0.76, noise_id: 14, category: target_above}
+  - {training_seed: 20262383, frequency: 0.80, noise_id: 51, category: target_below}
+  - {training_seed: 20262383, frequency: 0.76, noise_id: 62, category: target_above}
+perturbation: {lower_band: 8, cutoff: 15, grid_side: 9, pixels: 8, directions: [toward, away], neighborhood: periodic_four_neighbor_boundary}
+budget: {max_new_dense_spectra: 12, max_allocated_cpu_hours: 31, m9_reserved_cpu_hours: 25.3333333333, wsl_reserved_cpu_hours: 4, max_gpu_card_hours: 0.25}

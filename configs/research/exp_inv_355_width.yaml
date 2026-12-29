@@ -1,0 +1,15 @@
+experiment_id: EXP-INV-355
+source: ../EXP-INV-354_202612200554
+lower_band: 3
+polarization: TE
+epsilon: [1,8.9]
+tolerance: 0.0005
+base_resolution: 128
+resolution_levels: [160,192]
+grid_sides: [9,17,25,33]
+workers: 12
+slices: 1
+cases: [[9,0.49],[12,0.44],[29,0.49]]
+methods: [rings,energy,near]
+structures: 12
+budget: M9 12 workers 120 minutes maximum 24 core hours

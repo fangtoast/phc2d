@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-569
+source: ../EXP-INV-561_202612202130
+added: ../EXP-INV-567_202612202147
+epsilon: 8.9
+workers: 64
+fine: 192
+seed: 569
+doses: [2,4,8,16]
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+budget: M9 64 cores 20 minutes maximum 21.34 core hours

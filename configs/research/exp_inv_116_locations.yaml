@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-116
+reference: runs/20261215/EXP-INV-114_202612150756
+sampling: runs/20261215/EXP-INV-109_202612150021
+panels: [dev, 086_B8, 102_B8]
+conditions: [parent, spread, mixed, predicted]
+queries: {parent: 52, children: 8, anchors: 4}
+primary: {panel: dev, model: siamese, decision: direct, rule: mixed, control: parent}
+bootstrap: {seed: 20261215, draws: 10000}
+budget: {device: '5090', local_minutes: 20, remote_jobs: 0, new_fees: false}

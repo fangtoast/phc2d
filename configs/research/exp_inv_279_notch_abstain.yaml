@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-279
+source: ../EXP-INV-274_202612192323
+frozen: ../EXP-INV-277_202612192333
+dense: ../EXP-INV-275_202612192324
+notch: ../EXP-INV-278_202612192334
+threshold: 0
+parents: 32
+replicates: 20000
+bootstrap_seed: 279

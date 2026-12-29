@@ -96,6 +96,53 @@ def build_full_cell_material_function(mp: Any, structure: FullCellStructureSpec)
     return material
 
 
+def binary_material_selector(structure: FullCellStructureSpec):
+    """Pack the K5 harmonics once for MPB's scalar subpixel callbacks."""
+    if structure.generator_family != "unified_fourier_binary":
+        return lambda x,y: int(structure.evaluate_material_weight(x,y))
+    params = structure.parameters
+    modes = params["modes"]
+    mx,my,cos,sin = (np.asarray([m.get(key,0.) for m in modes],dtype=float)
+                     for key in ("mx","my","cos","sin"))
+    threshold = params["normalization_mean"] + params["normalization_std"]*params["threshold"]
+    guard = 1e-12*(1+np.abs(cos).sum()+np.abs(sin).sum())
+
+    def select(x,y):
+        phase = (2*np.pi)*(mx*x+my*y)
+        diff = cos@np.cos(phase)+sin@np.sin(phase)-threshold
+        if abs(diff)<=guard:
+            return int(structure.evaluate_material_weight(x,y))
+        return int(diff>0)
+    return select
+
+
+def make_adaptive_te_solver(structure: FullCellStructureSpec, config: FullCellMpbBandSolverConfig):
+    """Reuse one MPB material initialization across successive TE point sets."""
+    if config.polarization.upper() != "TE" or structure.material_kind != "binary":
+        raise ValueError("Adaptive solver requires binary TE")
+    mp, mpb = load_mpb_modules()
+    media = (mp.Medium(epsilon=structure.epsilon_air), mp.Medium(epsilon=structure.epsilon_material))
+    select = binary_material_selector(structure)
+
+    def material(p):
+        return media[select(p.x,p.y)]
+
+    count = config.num_bands + config.band_guard_count
+    solver = mpb.ModeSolver(num_bands=count, geometry_lattice=mp.Lattice(size=mp.Vector3(1,1,0)),
+                            default_material=material, resolution=config.resolution,
+                            mesh_size=config.mesh_size, tolerance=config.eigensolver_tolerance)
+    solver.init_params(mp.EVEN_Z, True)
+
+    def solve(points):
+        freqs = []
+        for x,y in points:
+            solver.solve_kpoint(mp.Vector3(float(x), float(y)))
+            freqs.append(list(solver.freqs))
+        return _normalize_freqs(np.asarray(freqs), len(points), count,
+                                band_order_policy=config.band_order_policy)[:, :config.num_bands]
+    return solve
+
+
 def build_periodic_binary_material_function(mp: Any, grid: np.ndarray, *,
                                             epsilon_air: float, epsilon_material: float):
     """Map a square periodic binary cell raster to MPB's material callback.

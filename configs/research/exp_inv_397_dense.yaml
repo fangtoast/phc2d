@@ -1,0 +1,9 @@
+budget: M9 125 cores 120 minutes maximum 250 core hours
+experiment_id: EXP-INV-397
+original: ../EXP-INV-377_202612200741
+replicates: 20000
+seed: 397
+source: ../EXP-INV-396_202612200910
+structures: 125
+task_sha256: 711f12070dacee1bda6c81b7b61a443025334bda31b3a512eb5333a4adc628ae
+workers: 125

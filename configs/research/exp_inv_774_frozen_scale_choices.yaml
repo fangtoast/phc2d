@@ -1,0 +1,12 @@
+experiment_id: EXP-INV-774
+source: ../EXP-INV-749_202612210859
+pred: ../EXP-INV-749_202612210859
+reference: ../EXP-INV-771_202612211015
+development: ../EXP-INV-773_202612211022
+arms:
+- raw
+- single
+- direction
+- band
+- pooled
+- local

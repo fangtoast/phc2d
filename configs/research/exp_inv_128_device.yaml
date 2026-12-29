@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-128
+cpu: runs/20261215/EXP-INV-125_202612151132
+native: runs/20261215/EXP-INV-126_202612151158
+cpu_lock: 7f3f0f8c13597a0a2fc429b07ae4aed2003ebdd58b82fe79be15c563442a8955
+native_lock: 0a7bc15ccab379d85da52c67ab1c39d5a4dba9052f9d097ab19622bdbf9b23dc
+seeds: [20262381, 20262382]
+bands: [2, 3]
+budget: {device: RTX 5090, local_minutes: 10, remote_jobs: 0, mpb_calls: 0, new_fees: false}
+tolerance: 0.0000001

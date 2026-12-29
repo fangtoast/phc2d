@@ -1,0 +1,15 @@
+experiment_id: EXP-INV-357
+parents: ../EXP-INV-304_202612200150
+solver: ../../20261219/EXP-INV-222_202612192019
+bank: ../EXP-INV-317_202612200226
+pairs: ../EXP-INV-356_202612200614
+anchors: [16,64]
+sizes: [16,32,64]
+workers: 16
+count: 32
+epsilon: 8.9
+mesh: 128
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+bootstrap: 357
+replicates: 20000
+budget: M9 16 single-thread workers 10 min max 2.67 core hours

@@ -1,0 +1,15 @@
+# Three-seed B2 and B3 bidirectional frequency-control regression.
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+experiment_id: EXP-INV-060
+stable_run: runs/20261210/EXP-INV-058_202612100101
+b8_frequency_run: runs/20261210/EXP-INV-059_202612100319
+training_seeds: [20262381, 20262382, 20262383]
+sampling_seeds: {20262381: 20268101, 20262382: 20268102, 20262383: 20268103}
+requests:
+  - {lower_band: 2, frequencies: [0.39, 0.43]}
+  - {lower_band: 3, frequencies: [0.44, 0.49]}
+sampling: {count: 64, batch_size: 16, variance_type: posterior}
+guidance: {cutoff: 15, max_pixels: 8, timestep: 0, grid_side: 9}
+budget: {max_new_dense_spectra: 768, max_allocated_cpu_hours: 1250, max_gpu_card_hours: 3.5, m9_reserved_cpu_hours: 1216, wsl_reserved_cpu_hours: 24, worker_cpu_reserved_hours: 10}

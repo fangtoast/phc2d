@@ -1,0 +1,11 @@
+experiment_id: EXP-INV-927
+source: runs/20261228/EXP-INV-908_202612280225
+dense: runs/20261228/EXP-INV-913_202612280255
+features: runs/20261228/EXP-INV-910_202612280239
+small: runs/20261228/EXP-INV-914_202612280309
+large: runs/20261228/EXP-INV-917_202612280320
+neighbors: [1, 4, 8, 16]
+primary: 8
+seed: 20269271
+iterations: 10000
+budget: {cpu_core_h: 0.12, new_mpb: 0, gpu_h: 0}

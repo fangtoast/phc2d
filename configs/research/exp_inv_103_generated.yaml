@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-103
+scope: exploratory_generated_replay
+source: runs/20261214/EXP-INV-092_202612141006
+panels: [20262381, 20262382]
+fits: [original, refit]
+comparison: learned_minus_center84
+resampling_unit: shared_noise_offset

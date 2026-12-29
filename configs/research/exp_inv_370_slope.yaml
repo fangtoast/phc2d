@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-370
+data: [../EXP-INV-364_202612200652, ../EXP-INV-365_202612200655, ../EXP-INV-367_202612200703]
+first: ../EXP-INV-362_202612200641
+train: 32
+epsilon: 8.9
+seed: 370
+replicates: 20000
+budget: WSL single-thread read-only replay, no solver

@@ -1,0 +1,18 @@
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+experiment_id: EXP-INV-043
+dataset_dir: runs/20261201/EXP-INV-027_202612011735/source_data
+dataset_manifest_sha256: 5480d3d6ee23be2586962a58f8069b29fe4dcd6491332b41c02cb0594cc4f5df
+geometry_sha256: 6056615315a34ac4b67ca1b177a6a481fca76c03bfa2b42b8806c436c3ed00fd
+request: {lower_band: 8, diagnostic_frequency: 0.80}
+excluded_intervals: [[0.775, 0.785], [0.795, 0.805]]
+interior_margin_fraction: 0.1
+parents:
+  - {group: 'field:1385091805', position: 2066}
+  - {group: 'F10:8047', position: 352}
+  - {group: 'F50:20319', position: 4984}
+  - {group: 'K5:2232', position: 2360}
+perturbation: {pixels: 32, seed: 20264503, attempts_per_direction: 100, preserve_periodic_component_counts: true}
+solver: {polarization: TE, num_bands: 10, epsilon_air: 1.0, epsilon_material: 8.9, base_resolution: 128, resolution_levels: [160, 192], grid_sides: [9, 17, 25, 33], tolerance: 0.0005, fine_sampling_gate: true}
+budget: {max_new_dense_spectra: 8, max_wsl_allocated_cpu_hours: 16, timeout_seconds_per_spectrum: 7190, gpu_card_hours: 0, training: false}

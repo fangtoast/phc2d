@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-109
+reference: runs/20261214/EXP-INV-108_202612142350
+response: runs/20261214/EXP-INV-106_202612142321
+arms: [original, mirror, farthest, historical, adaptive]
+acquisition: {extra: 40, batch: 8, length: 0.055, residual_sd: 0.0015, noise: 0.0001, beta: 1.5, separation: 0.035}
+methods: [siamese, paired]
+primary: siamese/adaptive_minus_farthest
+bootstrap: {seed: 20261215, draws: 10000}
+budget: {local_minutes: 20, remote_jobs: 0, device: '5090'}

@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-780
+source: ../EXP-INV-740_202612210825
+model: ../EXP-INV-738_202612210822
+old: ../EXP-INV-707_202612210701
+ref: ../EXP-INV-744_202612210833
+direction: ../EXP-INV-762_202612210936
+evaluation: ../EXP-INV-779_202612211041
+arms: [no_contact, total, shared, direction]
+seed: 780
+replicates: 20000

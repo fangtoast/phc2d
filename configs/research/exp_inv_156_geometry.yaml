@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-156
+lower_band: 3
+generated: runs/20261204/EXP-INV-034_202612041213/candidate_physical.csv
+original: runs/20261201/EXP-INV-027_202612011735/source_data
+manifest: 5480d3d6ee23be2586962a58f8069b29fe4dcd6491332b41c02cb0594cc4f5df
+seed: 156
+bootstrap: 1000
+budget: local CPU 1 core hour, no new solver calls

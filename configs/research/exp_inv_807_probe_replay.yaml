@@ -1,0 +1,12 @@
+experiment_id: EXP-INV-807
+source: ../EXP-INV-806_202612211244
+original: ../EXP-INV-804_202612211241
+epsilon: 8.9
+workers: 32
+shards: 32
+fine: 192
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+seed: 783
+replicates: 20000
+budget: M9 16 jobs x 64 cores 100 min max 1706.67 core hours
+size: 360

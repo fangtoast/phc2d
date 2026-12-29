@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-178
+source: runs/20261219/EXP-INV-177_202612191157
+tolerances: [0.0005, 0.001, 0.002]
+expected: [32, 244]
+platform: M9
+cpu: 1
+minutes: 5
+retry: {allocated_cpu: 4, threads: 1, minutes: 3, total_core_hour_cap: 0.21, reason: environment_unpack_oom}

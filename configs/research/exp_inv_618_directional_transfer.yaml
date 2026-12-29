@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-618
+source: ../EXP-INV-617_202612210137
+labels: ../EXP-INV-614_202612210111
+folds: 5
+seed: 618
+shrink: 10
+steps: 7
+budget: WSL CPU single thread 5 minutes

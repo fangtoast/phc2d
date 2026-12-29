@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-871
+path: ../../20261221/EXP-INV-862_202612212318
+matched: ../../20261221/EXP-INV-863_202612212320
+cache: ../../20261221/EXP-INV-852_202612212200
+workers: 32
+shards: 32
+seed: 871
+replicates: 20000
+max_cases: 3000
+budget: M9 32 x 32 cores 240 min max 4096 core hours

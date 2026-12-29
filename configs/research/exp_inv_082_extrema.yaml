@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-082
+source: runs/20261212/EXP-INV-081_202612121204
+split: development
+grid_sides: [9, 17, 25, 33]
+near: 0.0005
+thresholds: [0.0005, 0.001]
+new_mpb: 0

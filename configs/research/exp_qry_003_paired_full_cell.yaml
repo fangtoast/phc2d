@@ -1,0 +1,32 @@
+experiment_id: EXP-QRY-003
+dataset:
+  path: data/full_cell_binary_fourier_k5_bz9_10000_xingyi_v1.h5
+  sha256: 7d2c6bef128c7ee61e0c5ca0eb9561b95992ccf8e53f325274c4889752ea86b6
+  grid_field: material_area_fraction_grid_64
+model:
+  width: 64
+  depth: 6
+  modes: [12, 12]
+training:
+  epochs: 300
+  effective_batch_size: 64
+  micro_batch_size: 64
+  validation_batch_size: 64
+  cpu_threads: 4
+  learning_rate: 0.0005
+  min_learning_rate: 0.00001
+  weight_decay: 0.00001
+  max_seconds: 6450
+seeds: [0, 1, 2]
+heads: [dense, k_conditioned]
+budget:
+  gpu_hours_max_including_preflight_and_retries: 12
+  cpu_core_hours_max_including_preflight_and_retries: 64
+  stop_before_exceeding: true
+selection:
+  metric: validation_b2_b10_mre
+  tie_break: earliest_epoch
+evaluation:
+  test_labels_loaded_during_training: false
+  heldout_041: sealed
+  independent_mpb_required: true

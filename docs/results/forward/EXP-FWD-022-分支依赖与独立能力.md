@@ -101,7 +101,7 @@ D 是各样本 renorm 预测变化的相对 Frobenius 范数均值，不是 MRE�
 
 <a id="attribution"></a>
 
-## 四、跨域及内部 attribution
+## 四、跨域及内部 attribution { #cross-domain-attribution }
 
 下列改善在两种 kernel、三个 seed 中均成立，各 seed CI 均不跨 0：
 
@@ -132,7 +132,7 @@ R_C 基于归一化全矩阵 MSE 的 absolute Gradient×Activation，不是 MRE 
 
 per-band 与 per-k 产物已生成，但空间模式的跨 seed 稳定性及 BH-FDR 尚未完成，本页不作 band/k 显著机制主张。G1 不升级 EXP-FWD-020 的收敛状态；没有物理因果或独立能力结论。
 
-原始证据在 N40 `/HOME/scw6g7a/run/phc2d/runs/20260916/EXP-FWD-022_g1_validation_202609161602/`；本地镜像为仓库 `runs/20260916/EXP-FWD-022_g1_validation_202609161602/`，终态文件 `results.json`、`metrics.json`。原始产物不发布到文档站，路径是证据定位信息而非公开下载链接。失败 G0 作业 5460192 保留；修正执行使用 efc8309，G0=5460397、G1=5460685、finalizer=5460686。
+原始证据在 N40 项目目录下的 `runs/20260916/EXP-FWD-022_g1_validation_202609161602/`；本地镜像为仓库 `runs/20260916/EXP-FWD-022_g1_validation_202609161602/`，终态文件 `results.json`、`metrics.json`。原始产物不发布到文档站，路径是证据定位信息而非公开下载链接。失败 G0 作业 5460192 保留；修正执行使用 efc8309，G0=5460397、G1=5460685、finalizer=5460686。
 
 <a id="capability"></a>
 
@@ -218,7 +218,7 @@ per-band 与 per-k 产物已生成，但空间模式的跨 seed 稳定性及 BH-
 
 ### 6.5 原始证据与下一决策
 
-有效 campaign 在 N40 `/HOME/scw6g7a/run/phc2d/runs/20260917/EXP-FWD-022_capability_202609171226/`，部署 commit `f4f1625aad3d70654ccd1167c89e7fc40a5eb139`。GPU 准入 `5461528`、Binary 数组 `5461531`、Graded 数组 `5462590`、finalizer `5462591` 均已完成且 exit 0。两批训练使用默认每卡 60GB、单 GPU/6 CPU、最多并发 3；没有改变科学合同。
+有效 campaign 在 N40 项目目录下的 `runs/20260917/EXP-FWD-022_capability_202609171226/`，部署 commit `f4f1625aad3d70654ccd1167c89e7fc40a5eb139`。GPU 准入 `5461528`、Binary 数组 `5461531`、Graded 数组 `5462590`、finalizer `5462591` 均已完成且 exit 0。两批训练使用默认每卡 60GB、单 GPU/6 CPU、最多并发 3；没有改变科学合同。
 
 本地镜像为仓库相同 `runs/20260917/EXP-FWD-022_capability_202609171226/`：224 个小型 JSON/CSV/YAML 文件已与 N40 SHA256 核对，不含数据集或 checkpoint。定位文件为 `freeze.json`、`task_manifest.csv`、`config.resolved.yaml`、`mixed_data_manifest.json`、`results.json`，三张结果表及每项训练终态文件。原始产物不发布到文档站。旧 `EXP-FWD-022_capability_202609171224` 的提交失败记录与部署 `56c1e0f` 保留为修正 lineage；原显式内存参数被平台拒绝，不计为训练结果。
 

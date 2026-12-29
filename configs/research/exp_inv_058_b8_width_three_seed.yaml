@@ -1,0 +1,24 @@
+# Independent three-seed B8 delivery with frozen final-step width guidance.
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+experiment_id: EXP-INV-058
+pilot_run: runs/20261209/EXP-INV-057_202612092331
+geometry_run: runs/20261209/EXP-INV-052_202612091917
+base_geometry_run: runs/20261203/EXP-INV-032_202612032250
+base_training_config: runs/20261209/EXP-INV-045_202612090812/control_training.yaml
+lineage_evidence: runs/20261209/EXP-INV-051_202612091742
+pilot_checkpoint: runs/20261209/EXP-INV-052_202612091917/high/checkpoint_step_4500.pt
+pilot_checkpoint_sha256: 1f6fbba08f2dc06bc7e7610fa8c41a9bfaf47f34bd152003cbe3aa8658eb2b41
+initial_checkpoints:
+  20262382: {path: runs/20261203/EXP-INV-032_202612032250/checkpoints/20262382.pt, sha256: e5b2dc1e1b503d2338aca62a62636e00a3414a901b5d8c0c782d454c512831d4}
+  20262383: {path: runs/20261203/EXP-INV-032_202612032250/checkpoints/20262383.pt, sha256: e76597c4689edfd8772e6bda3ba489ee396014f8d1ce5061afbb393becc9d0f4}
+seeds:
+  - {training: 20262381, sampling: 20267901}
+  - {training: 20262382, sampling: 20267902, allocation: 20268082}
+  - {training: 20262383, sampling: 20267903, allocation: 20268083}
+request: {lower_band: 8, frequency: 0.80}
+sampling: {count: 64, batch_size: 16, variance_type: posterior}
+guidance: {cutoff: 15, max_pixels: 8, timestep: 0, grid_side: 9}
+training: {steps: 5000, evaluation_step: 4500, daughter_draws: 8192}
+budget: {max_gpu_card_hours: 3.0, max_allocated_cpu_hours: 326, max_new_dense_spectra: 192, wsl_reserved_cpu_hours: 12, preparation_reserved_cpu_hours: 4, worker_cpu_reserved_hours: 6, per_batch_m9_reserved_cpu_hours: 101.3333333333}

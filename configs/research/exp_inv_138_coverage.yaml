@@ -1,0 +1,15 @@
+experiment_id: EXP-INV-138
+scope: revealed_B8_equal_points
+prior: runs/20261215/EXP-INV-137_202612152043
+hashes:
+  lock.json: 3f1db76c5716a2714ca571511fa10931a36d7cb53dee467ed9b3119350a73227
+  decisions.json: d44500e2469b0f0438863512e955030dafd547200dda5de0dc5444b5624987c8
+plans:
+  20262381: [runs/20261215/EXP-INV-118_202612150935/20262381_plans.npz, a43aab8dda8a1fe6a1295cfbdfa691833be4f90df1e421e8794e758872ca5c09]
+  20262382: [runs/20261215/EXP-INV-118_202612150935/20262382_plans.npz, c07edc6329cda695f4c29753dd7f9244cadee72c3ddfc33f700f392966b24413]
+  20262383: [runs/20261215/EXP-INV-130_202612151644/evaluate/control.npz, 763bd73112f6fb1aeb1d4a70f2251bd56e2d4a8f8fe9f9fbd9fadaf05289c7a8]
+primary: both8
+control: broad16
+router: scores/original/siamese/adaptive52
+bootstrap: {seed: 20261215, draws: 10000}
+budget: {local_minutes: 5, remote_jobs: 0, mpb_calls: 0, new_fees: false}

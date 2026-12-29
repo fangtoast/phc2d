@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-621
+labels: ../EXP-INV-614_202612210111
+fields: ../EXP-INV-617_202612210137
+model: ../EXP-INV-618_202612210138
+seed: 621
+positions: 32
+steps: 7
+budget: WSL CPU single thread 5 minutes

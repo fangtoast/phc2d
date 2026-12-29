@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-555
+source: ../EXP-INV-552_202612202058
+epsilon: 8.9
+workers: 64
+fine: 192
+missing: 4985
+budget: M9 64 cores 10 minutes maximum 10.67 core hours
+retry: 8855357 OOM after 78s, collect cycles after each solve, retry capped at 480s

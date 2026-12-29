@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-844
+source: ../EXP-INV-842_202612211747
+width: 0.0005
+tolerance: 0.001
+seed: 844
+replicates: 20000
+budget: WSL Ubuntu meep_env local replay only

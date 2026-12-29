@@ -1,0 +1,11 @@
+experiment_id: EXP-INV-887
+source: ../EXP-INV-886_202612220846
+parents: ../../20261221/EXP-INV-849_202612212150
+epsilon: 8.9
+workers: 32
+shards: 32
+fine: 192
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+seed: 887
+replicates: 20000
+budget: M9 16 x 64 cores 55 min max 938.67 core hours

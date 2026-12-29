@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-859
+source: ../EXP-INV-854_202612212206
+cached: ../EXP-INV-851_202612212155
+fields: ../EXP-INV-850_202612212151
+distance: 0.125
+threshold: 0.0005
+groups: 61
+seed: 859
+replicates: 20000
+budget: WSL Ubuntu meep_env 1 thread 30 min

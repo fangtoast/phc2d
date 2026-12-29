@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-206
+source: ../EXP-INV-204_202612191635
+parents: ../EXP-INV-175_202612191104
+start: 80
+stop: 98
+count: 5796
+epsilon: 8.9
+mesh: 128
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+workers: 64

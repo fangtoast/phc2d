@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-679
+source: ../EXP-INV-678_202612210538
+parent: ../EXP-INV-675_202612210538
+mesh: 192
+epsilon: 8.9
+workers: 128
+distance: 0.0625
+budget: M9 128 cores 25 minutes max 53.34 core hours

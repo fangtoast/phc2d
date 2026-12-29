@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-645
+mpb: ../EXP-INV-635_202612210252
+source: ../EXP-INV-634_202612210251
+seven: ../EXP-INV-643_202612210339
+dual: ../EXP-INV-644_202612210342
+budget: Ubuntu meep_env single thread 5 minutes

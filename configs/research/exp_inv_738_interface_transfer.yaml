@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-738
+source: ../EXP-INV-707_202612210701
+field: ../EXP-INV-716_202612210729
+baseline: ../EXP-INV-733_202612210806
+seed: 738
+replicates: 20000
+
+reference: ../EXP-INV-735_202612210815
+arms: [constant, perimeter, separate, shared, universal, table]

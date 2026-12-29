@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-834
+original: ../EXP-INV-804_202612211241
+field: ../EXP-INV-805_202612211242
+new: ../EXP-INV-819_202612211337
+fixed: ../EXP-INV-828_202612211449
+distance: 0.125
+seed: 834
+replicates: 20000

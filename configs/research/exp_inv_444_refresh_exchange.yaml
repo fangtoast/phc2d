@@ -1,0 +1,13 @@
+experiment_id: EXP-INV-444
+source: ../EXP-INV-438_202612201154
+epsilon: 8.9
+mesh: 128
+fine: 192
+changes: 8
+steps: 5
+rounds: 2
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+seed: 444
+allocation: 48
+workers: 22
+budget: M9 48 cores up to 45 minutes maximum 36 core hours

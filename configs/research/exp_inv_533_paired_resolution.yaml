@@ -1,0 +1,5 @@
+experiment_id: EXP-INV-533
+source: ../EXP-INV-520_202612201814
+seed: 533
+replicates: 20000
+resolutions: [128,160,192]

@@ -1,0 +1,16 @@
+experiment_id: EXP-INV-402
+source: ../EXP-INV-366_202612200702
+training: ../EXP-INV-400_202612200931
+starts: 32
+regions: 4
+mesh: 128
+fine: 192
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+epsilon: 8.9
+workers: 80
+seed: 402
+replicates: 20000
+ridge: 0.0001
+budget: M9 80 cores 12 min maximum 16 core hours
+
+threshold: 0.5

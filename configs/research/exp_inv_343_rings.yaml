@@ -1,0 +1,12 @@
+experiment_id: EXP-INV-343
+patch: ../EXP-INV-317_202612200226
+baseline: ../EXP-INV-325_202612200320
+test: ../EXP-INV-326_202612200322
+learn: ../EXP-INV-311_202612200209
+reference: ../EXP-INV-310_202612200208
+rings: [1,2,4]
+ridge: 0.001
+bootstrap: 343
+replicates: 20000
+parents: 32
+source: ../EXP-INV-302_202612200143

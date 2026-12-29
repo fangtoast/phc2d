@@ -1,0 +1,12 @@
+experiment_id: EXP-INV-713
+source: ../EXP-INV-707_202612210701
+baseline: ../EXP-INV-704_202612210653
+history: ../EXP-INV-703_202612210652
+epsilon: 8.9
+workers: 32
+shards: 32
+fine: 192
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+seed: 707
+replicates: 20000
+budget: M9 16 jobs x 64 cores 60 min max 1024 core hours

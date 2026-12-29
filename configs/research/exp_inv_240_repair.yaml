@@ -1,0 +1,13 @@
+experiment_id: EXP-INV-240
+parents: ../EXP-INV-215_202612191802
+reference: ../EXP-INV-222_202612192019
+parent: 23
+target: 0.49
+epsilon: 8.9
+mesh: 128
+offset: 0.000511917256122876
+step: 64
+workers: 4
+queries: 60
+methods: [four, six, score_only, rotated]
+budget: M9 4 cores 300 s

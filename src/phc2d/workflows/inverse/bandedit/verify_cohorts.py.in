@@ -1,0 +1,68 @@
+"""Compare the three generated cohorts with the archive of missed and perturbed parents."""
+from pathlib import Path
+from hashlib import sha256
+import subprocess,sys,csv,json
+import numpy as np
+
+assert __debug__
+p=Path(__file__).resolve().parent
+for line in (p/'SHA256SUMS').read_text().splitlines():
+    assert sha256((p/line[66:]).read_bytes()).hexdigest()==line[:64]
+subprocess.run([sys.executable,'-I','verify_edges.py'],cwd=p,check=True)
+with (p/'cases.csv').open() as f:
+    misses={(int(r['seed']),int(r['row'])):r for r in csv.DictReader(f)}
+assert len(misses)==700
+scenarios=json.loads((p/'scenarios.json').read_bytes())
+assert len(scenarios)==14
+checks=[]
+all_ids=set()
+for seed in (20262381,20262382,20262383):
+    d=dict(np.load(p/(str(seed)+'_data.npz')))
+    a=dict(np.load(p/(str(seed)+'_choices.npz')))['skip_both']
+    assert len(a)==len(d['masks'])==256
+    repair=[]
+    original=d['status'][:,0]
+    clean=(original=='hit') & d['clean'][:,0]
+    for i in range(256):
+        t=float(d['targets'][i,0])
+        noise=int(d['noise'][i])
+        key=sha256(d['masks'][i,0].tobytes()).hexdigest()
+        if original[i]=='miss':
+            row=misses.pop((seed,i))
+            assert t==float(row['frequency']) and noise==int(row['noise'])
+            assert d['matched'][i]==bool(int(row['matched']))
+            for j,label in enumerate(('parent','thin','broad')):
+                if j and not d['matched'][i]:continue
+                np.testing.assert_array_equal(d['edges'][i,j],[float(row[label+'_'+x]) for x in ('lower','upper')])
+                assert d['status'][i,j]==row[label+'_status']
+                assert d['error'][i,j]==float(row[label+'_error'])
+                assert d['converged'][i,j]==bool(int(row[label+'_converged']))
+            if 'hit' in d['status'][i,1:]:repair.append(i)
+        if not clean[i]:continue
+        item=scenarios.pop(key)
+        assert key not in all_ids
+        all_ids.add(key)
+        assert seed==item['seed'] and noise==item['noise'] and t==item['frequency']
+        cases=item['scenarios']
+        assert [r['offset'] for r in cases]==[-1/512,0,1/512]
+        nominal=cases[1]
+        np.testing.assert_array_equal(d['edges'][i,0],[nominal['lower'],nominal['upper']])
+        assert nominal['uncertainty']==d['error'][i,0] and nominal['status']=='hit'
+        for case in cases:
+            margin=min(t-case['lower'],case['upper']-t)
+            assert case['converged'] and case['margin']==margin
+            assert case['status']==('unresolved' if abs(margin)<=case['uncertainty'] else 'hit' if margin>0 else 'miss')
+        width=min(r['upper'] for r in cases)-max(r['lower'] for r in cases)
+        assert width==item['signed_width']
+        assert min(r['margin'] for r in cases)==item['worst']
+        assert any(r['status']=='miss' for r in cases)
+        checks.append((seed,i,key,width,item['worst']))
+    assert repair==([208] if seed==20262382 else [])
+    chosen=d['status'][np.arange(len(a)),a]
+    assert np.flatnonzero((original=='miss')&(chosen=='hit')).tolist()==repair
+    assert ((chosen=='hit') & (original=='hit')).sum()==(original=='hit').sum()
+    print(seed,'parent hits',int((original=='hit').sum()),'screened',int(clean.sum()),
+          'misses',int((original=='miss').sum()),'unresolved',int((original=='unresolved').sum()),
+          'repairs selected',repair)
+assert not misses and not scenarios and len(checks)==14 and max(x[3] for x in checks)<0
+print('PASS 768 requests, 700 missed parents, 14 screened nominal parents, zero common hits')

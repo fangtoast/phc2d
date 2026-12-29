@@ -1,0 +1,19 @@
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+experiment_id: EXP-INV-042
+request: {lower_band: 8, frequency: 0.80}
+training_seed: 20262381
+evaluation_seed: 20264211
+count: 64
+batch_size: 16
+diffusion_checkpoint: runs/20261203/EXP-INV-032_202612032250/checkpoints/20262381.pt
+diffusion_sha256: 597a190e5894f23fd248aa4fc9f7fae188c86140e4d8c0a07104690bc831c19e
+baseline_run: runs/20261208/EXP-INV-037_202612081007
+weak_guidance_run: runs/20261209/EXP-INV-040_202612090133
+strong_guidance_run: runs/20261209/EXP-INV-041_202612090211
+surrogate_checkpoint: checkpoints/model_vault_v1/backup_packages/core_models_v1_20260915/models/EXP-FWD-020/k5_binary/kernel3_baseline/seed_0/c8a30e043891.pt
+surrogate_sha256: c8a30e043891ad645fefbb8d9285009a90371ace5725a275df1e9986e9a2c79e
+guidance: {beta: 1000, step_size: 0.80, first_timestep: 148, last_timestep: 20, interval: 4}
+solver: {polarization: TE, num_bands: 10, epsilon_air: 1.0, epsilon_material: 8.9, base_resolution: 128, resolution_levels: [160, 192], grid_sides: [9, 17, 25, 33], tolerance: 0.0005, fine_sampling_gate: true}
+budget: {max_new_dense_masks: 64, max_allocated_cpu_hours: 106, wsl_reserved_cpu_hours: 4, max_gpu_card_hours: 2, estimated_cpu_hours_per_new_mask: 1.1135880208333333}

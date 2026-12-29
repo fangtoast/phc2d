@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-393
+dense: ../EXP-INV-378_202612200744
+channel: ../EXP-INV-340_202612200436
+paired: ../EXP-INV-338_202612200424
+tolerance: 0.0005
+identity_tolerance: 0.00001
+goal: 0.44

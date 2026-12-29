@@ -1,0 +1,15 @@
+experiment_id: EXP-INV-360
+source: ../EXP-INV-354_202612200554
+bank: ../EXP-INV-317_202612200226
+pairs: ../EXP-INV-356_202612200614
+k: [-0.5,-0.5]
+band: 4
+polarization: TE
+sizes: [16,64]
+workers: 32
+segments: 16
+epsilon: 8.9
+mesh: 128
+count: 32
+tolerance: 0.00001
+budget: M9 32 workers 10 minutes max 5.34 core hours

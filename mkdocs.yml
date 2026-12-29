@@ -3,8 +3,8 @@
 # Email: fangtoast@foxmail.com
 # Copyright (c) 2026 fangtoast. All rights reserved.
 
-site_name: phc2d 文档
-site_description: 二维光子晶体数据、神经代理、逆向设计与真实求解器复核文档
+site_name: phc2d 技术文档
+site_description: 从目标能带到二维光子晶体结构，了解逆向设计、正向预测、物理复核与器件研究。
 site_author: fangtoast
 repo_url: https://github.com/fangtoast/phc2d
 repo_name: fangtoast/phc2d
@@ -20,7 +20,12 @@ theme:
   name: material
   language: zh
   font: false
+  logo: assets/figures/cell-b.svg
+  favicon: assets/figures/cell-b.svg
   features:
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
     - navigation.path
     - navigation.footer
     - toc.follow
@@ -54,7 +59,9 @@ markdown_extensions:
   - pymdownx.arithmatex:
       generic: true
   - pymdownx.details
-  - pymdownx.highlight
+  - pymdownx.tasklist
+  - pymdownx.highlight:
+      pygments_lang_class: true
   - pymdownx.superfences:
       custom_fences:
         - name: mermaid
@@ -65,7 +72,9 @@ extra_css:
   - assets/stylesheets/extra.css
 extra_javascript:
   - assets/javascripts/redirect.js
+  - assets/javascripts/sections.js
   - assets/javascripts/search-input.js
+  - assets/javascripts/band-demo.js
   - assets/javascripts/mathjax.js
   - assets/javascripts/mathjax-vendor/tex-svg-full.js
   - assets/javascripts/mermaid-vendor/mermaid.min.js
@@ -95,92 +104,124 @@ exclude_docs: |
   !results/representation_benchmark_20260821.md
   !results/representation_benchmark_20260825.md
 
+# The article sequence follows the research question across the subject tabs.
+extra:
+  reading_path:
+    - index.md
+    - 概念/项目全景.md
+    - planning/生成式逆向/按目标频率设计光子晶体.md
+    - inverse/README.md
+    - inverse/methods/生成与几何编辑.md
+    - data/README.md
+    - data/methods/主动学习.md
+    - forward/README.md
+    - forward/methods/模型选择与带边误差.md
+    - physics/README.md
+    - 概念/MPB与布里渊区.md
+    - 概念/Meep有限阵列与散射.md
+    - 结果/README.md
+  tutorial_path:
+    - 开始/用MPB计算第一张能带图.md
+    - 开始/从能带判断设计是否合格.md
+    - 开始/第一次正向预测.md
+    - 指南/逆向候选与回放.md
+    - 指南/MPB回放已有候选.md
+    - 指南/分级复现.md
+
 nav:
-  - 开始使用:
-      - 首页: index.md
-      - 首次使用:
-          - 阅读路线: 开始/README.md
-          - 安装环境: 开始/安装与环境.md
-          - 第一次预测能带: 开始/第一次正向预测.md
-          - 快速上手: 开始/快速上手.md
-      - 基础概念:
-          - 项目全景: 概念/项目全景.md
-          - 光子晶体任务: 概念/光子晶体任务.md
-          - 二维光子晶体与 Maxwell 方程: 概念/物理基础.md
-  - 数据建设:
-      - 数据建设概览: data/README.md
-      - 数据与表征:
-          - 数据与表征: 概念/数据与表征.md
-          - 全胞双路线: data/methods/全胞双路线.md
-      - 生成与验收:
-          - 数据生成: 指南/数据生成.md
-          - 当前结论: data/results.md
-          - 研究规划: data/planning/README.md
-  - 正向预测:
-      - 正向预测概览: forward/README.md
-      - 模型与操作:
-          - 正向与查询代理: forward/methods/正向与查询代理.md
-          - 训练与评估: 指南/训练与评估.md
-      - 结果与进展:
-          - 当前结论: forward/results.md
-          - 研究规划: forward/planning/README.md
-          - 面向逆向设计的正向代理: forward/planning/面向逆向设计的正向代理.md
-          - 专题文献:
-              - 书目与引用: forward/planning/文献/README.md
-              - 光子晶体与物理验证: forward/planning/文献/光子晶体与物理验证.md
-              - 算子学习与主动选样: forward/planning/文献/算子学习与主动选样.md
-              - 代理误差的定位与干预: forward/planning/文献/代理误差的定位与干预.md
+  - 项目入门:
+      - 认识 phc2d:
+          - 文档首页: index.md
+          - 从设计需求到光子器件: 概念/项目全景.md
+          - 设计一个覆盖 0.57 的晶胞: planning/生成式逆向/按目标频率设计光子晶体.md
+          - 从手头的材料开始: 开始/README.md
+      - 技术教程:
+          - 安装与环境检查: 开始/安装与环境.md
+          - 用 MPB 计算第一张能带图: 开始/用MPB计算第一张能带图.md
+          - 用频率数组验算带隙: 开始/从能带判断设计是否合格.md
+          - 第一次正向预测: 开始/第一次正向预测.md
+          - 复现一个已有实验: 指南/分级复现.md
+      - 按需补充物理基础:
+          - 晶胞、能带与 Bloch 定理: 概念/物理基础.md
+          - 从结构、频谱到本征场: 概念/光子晶体任务.md
   - 逆向设计:
-      - 逆向设计概览: inverse/README.md
-      - 目标与方法:
-          - 带隙目标与两条设计路线: inverse/methods/README.md
-          - 候选生成与排序原理: 方法/逆向设计与物理回放.md
-          - 生成与排序候选（V2）: 指南/逆向候选与回放.md
-      - 复算与进展:
-          - MPB 回放已有候选: 指南/MPB回放已有候选.md
-          - 当前结论: inverse/results.md
-          - v51 生成式阶段报告: reports/生成式逆向设计阶段报告_20261202.md
-          - 实验证据: inverse/evidence/README.md
-          - 研究规划: inverse/planning/README.md
-  - 物理验证:
-      - 物理验证概览: physics/README.md
-      - 求解与判读:
-          - MPB 与布里渊区: 概念/MPB与布里渊区.md
-          - Meep 有限阵列与散射: 概念/Meep有限阵列与散射.md
-          - M9、N40、N56 与数据交接: 指南/超算物理任务.md
-      - 结果与进展:
-          - 当前结论: physics/results.md
-          - 研究规划: physics/planning/README.md
-  - 参考手册:
-      - 参考手册概览: 参考/README.md
-      - 接口与配置:
-          - TargetSpec: 参考/TargetSpec.md
-          - 稳定 Python API: 参考/API.md
-          - 公共 API 与兼容性: 参考/公共API与兼容性.md
-          - CLI 与配置: 参考/CLI与配置.md
-      - 数据与指标:
-          - 数据模式与运行产物: 参考/数据模式与运行产物.md
-          - 公式与指标: 参考/公式与指标/README.md
-      - 实现索引:
-          - 方法知识库: 方法/README.md
-          - 核心代码导航: 参考/核心代码导航.md
-          - 参考文献与论文取舍: 参考/参考文献.md
+      - 从目标到结构:
+          - 给定能带，怎样反求结构: inverse/README.md
+          - 带隙目标与设计路线: inverse/methods/README.md
+      - 生成与优化:
+          - 条件生成与几何编辑: inverse/methods/生成与几何编辑.md
+          - 筛选、排序与物理回放: 方法/逆向设计与物理回放.md
+      - 实践与进展:
+          - 从四选二到 V2 候选排序: 指南/逆向候选与回放.md
+          - 逆向设计的结论与下一步: inverse/results.md
+  - 正向预测:
+      - 用模型估计能带:
+          - 为什么需要正向代理: forward/README.md
+          - 全谱预测与连续查询: forward/methods/正向与查询代理.md
+      - 判断预测是否可靠:
+          - 模型选择与带边误差: forward/methods/模型选择与带边误差.md
+          - 本征场预测与物理残差: 方法/本征场与PINO.md
+      - 实践与进展:
+          - 训练模型与冻结评估: 指南/训练与评估.md
+          - 正向预测的结论与下一步: forward/results.md
+  - 数据建设:
+      - 从晶胞到训练样本:
+          - 什么样的数据支持设计: data/README.md
+          - 结构表征、频谱与划分: 概念/数据与表征.md
+          - 二值与渐变全胞的生成: data/methods/全胞双路线.md
+      - 让系统自主探索:
+          - 主动选样与数据回灌: data/methods/主动学习.md
+      - 实践与进展:
+          - 生成并检查一批数据: 指南/数据生成.md
+          - 数据建设的结论与下一步: data/results.md
+  - 物理与器件:
+      - 周期晶胞的验证:
+          - 设计结果怎样才可信: physics/README.md
+          - MPB、布里渊区与带边收敛: 概念/MPB与布里渊区.md
+      - 从晶胞走向器件:
+          - 有限阵列、波导与 Meep: 概念/Meep有限阵列与散射.md
+      - 实践与进展:
+          - 用 MPB 复算 V2 候选: 指南/MPB回放已有候选.md
+          - 物理验证的结论与下一步: physics/results.md
   - 研究索引:
-      - 当前结果总览: 结果/README.md
-      - 结果与复现:
-          - 证据等级: 概念/研究主线与证据等级.md
-          - 实验与证据库: results/README.md
-          - 分级复现: 指南/分级复现.md
-          - 研究规划总览: planning/README.md
-      - 历史记录:
+      - 当前研究进展:
+          - 项目结论与研究瓶颈: 结果/README.md
+          - 各领域研究规划: planning/README.md
+          - 从几何编辑到可控设计: inverse/planning/从几何编辑到可控逆向设计.md
+          - 正向模型重构计划: forward/planning/正向模型重构计划.md
+          - 面向逆向设计的正向代理: forward/planning/面向逆向设计的正向代理.md
+      - 实验与证据:
+          - 按领域与实验编号查证: results/README.md
+          - 如何理解证据等级: 概念/研究主线与证据等级.md
+          - 阶段报告与专题图集: reports/README.md
+      - 文献与历史:
+          - 研究方法与文献: 参考/参考文献.md
+          - 专题文献与书目: forward/planning/文献/README.md
           - 历史计划: planning/历史计划索引.md
           - 历史档案: 历史档案.md
+  - 参考手册:
+      - 数学与物理:
+          - 如何使用参考手册: 参考/README.md
+          - 符号、单位、带隙与指标: 参考/公式与指标/README.md
+          - 频谱误差的统计口径: 参考/频谱多指标合同.md
+      - 数据与接口:
+          - 数据模式与运行产物: 参考/数据模式与运行产物.md
+          - 预测目标 TargetSpec: 参考/TargetSpec.md
+          - Python API: 参考/API.md
+          - CLI 与配置: 参考/CLI与配置.md
+      - 模型与实现:
+          - 模型目录与身份: 参考/模型目录.md
+          - 方法与实现对照: 方法/README.md
   - 工程维护:
-      - 工程维护概览: engineering/README.md
-      - 架构与发布:
-          - 架构与兼容: engineering/methods/README.md
-          - 文档与源码协作: collaboration.md
-          - 维护与发布: 指南/维护与发布.md
-      - 工程进展:
-          - 核验结果: engineering/results.md
-          - 工程规划: engineering/planning/README.md
+      - 理解代码:
+          - 从研究任务追踪数据流: engineering/README.md
+          - 系统架构与依赖: 参考/系统架构.md
+          - 核心代码导航: 参考/核心代码导航.md
+          - 公共接口与兼容性: 参考/公共API与兼容性.md
+      - 开发与运行:
+          - 扩展模型与工作流: engineering/methods/README.md
+          - 超算任务与跨机交接: 指南/超算物理任务.md
+          - 测试、构建与发布: 指南/维护与发布.md
+      - 协作与维护:
+          - 文档、源码与实验同步: collaboration.md
+          - 工程核验与下一步: engineering/results.md

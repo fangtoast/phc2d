@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-284
+source: ../../20261219/EXP-INV-275_202612192324
+reference: ../../20261219/EXP-INV-261_202612192230
+pairs: ../../20261220/EXP-INV-283_202612200022
+policies: [four, axis12, diagonal12, both20, uniform, axis, dual]
+tolerance: 0.0005
+structures: 143

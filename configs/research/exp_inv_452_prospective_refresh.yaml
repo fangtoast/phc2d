@@ -1,0 +1,13 @@
+experiment_id: EXP-INV-452
+source: ../EXP-INV-448_202612201321
+epsilon: 8.9
+mesh: 128
+fine: 192
+changes: 8
+steps: 5
+rounds: 2
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+seed: 452
+allocation: 96
+workers: 44
+budget: M9 96 cores up to 75 minutes maximum 120 core hours

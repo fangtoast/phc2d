@@ -1,0 +1,12 @@
+experiment_id: EXP-INV-311
+prefix: ../EXP-INV-298_202612200129
+tree: ../EXP-INV-299_202612200133
+source: ../EXP-INV-302_202612200143
+baseline: ../EXP-INV-303_202612200147
+bootstrap: 311
+replicates: 20000
+interval: 0.9833333333333333
+budget: WSL single thread 180 seconds
+
+reference: ../EXP-INV-310_202612200208
+ridge: 0.001

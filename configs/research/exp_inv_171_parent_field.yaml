@@ -1,0 +1,11 @@
+experiment_id: EXP-INV-171
+source: runs/20261219/EXP-INV-169_202612190558/tasks.json
+task_sha256: ab78b05d8eeb61b1d7a01ea65b4efbe42618561a78771283664bf6295c3bef6f
+solver: runs/20261215/EXP-INV-127_202612151513/kit/fe.py
+epsilon: 8.9
+meshes: [64, 128]
+min_separation: 0.0005
+workers: 6
+chunk: 2
+threads: 1
+budget: M9 6 CPUs x 6 min max 0.6 core hours, estimate 65 seconds including staging. Stop on identity, normalization, finite check failure or timeout.

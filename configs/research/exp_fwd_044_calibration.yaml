@@ -1,0 +1,108 @@
+experiment:
+  experiment_id: EXP-FWD-044
+  family: research
+  stage: dataset_generation
+dataset:
+  protocol: full_cell_fourier_v2
+  lane: binary_fourier
+  output_path: data/full_cell_binary_fourier_k5_bz9_1024_fwd044_screening.h5
+  sample_count: 1024
+  split:
+    train: 0
+    val: 1024
+    test: 0
+  seed: 20261213044
+  raster_resolutions:
+  - 32
+  - 64
+  - 128
+  - 256
+  raster_contract:
+    method: master_block_mean_v1
+    source_resolution: 256
+    content_hash_algorithm: phc2d.full_cell.content_hash.v1
+    content_hash_quantization_levels: 65536
+    binary_source_field: material_binary_grid_256
+    binary_downsampled_field_prefix: material_area_fraction_grid_
+  sample_id_prefix: fwd044_screen_k5
+generator:
+  algorithm_version: phc2d.unified_fourier.v1
+  seed_derivation: sha256_u64_be_v1
+  epsilon_air: 1.0
+  epsilon_material: 8.9
+  audit_resolution: 256
+  fourier_cutoff: 5
+  binary_target_material_fraction_range:
+  - 0.5
+  - 0.9
+  target_material_fraction_tolerance: 0.01
+  material_fraction_strata: 4
+  plan_workers: 2
+solver:
+  backend: mpb
+  environment: wsl_meep_env
+  expected_meep_version: 1.33.0-beta
+  expected_mpb_version: 1.12.0
+  use_proxy: false
+  lattice: square
+  lattice_constant: 1.0
+  epsilon_air: 1.0
+  epsilon_material: 8.9
+  resolution: 64
+  resolution_status: frozen_resolution_64
+  resolution_evidence: docs/results/data-provenance/全胞MPB分辨率收敛验证_20260817.md
+  mesh_size: 3
+  polarization: TE
+  num_bands: 10
+  band_guard_count: 4
+  band_order_policy: frequency_ascending
+  eigensolver_tolerance: 1.0e-07
+k_grid:
+  family: square_full_bz
+  n_side: 9
+  coordinate_system: mpb_reduced_reciprocal_coordinates
+  endpoint_policy: centered_unique_no_boundary_duplicates
+workers:
+  workers: 4
+  min_workers: 1
+  max_workers: 4
+  worker_backend: processpool
+  fail_fast: true
+  suppress_solver_output: true
+  worker_thread_env:
+    OMP_NUM_THREADS: '1'
+    OPENBLAS_NUM_THREADS: '1'
+    MKL_NUM_THREADS: '1'
+output:
+  runs_dir: runs
+calibration:
+  reference_config: configs/research/full_cell_binary_fourier_k5_bz9_10000_xingyi_v1.yaml
+  reference_sha256: 7d2c6bef128c7ee61e0c5ca0eb9561b95992ccf8e53f325274c4889752ea86b6
+  reference_config_sha256_lf: 4fffcdb9bccca3bf08d58d418d2d03bfc097183917cf49e9426d3eb745959e97
+  blind_roster_dir: runs/20261212/EXP-FWD-041_202612122212
+  blind_results_sha256: b4a1cf05a990255cf7504baa91777f64a78ef0c0bbbff6c000ea682bc896c518
+  grid_field: material_area_fraction_grid_64
+  binary_threshold: 0.5
+  reject_aligned_hamming_le: 0.005
+  per_stratum_per_group: 128
+screening:
+  source_suite: runs/20261213/EXP-FWD-043_202612130435
+  source_results_sha256: 7cb54026c92bf4ad2b6188711b4ff7fa3922f2e5e135e4719a0eac6c372311f0
+  source_config_sha256: 2fed075cbc7f27098c5c0c2cb2860104eb4683bf34fc8fb37560e97347df6624
+  seed: 0
+  reference: A
+  checkpoint_sha256:
+    A: 46959bf206ce62485beda9cf09011ca56d697c074823f58c9f308ab74db0128d
+    B: 50fbce1d6ffd44b5d8c453dfd2efc4f055d168d88c001a037c166e143532bc5c
+    C: b9e42bc0b96e37ac013654d692d3502deb82cc9d2f4489637ee8d4a0350736d6
+    D: 7a3782faeb7cce94559ce7afa1f97a135434cd8550e2eff98f4ca4338b8c062d
+  batch_size: 32
+  narrow_max: 0.005
+  bootstrap_replicates: 10000
+budget:
+  max_mpb_cells: 1024
+  max_cpu_workers: 4
+  max_wall_time_s: 21600
+  max_core_hours: 24
+  training: false
+  gpus: 0

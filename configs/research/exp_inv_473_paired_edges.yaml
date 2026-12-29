@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-473
+source: ../EXP-INV-464_202612201459
+valley: ../EXP-INV-452_202612201355
+epsilon: 8.9
+mesh: 256
+allocation: 32
+workers: 14
+seed: 473
+replicates: 20000
+budget: M9 32 cores 25 minutes maximum 13.34 core hours

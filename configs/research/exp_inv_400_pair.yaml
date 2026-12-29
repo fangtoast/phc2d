@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-400
+source: ../EXP-INV-399_202612200928
+starts: 22
+seed: 400
+replicates: 20000
+ridge: 0.0001

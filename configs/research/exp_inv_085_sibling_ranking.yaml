@@ -1,0 +1,31 @@
+band: 8
+batch: 32
+complete_train_families: 46
+device: '5090'
+epochs: 60
+experiment_id: EXP-INV-085
+gpu_hours: 0.55
+lr: 0.002
+methods:
+- paired
+- ranked
+num_bands: 10
+pairs_sha256: 8c335461504d7c0903df73fd9f0837d5eeda811606214ad83d0bf53921a27efa
+phase: development_sibling_ranking
+rank_loss: softplus of negative signed sibling margin difference over response scale;
+  omit ties
+rank_weight: 1.0
+seeds:
+- 20261213
+- 20261214
+- 20261215
+selection: development_mean_regret
+sources:
+- EXP-INV-082
+- EXP-INV-083
+split: frozen_48_16
+stop: six development fits or 1980 seconds; no independent evaluation
+targets:
+- 0.76
+- 0.8
+width: 32

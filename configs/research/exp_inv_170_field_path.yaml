@@ -1,0 +1,11 @@
+experiment_id: EXP-INV-170
+source: runs/20261219/EXP-INV-168_202612190532
+solver: runs/20261215/EXP-INV-127_202612151513/kit/fe.py
+ids: [124, 214, 537]
+epsilon: 8.9
+meshes: [64, 128]
+quadrature: 3
+min_separation: 0.0005
+max_integral_residual: 0.0005
+benchmark: [[3,1,1],[6,1,1],[6,1,2],[3,2,1]]
+budget: M9 6 CPUs x 12 min max 1.2 core hours, expected 120 s, stop on hash, calibration, normalization, nonfinite or timeout failure

@@ -1,0 +1,3 @@
+experiment_id: EXP-INV-776
+sources: [../EXP-INV-727_202612210754, ../EXP-INV-731_202612210804, ../EXP-INV-730_202612210803]
+threshold: 0.001

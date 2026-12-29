@@ -1,6 +1,6 @@
 ---
 title: EXP-INV-036 B8 纯噪声采样轨迹诊断
-summary: 主组在 t=224 已有确认开隙样本，目标 0.80 仍落在隙外。三组 t=19 与终点掩膜逐张相同。
+summary: B8–B9 / 0.80 的定向中段补算中，8 张粗筛开隙掩膜均确认未覆盖目标。
 page_type: evidence
 status: draft
 audience: 逆向设计研究者与实验复现者
@@ -10,8 +10,8 @@ reading_time: 4 minutes
 primary_layer: L3
 experiment_id: EXP-INV-036
 evidence_level: solver_replay
-evidence_date: 2026-12-05
-evidence_scope: 三组各 64 条共享噪声轨迹，八个保存时点及 22 条密集复核配对记录
+evidence_date: 2026-12-08
+evidence_scope: 三组各 64 条共享噪声轨迹，八个保存时点、22 条密集复核配对记录和 8 张主组定向补算掩膜
 dataset_scope: EXP-DAT-195/v51 和种子 20262381 的冻结频率检查点
 validation_backend: mixed
 evidence_status: completed
@@ -19,6 +19,7 @@ planning_ref: docs/inverse/planning/README.md
 planning_sync: completed
 source_artifacts:
   - runs/20261205/EXP-INV-036_202612050938
+  - runs/20261205/EXP-INV-036_202612050938/coverage_followup_20261208
 ---
 
 <!--
@@ -29,6 +30,8 @@ source_artifacts:
 -->
 
 # EXP-INV-036 B8 纯噪声采样轨迹诊断
+
+**B8–B9 / 0.80 的 8 张中段补算掩膜均确认未命中。** 从同一批 64 条轨迹的 `t=224、174、148、99` 四个保存点出发，核验 256 张掩膜，复用 7 张已有密集带边。其余 61 张粗筛开隙掩膜按目标裕量排序，取 8 个不同噪声编号补算。首位编号 18 在 `t=224` 的 B8 上沿为 0.801886，B9 下沿为 0.799116，密算确认闭合，M9 与 WSL 带边逐值一致。新增 8 张与已有 7 张合计 14 张确认未命中、1 张未判定。结论限于已密算的掩膜。按预先规定的分支，结束本轮中段补算，进入同噪声权重对照。[逐轨迹裕量](../../../runs/20261205/EXP-INV-036_202612050938/coverage_followup_20261208/trajectory_margins.csv) · [新增密集带边](../../../runs/20261205/EXP-INV-036_202612050938/coverage_followup_20261208/dense_candidates.csv) · [权重对照规格](../../../experiments/research/EXP-INV-037-B8同噪声权重对照.md)
 
 **B8–B9 / 0.80 在 `t=224` 已出现一个确认开隙样本，带隙上沿为 0.79715，低于目标。** 同一噪声编号在 `t=99` 的 0.80 覆盖仍未判定，`t=59` 确认未命中。22 个密集复核配对中，主组没有出现满足两端数值门的可确认转变，未达到同一窗口三条轨迹重复的门槛。结论适用于一个检查点和一批 64 个共享噪声编号。[实验规格](../../../experiments/research/EXP-INV-036-B8纯噪声采样轨迹.md) · [密集配对表](../../../runs/20261205/EXP-INV-036_202612050938/dense_pairs.csv)
 
@@ -61,4 +64,4 @@ source_artifacts:
 
 首次 M9 密集分片因工作脚本路径错误在求解前退出，经授权修正和重提后完成。WSL 收尾首次因顶层身份缺失退出，经授权补齐身份后复用已完成网格。两项均记录为程序退出。采样耗费 0.0685 GPU 卡时，WSL 分配量按工作进程数乘运行时间保守计入至多 1.18 CPU 小时，新增训练为零。[算力账目](../../../runs/20261205/EXP-INV-036_202612050938/costs.json)
 
-后续若继续诊断，优先检查已开隙轨迹于 `t=224→99` 如何逼近 0.80，以及能否留下可确认的目标裕量。纯噪声交付保留每批 64 个候选、B2–B3 与 B3–B4 回退检查及八个封存频率。[逆向路线图](../../inverse/planning/README.md#generative-design)
+中段补算的 M9 与 WSL 合计预留 14.67 CPU 小时，实际分配 4.01 CPU 小时。8 张新掩膜完成 M9 求解，WSL 独立复算其中 1 张。补算沿用已保存的掩膜，训练和 GPU 卡时均为零。[补算账目](../../../runs/20261205/EXP-INV-036_202612050938/coverage_followup_20261208/costs.json) · [独立复算](../../../runs/20261205/EXP-INV-036_202612050938/coverage_followup_20261208/wsl_crosscheck.json)

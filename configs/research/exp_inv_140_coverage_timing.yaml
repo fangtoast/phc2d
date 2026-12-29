@@ -1,0 +1,15 @@
+experiment_id: EXP-INV-140
+reference: runs/20261215/EXP-INV-138_202612152051
+inputs: configs/research/exp_inv_132_first_point.yaml
+exclude: runs/20261215/EXP-INV-134_202612151923/roster.json
+locks:
+  configs/research/exp_inv_132_first_point.yaml: c02f66a2be02dc530fb14c2a3486110bfdedef010290b4796dca4c5a2a2ca91d
+  runs/20261215/EXP-INV-134_202612151923/roster.json: 664ae639114997050b974cc19ce6dfa909cc6c64c1ae6d758e388b6d6f431410
+  runs/20261215/EXP-INV-138_202612152051/results.json: faa61a87b1e43c33b7c14b1a7846e3314cf2b396f29a12ed7c7f65c22289c49e
+sample: {seed: 20261215140, each: 2}
+methods: {both8: [8, 8], broad16: [0, 16], broad8: [0, 8]}
+control: broad16
+primary: both8
+solver: {workers: 4, resolution: 128, tolerance: 0.0005}
+budget: {local_minutes: 30, max_points: 964, remote_jobs: 0, new_fees: false}
+bootstrap: {draws: 10000, seed: 20261215}

@@ -1,0 +1,11 @@
+experiment_id: EXP-INV-321
+source: ../EXP-INV-306_202612200155
+learned: ../EXP-INV-313_202612200212
+dense: ../EXP-INV-320_202612200236
+models: [raw,energy,fresh,no_material,sham]
+rules: [margin,coverage]
+actions: [swap,add,remove,keep]
+bootstrap: 321
+replicates: 20000
+interval: 0.9875
+budget: WSL single thread 600 seconds per stage

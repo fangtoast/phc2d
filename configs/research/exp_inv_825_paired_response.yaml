@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-825
+source: ../EXP-INV-809_202612211251
+fem: ../EXP-INV-810_202612211251
+cross: ../EXP-INV-824_202612211411
+seed: 825
+replicates: 20000

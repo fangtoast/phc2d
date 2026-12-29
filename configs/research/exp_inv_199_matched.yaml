@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-199
+source: ../EXP-INV-197_202612191612
+epsilon: 8.9
+mesh: 128
+grid: 16
+levels: 4

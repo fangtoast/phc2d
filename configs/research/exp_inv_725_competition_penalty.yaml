@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-725
+sources: [../EXP-INV-679_202612210542, ../EXP-INV-680_202612210544, ../EXP-INV-702_202612210651]
+seed: 725
+replicates: 20000
+threshold: 0.0005
+case: field:214001598133

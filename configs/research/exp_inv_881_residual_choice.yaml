@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-881
+fields: ../../20261221/EXP-INV-850_202612212151
+actions: ../../20261221/EXP-INV-862_202612212318
+seeds: [881, 1881, 2881]
+folds: 5
+epochs: 90
+learning_rate: 0.003
+ridge: 10.0
+replicates: 20000
+budget: WSL Ubuntu meep_env 1 CPU 20 minutes

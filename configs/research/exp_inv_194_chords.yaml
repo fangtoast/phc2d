@@ -1,0 +1,5 @@
+experiment_id: EXP-INV-194
+source: ../EXP-INV-191_202612191549
+parent: ../EXP-INV-187_202612191534
+train: 774
+transfer: [206,776]

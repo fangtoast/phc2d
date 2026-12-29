@@ -1,0 +1,24 @@
+experiment_id: EXP-INV-888
+stage: P1
+description: Cross-band-pair hierarchical geometric law discovery (M0..M5), M2/M5 differentiable share, phase-shuffle null controls, and P1.4 data-source comparison.
+inputs:
+  v51_source_data: runs/20261201/EXP-INV-027_202612011735/source_data
+  v51_manifest_sha256: 5480d3d6ee23be2586962a58f8069b29fe4dcd6491332b41c02cb0594cc4f5df
+  inv_034_csv: runs/20261204/EXP-INV-034_202612041213/candidate_physical.csv
+  inv_089_dir: runs/20261213/EXP-INV-089_202612132221
+  inv_163_metrics: runs/20261219/EXP-INV-163_202612190328/metrics.json
+  inv_165_metrics: runs/20261219/EXP-INV-165_202612190427/metrics.json
+discovery:
+  primary_pairs: [1, 2, 3, 4]
+  exploratory_pairs: [5, 6, 7, 8, 9]
+  damping: 1.0e-5
+  n_splits: 5
+  ridge_alpha: 1.0e-4
+  law_fit_alpha: 1.0e-3
+  trust_quantile: 0.95
+  phase_shuffle_permutations: 199
+  bootstrap_samples: 2000
+  seed: 20261223
+budget:
+  new_mpb_core_hours: 0
+  gpu_card_hours: 0

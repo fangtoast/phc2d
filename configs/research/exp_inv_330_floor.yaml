@@ -1,0 +1,17 @@
+experiment_id: EXP-INV-330
+source: ../EXP-INV-306_202612200155
+learned: ../EXP-INV-313_202612200212
+dense: ../EXP-INV-320_202612200236
+models: [raw,energy,fresh,no_material,sham]
+rules: [margin,coverage]
+actions: [swap,add,remove,keep]
+bootstrap: 330
+replicates: 20000
+interval: 0.95
+budget: WSL single thread 600 seconds per stage
+locked: ../EXP-INV-321_202612200242
+learn: ../EXP-INV-311_202612200209
+model: ../EXP-INV-312_202612200211
+reference: ../EXP-INV-310_202612200208
+prior: ../EXP-INV-328_202612200331
+strategy: ../EXP-INV-329_202612200336

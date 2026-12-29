@@ -1,0 +1,28 @@
+# Edit measurement checks for the authors
+
+Draft. This companion covers the directional edits, two selected dense checks, offset measurements and stopping decisions added after the core evidence archive. It is for internal research review. AI assistance was used to implement and test the checks. Sharing requires a separate review of permissions, authorship and identifying information.
+
+## Reproduce the checks
+
+Use Python 3.11 or newer with NumPy 2.x and PyYAML 6.x installed. Extract the companion in an empty directory and run the first command from that directory. To also check correspondence with the earlier archives, place their original ZIP files in the parent directory and use the second command. Neither command launches a solver, trains a model or needs a network connection.
+
+```text
+python -I verify.py
+python -I verify.py ../BandEdit-evidence-core.zip ../BandEdit-B8-cohorts.zip
+```
+
+Keep additional files and logs outside the extracted directory. The top-level SHA-256 manifest covers the exact file set. The verifier checks it before executing the seven bundled scripts. It then checks that reused sparse measurements, family IDs, selected masks and frequencies agree across analyses. The optional comparison also checks the original endpoints of 32 families, the inputs and decisions of 960 single-target requests, six third-round cases and the six paired offset comparisons. It reads the earlier ZIPs as data. Run their own verifiers separately to repeat all the earlier analyses.
+
+## Evidence map
+
+| Data | What to verify | Limit |
+|---|---|---|
+| 143 and 145 | Two directions of editing in 46 development families and 32 other families. In 145, families 2, 11 and 18 retain the original edit pair. | The original choices were known. The new opposite-direction samples cover eight locations per edit. |
+| 144 and 147 | Compare candidate locations and masks with family 37 at 0.76 and family 9 at 0.80. The fine search rejects the thin-bridge candidate in family 37 and confirms the ordinary boundary candidate. | These two selected cases cannot determine a population repair rate. |
+| 146 and paired.csv | Check the offset signals at the nominal edge locations. Of eight selected edits, six have a screened nominal parent hit for comparison. In row 232 of seed 20262381, improving nominal margin coincides with an adverse signal under dilation. | Each offset uses a single location. The companion checks the edited ceilings and, with the earlier archives, the original margin comparison. The original high-resolution frequency shifts are source annotations. The full offset search for edited cells remains open. |
+| 149 | Replay five ways of sharing two targets per family, using the same 78 families as 143 and 145. Check equality to fully measuring the available eight-point edits. | Two-target sharing, direction selection and sequential stopping have different costs. A point count cannot establish a wall-time reduction. |
+| 151 | Check three stopping rules for seven opened panels from 141. Keep all 960 requests, including 476 without enabled edits. Six require a third round under the two-anchor rule. | The 960 requests reuse earlier measurements. They do not add independent validation data. A fixed eight-point decision can differ from the dense optimum. |
+
+Within each experiment, action 0 keeps the parent. Actions 1 and 2 select thin-bridge and ordinary boundary edits in the original direction. Actions 3 and 4, where available, select the opposite direction at the respective sites. The comparison uses the smaller of the two signed distances from the target to the measured band edges. The upper bound from a partial set of points only certifies the decision for the remaining fixed measurements. It does not bound the error of the underlying physical model.
+
+The full dense comparison in 148 and prospective timing in 150 have separate acceptance criteria. This archive contains no result for either. The 126 B3 subset in 151 is sparse replay only.

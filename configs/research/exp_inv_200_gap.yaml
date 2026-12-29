@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-200
+source: ../EXP-INV-197_202612191612
+parent: 575
+edits: [0,73,82]
+grid: 16
+resolution: 192
+fine: 256
+shards: 10

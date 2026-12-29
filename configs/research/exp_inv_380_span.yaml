@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-380
+source: ../EXP-INV-320_202612200236
+seed: 380
+replicates: 20000
+radii: [0, 0.005, 0.01, 0.02, 0.03, 0.05]
+budget: WSL one thread 300 seconds

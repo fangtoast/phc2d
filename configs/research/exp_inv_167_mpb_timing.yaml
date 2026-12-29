@@ -1,0 +1,13 @@
+experiment_id: EXP-INV-167
+code: 9f157952
+source: runs/20261219/EXP-INV-166_202612190457/triplets.npz
+timing_ids: [124, 214, 537]
+masks_per_group: 4
+lower_band: 3
+solver: phc2d.replay.generated_masks.solver_config
+resolution: [128, 192]
+grid: 9
+stride: 11
+workers_threads_chunk: [[3,1,1],[6,1,1],[6,1,2],[3,2,1]]
+tolerance: 0.00001
+budget: M9 6 CPUs x 12 minutes (1.2 core hours), estimate 240 seconds, stop on nonfinite bands or failed consistency

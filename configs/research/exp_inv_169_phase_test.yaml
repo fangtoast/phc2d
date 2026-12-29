@@ -1,0 +1,19 @@
+experiment_id: EXP-INV-169
+code: 9f157952
+source: runs/20261219/EXP-INV-166_202612190457/triplets.npz
+exclude_ids: [124, 214, 537]
+task_sha256: ab78b05d8eeb61b1d7a01ea65b4efbe42618561a78771283664bf6295c3bef6f
+frequency: frequency.json
+mask_indices: [1, 2, 3]
+lower_band: 3
+polarization: TE
+epsilon: [1, 8.9]
+grid_sides: [9, 17, 25, 33]
+resolutions: [128, 160, 192]
+fine_sampling_gate: true
+tolerance: 0.0005
+workers: 24
+threads: 1
+bootstrap_seed: 169
+bootstrap_replicates: 20000
+budget: M9 24 CPUs x 180 min max 72 core hours, estimate 40-58 core hours. Stop on hash mismatch, solver failure or timeout.

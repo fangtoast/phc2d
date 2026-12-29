@@ -1,0 +1,54 @@
+experiment_id: EXP-INV-890
+stage: P4_P5
+description: PhysLaw-Diff guided sampling (Gap-Only zero-training flagship + Freq-Cond G0..G4/G6 ablations) on frozen periodic U-Net checkpoints.
+checkpoints:
+  gap_only:
+    20262381: runs/20261204/EXP-INV-034_202612041213/checkpoints/pair_20262381.pt
+    20262382: runs/20261204/EXP-INV-034_202612041213/checkpoints/pair_20262382.pt
+    20262383: runs/20261204/EXP-INV-034_202612041213/checkpoints/pair_20262383.pt
+  freq_cond:
+    20262382: runs/20261213/EXP-INV-089_202612132221/seed_20262382/unet_ddpm/train/checkpoint_best.pt
+    20262383: runs/20261213/EXP-INV-089_202612132221/seed_20262383/unet_ddpm/train/checkpoint_best.pt
+    20262381: runs/20261213/EXP-INV-089_202612132221/unet_ddpm/train/checkpoint_best.pt
+laws_dir: runs/20261223/EXP-INV-888_202612232145/laws
+targets:
+  primary_core:
+    - {lower_band: 3, frequency: 0.44, target_width: 0.08}
+    - {lower_band: 3, frequency: 0.49, target_width: 0.08}
+  primary_extended:
+    - {lower_band: 1, frequency: 0.29, target_width: 0.08}
+    - {lower_band: 1, frequency: 0.32, target_width: 0.08}
+    - {lower_band: 2, frequency: 0.39, target_width: 0.08}
+    - {lower_band: 2, frequency: 0.43, target_width: 0.08}
+    - {lower_band: 4, frequency: 0.54, target_width: 0.08}
+    - {lower_band: 4, frequency: 0.59, target_width: 0.08}
+guidance:
+  modes: [G0, G1, G2, G3, G4, G6]
+  binarization_mode: soft
+  first_timestep: 240
+  last_timestep: 20
+  interval: 1
+  step_size: 1.50
+  beta_start: 2.0
+  beta_end: 10.0
+  target_width: 0.06
+  lambda_width: 1.0
+  lambda_center: 25.0
+  lambda_reg: 0.10
+  lambda_tv: 0.05
+  historical_pilot_overrides:
+    binarization_mode: ste
+    first_timestep: 210
+    last_timestep: 30
+    interval: 2
+    step_size: 0.05
+    target_width: 0.08
+sampling:
+  pilot_candidates_per_condition: 16
+  formal_candidates_per_condition: 64
+  batch_size: 32
+  variance_type: posterior
+  sampling_seed: 20269001
+budget:
+  local_gpu: RTX_5090_32GB
+  m9_default_max_cores: 1024

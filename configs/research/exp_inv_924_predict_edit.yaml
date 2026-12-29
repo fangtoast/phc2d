@@ -1,0 +1,15 @@
+experiment_id: EXP-INV-924
+source: runs/20261228/EXP-INV-908_202612280225
+arms: [pwe, cnn]
+take: 2
+seed: 20269241
+steps: 4
+swaps: 8
+proposals: 4096
+max_checks: 40
+direct_weight: 0.25
+max_g2: 9
+tau: 0.002
+bootstrap: {seed: 20269242, iterations: 10000}
+mpb: {resolution: 64, polarization: te, bands: 11, epsilon: [1, 8.9], tolerance: 1.0e-7, centered_side: 15}
+budget: {cpu_core_h: 1.35, workers: 16, wall_minutes: 4, gpu_h: 0, max_mpb: 96}

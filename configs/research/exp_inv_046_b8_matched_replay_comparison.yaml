@@ -1,0 +1,15 @@
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+experiment_id: EXP-INV-046
+training_run: runs/20261209/EXP-INV-045_202612090812
+trajectory_evidence: runs/20261205/EXP-INV-036_202612050938
+training_seed: 20262381
+sampling_seed: 20263211
+cohorts:
+  - {arm: control, checkpoint: runs/20261209/EXP-INV-045_202612090812/control_replay/checkpoint_step_4500.pt, checkpoint_sha256: 47b45dfc21476628956ad6889b033a4cb35189586d2bbacaeaf7807676e5b26c}
+  - {arm: treatment, checkpoint: runs/20261209/EXP-INV-045_202612090812/lineage/checkpoint_step_4500.pt, checkpoint_sha256: ba790c8d41f3562bfadd3c7ee50583c595120d68c8aec20af4f437c6975cf422}
+request: {lower_band: 8, frequency: 0.80}
+sampling: {count: 64, batch_size: 16, variance_type: posterior}
+solver: {polarization: TE, num_bands: 10, epsilon_air: 1.0, epsilon_material: 8.9, base_resolution: 128, resolution_levels: [160, 192], grid_sides: [9, 17, 25, 33], tolerance: 0.0005, fine_sampling_gate: true}
+budget: {max_new_dense_masks: 128, max_allocated_cpu_hours: 211, wsl_reserved_cpu_hours: 8, max_gpu_card_hours: 0.25, estimated_cpu_hours_per_new_mask: 1.1135880208333333}

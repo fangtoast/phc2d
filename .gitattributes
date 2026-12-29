@@ -6,6 +6,8 @@
 *.csv text eol=lf
 *.md text eol=lf
 *.toml text eol=lf
+# Archive verifiers compare these templates byte for byte on every platform.
+src/phc2d/workflows/inverse/bandedit/*.in text eol=lf
 jobs/paracloud_m9_*.sh text eol=lf
 jobs/paracloud_gpu_*.sh text eol=lf
 jobs/paracloud_full_cell_*.sh text eol=lf

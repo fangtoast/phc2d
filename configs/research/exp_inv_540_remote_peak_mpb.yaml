@@ -1,0 +1,8 @@
+budget: M9 2 x 8 cores 74 minutes plus 0.1467 core hours startup failure maximum 20
+  core hours
+experiment_id: EXP-INV-540
+shards: 2
+source: ../EXP-INV-539_202612201950
+structures: 16
+task_sha256: 8f47181d47c5aa0c9e2be69ccd36749d34290e52a1acbe0c31869e7eea77334c
+workers: 8

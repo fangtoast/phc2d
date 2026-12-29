@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-610
+source: ../EXP-INV-608_202612210047
+group: field:214001269260
+targets: [[X,7],[X,28],[both,1],[both,7]]
+structures: 4
+shards: 1
+workers: 4
+budget: M9 4 cores 75 minutes maximum 5 core hours

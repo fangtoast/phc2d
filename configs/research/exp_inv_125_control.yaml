@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-125
+archive: runs/20261215/EXP-INV-118_202612150935
+feedback: runs/20261215/EXP-INV-121_202612151033
+seeds: [20262381, 20262382]
+device: cpu
+control: original/siamese/adaptive68
+diagnostic: original/siamese/spread
+tolerance: 0.0000001
+budget: {local_minutes: 8, remote_jobs: 0, new_fees: false}

@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-350
+source: ../EXP-INV-346_202612200506
+pairs: ../EXP-INV-348_202612200524
+methods: [rings,energy]
+tie: 1.0e-8
+parents: 32
+goals: [0.44,0.49]
+steps: 6

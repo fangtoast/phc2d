@@ -1,0 +1,11 @@
+experiment_id: EXP-INV-742
+source: ../EXP-INV-707_202612210701
+field: ../EXP-INV-716_202612210729
+reference: ../EXP-INV-738_202612210822
+seed: 742
+replicates: 20000
+
+paired: ../EXP-INV-739_202612210823
+arms: [raw, perimeter, shared, separate]
+
+results: ../EXP-INV-741_202612210830

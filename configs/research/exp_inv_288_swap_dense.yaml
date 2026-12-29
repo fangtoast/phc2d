@@ -1,0 +1,17 @@
+experiment_id: EXP-INV-288
+source: ../EXP-INV-287_202612200056
+task_sha256: 24d9b6401b5cd4662ed756eb7dcb7a8f1090212e9f62b611bd47f4c600cbfd12
+choices_sha256: 47a8e520f32ca72e016fbf5c2ff74d2db6a15c61884736d8a0f9830f1687c6a9
+lower_band: 3
+polarization: TE
+epsilon: [1,8.9]
+tolerance: 0.0005
+base_resolution: 128
+resolution_levels: [160,192]
+grid_sides: [9,17,25,33]
+workers: 8
+slices: 16
+structures: 127
+bootstrap_seed: 287
+replicates: 20000
+budget: M9 16 x 8 cores for 75 minutes maximum 160 core hours

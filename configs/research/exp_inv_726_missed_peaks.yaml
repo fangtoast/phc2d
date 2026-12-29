@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-726
+proposal: ../EXP-INV-679_202612210542
+fem: ../EXP-INV-680_202612210544
+pairs: ../EXP-INV-702_202612210651
+origin: ../EXP-INV-725_202612210751
+epsilon: 8.9
+fine: 192
+workers: 16
+threshold: 0.0005
+budget: M9 32 cores 20 minutes

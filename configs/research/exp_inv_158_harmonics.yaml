@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-158
+source: runs/20261218/EXP-INV-157_202612182357
+threshold: 0.02
+lower_band: 3
+fold_seeds: [157, 158, 159, 160, 161]
+inner_folds: 4
+max_order: 4
+budget: M9 4 CPUs x 5 min max 0.334 core hours, estimate 65 s, no new charges

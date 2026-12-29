@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-903
+selection: runs/20261228/EXP-INV-900_202612280121
+validation: runs/20261228/EXP-INV-902_202612280135
+arms: [early, pwe_early]
+steps: [4, 11]
+weights: [0, 0.125, 0.25, 0.375, 0.5]
+max_g2: 9
+tau: 0.002
+reference: 0.5
+budget: {cpu_core_h: 0.25, new_mpb: 0, gpu_h: 0}

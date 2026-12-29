@@ -42,7 +42,8 @@ def _dit_spec(name: str, lattice: bool) -> tuple[str, ModelFactory, ModelSpec]:
     return name, factory, ModelSpec(
         name=name, family="diffusion", input_repr="binary_mask_or_sdf_grid+physical_condition",
         output_target="grid_noise", supports_variable_grid=True, input_layout="image", requires=("torch",),
-        defaults=dict(input_shape=(1, 32, 32), condition_dim=8, patch_size=8, width=96, depth=4, heads=4),
+        defaults=dict(input_shape=(1, 32, 32), condition_dim=8, patch_size=8, width=96, depth=4, heads=4,
+                      patch_halo=0, spectral_readout=None),
         source="ICCV 2023 DiT adaptation" if not lattice else "DiT with reciprocal-lattice relative attention bias",
     )
 

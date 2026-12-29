@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-617
+source: ../EXP-INV-614_202612210111
+epsilon: 8.9
+mesh: 192
+workers: 16
+budget: M9 16 cores 10 minutes max 2.67 core hours

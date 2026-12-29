@@ -64,3 +64,63 @@ def test_periodic_seam_readout_is_initially_identity_and_wraps():
     pixels[..., -1, 0] = 1
     result = model.seam_readout(F.pad(pixels, (1, 1, 1, 1), mode="circular"))
     assert result[0, 0, 0, 0] == 1 and result.sum() == 1
+
+
+@pytest.mark.parametrize("halo", [1, 2, 3])
+def test_periodic_overlap_roundtrip_and_backward(halo):
+    from phc2d.models.generative.transformer import ConditionalPatchDiT, periodic_patch_sum
+    from torch.nn import functional as F
+
+    params = dict(input_shape=(2, 8, 12), condition_dim=2, patch_size=4, width=16,
+                  heads=2, depth=1, patch_halo=halo)
+    model = ConditionalPatchDiT(**params)
+    x = torch.randn(2, 2, 8, 12, requires_grad=True)
+    tiles = F.unfold(F.pad(x, (halo,) * 4, mode="circular"), 4 + 2 * halo, stride=4)
+    y = periodic_patch_sum(tiles.transpose(1, 2), x.shape[-2:], 4, halo) / model.overlap_counts
+    torch.testing.assert_close(y, x)
+    y.sum().backward()
+    torch.testing.assert_close(x.grad, torch.ones_like(x))
+    wrapped = DiffusionModel(dict(model_name="conditional_patch_dit", model_params=params))
+    wrapped.module.load_state_dict(model.state_dict(), strict=True)
+    pred = wrapped(x, torch.arange(2), torch.randn(2, 2))
+    assert pred.shape == x.shape
+    pred.mean().backward()
+    assert torch.isfinite(wrapped.module.readout.weight.grad).all()
+
+
+def test_periodic_spectral_readout_control_and_learned_response():
+    from phc2d.models.generative.transformer import SpectralReadout
+
+    fixed = SpectralReadout((1, 8, 11), radius=2, hidden=4, learned=False)
+    learned = SpectralReadout((1, 8, 11), radius=2, hidden=4, learned=True)
+    low = torch.cos(2 * torch.pi * torch.arange(11) / 11)
+    high = torch.cos(6 * torch.pi * torch.arange(11) / 11)
+    x = (low + high).expand(2, 2, 8, 11).contiguous()
+    torch.testing.assert_close(fixed.filtered(x), low.expand_as(x))
+    torch.testing.assert_close(learned.filtered(x), fixed.filtered(x))
+    with torch.no_grad():
+        learned.gain[0, 1] = 2
+        learned.mix[-1].weight.fill_(1)
+    torch.testing.assert_close(learned.filtered(x)[:, 0], 2 * low.expand_as(x[:, 0]))
+    def predict(v):
+        return learned(v[:, :1], v[:, 1:])
+    y = predict(x)
+    torch.testing.assert_close(predict(x.roll(3, -1)), y.roll(3, -1))
+    y.square().mean().backward()
+    assert torch.isfinite(learned.gain.grad).all() and learned.gain.grad.abs().sum() > 0
+
+
+@pytest.mark.parametrize("learned", [True, False])
+def test_spectral_patch_dit_reload(learned):
+    params = dict(input_shape=(1, 8, 12), condition_dim=2, patch_size=4, width=16, heads=2, depth=1,
+                  spectral_readout=dict(radius=2, hidden=4, learned=learned))
+    cfg = dict(model_name="conditional_patch_dit", model_params=params)
+    model = DiffusionModel(cfg)
+    x = torch.randn(2, 1, 8, 12)
+    inputs = x, torch.arange(2), torch.randn(2, 2)
+    torch.testing.assert_close(model(*inputs), torch.zeros_like(x))
+    with torch.no_grad():
+        model.module.spectral.mix[-1].weight.normal_()
+    restored = DiffusionModel(cfg)
+    restored.module.load_state_dict(model.module.state_dict(), strict=True)
+    torch.testing.assert_close(restored(*inputs), model(*inputs))

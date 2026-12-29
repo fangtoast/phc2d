@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-765
+selection: ../EXP-INV-761_202612210935
+pairs: ../EXP-INV-702_202612210651
+workers: 73
+seed: 765
+replicates: 20000
+budget: M9 73 cores 100 minutes max 121.67 core hours

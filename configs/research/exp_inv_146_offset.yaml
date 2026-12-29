@@ -1,0 +1,15 @@
+experiment_id: EXP-INV-146
+selected: runs/20261214/EXP-INV-093_202612141108/authorized_16/selected_edits
+nominal: runs/20261214/EXP-INV-092_202612141006
+control: runs/20261214/EXP-INV-093_202612141108/seed_20262383/single/part0
+locks:
+  runs/20261214/EXP-INV-093_202612141108/authorized_16/selected_edits/coverage.csv: 41d8b039b1d09d4c28faef0762e968272d206275df1c0abebb3317e727daa460
+  runs/20261214/EXP-INV-093_202612141108/authorized_16/selected_edits/unmeasured.npz: 25c63f4fe57682b313b7ce688012492121fb556124155fc8447fca1d0119df4a
+  src/phc2d/data/periodic_geometry.py: ee1941464001c4a7efa02ba5dd06284d370aec80390db2f7ef74bd8001c8c9ae
+  src/phc2d/solvers/full_cell.py: 6d164e7349d5f19113a59ef232085f3a0f498948b717284ecac65a3729759513
+  src/phc2d/replay/generated_masks.py: 2a17d9f90d7d0e29a003d4fca1e39bdb102436e958056aa01d1788e55925537a
+resolutions: [256, 320, 384]
+mesh: 16
+tolerance: 0.0005
+control_tolerance: 0.000005
+budget: {local_minutes: 60, workers: 4, max_points: 51, remote_jobs: 0, new_fees: false}

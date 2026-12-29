@@ -1,0 +1,27 @@
+experiment_id: EXP-INV-839
+source: ../EXP-INV-805_202612211242
+model: ../EXP-INV-738_202612210822
+direction: ../EXP-INV-762_202612210936
+historical: ../EXP-INV-706_202612210700
+reference: ../EXP-INV-780_202612211048
+evaluation: ../EXP-INV-810_202612211251
+arms: [seven, total, shared, direction]
+epsilon: 8.9
+size: 360
+groups: 60
+guard: ../EXP-INV-800_202612211236
+slots: 8
+pilot: ../EXP-INV-748_202612210859
+previous: ../EXP-INV-782_202612211057
+seven: ../EXP-INV-806_202612211244
+base: ../EXP-INV-809_202612211251
+fine: 192
+workers: 32
+shards: 32
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+seed: 839
+replicates: 20000
+reserve: 0.0005
+budget: M9 16 x 64 cores 60 min max 1024 core hours
+
+prior: ../EXP-INV-838_202612211710

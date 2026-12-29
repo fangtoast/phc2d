@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-655
+source: ../EXP-INV-653_202612210440
+methods: [mpb256, mpb320, fem256, fem320]
+steps: [4224, 8448, 16896]
+epsilon: 8.9
+workers: 64
+budget: M9 64 cores 20 minutes max 21.34 core hours
+prior: ../EXP-INV-654_202612210441

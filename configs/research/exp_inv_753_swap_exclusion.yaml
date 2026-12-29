@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-753
+origin: ../EXP-INV-752_202612210905
+proposal: ../EXP-INV-679_202612210542
+interaction: ../EXP-INV-702_202612210651
+source: ../EXP-INV-722_202612210745
+baseline: ../EXP-INV-681_202612210549
+focus: field:214001576863
+rules: [linear, no_adjacent_add, no_adjacent_remove, both, full, count_control, equal_count_contact]

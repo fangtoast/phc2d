@@ -1,0 +1,10 @@
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+experiment_id: EXP-INV-044
+source_run: runs/20261209/EXP-INV-043_202612090448
+request: {lower_band: 8, diagnostic_frequency: 0.80}
+excluded_intervals: [[0.775, 0.785], [0.795, 0.805]]
+interior_margin_fraction: 0.1
+solver: {polarization: TE, num_bands: 10, epsilon_air: 1.0, epsilon_material: 8.9, base_resolution: 128, resolution_levels: [160, 192], grid_sides: [9, 17, 25, 33], tolerance: 0.0005, fine_sampling_gate: true}
+budget: {max_new_masks: 0, max_wsl_allocated_cpu_hours: 24, timeout_seconds_per_spectrum: 10200, gpu_card_hours: 0, training: false}

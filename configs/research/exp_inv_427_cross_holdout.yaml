@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-427
+prior: ../EXP-INV-412_202612201020
+seed_base: 214000262144
+count: 65536
+minimum: 48
+max_fraction: 0.02
+workers: 16
+budget: M9 16 cores 10 min maximum 2.67 core hours

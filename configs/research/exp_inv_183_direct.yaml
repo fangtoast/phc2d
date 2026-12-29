@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-183
+source: ../EXP-INV-182_202612191455
+cases: [206,774,776]
+resolutions: [192,256,320]
+step: 0.005
+threshold: 0.0005

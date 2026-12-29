@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-538
+source: ../EXP-INV-531_202612201907
+reference: ../EXP-INV-537_202612201930
+epsilon: 8.9
+workers: 64
+mesh: 192
+separation: 0.1111111111111111
+seed: 538
+replicates: 20000
+budget: M9 64 cores 15 minutes maximum 16 core hours

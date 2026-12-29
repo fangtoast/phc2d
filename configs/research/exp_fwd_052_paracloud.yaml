@@ -1,0 +1,10 @@
+base: configs/research/exp_fwd_052_gap_band_weights.yaml
+base_sha256: 2d8fdc807ce93e7ba464726499a69dd04d264ad4ef3ce1b2e5cdcd755f1d6d8b
+platform: n40
+partition: gpu_4090
+gpu_name: NVIDIA GeForce RTX 4090
+torch: 2.1.2+cu118
+cpus_per_task: 6
+minutes_per_task: 150
+checkpoint_margin_minutes: 5
+max_parallel: 8

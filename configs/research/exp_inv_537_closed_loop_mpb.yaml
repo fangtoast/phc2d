@@ -1,0 +1,9 @@
+budget: M9 32 x 6 cores 75 minutes maximum 240 core hours
+experiment_id: EXP-INV-537
+replicates: 20000
+seed: 537
+shards: 32
+source: ../EXP-INV-531_202612201907
+structures: 188
+task_sha256: f0599c5056b6f5f0a0cac0475f0012a23ea02c099fc6034bbecc7647497fa542
+workers: 6

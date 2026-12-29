@@ -1,0 +1,16 @@
+experiment_id: EXP-INV-367
+source: ../EXP-INV-364_202612200652
+model: ../EXP-INV-362_202612200641
+parents: ../EXP-INV-366_202612200702
+count: 32
+workers: 32
+mesh: 128
+epsilon: 8.9
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+rings: [1,2,4]
+seed: 367
+replicates: 20000
+shared: 24
+extra: 40
+per_center: 4
+budget: M9 32 single thread workers 12 minutes maximum 6.4 core hours

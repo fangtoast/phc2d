@@ -1,0 +1,16 @@
+experiment_id: EXP-INV-501
+source: ../EXP-INV-467_202612201512
+epsilon: 8.9
+mesh: 128
+fine: 192
+changes: 8
+steps: 5
+rounds: 2
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+seed: 501
+baseline: ../EXP-INV-478_202612201557
+spread: ../EXP-INV-499_202612201642
+replace: ../EXP-INV-500_202612201643
+allocation: 32
+workers: 14
+budget: M9 32 cores up to 100 minutes maximum 53.34 core hours

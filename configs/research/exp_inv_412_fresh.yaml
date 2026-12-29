@@ -1,0 +1,15 @@
+experiment_id: EXP-INV-412
+prior: ../EXP-INV-366_202612200702
+other: ../EXP-INV-407_202612201000
+seed_base: 214000262144
+count: 65536
+minimum: 20
+max_fraction: 0.02
+gap_min: -0.01
+competition: 0.002
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+epsilon: 8.9
+mesh: 64
+slices: 16
+workers: 6
+budget: M9 96 cores 15 minutes maximum 24 core hours

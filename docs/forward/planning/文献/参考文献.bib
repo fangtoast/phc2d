@@ -214,3 +214,139 @@
   doi = {10.1021/acs.nanolett.9b01857},
   url = {https://doi.org/10.1021/acs.nanolett.9b01857}
 }
+
+@misc{Wang2024BandUNet,
+  abstract = {作者用 U-Net 学习二维光子晶体在布里渊区内的多条色散曲面，结合低分辨率有限元数据、迁移学习与超分辨率重建。比较粗细网格时，需要另外检查极值的位置和数值是否保留。},
+  author = {Wang, Yueqi and Craster, Richard and Li, Guanglian},
+  title = {Predicting band structures for {2D} Photonic Crystals via Deep Learning},
+  year = {2024},
+  eprint = {2411.06063},
+  archivePrefix = {arXiv},
+  doi = {10.48550/arXiv.2411.06063},
+  url = {https://arxiv.org/abs/2411.06063}
+}
+
+@article{Hu2026Symmetry3D,
+  abstract = {作者构建三维立方光子晶体数据集，将对称性信息用于注意力机制以预测能带，并研究以目标谱为条件的逆向生成。迁移到二维任意全胞时，须区分晶格具有的对称性与单个材料图案实际保留的对称性。},
+  author = {Hu, Jun-Jie and Li, Tiexiang and Lin, Wen-Wei and Lyu, Xing-Long},
+  title = {Symmetry-aware framework for bidirectional modeling of {3D} photonic crystals and band structures},
+  journal = {Materials \& Design},
+  volume = {270},
+  pages = {116962},
+  year = {2026},
+  doi = {10.1016/j.matdes.2026.116962},
+  url = {https://doi.org/10.1016/j.matdes.2026.116962}
+}
+
+@inproceedings{Sangalli2021Constrained,
+  abstract = {针对少数类别漏判代价高的图像分类问题，作者在高召回区间约束误报，通过增广拉格朗日方法求解训练问题。该论文提供了对照筛选策略的思路，带隙的物理判定仍需按两侧带边计算。},
+  author = {Sangalli, Sara and Erdil, Ertunc and Hoetker, Andreas and Donati, Olivio and Konukoglu, Ender},
+  title = {Constrained Optimization to Train Neural Networks on Critical and Under-Represented Classes},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume = {34},
+  pages = {25400--25411},
+  year = {2021},
+  url = {https://papers.nips.cc/paper/2021/hash/d5ade38a2c9f6f073d69e1bc6b6e64c1-Abstract.html}
+}
+
+@inproceedings{Liu2022ConvNeXt,
+  abstract = {作者逐项调整卷积网络的训练策略、阶段结构和残差块，研究大核深度卷积、通道扩张及归一化的组合。原文在图像识别任务上比较这些设计，周期边界和带边误差需要在晶胞任务上另做对照。},
+  author = {Liu, Zhuang and Mao, Hanzi and Wu, Chao-Yuan and Feichtenhofer, Christoph and Darrell, Trevor and Xie, Saining},
+  title = {A {ConvNet} for the 2020s},
+  booktitle = {2022 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pages = {11966--11976},
+  year = {2022},
+  doi = {10.1109/CVPR52688.2022.01167},
+  url = {https://openaccess.thecvf.com/content/CVPR2022/papers/Liu_A_ConvNet_for_the_2020s_CVPR_2022_paper.pdf}
+}
+
+@inproceedings{Wu2024Transolver,
+  abstract = {Transolver 按学习到的物理状态对网格点进行软分组，将每组的特征汇聚后计算注意力，再映射回各位置。作者在多种几何上的偏微分方程任务中检验这种表示。按波矢查询晶胞局部特征属于后续迁移设计。},
+  author = {Wu, Haixu and Luo, Huakun and Wang, Haowen and Wang, Jianmin and Long, Mingsheng},
+  title = {{Transolver}: A Fast Transformer Solver for {PDEs} on General Geometries},
+  booktitle = {Proceedings of the 41st International Conference on Machine Learning},
+  series = {Proceedings of Machine Learning Research},
+  volume = {235},
+  pages = {53681--53705},
+  publisher = {PMLR},
+  year = {2024},
+  url = {https://proceedings.mlr.press/v235/wu24r.html}
+}
+
+@inproceedings{Cheng2025Derivative,
+  abstract = {作者利用传统优化过程各步产生的样本训练神经算子，引入 Virtual-Fourier 层改善导数学习，并将代理与数值求解器结合以稳定优化。原文把解的预测、导数学习与优化收敛分开检验。},
+  author = {Cheng, Ze and Li, Zhuoyu and Wang, Xiaoqiang and Huang, Jianing and Zhang, Zhizhou and Hao, Zhongkai and Su, Hang},
+  title = {Accelerating {PDE}-Constrained Optimization by the Derivative of Neural Operators},
+  booktitle = {Proceedings of the 42nd International Conference on Machine Learning},
+  series = {Proceedings of Machine Learning Research},
+  volume = {267},
+  pages = {10090--10105},
+  publisher = {PMLR},
+  year = {2025},
+  url = {https://proceedings.mlr.press/v267/cheng25f.html}
+}
+
+@inproceedings{Chen2026Deepcontour,
+  abstract = {Deepcontour 用神经算子预测广义本征值分布，通过核密度估计自动选取积分路径，最后由轮廓积分求解器计算本征值。该方法展示了如何让学习得到的谱先验引导数值求解，直接用于光子晶体仍需核对算子和误差。},
+  author = {Chen, Yeqiu and Liu, Ziyan and Wang, Hong and Liu, Lei},
+  title = {Learning-Guided Integration Contours Construction for Fast Large-Scale Generalized Eigensolvers},
+  booktitle = {Proceedings of the 43rd International Conference on Machine Learning},
+  series = {Proceedings of Machine Learning Research},
+  volume = {306},
+  pages = {15702--15733},
+  publisher = {PMLR},
+  year = {2026},
+  url = {https://proceedings.mlr.press/v306/chen26ck.html}
+}
+
+@inproceedings{Gu2022NeurOLight,
+  abstract = {作者将不同器件映射到统一离散区域，用波动先验与掩膜化的入射源表示频域 Maxwell 问题，训练神经算子预测参数变化下的电磁场。输出对应给定入射条件下的器件响应。},
+  author = {Gu, Jiaqi and Gao, Zhengqi and Feng, Chenghao and Zhu, Hanqing and Chen, Ray and Boning, Duane and Pan, David},
+  title = {{NeurOLight}: A Physics-Agnostic Neural Operator Enabling Parametric Photonic Device Simulation},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume = {35},
+  pages = {14623--14636},
+  year = {2022},
+  doi = {10.52202/068431-1063},
+  url = {https://papers.neurips.cc/paper_files/paper/2022/hash/5ddfb189c022a317ff1c72e6639079de-Abstract-Conference.html}
+}
+
+@inproceedings{Zhu2024PACE,
+  abstract = {为同时处理局部器件结构与长程场分布，作者设计跨轴分解算子，并在第一阶段场预测的基础上进行第二阶段精化。算例包含散射和共振等复杂受激响应，评价对象是器件电磁场。},
+  author = {Zhu, Hanqing and Cong, Wenyan and Chen, Guojin and Ning, Shupeng and Chen, Ray T. and Gu, Jiaqi and Pan, David Z.},
+  title = {{PACE}: Pacing Operator Learning to Accurate Optical Field Simulation for Complicated Photonic Devices},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume = {37},
+  pages = {67535--67555},
+  year = {2024},
+  doi = {10.52202/079017-2156},
+  url = {https://papers.neurips.cc/paper_files/paper/2024/hash/7cc16e8635e6f27c295355bd214ef8d8-Abstract-Conference.html}
+}
+
+@article{Mao2026Maxwell,
+  abstract = {作者将支持 Robin 型边界输入的神经算子用于子域预条件，通过多层迭代求解二维 Maxwell 方程。研究考察不同尺寸、分辨率、波长和介质分布下的场解以及多波长器件逆向设计。},
+  author = {Mao, Chenkai and Fan, Jonathan A.},
+  title = {Accurate and scalable deep {Maxwell} solvers},
+  journal = {Proceedings of the National Academy of Sciences},
+  volume = {123},
+  number = {18},
+  pages = {e2530330123},
+  year = {2026},
+  doi = {10.1073/pnas.2530330123},
+  url = {https://doi.org/10.1073/pnas.2530330123},
+  eprint = {2509.03622},
+  archivePrefix = {arXiv}
+}
+
+@article{Li2023LaserRL,
+  abstract = {作者用深度强化学习优化光子晶体纳米梁激光腔，围绕设计目标学习几何修改策略。在正向模型研究中可借鉴其动作与反馈定义，另需检验每次求解成本和累积收益。},
+  author = {Li, Renjie and Zhang, Ceyao and Xie, Wentao and Gong, Yuanhao and Ding, Feilong and Dai, Hui and Chen, Zihan and Yin, Feng and Zhang, Zhaoyu},
+  title = {Deep reinforcement learning empowers automated inverse design and optimization of photonic crystals for nanoscale laser cavities},
+  journal = {Nanophotonics},
+  volume = {12},
+  number = {2},
+  pages = {319--334},
+  year = {2023},
+  doi = {10.1515/nanoph-2022-0692},
+  url = {https://doi.org/10.1515/nanoph-2022-0692}
+}

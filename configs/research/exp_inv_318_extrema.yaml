@@ -1,0 +1,25 @@
+experiment_id: EXP-INV-318
+parents: ../EXP-INV-304_202612200150
+field: ../../20261219/EXP-INV-216_202612191805
+responses: ../../20261219/EXP-INV-218_202612191814
+reference: ../EXP-INV-310_202612200208
+learn: ../EXP-INV-311_202612200209
+source: ../EXP-INV-302_202612200143
+solver: ../../20261219/EXP-INV-222_202612192019
+ridge: 0.001
+seed: 318
+bootstrap: 318
+replicates: 20000
+windows: [0.05,0.02,0.10]
+same: 0.05
+gap: 0.05
+sizes: [16,32,64]
+draws: 16
+workers: 32
+epsilon: 8.9
+mesh: 128
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+budget: WSL single thread 180 seconds
+
+patch: ../EXP-INV-317_202612200226
+threshold: 0.0005

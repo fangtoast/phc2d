@@ -1,0 +1,4 @@
+experiment_id: EXP-INV-563
+train: ../EXP-INV-560_202612202129
+test: ../EXP-INV-561_202612202130
+seed: 563

@@ -1,0 +1,10 @@
+base: configs/research/exp_fwd_048_spectral_basis.yaml
+base_sha256: 72a7495a76cc1a26b87d9eab329cb2cefd669b78f49eb5dceb8edb409eb11ca8
+platform: n40
+partition: gpu_4090
+gpu_name: NVIDIA GeForce RTX 4090
+torch: 2.1.2+cu118
+cpus_per_task: 6
+minutes_per_task: 150
+checkpoint_margin_minutes: 5
+max_parallel: 8

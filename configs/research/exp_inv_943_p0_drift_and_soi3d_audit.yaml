@@ -1,0 +1,94 @@
+experiment_id: EXP-INV-943
+title: A-P0 现有冠军漂移分解、界面梯度一致性与三维 SOI 光锥可行性诊断
+stage: A-P0
+seed: 20268970
+
+inputs:
+  exp_inv_111_cells_npz: runs/20261215/EXP-INV-111_202612150712/cells.npz
+  exp_inv_111_history_csv: runs/20261215/EXP-INV-111_202612150712/history.csv
+
+fabrication:
+  reference_wavelength_nm: 1550.0
+  etch_offset_nm: 10.0
+  raster_side: 128
+  tiers:
+    ebl_100kv:
+      name: tier_ebl_100kv
+      min_bridge_nm: 60.0
+      min_hole_nm: 70.0
+      min_curvature_radius_nm: 35.0
+      etch_offset_nm: 10.0
+    foundry_duv:
+      name: tier_foundry_duv
+      min_bridge_nm: 120.0
+      min_hole_nm: 140.0
+      min_curvature_radius_nm: 70.0
+      etch_offset_nm: 10.0
+
+mpb_2d:
+  k_grid_side: 9
+  resolution: 64
+  high_resolution_check: 128
+  high_resolution_bands: [2, 4, 5]
+  mesh_size: 3
+  eigensolver_tolerance: 1.0e-7
+  band_guard_count: 2
+  materials: [8.9, 11.4]
+
+classical_sweep:
+  circle_radii: [0.22, 0.26, 0.30, 0.34, 0.38, 0.41, 0.43]
+  square_half_widths: [0.24, 0.28, 0.32, 0.36, 0.39]
+  bridged_ring_configs:
+    - {r_outer: 0.42, r_inner: 0.20, bridge_width: 0.08}
+    - {r_outer: 0.44, r_inner: 0.22, bridge_width: 0.06}
+    - {r_outer: 0.40, r_inner: 0.16, bridge_width: 0.10}
+
+gradient_audit:
+  band_pairs: [2, 4, 5]
+  samples_per_band: 6
+  grid_side: 64
+  boundary_flip_pixels: 24
+  epsilon_material: 11.4
+  max_g2: 25
+  nominal_period_nm_by_band:
+    2: 720.0
+    4: 960.0
+    5: 1080.0
+
+slab_3d_soi:
+  slab_thickness_nm: 220.0
+  epsilon_si_1550: 12.1
+  epsilon_sio2_1550: 2.085136
+  supercell_lz_over_a: 3.5
+  resolution_xy: 20
+  resolution_z: 16
+  mesh_size: 3
+  eigensolver_tolerance: 1.0e-5
+  band_pairs: [1, 2, 3, 4, 5]
+  k_points_2d:
+    - [0.25, 0.0]
+    - [0.375, 0.0]
+    - [0.5, 0.0]
+    - [0.5, 0.167]
+    - [0.5, 0.333]
+    - [0.5, 0.5]
+    - [0.375, 0.375]
+    - [0.25, 0.25]
+    - [0.375, 0.1875]
+
+meep_transmission:
+  periods_x: 10
+  y_periodic_strip: true
+  resolution: 28
+  pml_thickness: 1.0
+  spacer_x: 1.0
+  nfreq: 81
+  epsilon_material: 11.4
+  dft_decay_tolerance: 5.0e-5
+  dft_maximum_run_time: 4000.0
+  band_pairs: [2, 4]
+
+resources:
+  max_workers: 8
+  max_wall_clock_seconds: 900.0
+  max_cpu_core_hours: 2.0

@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-323
+source: ../EXP-INV-300_202612200136
+prefix: ../EXP-INV-298_202612200129
+branches: ../EXP-INV-299_202612200133
+bootstrap: 323
+replicates: 20000
+budget: WSL single thread 180 seconds

@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-719
+source: ../EXP-INV-707_202612210701
+field: ../EXP-INV-706_202612210700
+frozen: ../EXP-INV-672_202612210535
+prior: ../EXP-INV-716_202612210729
+comparison: ../EXP-INV-715_202612210722
+epsilon: 8.9
+seed: 719
+replicates: 20000

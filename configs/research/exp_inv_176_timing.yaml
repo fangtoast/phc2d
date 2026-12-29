@@ -1,0 +1,18 @@
+experiment_id: EXP-INV-176
+source: runs/20261219/EXP-INV-175_202612191104
+solver_archive_sha256: 436b6ac529198715c789fa368a89d962a5b4ec3f9004af108d760c9f2beb584c
+task_sha256: cd051772bc441dbf37dce2a54201d06991f87b0ad9ee70aafd79e7505a579afd
+excluded_formal_sha256: 01ca0ed5cdd01b798431ae46ee20bf9ae9ef35bfe0b2c54579fdc4a6d4a13081
+parents: [98, 99]
+targets: [0.44, 0.49]
+parent_marker: -1
+lower_band: 3
+polarization: TE
+epsilon: [1, 8.9]
+grid_sides: [9, 17, 25, 33]
+resolutions: [128, 160, 192]
+fine_sampling_gate: true
+tolerance: 0.0005
+workers: 15
+threads: 1
+budget: M9 15 CPUs x 70 minutes, expected 10-14 allocated core hours, maximum 17.5. Stop on timeout, identity error or solver failure.

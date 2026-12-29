@@ -31,6 +31,9 @@ primary_layer: L3
 | [TE 有效折射率与折叠频率校准](EXP-PHY-005-TE有效折射率与折叠频率校准.md) | EXP-PHY-005；192 结构 near-Γ real-MPB 正式负结果，单一标量中心未通过 |
 | [全 BZ 带隙边缘加密试点](EXP-PHY-006-全BZ带隙边缘加密试点.md) | EXP-PHY-006；4 个 validation 结构 real-MPB pilot，发现 $9\times9$ gap 高估与一次 complete→pseudo 翻转，不等同于全局 BZ 认证 |
 | [validation 带隙标签门](EXP-PHY-007-validation带隙标签门.md) | EXP-PHY-007；64 个 validation 结构全部完成，但仅 18 个结构同时满足 edge 与 resolution 稳定，标签门失败并停止 loss 训练 |
+| [多波 Bragg 微扰与环面能带拓扑机制验证](EXP-PHY-009-多波Bragg微扰与环面能带拓扑机制验证.md) | EXP-PHY-009；7,200 晶胞离线规律 + 456 结构 M9 全 BZ 本征场/Wilson-loop Zak 相位 + WSL 独立复核（`max |ΔW|=1.21e-9`），确立 `B1–B4` Bragg 锁定与 `B8–B10` 多谷竞争相图 |
+| [有限阵列功率与阻带](EXP-PHY-013-有限阵列功率与阻带.md) | EXP-PHY-013，94/96 全频通过，9×9 阵列的带宽与透射衰减相关为 0.591 |
+| [各向异性张量 Bloch-PWE 与高阶多谷规律验证](EXP-PHY-010-各向异性张量Bloch-PWE与高阶多谷规律验证.md) | EXP-PHY-010；满足 Li 因子化的子像素各向异性逆介电张量多谷 PWE 将 `B4–B5 / B7–B8 / B8–B9` 5 折 $R^2$ 从 `0.076 / 0.188 / -0.035` 提升至 `0.883 / 0.864 / 0.701`，720 结构二值边界翻转真实 MPB 与 WSL 零偏差复核通过 |
 
 ## 历史 Field / PINO 证据
 

@@ -1,0 +1,22 @@
+experiment_id: EXP-INV-155
+stage: open_development_proposals
+source: runs/20261215/EXP-INV-143_202612152346/design.npz
+plan: runs/20261215/EXP-INV-142_202612152244/dev_plan.npz
+weights: runs/20261213/EXP-INV-086_202612132239/training_replay
+seeds: [20261213, 20261214, 20261215]
+method: siamese
+targets: [0.76, 0.80]
+band: 8
+new_per_direction: 16
+random_seed: 20261216155
+budget: {device: RTX 5090, threads: 1, minutes: 10, mpb_points: 0, remote_jobs: 0}
+locks:
+  runs/20261215/EXP-INV-143_202612152346/design.npz: 45a93a864b7fb33d88b3fe2087571dc558f0bc7247a7f69b7e4d4793a3b9215a
+  runs/20261215/EXP-INV-142_202612152244/dev_plan.npz: 75e905164ee107ede3ae2acceacb84bb3f7a8314e2a0b9d74add123c1800e46d
+  runs/20261213/EXP-INV-086_202612132239/training_replay/network.json: aadc4a37e93e140cdc24badea51e2e57255afa5c9c93a4a0d2460dbe915a3315
+  runs/20261213/EXP-INV-086_202612132239/training_replay/siamese_20261213.npz: b6b634efe5e91a17b7ef0a64cf04dd35bbebc1730c712fc9c3dba7fe2522f7f0
+  runs/20261213/EXP-INV-086_202612132239/training_replay/siamese_20261214.npz: 0a66fe43d648bdb47a4727e12c93c47a5fc6a457714ada3ea41be15f31e7874b
+  runs/20261213/EXP-INV-086_202612132239/training_replay/siamese_20261215.npz: 60ab30598a995b1118abd7c602e58ca7ddc54d920ad3f7944a17e5f6395ea1fd
+  src/phc2d/models/band/edit_response.py: 81c3ad785b3977b04574b62fe2437574041d3d7348a571db382775447c0af93e
+  src/phc2d/workflows/inverse/design_diagnostics/edit_pairs.py: d072f7e87cee0e734d50eb08127ee7da6da2e689ac69bc9f59f3ddcb8699359a
+  src/phc2d/inverse/local_edits.py: b8efba7f22554e32fd33f49a11827e7f5bd55956e17893e0abb5a6c3dafd74bb

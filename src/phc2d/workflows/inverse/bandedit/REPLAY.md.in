@@ -1,0 +1,43 @@
+# Band edit verification
+
+This offline supplement checks numerical evidence for choosing among the unchanged parent and two local edits. It is a research audit for the authors. Human review of the scope, identity risks and redistribution rights is still required before sharing. AI assistance was used to implement verification scripts and assemble this archive.
+
+## Run
+
+Extract the ZIP to a fresh directory. Use Python 3.11 or newer with NumPy 2.x installed. Run the following command in the extracted directory.
+
+```text
+python -I verify.py
+```
+
+The verifier checks the file list and SHA-256 digests before running any panel code. Keep logs and other new files outside the extracted tree. Run without optimization so assertions remain active. Verification needs only the CPU. It does not require a repository checkout, network connection, model weights, solver installation or remote job. A failed check returns a nonzero exit code. The last line starts with PASS only if all eleven checks and cross-panel comparisons finish.
+
+## Selected comparisons
+
+Open `contrasts.csv` for paired results from the stored panels. Each difference subtracts the control from the candidate. A negative value favors the candidate for both normalized frequency regret and elapsed seconds. The nominal 95% intervals use the original paired resampling units. When available, the adverse upper endpoint accounts for the stored numerical radii in the direction least favorable to the candidate. These radii describe solver checks, not guaranteed error bounds. Empty cells indicate fields outside the summary's scope.
+
+The sample size column gives the units entering each mean. Generated-cohort resampling keeps shared noise identifiers together. Point totals, screened hits and unresolved counts cover all requests, even those omitted from the complete-case regret calculation. In 126-B2, the candidate's lower nominal regret coincides with nine screened hits versus ten for the control. The unfavorable outcome is retained in the table. Directory 136-audit has a selected subset, and 139 has sparse decisions only, so neither appears as a representative dense comparison.
+
+## What the checks cover
+
+| Directory | Data and analysis | Interpretation |
+|---|---|---|
+| 102 | Sparse and full parent score tables, actions, paired regret and coverage | Independent sparse solves for 32 families. One family fails joint convergence. |
+| 103 | Archived model scores and measured or interpolated spectra comparisons | Model replay on previously collected data. The development subset here differs from the 46-family query study. |
+| 116 | Parent-only, dispersed and learned child location policies | Development and opened B8 cohorts. Predictions are fixed inputs. |
+| 126-B2 | Dense spectra for 32 parents and 64 edits, resolution checks, periodic geometry and decisions | Interim B2 evaluation. The original joint criterion fails on geometry-screened hits. The four posthoc variants are exploratory. |
+| 136-audit | Dense spectra for eight selected parents and 16 edits | Selection used sparse outcomes. Repair counts in this subset cannot estimate prevalence. |
+| 137 | Measuring a single edit or both, with the option to keep the parent | Replay on three generated B8 cohorts. |
+| 138 | Concentrating the same number of samples on one edit | Same three B8 cohorts. Decisions and per-request costs are checked against 137. |
+| 139 | Sparse measurements on two cohorts at B2 and B3 | The 192 requests consist of 64 and 128 requests. Some points were reused. No dense B3 result for cohort 126 is included. |
+| 140 | Time, order, point counts and observed actions for 24 B8 requests | Child-stage timing only. A paired interval including zero does not establish equivalence. |
+| 141 | Direct observations, interpolation and parent-relative spectral shifts | Seven opened panels. Interpolation accuracy and decision quality are evaluated separately. |
+| 142 | Rebuild the historical prior and compare four choices of child sample locations | Retrospective comparison. Moving points outside the parent sample did not pass the improvement criterion. |
+
+The numbered folders reuse observations. Counts across folders must not be added as independent experiments. The verifier compares shared inputs, eligibility, actions and selected costs across analyses. It keeps exact cross-checks separate from numerical tolerances already used in the source experiments.
+
+## Reading the outputs
+
+Action 0 retains the parent, 1 selects the thin-bridge edit and 2 the ordinary boundary edit. The signed margin is the smaller distance from the target to the lower band's maximum and the upper band's minimum. Regret is the largest reference margin among available actions minus the chosen margin. Smaller values are better. A numerically unresolved action is never a confirmed hit. The original experiment-specific denominators, uncertainty screens and paired resampling units are retained. Diagnostic geometric tests on periodic pixel masks cannot certify fabrication.
+
+The main scripts recompute statistics from archived numerical inputs. Where stored spectra are provided, the corresponding checks also recompute band edges and compare them with the saved reference. The scripts do not retrain networks, rerun the eigensolver or establish that an opened cohort is prospectively independent. The historical training and blind-decision audit for 086 is maintained separately. This supplement excludes manuscripts, raw job logs, checkpoints and original machine-dependent manifests.

@@ -1,0 +1,32 @@
+experiment_id: EXP-INV-129
+feedback: runs/20261215/EXP-INV-121_202612151033
+archive: runs/20261215/EXP-INV-118_202612150935
+seeds: [20262381, 20262382]
+hashes:
+  lock: 5362b5fd4cc7f555fd59edeb974c8ec0cd5c0a0610dbeaf9ef5a91f8062bf86c
+  queries: 94ebddc1d69442d173043b26f9d8ebbc5dc33f23b65d4abfcb05e207785c0636
+  decisions: cf6ee36449f7323d1332ffc43cfc9f11cad9c1e2f0fe85dc0aaaa06f88de1751
+  20262381: 698e4cae62213048042f50e9c8a71769ccf5cd80c9735edb42ad2f7a83cf7e7e
+  20262382: e4d62a4d170a648ac7d9b7301a3c8478cc1cf38a5c1ddc218bbbe54743e0b185
+# Parent observations used for scoring, parent prefix used for locating children, observations per child.
+arms:
+  child12: [44, 44, 12]
+  balanced: [52, 52, 8]
+  parent60: [60, 60, 4]
+  base44: [44, 44, 8]
+  score52: [52, 44, 8]
+  locate52: [44, 52, 8]
+  short52: [52, 52, 4]
+primary: [child12, balanced]
+secondary:
+  - [parent60, balanced]
+  - [child12, base44]
+  - [base44, score52]
+  - [score52, balanced]
+  - [base44, locate52]
+  - [locate52, balanced]
+  - [parent60, short52]
+  - [short52, balanced]
+decision: screen_positive
+bootstrap: {seed: 20261215, draws: 10000}
+budget: {max_points: 68, local_minutes: 5, new_mpb: 0, remote_jobs: 0, fees: false}

@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-109
+archive: runs/20261214/EXP-INV-103_202612142124
+panels: [086_B8, 102_B8, 102_B2, 102_B3]
+arms: [original, mirror, farthest, historical, adaptive, known]
+methods: [forward, siamese, response]
+fits: [original, refit]
+budget: {local_minutes: 20, remote_jobs: 0}

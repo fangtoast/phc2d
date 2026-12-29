@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-472
+source: ../EXP-INV-467_202612201512
+epsilon: 8.9
+mesh: 256
+steps: [0.02,0.25,0.5,1.0]
+allocation: 32
+workers: 14
+seed: 472
+replicates: 20000
+budget: M9 32 cores 25 minutes maximum 13.34 core hours

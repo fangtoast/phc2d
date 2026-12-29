@@ -1,0 +1,12 @@
+experiment_id: EXP-INV-421
+source: ../EXP-INV-419_202612201043
+epsilon: 8.9
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+seed: 421
+workers: 60
+replicates: 20000
+budget: M9 96 cores 15 min maximum 24 core hours
+
+allocation: 96
+resume_mesh: 192
+resume_minutes: 13

@@ -5,7 +5,7 @@ page_type: reference
 status: draft
 audience: API 使用者、模型开发者与维护者
 owner: 研究生维护
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-12
 reading_time: 6 minutes
 primary_layer: L4
 ---
@@ -28,8 +28,8 @@ primary_layer: L4
 | `phc2d.data` | `DataRepresentationSpec` | 声明 `input_repr` 与 `output_target`，并可携带网格、频带和归一化信息 |
 | `phc2d.data` | `TargetSpec` | 从 `output_target` 开始声明输出合同 |
 | `phc2d.data` | `ForwardDatasetBundle` | 携带 `rho`、`Wh` 和 train/validation/test 索引 |
-| `phc2d.data` | `load_forward_dataset(path)` | 读取符合现有 schema 的 NPZ/HDF5 正向数据 |
-| `phc2d.data` | `infer_dataset_schema(path)` | 只检查数据 schema，不执行训练或求解 |
+| `phc2d.data` | `load_forward_dataset(path)` | 读取包含 `rho` 和 `Wh` 的 NPZ 正向数据 |
+| `phc2d.data` | `infer_dataset_schema(path)` | 检查 NPZ 或 HDF5 的数据模式，不执行训练或求解 |
 | `phc2d.models` | `ModelSpec` | 描述注册模型的名称、输入输出和能力 |
 | `phc2d.models` | `list_model_specs()` | 枚举注册模型，不要求构造 Torch 模型 |
 | `phc2d.models` | `build_model(name, **kwargs)` | 按规范名称和配置构造已注册模型 |

@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-219
+source: runs/20261219/EXP-INV-217_202612191807
+task_sha256: e36f63f303a32a430db6e2769d19a1f2afd34ca260ad18a4b0e3f52720c7d485
+lower_band: 3
+sides: [2, 5, 9, 17]
+tolerance: 0.0005
+scope: 217 development replay only
+budget: WSL one CPU, 5 min, abort on mismatched spectra or identity

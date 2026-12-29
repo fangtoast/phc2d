@@ -1,0 +1,13 @@
+# Test whether PWE signed boundary edits change MPB gap width as predicted.
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+experiment_id: EXP-INV-056
+source_run: runs/20261209/EXP-INV-052_202612091917
+proxy_run: runs/20261209/EXP-INV-055_202612092136
+parent_noise_ids: [54, 14, 28, 5]
+selection: high_arm_confirmed_closed_descending_signed_width
+request: {lower_band: 8, frequency: 0.80, grid_side: 9}
+perturbation: {cutoff: 15, pixels: 8, directions: [increase, decrease], neighborhood: periodic_four_neighbor_boundary}
+solver: {polarization: TE, num_bands: 10, epsilon_air: 1.0, epsilon_material: 8.9, base_resolution: 128, resolution_levels: [160, 192], grid_sides: [9, 17, 25, 33], fine_sampling_gate: true}
+budget: {max_new_dense_spectra: 8, max_allocated_cpu_hours: 20, m9_reserved_cpu_hours: 12.6666666667, wsl_reserved_cpu_hours: 4, max_gpu_card_hours: 0.25}

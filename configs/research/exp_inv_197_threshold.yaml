@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-197
+source: ../EXP-INV-182_202612191455
+reserved: ../EXP-INV-175_202612191104
+cases: [206,774,776]
+count: 8
+seed: 197
+epsilon: 8.9
+mesh: 128
+grid: 16
+levels: 4

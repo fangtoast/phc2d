@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-571
+source: ../EXP-INV-569_202612202201
+baseline: ../EXP-INV-565_202612202141
+origin: ../EXP-INV-561_202612202130
+structures: 53
+workers: 6
+shards: 9
+budget: M9 9 x 6 cores 75 minutes maximum 67.5 core hours

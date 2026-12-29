@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-671
+source: ../EXP-INV-666_202612210516
+prior: ../EXP-INV-635_202612210252
+subset: ../EXP-INV-662_202612210510
+workers: 13
+budget: M9 13 cores 90 minutes max 19.5 core hours

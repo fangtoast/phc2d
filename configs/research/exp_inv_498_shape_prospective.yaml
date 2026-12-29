@@ -1,0 +1,17 @@
+experiment_id: EXP-INV-498
+source: ../EXP-INV-497_202612201637
+epsilon: 8.9
+mesh: 128
+fine: 192
+changes: 8
+steps: 5
+rounds: 2
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+seed: 498
+train: ../EXP-INV-478_202612201557
+multiplier: 1.24
+allocation: 32
+workers: 32
+budget: M9 up to 32 shards x 32 cores x 9 min = 153.6 core hours
+shards: 32
+concurrent_cpu_limit: 1024

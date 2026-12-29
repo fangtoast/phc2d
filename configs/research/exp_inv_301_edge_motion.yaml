@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-301
+source: ../EXP-INV-299_202612200133
+parents: ../EXP-INV-298_202612200129
+seed: 301
+replicates: 20000
+threshold: 1.0e-8

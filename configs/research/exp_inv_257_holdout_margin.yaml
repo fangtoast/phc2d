@@ -1,0 +1,13 @@
+experiment_id: EXP-INV-257
+source: ../EXP-INV-254_202612192215
+lower_band: 3
+epsilon: [1,8.9]
+polarization: TE
+targets: [0.44,0.49]
+policies: [uniform, adaptive, two_rounds, limiting]
+structures: 245
+budget: 44
+start: 28
+rounds: 4
+step: 4
+tolerance: 0.0005

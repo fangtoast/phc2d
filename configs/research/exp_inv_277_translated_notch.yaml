@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-277
+source: ../EXP-INV-274_202612192323
+previous: ../EXP-INV-275_202612192324
+source_digest: b5e1eecffaeb7484eeff6b34d64e653655c1fb97983213c262568ffaca139c35
+parents: 32
+bootstrap_seed: 277
+replicates: 20000

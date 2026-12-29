@@ -1,0 +1,12 @@
+experiment_id: EXP-INV-141
+previous: runs/20261215/EXP-INV-137_202612152043
+b8_lock: 3f1db76c5716a2714ca571511fa10931a36d7cb53dee467ed9b3119350a73227
+native: runs/20261215/EXP-INV-139_202612152117
+native_lock: cfd60bc3f67bc42a649cfcf8ecd9e6db7f7eb3be6f9a63f4b6c9d77032bbbd5d
+native_actions: 747477ce94c840298e3520d304260b58efaf483951604081d815d52636de40d2
+seeds: [20262381, 20262382, 20262383]
+cohorts: [126_B2, 126_B3, 135_B2, 135_B3]
+primary: shift
+control: direct
+bootstrap: {seed: 20261215, draws: 10000}
+budget: {local_minutes: 5, remote_jobs: 0, mpb_calls: 0, new_fees: false}

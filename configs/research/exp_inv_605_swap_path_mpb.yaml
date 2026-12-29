@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-605
+source: ../EXP-INV-604_202612210024
+group: field:214001269260
+shards: 1
+workers: 4
+budget: M9 4 cores 75 minutes maximum 5 core hours

@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-931
+base: runs/20261228/EXP-INV-930_202612280434
+source: runs/20261228/EXP-INV-928_202612280425
+seed: 20269311
+random_partitions: 100
+bootstrap: {seed: 20269312, iterations: 10000}
+budget: {cpu_core_h: 0.1, gpu_h: 0, new_mpb: 0}

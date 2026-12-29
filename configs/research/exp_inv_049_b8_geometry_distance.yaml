@@ -1,0 +1,11 @@
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+experiment_id: EXP-INV-049
+target: {lower_band: 8, frequency: 0.80}
+reference: runs/20261201/EXP-INV-027_202612011735/source_data
+old_evidence: [runs/20261208/EXP-INV-037_202612081007, runs/20261208/EXP-INV-039_202612082312]
+high_exposure_evidence: runs/20261209/EXP-INV-047_202612091115
+distance: periodic_translation_square_d4_hamming
+reference_selection: maximum_certified_target_margin_per_development_mother
+budget: {max_gpu_card_hours: 0.25, max_allocated_cpu_hours: 2, max_new_mpb_spectra: 0}

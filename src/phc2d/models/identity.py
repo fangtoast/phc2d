@@ -96,6 +96,9 @@ def architecture_fingerprint(model: Any) -> str:
         "parameter_count": _parameter_count(model),
         "trainable_parameter_count": _parameter_count(model, trainable_only=True),
     }
+    variant = getattr(model, "__phc2d_architecture_variant__", None)
+    if variant is not None:
+        payload["architecture_variant"] = str(variant)
     return _sha256(_canonical_json(payload))
 
 

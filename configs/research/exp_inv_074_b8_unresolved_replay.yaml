@@ -1,0 +1,14 @@
+# Uniform high-resolution follow-up of unresolved B8 scores.
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+experiment_id: EXP-INV-074
+parent_run: runs/20261210/EXP-INV-072_202612102337
+reuse_run: runs/20261211/EXP-INV-073_202612110123
+training_seeds: [20262381, 20262382, 20262383]
+frequencies: [0.76, 0.80]
+selection: any_unresolved_score_per_unique_mask
+expected_unique: 56
+expected_reuse: 4
+solver: {lower_band: 8, base_resolution: 192, resolution_levels: [224, 256], grid_sides: [9, 17, 25, 33], fine_sampling_gate: true, tolerance: 0.0005}
+budget: {max_new_dense_spectra: 52, max_allocated_cpu_hours: 300, max_gpu_card_hours: 0, wall_minutes: 180, cpus_requested: 8, cpus_allocated_limit: 13, memory_gb: 32, workers: 8}

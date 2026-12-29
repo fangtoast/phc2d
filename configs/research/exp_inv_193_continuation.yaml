@@ -1,0 +1,11 @@
+experiment_id: EXP-INV-193
+cases: [774,206,776]
+source: ../EXP-INV-187_202612191534
+edits: ../EXP-INV-188_202612191535
+notches: ../EXP-INV-192_202612191552
+mesh: 64
+epsilon: 8.9
+grid: 32
+levels: 5
+steps: 9
+resolution: 192

@@ -1,0 +1,18 @@
+experiment_id: EXP-INV-904
+assets: EXP-INV-901
+priors: [20262382,20262383]
+noise: [20269202,20269203]
+targets: [0.29,0.43,0.49,0.59]
+count: 16
+steps: 50
+tau: 0.002
+delta: 0.008
+direct_weight: {pwe: 0.5, quarter: 0.25}
+step_l2: 0.55
+tv_l2: 0.6
+isolation_l2: 1
+windows:
+  early: [4,5,6,7,8,9,10,11]
+arms: [pwe,quarter,hardhalf,hardquarter,cnn,hardcnn,ho,hardho]
+mpb: {resolution: 64, polarization: te, bands: 11, epsilon: [1, 8.9], tolerance: 1.0e-7}
+budget: {cpu_core_h: 6, gpu_h: 0.2, candidates: 1024}

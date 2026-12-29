@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-677
+source: ../EXP-INV-676_202612210537
+frozen: ../EXP-INV-672_202612210535
+epsilon: 8.9
+positions: 32
+steps: 7
+budget: WSL CPU 5 minutes

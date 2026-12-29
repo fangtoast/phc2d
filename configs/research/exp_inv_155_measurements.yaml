@@ -1,0 +1,12 @@
+experiment_id: EXP-INV-155
+stage: development_sparse_measurements
+source: runs/20261216/EXP-INV-155_202612161114
+proposal_sha256: 041255de57d71cc6471be20934f2757f92e54bf882f81bf3aad9d00eb0064668
+observations: runs/20261215/EXP-INV-143_202612152346/observations.npz
+observations_sha256: af2459edb556fe58a199801aee2d3aa82aff74b794642b1f3f84f0b320c76727
+solver: {resolution: 128, workers: 4, max_difference: 0.000005}
+order_seed: 202612161552
+# Row, direction (add, remove), site (broad, thin).
+controls: [[0, 0, 0], [3, 0, 1], [4, 1, 0], [7, 1, 1]]
+geometry: {opening: 1, min_pixels: 4, max_removed: 0.01}
+budget: {new_points: 1312, control_points: 32, minutes: 45, remote_jobs: 0, new_fees: false}

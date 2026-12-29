@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-458
+field: ../EXP-INV-452_202612201355
+model: ../EXP-INV-456_202612201415
+epsilon: 8.9
+seed: 458
+replicates: 20000

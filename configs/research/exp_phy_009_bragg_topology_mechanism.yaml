@@ -1,0 +1,20 @@
+experiment_id: EXP-PHY-009
+stage: theory_and_topology_validation
+description: Second-order Schrieffer-Wolff TE Bragg perturbation verification, soft Minkowski vs discrete torus homology benchmark, and band-inversion / Zak-phase / multi-valley BZ entropy phase diagram.
+inputs:
+  v51_source_data: runs/20261201/EXP-INV-027_202612011735/source_data
+  v51_manifest_sha256: 5480d3d6ee23be2586962a58f8069b29fe4dcd6491332b41c02cb0594cc4f5df
+  inv_034_csv: runs/20261204/EXP-INV-034_202612041213/candidate_physical.csv
+  inv_891_b2_b3_dir: runs/20261223/EXP-INV-891_20261223
+  inv_891_b1_dir: runs/20261224/EXP-INV-891_b1_p2
+analysis:
+  band_pairs: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+  stratified_cells_per_pair: 40
+  bz_grid_nk: 11
+  mpb_resolution: 64
+  valley_near_tol: 0.003
+  valley_temperature: 0.002
+  seed: 20261224
+budget:
+  max_wsl_minutes: 30
+  max_m9_cpu_core_hours: 30.0

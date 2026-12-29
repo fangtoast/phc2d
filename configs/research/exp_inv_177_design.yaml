@@ -1,0 +1,54 @@
+experiment_id: EXP-INV-177
+source: runs/20261219/EXP-INV-175_202612191104
+solver_archive_sha256: 436b6ac529198715c789fa368a89d962a5b4ec3f9004af108d760c9f2beb584c
+task_sha256: 01ca0ed5cdd01b798431ae46ee20bf9ae9ef35bfe0b2c54579fdc4a6d4a13081
+timing_excluded: [98, 99]
+targets: [0.44, 0.49]
+parent_marker: -1
+lower_band: 3
+polarization: TE
+epsilon: [1, 8.9]
+grid_sides: [9, 17, 25, 33]
+resolutions: [128, 160, 192]
+fine_sampling_gate: true
+tolerance: 0.0005
+threads: 1
+bootstrap_seed: 177
+bootstrap_replicates: 20000
+comparisons: 6
+minimum_joint_open: 10
+center_tolerance: 0.001
+workers: 24
+budget: M9 24 CPUs x 9 hours, estimated 148 process hours and 155-190 allocated core hours, maximum 216 core hours. Stop at timeout, solver or identity failure.
+continuation:
+  platform: M9
+  previous_job: 8803287
+  previous_elapsed_seconds: 3423
+  previous_core_hours: 22.82
+  array_job: 8806342
+  dependency: afterany:8803287
+  slices: 8
+  workers_per_slice: 16
+  threads_per_worker: 1
+  assignment: sorted by sha256 of mask hex digest, slice index modulo 8
+  resume: skip completed cases and validate prior MPB grid shards
+  launcher_manifest: scale128.sha256
+  time_limit_minutes: 86
+  cumulative_max_core_hours: 206.287
+  original_cap_core_hours: 216
+continuation_256:
+  platform: M9
+  previous_array_job: 8806342
+  previous_elapsed_seconds_per_slice: 386
+  array_job: 8806684
+  dependency: afterany:8806342
+  slices: 16
+  workers_per_slice: 16
+  threads_per_worker: 1
+  verified_prior: 25
+  remaining: 251
+  assignment: filter prior256.json from digest order then stride by 16
+  launcher_manifest: scale256.sha256
+  time_limit_minutes: 39
+  cumulative_max_core_hours: 202.945
+  original_cap_core_hours: 216

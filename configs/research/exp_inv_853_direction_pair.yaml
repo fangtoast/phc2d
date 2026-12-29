@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-853
+source: ../EXP-INV-842_202612211747
+mpb: ../EXP-INV-845_202612211948
+tolerance: 0.001
+seed: 853
+replicates: 20000
+budget: WSL Ubuntu meep_env 1 thread 5 min

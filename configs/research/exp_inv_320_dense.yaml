@@ -1,0 +1,18 @@
+experiment_id: EXP-INV-320
+source: ../EXP-INV-306_202612200155
+lower_band: 3
+polarization: TE
+epsilon: [1,8.9]
+tolerance: 0.0005
+base_resolution: 128
+resolution_levels: [160,192]
+grid_sides: [9,17,25,33]
+workers: 16
+slices: 16
+bootstrap_seed: 306
+replicates: 20000
+targets: [0.44,0.49]
+levels: [32,64]
+methods: [swap,add,remove,keep]
+rules: [margin,coverage,swap,keep]
+budget: M9 16 x 16 single-thread workers maximum 300 minutes 1280 core hours

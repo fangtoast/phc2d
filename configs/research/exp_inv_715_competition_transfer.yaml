@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-715
+source: ../EXP-INV-707_202612210701
+field: ../EXP-INV-706_202612210700
+seed: 715
+threshold: 0.0005
+tolerance: 0.0000001
+replicates: 20000

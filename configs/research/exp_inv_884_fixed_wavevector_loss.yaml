@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-884
+parent: ../../20261221/EXP-INV-849_202612212150
+edits: ../../20261221/EXP-INV-862_202612212318
+hard: ../EXP-INV-882_202612220835
+grid: 293
+threshold: 0.0001
+budget: WSL Ubuntu meep_env 1 CPU 5 min

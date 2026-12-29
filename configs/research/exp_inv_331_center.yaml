@@ -1,0 +1,15 @@
+experiment_id: EXP-INV-331
+source: ../EXP-INV-300_202612200136
+prefix: ../EXP-INV-298_202612200129
+branches: ../EXP-INV-299_202612200133
+bootstrap: 331
+replicates: 20000
+budget: WSL single thread 600 seconds
+reader: ../EXP-INV-322_202612200247
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+locked: ../EXP-INV-321_202612200242
+strategy: ../EXP-INV-329_202612200336
+reference: ../EXP-INV-330_202612200340
+dense: ../EXP-INV-320_202612200236
+fixed: 0.0005
+directions: ../EXP-INV-328_202612200331

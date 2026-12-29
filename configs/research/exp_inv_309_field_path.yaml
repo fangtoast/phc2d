@@ -1,0 +1,12 @@
+experiment_id: EXP-INV-309
+source: ../EXP-INV-307_202612200158
+parents: ../../20261219/EXP-INV-273_202612192321
+fixed: ../EXP-INV-287_202612200056
+symmetric: ../EXP-INV-290_202612200106
+ridge: 0.05
+bootstrap: 309
+replicates: 20000
+interval: 0.9833333333333333
+budget: WSL single thread 180 seconds
+
+reference: ../EXP-INV-308_202612200205

@@ -1,0 +1,13 @@
+experiment_id: EXP-INV-274
+parents: ../EXP-INV-273_202612192321
+order_sha256: ee00a1419c7c55e54e91f51a15a3692d5ce20af9e4b91ef4582ad3ae3d8c56e7
+seed: 274
+start: 0
+stop: 32
+patch_sizes: [16,32,64]
+draws_per_size_direction: 16
+targets: [0.44,0.49]
+pairs: 64
+epsilon: 8.9
+mesh: 128
+workers: 16

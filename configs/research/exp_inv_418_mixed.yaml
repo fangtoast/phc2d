@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-418
+search: ../EXP-INV-396_202612200910
+dense: ../EXP-INV-397_202612200912
+base: ../EXP-INV-377_202612200741
+epsilon: 8.9
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+workers: 96
+seed: 418
+replicates: 20000
+budget: M9 96 cores 15 min maximum 24 core hours

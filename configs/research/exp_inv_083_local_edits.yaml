@@ -1,0 +1,12 @@
+experiment_id: EXP-INV-083
+source: EXP-INV-081
+phase: development_timing
+seed: 20261213
+parents: 8
+edits: [thin, broad]
+pixels: [8, 16, 32]
+targets: [0.76, 0.80]
+lower_band: 8
+solver: {base_resolution: 128, resolution_levels: [160, 192], grid_sides: [9, 17, 25, 33], tolerance: 0.0005, fine_sampling_gate: true}
+m9: {cores: 128, k_workers: 8, masks: 16, memory_gib: 240, minutes: 45, max_cpu_hours: 96}
+budget: {line_b_cpu_hours: 400, additional_payment: false}

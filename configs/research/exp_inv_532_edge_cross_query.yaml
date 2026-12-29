@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-532
+mpb: [../EXP-INV-516_202612201806, ../EXP-INV-515_202612201801]
+fem: [../EXP-INV-511_202612201714, ../EXP-INV-498_202612201638]
+epsilon: 8.9
+resolutions: [192, 256]
+workers: 32
+tolerance: 1.0e-7
+budget: M9 32 cores 12 minutes maximum 6.4 core hours

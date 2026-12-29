@@ -1,0 +1,11 @@
+# Assess finite-plane-wave convergence on previously evaluated B8 pairs.
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+experiment_id: EXP-INV-054
+source_run: runs/20261209/EXP-INV-052_202612091917
+proxy_baseline: runs/20261209/EXP-INV-053_202612092125
+noise_ids: [1, 2, 3, 5, 6, 7, 8, 11]
+cutoffs: [8, 11, 15]
+request: {lower_band: 8, frequency: 0.80, grid_side: 9}
+budget: {max_gpu_card_hours: 0.75, max_allocated_cpu_hours: 2, max_new_mpb_spectra: 0}

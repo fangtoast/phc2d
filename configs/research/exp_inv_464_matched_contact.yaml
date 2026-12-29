@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-464
+source: ../EXP-INV-452_202612201355
+epsilon: 8.9
+mesh: [192,256]
+allocation: 12
+workers: 5
+seed: 464
+replicates: 20000
+budget: M9 12 cores 25 minutes maximum 5 core hours

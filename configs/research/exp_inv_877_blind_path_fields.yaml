@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-877
+source: ../EXP-INV-876_202612220801
+distance: 0.125
+count: 5
+epsilon: 8.9
+mesh: 128
+workers: 64
+budget: M9 64 cores 20 min max 21.34 core hours
+minimum_groups: 48

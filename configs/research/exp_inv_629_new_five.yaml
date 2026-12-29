@@ -1,0 +1,14 @@
+experiment_id: EXP-INV-629
+source: ../EXP-INV-628_202612210233
+baseline: ../../20261220/EXP-INV-579_202612202230
+training: ../../20261220/EXP-INV-573_202612202209
+epsilon: 8.9
+workers: 32
+shards: 32
+fine: 192
+seed: 584
+pairs: 16
+steps: 64
+budget: M9 32 x 32 cores 15 minutes maximum 256 core hours
+
+allocation: 16 jobs x 64 cores x 15 minutes max 256 core hours; 2 concurrent 32-core shards per job; pack for 50 job cap

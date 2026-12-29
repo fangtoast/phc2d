@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-409
+source: ../EXP-INV-407_202612201000
+mesh: 128
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+epsilon: 8.9
+workers: 96
+seed: 409
+replicates: 20000
+budget: M9 96 cores maximum 15 min 24 core hours

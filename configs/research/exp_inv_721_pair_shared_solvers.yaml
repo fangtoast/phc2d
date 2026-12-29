@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-721
+source: ../EXP-INV-681_202612210549
+fem: ../EXP-INV-680_202612210544
+contrast: ../EXP-INV-720_202612210735
+workers: 64
+epsilon: 8.9
+levels: [128,192,256,192,256,384]
+budget: M9 64 cores 30 minutes max 32 core hours

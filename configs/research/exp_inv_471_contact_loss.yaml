@@ -1,0 +1,5 @@
+experiment_id: EXP-INV-471
+sources: [../EXP-INV-452_202612201355, ../EXP-INV-465_202612201505]
+seed: 471
+replicates: 20000
+points: [0,1,2,3,242,243,244,245,246,247,248,249,250]

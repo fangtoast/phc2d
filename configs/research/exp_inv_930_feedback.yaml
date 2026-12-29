@@ -1,0 +1,13 @@
+experiment_id: EXP-INV-930
+history: runs/20261228/EXP-INV-919_202612280323
+reference: runs/20261228/EXP-INV-925_202612280405
+source: runs/20261228/EXP-INV-928_202612280425
+old: runs/20261228/EXP-INV-906_202612280202
+new: runs/20261228/EXP-INV-908_202612280225
+policies: [rank, round, cover, feedback]
+batch_size: 8
+limit: 32
+targets: [[16, 8], [8, 4], [24, 8]]
+ratios: [1, 10, 100]
+bootstrap: {seed: 20269301, iterations: 10000}
+budget: {cpu_core_h: 0.15, gpu_h: 0, new_mpb: 0, shards: 3}

@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-598
+source: ../../20261220/EXP-INV-595_202612202352
+reference: ../../20261220/EXP-INV-593_202612202336
+groups: ['field:214001269260','field:214001293503']
+arms: [2,3]
+structures: 4
+shards: 1
+workers: 4
+budget: M9 1 x 4 cores 72 minutes, 10800M, maximum 5 core hours including failed setup

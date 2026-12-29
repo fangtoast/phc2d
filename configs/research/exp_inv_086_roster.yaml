@@ -1,0 +1,11 @@
+experiment_id: EXP-INV-086
+stage: parent_screen
+pool_seed: 2026121308600
+pool_size: 4096
+source: independent_periodic_field
+selection_model: EXP-FWD-040
+targets: [0.76, 0.80]
+lower_band: 8
+sample_count: 32
+cpu_threads: 3
+new_solver_calls: 0

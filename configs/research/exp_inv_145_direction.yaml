@@ -1,0 +1,18 @@
+experiment_id: EXP-INV-145
+source: runs/20261214/EXP-INV-102_202612142004
+plans: runs/20261215/EXP-INV-116_202612150856
+locks:
+  runs/20261214/EXP-INV-102_202612142004/roster.json: 3b75d5dd664a7630d8b85c223d800a7c724b4017180ddb30d62ccfffe2daedca
+  runs/20261214/EXP-INV-102_202612142004/choices.npy: 0b6d2fc6518a104cfe3f63bac83b45a12fdd9f8207d67dfc1fd1b2facb002d88
+  runs/20261214/EXP-INV-102_202612142004/aligned.npz: 66eadf6df7f0de793c26a5ef7dd42e425c809c45a3379c283ae8c9bef56b4b28
+  runs/20261215/EXP-INV-116_202612150856/102_B8_plans.npz: 512b1f957e2f9a12a2ef50805b4542f63b2afe4f8d956ae26a45785363571aca
+  runs/20261215/EXP-INV-116_202612150856/102_B8_actions.npz: 50c76bcf7f9973a7173bd8a340e87fae74fa62734a4c80dde70a6ced51046114
+  src/phc2d/workflows/inverse/design_diagnostics/direction_scores.py: a4e776341ba44cf95efba9cd691e675bc9278d7446f65e3137a74b9adafa43de
+  src/phc2d/workflows/inverse/design_diagnostics/edit_direction.py: 403dbeef559799c14edc6290c3d0f3ee0216b7ffba477a60b7aae2701eaf92be
+  src/phc2d/inverse/local_edits.py: b8efba7f22554e32fd33f49a11827e7f5bd55956e17893e0abb5a6c3dafd74bb
+primary: broad
+control: original
+unmatched: [2, 11, 18]
+bootstrap: {seed: 20261216, draws: 10000}
+solver: {resolution: 128, workers: 4, max_difference: 0.000005}
+budget: {local_minutes: 20, max_points: 512, remote_jobs: 0, new_fees: false}

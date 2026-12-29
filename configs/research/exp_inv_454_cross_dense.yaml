@@ -1,0 +1,7 @@
+budget: M9 2 x 8 cores 60 minutes maximum 16 core hours
+experiment_id: EXP-INV-454
+shards: 2
+source: ../EXP-INV-451_202612201353
+structures: 16
+task_sha256: 595075e5c4f35b20a9ec45c0d428a8aa7817f0b556e2380553aed4a4a31ed05e
+workers: 8

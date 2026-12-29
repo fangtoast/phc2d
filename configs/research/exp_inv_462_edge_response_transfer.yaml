@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-462
+train: ../EXP-INV-444_202612201309
+test: ../EXP-INV-452_202612201355
+ridge: 0.001
+epsilon: 8.9
+seed: 462
+replicates: 20000

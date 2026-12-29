@@ -15,7 +15,89 @@ import numpy as np
 
 from phc2d.data.full_cell_mixed import file_sha256
 from phc2d.data.periodic_geometry import (periodic_component_sizes, periodic_d4_equivalent, periodic_d4_matches,
-                                          periodic_d4_reference_index, symmetry_signature)
+                                          periodic_d4_reference_index, periodic_winding_rank, symmetry_signature)
+from phc2d.inverse.generative.spectral_laws import compute_spectral_features_numpy
+
+
+def band_geometry_features(mask: np.ndarray) -> dict[str, float]:
+    """Periodic square-cell descriptors. One denotes dielectric, zero denotes air."""
+    a = np.asarray(mask)
+    if (a.ndim != 2 or a.shape[0] != a.shape[1] or a.shape[0] < 5
+            or not np.isin(a, (0, 1)).all()):
+        raise ValueError("expected square binary mask resolving second harmonics")
+    f = np.abs(np.fft.fft2(a)) / a.size
+    components = periodic_component_sizes(a == 0)
+    return {
+        "air": float(np.mean(a == 0)),
+        "void_components": len(components),
+        "largest_void_share": max(components, default=0) / max(1, sum(components)),
+        "boundary": sum(np.count_nonzero(a != np.roll(a, 1, j)) for j in (0, 1)) / a.shape[0],
+        "s10": float((f[1, 0] + f[0, 1]) / 2),
+        "s11": float((f[1, 1] + f[1, -1]) / 2),
+        "s20": float((f[2, 0] + f[0, 2]) / 2),
+        "anisotropy": float(abs(f[1, 0] - f[0, 1])),
+    }
+
+
+def extract_full_physlaw_features(mask: np.ndarray, *, damping: float = 1e-5) -> dict[str, float]:
+    """Extract all five PhysLaw-Diff descriptor families for one periodic cell.
+
+    Families:
+      1. Material distribution (``air``, ``air_sq``)
+      2. D4-symmetric Fourier shell amplitudes (``s10..s30``, ``aniso10``)
+      3. Three-wave bispectrum raw real parts & damped normalized phases
+      4. Periodic topology (``winding_rank_mat``, ``winding_rank_air``,
+         ``winding_rank_diff``, component counts, largest void share)
+      5. Geometric morphology (perimeter, equivalent hole radii, minimum
+         periodic neck widths via Euclidean distance transform)
+    """
+    from scipy.ndimage import distance_transform_edt
+
+    a = np.asarray(mask)
+    if (a.ndim != 2 or a.shape[0] != a.shape[1] or a.shape[0] < 7
+            or not np.isin(a, (0, 1)).all()):
+        raise ValueError("expected square binary mask with side >= 7")
+    binary = a.astype(np.uint8, copy=False)
+    spectral = compute_spectral_features_numpy(binary, damping=damping)
+    out = {k: float(v) for k, v in spectral.items()}
+
+    void_sizes = periodic_component_sizes(binary == 0)
+    mat_sizes = periodic_component_sizes(binary == 1)
+    rank_mat = int(periodic_winding_rank(binary == 1))
+    rank_air = int(periodic_winding_rank(binary == 0))
+    out.update({
+        "winding_rank_mat": float(rank_mat),
+        "winding_rank_air": float(rank_air),
+        "winding_rank_diff": float(rank_mat - rank_air),
+        "void_components": float(len(void_sizes)),
+        "mat_components": float(len(mat_sizes)),
+        "largest_void_share": float(max(void_sizes, default=0) / max(1, sum(void_sizes))),
+    })
+
+    # Morphology features normalized by cell side so descriptors remain resolution-comparable.
+    side = binary.shape[0]
+    boundary = sum(np.count_nonzero(binary != np.roll(binary, 1, j)) for j in (0, 1)) / side
+    radii = [float(np.sqrt(area / np.pi) / side) for area in void_sizes]
+    tiled = np.tile(binary.astype(bool), (3, 3))
+    if np.any(binary == 1) and np.any(binary == 0):
+        dist_mat = distance_transform_edt(tiled, sampling=1.0 / side)[side:2 * side, side:2 * side]
+        dist_air = distance_transform_edt(~tiled, sampling=1.0 / side)[side:2 * side, side:2 * side]
+        mat_radius_max = float(dist_mat.max())
+        air_radius_max = float(dist_air.max())
+        mat_radius_mean = float(dist_mat[binary == 1].mean())
+        air_radius_mean = float(dist_air[binary == 0].mean())
+    else:
+        mat_radius_max = air_radius_max = mat_radius_mean = air_radius_mean = 0.0
+    out.update({
+        "perimeter": float(boundary),
+        "hole_radius_mean": float(np.mean(radii)) if radii else 0.0,
+        "hole_radius_std": float(np.std(radii)) if radii else 0.0,
+        "mat_radius_max": mat_radius_max,
+        "air_radius_max": air_radius_max,
+        "mat_radius_mean": mat_radius_mean,
+        "air_radius_mean": air_radius_mean,
+    })
+    return out
 
 
 def pixel_differences(left: np.ndarray, right: np.ndarray) -> dict[str, float]:

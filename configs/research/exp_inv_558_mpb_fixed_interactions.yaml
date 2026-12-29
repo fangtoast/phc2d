@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-558
+source: ../EXP-INV-557_202612202115
+resolutions: [192,256,320]
+workers: 32
+epsilon: 8.9
+budget: M9 32 cores 8 minutes maximum 4.27 core hours

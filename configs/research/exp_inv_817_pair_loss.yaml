@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-817
+pairs:
+  - [../EXP-INV-782_202612211057, ../EXP-INV-783_202612211057]
+  - [../EXP-INV-806_202612211244, ../EXP-INV-807_202612211244]
+seed: 817
+replicates: 20000

@@ -22,7 +22,13 @@ def test_model_architecture_atlas_covers_live_registry() -> None:
 
 
 def test_model_architecture_atlas_renders_eight_figures(monkeypatch, tmp_path: Path) -> None:
+    labels = {}
+
     def fake_save(_figure, output_base: Path, formats):
+        import matplotlib.pyplot as plt
+
+        labels[output_base.name] = [text.get_text() for text in _figure.axes[0].texts]
+        plt.close(_figure)
         paths = []
         for suffix in formats:
             path = output_base.with_suffix(f".{suffix}")
@@ -42,6 +48,22 @@ def test_model_architecture_atlas_renders_eight_figures(monkeypatch, tmp_path: P
     assert result["registered_model_count"] == len(list_models())
     assert result["artifact_count"] == 17
     assert (tmp_path / "atlas_manifest.json").is_file()
+
+    overview = labels["figure_1_model_registry_overview"]
+    assert all(overview.count(name) == 1 for name in list_models())
+    poster = labels["figure_0_model_architecture_poster"]
+    assert any(f"{len(list_models())} registered models" in text for text in poster)
+    full_cell = labels["figure_5_full_cell_upgrades"]
+    for name, stage in (
+        ("global_local_region_query_v1", "cross-attention"),
+        ("global_local_spectral_basis_v1", "spectral basis"),
+        ("hybrid_bloch_pwe_gl_v1", "Bloch PWE"),
+    ):
+        assert any(text.endswith(name) for text in full_cell)
+        assert stage in full_cell
+    inverse = labels["figure_7_component_and_inverse_models"]
+    assert any(text.startswith("periodic_seam_dit") for text in inverse)
+    assert "circular 3x3" in inverse
 
 
 def test_model_architecture_atlas_rejects_unknown_format(tmp_path: Path) -> None:

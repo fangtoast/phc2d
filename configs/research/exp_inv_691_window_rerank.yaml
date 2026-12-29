@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-691
+sources: [../EXP-INV-629_202612210234, ../EXP-INV-675_202612210538]
+epsilon: 8.9
+pairs: 16
+seed: 691
+replicates: 20000
+budget: WSL 1 CPU 300 seconds

@@ -1,0 +1,51 @@
+experiment_id: EXP-INV-099
+stage: 各体系前三名加密49网格、256分辨率、独立验收、原胞检查、正负1和2像素扰动与场机理，冠军独立FEM。
+materials:
+- 8.9
+- 11.4
+epsilon_air: 1.0
+lattice: square
+polarization: TE
+shape:
+- 64
+- 64
+bands:
+- 2
+- 3
+frequency_A_aux: 0.43
+seeds:
+- 20262381
+- 20262382
+- 20262383
+source: EXP-DAT-195/v51 development
+cpu: M9
+gpu: N56
+campaign_budget:
+- 600
+- 8
+stage_budgets:
+- - 60
+  - 0.5
+- - 80
+  - 0.5
+- - 90
+  - 2
+- - 190
+  - 3
+- - 80
+  - 1.5
+- - 100
+  - 0.5
+grid_sides:
+- 9
+- 17
+- 25
+- 33
+resolutions:
+- 128
+- 160
+- 192
+tol: 0.0005
+proxy: TE PWE cutoff 5 for screening, 7 for edits
+sampling_seed: 20269400
+formal_seed: 20269700

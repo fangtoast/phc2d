@@ -5,7 +5,7 @@ from __future__ import annotations
 import csv
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable, Mapping, Sequence
 
 import numpy as np
 
@@ -45,7 +45,52 @@ from phc2d.workflows.inverse.generator_comparison.statistics import (
     _holm_adjust,
     _percentile,
     _sign_test_paired,
+    paired_band_contrast,
 )
+
+
+def paired_replay_contrasts(
+    rows: Iterable[Mapping[str, str]], *, targets: Mapping[int, Sequence[float]],
+    priors: Sequence[int], draws: int, arms: tuple[str, str], seed: int,
+    iterations: int = 10_000,
+) -> dict[str, dict]:
+    """Align two scored MPB arms by query, prior and shared draw before resampling.
+
+    Each record's index refers to the original draw, not the deduplicated
+    solver ID. The caller must verify shared noise and solver provenance.
+    """
+    bands = list(targets)
+    sizes = {len(values) for values in targets.values()}
+    if (len(sizes) != 1 or 0 in sizes or draws < 1 or not len(priors)
+            or len(set(priors)) != len(priors) or len(arms) != 2 or arms[0] == arms[1]):
+        raise ValueError("Expected two distinct arms and a complete rectangular replay design")
+    band_index = {band: i for i, band in enumerate(bands)}
+    prior_index = {prior: i for i, prior in enumerate(priors)}
+    queries = sizes.pop()
+    fields = ("valid", "hit", "margin")
+    panel = np.full((2, len(bands), queries, len(priors), draws, len(fields)), np.nan)
+    for row in rows:
+        band, prior = int(row["band"]), int(row["prior"])
+        q, draw = int(row["q"]), int(row["index"])
+        if (band not in band_index or prior not in prior_index or row["arm"] not in arms
+                or not 0 <= q < queries or not 0 <= draw < draws
+                or float(row["target"]) != targets[band][q]):
+            raise ValueError("Replay record outside the expected query design")
+        slot = panel[arms.index(row["arm"]), band_index[band], q, prior_index[prior], draw]
+        if not np.isnan(slot[0]):
+            raise ValueError("Duplicate replay draw")
+        valid, hit, margin = (float(row[key]) for key in fields)
+        if (valid not in (0, 1) or hit not in (0, 1) or valid > hit
+                or not np.isfinite(margin) or hit != (margin > 0)):
+            raise ValueError("Inconsistent replay hit or margin")
+        slot[:] = valid, hit, margin
+    if np.isnan(panel).any():
+        raise ValueError("Missing replay draw")
+    return {
+        key: paired_band_contrast(panel[0, ..., i], panel[1, ..., i],
+                                  seed=seed, iterations=iterations)
+        for i, key in enumerate(fields)
+    }
 
 
 def run_a2_aggregate(config_path: str | Path, *, run_dir: str | Path) -> Path:

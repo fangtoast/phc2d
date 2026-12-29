@@ -1,0 +1,19 @@
+experiment_id: EXP-INV-228
+parents: ../EXP-INV-215_202612191802
+start_fields: ../EXP-INV-216_202612191805
+prefix: ../EXP-INV-222_202612192019
+extension: ../EXP-INV-226_202612192031
+families: 32
+steps: 24
+exchanges: 250
+targets: [0.44,0.49]
+lower_band: 3
+offset: 0.000511917256122876
+mesh: 128
+epsilon: 8.9
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+tolerance: 0.0005
+workers: 32
+seed: 228
+draws: 20000
+budget: M9 32 single-thread CPU processes, 6 minutes maximum 3.2 core hours

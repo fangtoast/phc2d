@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-539
+new: ../EXP-INV-538_202612201944
+old: ../EXP-INV-532_202612201910
+epsilon: 8.9
+workers: 64
+meshes: [192, 256]
+doses: [4, 12]
+random_controls: 16
+seed: 539
+budget: M9 64 cores 15 minutes maximum 16 core hours

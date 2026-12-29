@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-760
+interaction: ../EXP-INV-702_202612210651
+proposal: ../EXP-INV-679_202612210542
+field: ../EXP-INV-676_202612210537
+lower: ../EXP-INV-759_202612210928
+ridge: 1.0
+seed: 760
+replicates: 20000
+budget: WSL Ubuntu meep_env single thread 5 minutes

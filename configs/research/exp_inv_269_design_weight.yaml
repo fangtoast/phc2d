@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-269
+source: ../EXP-INV-266_202612192303
+control: ../EXP-INV-267_202612192305
+grid: [0,40,20]
+split: [0,32,48]
+lower_band: 3
+polarization: TE
+epsilon: [1,8.9]

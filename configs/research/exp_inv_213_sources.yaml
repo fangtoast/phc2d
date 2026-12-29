@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-213
+candidates: data/generated/*b3*/positive.h5
+references: [data/gap_balanced_9000_v51_frequency/positive.h5, data/generated/gap_verified_multiband_development_v51/positive.h5]
+generated: runs/20261219/EXP-INV-174_202612190927/cells.npz
+max_fraction: 0.02
+seed: 213
+minimum: 32

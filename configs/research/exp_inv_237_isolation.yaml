@@ -1,0 +1,11 @@
+experiment_id: EXP-INV-237
+parents: ../EXP-INV-215_202612191802
+order_sha256: 62975b18e917c4b6ca4ad78d9533c5d61ff3b28d5668117601f03450dbb3f93c
+dev: 32
+holdout: 16
+max_fraction: 0.02
+paths: [../EXP-INV-222_202612192019, ../EXP-INV-224_202612192026, ../EXP-INV-226_202612192031]
+budget: WSL single thread maximum 5 minutes
+prior: ../EXP-INV-229_202612192039
+singles: ../EXP-INV-218_202612191814
+combinations: [../EXP-INV-230_202612192040, ../EXP-INV-234_202612192058, ../EXP-INV-236_202612192104]
