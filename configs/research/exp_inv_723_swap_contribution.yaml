@@ -1,0 +1,5 @@
+experiment_id: EXP-INV-723
+sources: [../EXP-INV-679_202612210542, ../EXP-INV-680_202612210544, ../EXP-INV-681_202612210549]
+seed: 723
+replicates: 20000
+arms: [0, 1, 3]

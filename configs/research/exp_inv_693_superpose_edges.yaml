@@ -1,0 +1,4 @@
+experiment_id: EXP-INV-693
+source: ../EXP-INV-688_202612210617
+grids: {common: [0,1516], uniform: [427,1516], singles: [0,1516,1588,1596]}
+budget: WSL 1 CPU 300 seconds

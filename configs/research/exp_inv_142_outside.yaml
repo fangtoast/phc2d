@@ -1,0 +1,15 @@
+experiment_id: EXP-INV-142
+prior: runs/20261214/EXP-INV-108_202612142350/freeze.json
+prior_sha: e7256b1b578862239402c9689fbf6fa568efc15d0564b41bcb38851c96c9eb18
+parameters: runs/20261215/EXP-INV-109_202612150021/config.resolved.yaml
+parameter_sha: b34c25cb322bd0ab54450949abb666d9323b0687e500f4b1a8c40645a21b59b2
+development: runs/20261215/EXP-INV-116_202612150856/dev_plans.npz
+dev_sha: df740cd0f19bdab91aa06b20bdfcf679d6c1650c0541c1ce029b6f8031ebb949
+archive: runs/20261215/EXP-INV-137_202612152043/lock.json
+archive_sha: 3f1db76c5716a2714ca571511fa10931a36d7cb53dee467ed9b3119350a73227
+seeds: [20262381, 20262382, 20262383]
+primary: ucb
+control: spread
+queries: {parent: 52, children: 8, anchors: 4}
+bootstrap: {seed: 20261215, draws: 10000}
+budget: {local_minutes: 10, mpb_calls: 0, remote_jobs: 0, new_fees: false}

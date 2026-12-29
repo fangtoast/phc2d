@@ -1,0 +1,12 @@
+# Independent-seed paired ranked single-flip diagnosis.
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+experiment_id: EXP-INV-077
+source_run: runs/20261210/EXP-INV-072_202612102337/seed_20262382
+review_run: runs/20261211/EXP-INV-074_202612110320
+training_seed: 20262382
+selections: {0.76: [61, 53, 19, 32], 0.80: [41, 62, 43, 23]}
+proxy_biases: {0.76: 0.012008368968963623, 0.80: 0.013196736574172974}
+guidance: {cutoff: 15, grid_side: 9, candidates: 8, max_steps: 1}
+budget: {max_new_dense_spectra: 8, max_independent_replays: 2, max_allocated_cpu_hours: 50, max_gpu_card_hours: 0.5}

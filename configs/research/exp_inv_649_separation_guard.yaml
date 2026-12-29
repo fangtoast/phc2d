@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-649
+source: ../EXP-INV-644_202612210342
+ref: ../EXP-INV-634_202612210251
+probes: ../EXP-INV-633_202612210244
+distance: 0.125
+budget: WSL single thread 5 minutes

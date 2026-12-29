@@ -1,0 +1,12 @@
+# Paired extended-margin guidance on fixed B8 outputs.
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+experiment_id: EXP-INV-075
+source_run: runs/20261210/EXP-INV-072_202612102337/seed_20262383
+review_run: runs/20261211/EXP-INV-074_202612110320
+training_seed: 20262383
+selections: {0.76: [29, 1, 11, 63], 0.80: [24, 40, 28, 1]}
+proxy_biases: {0.76: 0.012008368968963623, 0.80: 0.013196736574172974}
+guidance: {cutoff: 15, grid_side: 9, max_pixels_per_step: 8, additional_margin_steps: 8}
+budget: {max_new_dense_spectra: 8, max_independent_replays: 2, max_allocated_cpu_hours: 50, max_gpu_card_hours: 0.5}

@@ -1,0 +1,12 @@
+experiment_id: EXP-INV-875
+source: ../EXP-INV-871_202612220402
+old: ../../20261221/EXP-INV-852_202612212200
+check: ../../20261221/EXP-INV-863_202612212320
+id: 144
+levels: [8.9,8.0,7.0,6.0,5.0,4.5,4.0,3.5,3.0,2.75,2.5,2.25,2.0,1.75,1.5,1.0]
+epsilon: 8.9
+workers: 32
+shards: 2
+meshes: [192,256]
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+budget: M9 2 x 32 cores 45 minutes max 48 core hours

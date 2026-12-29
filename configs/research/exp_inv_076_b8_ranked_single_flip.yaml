@@ -1,0 +1,11 @@
+# Ranked single-pixel proxy candidates on stalled B8 masks.
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+experiment_id: EXP-INV-076
+parent_run: runs/20261211/EXP-INV-075_202612110700
+candidates:
+  - {frequency: 0.76, noise_id: 11, pixel: 3675}
+  - {frequency: 0.76, noise_id: 63, pixel: 767}
+  - {frequency: 0.80, noise_id: 24, pixel: 2722}
+budget: {max_new_dense_spectra: 3, max_independent_replays: 1, max_allocated_cpu_hours: 40, max_gpu_card_hours: 0}

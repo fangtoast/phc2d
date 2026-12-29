@@ -1,0 +1,18 @@
+experiment_id: EXP-INV-819
+source: ../EXP-INV-805_202612211242
+model: ../EXP-INV-738_202612210822
+direction: ../EXP-INV-762_202612210936
+historical: ../EXP-INV-706_202612210700
+reference: ../EXP-INV-780_202612211048
+prior: ../EXP-INV-809_202612211251
+calibration: ../EXP-INV-818_202612211332
+size: 360
+groups: 60
+epsilon: 8.9
+seed: 819
+replicates: 20000
+shards: 32
+workers: 32
+fine: 192
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+budget: M9 16 x 64 cores 60 min max 1024 core hours

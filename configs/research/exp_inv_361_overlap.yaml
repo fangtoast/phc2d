@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-361
+source: ../EXP-INV-360_202612200630
+parents: ../EXP-INV-304_202612200150
+solver: ../../20261219/EXP-INV-222_202612192019
+workers: 9
+epsilon: 8.9
+mesh: 128
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+budget: M9 9 workers 10 min max 1.5 core hours

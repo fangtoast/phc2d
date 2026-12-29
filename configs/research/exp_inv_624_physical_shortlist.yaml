@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-624
+source: ../EXP-INV-621_202612210210
+labels: ../EXP-INV-614_202612210111
+fields: ../EXP-INV-617_202612210137
+seed: 624
+epsilon: 8.9
+positions: 32
+steps: 7
+budget: WSL CPU single thread 5 minutes

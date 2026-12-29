@@ -1,0 +1,14 @@
+experiment_id: EXP-INV-401
+source: ../EXP-INV-304_202612200150
+training: ../EXP-INV-400_202612200931
+starts: 64
+regions: 4
+mesh: 128
+fine: 192
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+epsilon: 8.9
+workers: 112
+seed: 401
+replicates: 20000
+ridge: 0.0001
+budget: M9 112 cores 20 min maximum 37.34 core hours

@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-735
+source: ../EXP-INV-707_202612210701
+field: ../EXP-INV-716_202612210729
+baseline: ../EXP-INV-733_202612210806
+seed: 735
+replicates: 20000

@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-659
+source: ../EXP-INV-658_202612210455
+ref: ../EXP-INV-634_202612210251
+fine: 192
+mesh: 192
+workers: 32
+epsilon: 8.9
+seed: 659
+budget: M9 16 jobs paired shards each 32 workers max 768 core hours

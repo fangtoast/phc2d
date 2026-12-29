@@ -1,0 +1,12 @@
+# Center recovery after repeated B8 width guidance.
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+experiment_id: EXP-INV-069
+parent_run: runs/20261210/EXP-INV-068_202612101753
+parent_grid: 9
+frequency: 0.80
+parent_noise_ids: [11, 5, 49, 44, 63, 9, 3, 55]
+proxy_bias: 0.013196736574172974
+guidance: {cutoff: 15, grid_side: 9, max_pixels_per_step: 8, center_steps: 4}
+budget: {max_new_dense_spectra: 8, max_independent_replays: 2, max_allocated_cpu_hours: 50, max_gpu_card_hours: 0.5}

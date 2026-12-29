@@ -1,0 +1,18 @@
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+experiment_id: EXP-INV-047
+previous_training: runs/20261209/EXP-INV-045_202612090812
+previous_physical: runs/20261209/EXP-INV-046_202612090841
+training_seed: 20262381
+sampling_seed: 20263211
+additional_selection_seed: 20265717
+base_replacement_draws: 1024
+additional_replacement_draws: 7168
+total_replacement_draws: 8192
+training_steps: 5000
+evaluation_step: 4500
+request: {lower_band: 8, frequency: 0.80}
+sampling: {count: 64, batch_size: 16, variance_type: posterior}
+solver: {polarization: TE, num_bands: 10, epsilon_air: 1.0, epsilon_material: 8.9, base_resolution: 128, resolution_levels: [160, 192], grid_sides: [9, 17, 25, 33], tolerance: 0.0005, fine_sampling_gate: true}
+budget: {max_new_dense_masks: 64, max_allocated_cpu_hours: 106, wsl_reserved_cpu_hours: 4, max_gpu_card_hours: 1.25, estimated_cpu_hours_per_new_mask: 1.1135880208333333}

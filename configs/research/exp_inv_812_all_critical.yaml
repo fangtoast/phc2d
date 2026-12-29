@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-812
+lock: ../EXP-INV-806_202612211244
+field: ../EXP-INV-805_202612211242
+result: ../EXP-INV-807_202612211244
+guard: ../EXP-INV-800_202612211236
+pilot_lock: ../EXP-INV-782_202612211057
+pilot_field: ../EXP-INV-748_202612210859
+pilot_result: ../EXP-INV-783_202612211057
+seed: 812
+replicates: 20000

@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-088
+source: runs/20261204/EXP-INV-034_202612041213
+group_by: [seed, lower_band, frequency]
+opening_radius_pixels: 1
+min_component_pixels: 4
+max_removed_fraction: 0.01
+new_mpb: 0
+reference_split: EXP-DAT-195/v51/development
+connectivity: 4
+winding: rank_of_periodic_displacements

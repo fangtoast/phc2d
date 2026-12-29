@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-289
+search: ../EXP-INV-287_202612200056
+dense: ../EXP-INV-288_202612200101
+targets: [0.44, 0.49]
+seed: 289
+replicates: 20000

@@ -1,0 +1,11 @@
+experiment_id: EXP-INV-399
+source: ../EXP-INV-396_202612200910
+starts: 22
+regions: 4
+epsilon: 8.9
+mesh: 128
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+workers: 88
+seed: 399
+replicates: 20000
+budget: M9 88 cores 12 min maximum 17.6 core hours

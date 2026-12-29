@@ -1,0 +1,16 @@
+experiment_id: EXP-INV-475
+source: ../EXP-INV-452_202612201355
+epsilon: 8.9
+mesh: 128
+fine: 192
+changes: 8
+steps: 5
+rounds: 2
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+seed: 475
+multiplier: 1.24
+allocation: 96
+workers: 44
+budget: M9 96 cores up to 45 minutes maximum 72 core hours
+
+comparison: ../EXP-INV-465_202612201505

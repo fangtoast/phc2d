@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-286
+source: ../../20261219/EXP-INV-278_202612192334
+single: ../../20261219/EXP-INV-280_202612192340
+known: ../../20261219/EXP-INV-275_202612192324
+reference: ../../20261219/EXP-INV-261_202612192230
+methods: [random, fixed, one]
+selection_fraction: 0.25
+epsilon: 1.0e-12
+tolerance: 0.0005

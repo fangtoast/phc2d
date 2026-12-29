@@ -1,0 +1,28 @@
+experiment_id: EXP-INV-135
+parents: runs/20261213/EXP-INV-089_202612132221
+edits: runs/20261214/EXP-INV-092_202612141006
+archive: runs/20261215/EXP-INV-118_202612150935
+transfer: runs/20261215/EXP-INV-117_202612150926
+development: runs/20261213/EXP-INV-086_202612132239/training_replay
+other: runs/20261214/EXP-INV-102_202612142004
+training_seed: 20262381
+generators: [unet_flow, unet_ddpm]
+targets: {2: [0.39, 0.43], 3: [0.44, 0.49]}
+sample: {seed: 20261215142, pairs: 8}
+queries: {parent: 52, children: 8, anchors: 4}
+rules: [spread]
+fits: [original, refit]
+models: [forward, siamese, response]
+solver: {workers: 4, resolution: 128, tolerance: 0.0005}
+bootstrap: {seed: 20261215, draws: 10000}
+primary: {candidate: direct/spread, control: original/siamese/adaptive68}
+budget: {local_minutes: 45, max_points: 2052, remote_jobs: 0, new_fees: false}
+skip_comparison: skip_full
+control: full
+adverse_shift: [0.000001, 0.00001, 0.0001, 0.0005]
+previous: runs/20261215/EXP-INV-126_202612151158
+locks:
+  sample.json: a85006a6f12f2fe127434df1e4818dacaebe00d70363751159795f289d75d733
+  masks.npy: a73e292fec68e0e08c08ba0751ad202c71a30bc8668701d892ca13814fcb0fe3
+  bank_signatures.npz: a94a13bb44205bd9d3d578e4aba45d995dc2005fd3d9a647e4732ce9b3e0a601
+third_pool: 760c78c84bdc4a1230703eca3f91c96037f2629f8bd2070f056e74286ec90a4e

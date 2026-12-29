@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-469
+trajectory: ../EXP-INV-448_202612201321
+probes: ../EXP-INV-449_202612201345
+zone: ../EXP-INV-455_202612201410
+epsilon: 8.9
+multiplier: 1.24
+seed: 469
+replicates: 20000

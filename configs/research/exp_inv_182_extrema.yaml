@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-182
+source: ../EXP-INV-181_202612191444
+indices: [206, 774, 776]
+threshold: 0.0005
+grids: [9, 17, 25, 33]
+controls: 10
+cpu: 4
+minutes: 5

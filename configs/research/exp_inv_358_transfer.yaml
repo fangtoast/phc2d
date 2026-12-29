@@ -1,0 +1,15 @@
+experiment_id: EXP-INV-358
+parents: ../EXP-INV-304_202612200150
+solver: ../../20261219/EXP-INV-222_202612192019
+source: ../EXP-INV-354_202612200554
+start: 32
+sizes: [16,64]
+centers: 16
+workers: 32
+count: 32
+epsilon: 8.9
+mesh: 128
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+seed: 358
+replicates: 20000
+budget: M9 32 single-thread workers 10 min max 5.34 core hours

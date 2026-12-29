@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-214
+seed_base: 214000000000
+count: 4096
+minimum: 32
+max_fraction: 0.02
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+epsilon: 8.9
+mesh: 64

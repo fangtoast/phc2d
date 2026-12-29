@@ -1,0 +1,22 @@
+experiment_id: EXP-DAT-201
+stage: P0
+description: Unified multi-source data audit, periodic-D4 deduplication, sealed-frequency guard, and historical baseline reproduction.
+inputs:
+  v51_source_data: runs/20261201/EXP-INV-027_202612011735/source_data
+  v51_manifest_sha256: 5480d3d6ee23be2586962a58f8069b29fe4dcd6491332b41c02cb0594cc4f5df
+  inv_034_csv: runs/20261204/EXP-INV-034_202612041213/candidate_physical.csv
+  inv_089_dir: runs/20261213/EXP-INV-089_202612132221
+  inv_156_metrics: runs/20261218/EXP-INV-156_202612182328/metrics.json
+  inv_160_metrics: runs/20261219/EXP-INV-160_202612190157/metrics.json
+  inv_169_metrics: runs/20261219/EXP-INV-169_202612190558/metrics.json
+  inv_177_metrics: runs/20261219/EXP-INV-177_202612191157/design_metrics.json
+  inv_881_metrics: runs/20261222/EXP-INV-881_202612220828/metrics.json
+  inv_887_metrics: runs/20261222/EXP-INV-887_202612220848/metrics.json
+sealed_frequencies_excluded: true
+dedup:
+  periodic_translation: true
+  d4_symmetry: true
+  max_pixels_exact: 0
+budget:
+  new_mpb_core_hours: 0
+  gpu_card_hours: 0

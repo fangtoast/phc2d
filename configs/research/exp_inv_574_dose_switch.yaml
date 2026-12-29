@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-574
+source: ../EXP-INV-569_202612202201
+zone: ../EXP-INV-570_202612202204
+added: ../EXP-INV-567_202612202147
+group: field:214001037061
+epsilon: 8.9
+fine: 192
+workers: 64
+doses: [8,9,10,11,12,13,14,15,16]
+budget: M9 64 cores 16 minutes maximum 17.07 core hours

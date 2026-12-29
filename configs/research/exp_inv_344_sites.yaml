@@ -1,0 +1,17 @@
+experiment_id: EXP-INV-344
+parents: ../EXP-INV-304_202612200150
+test: ../EXP-INV-326_202612200322
+model: ../EXP-INV-343_202612200451
+solver: ../../20261219/EXP-INV-222_202612192019
+parent_start: 32
+count: 32
+rings: [1,2,4]
+sizes: [16,32,64]
+methods: [energy,near,rings]
+workers: 32
+limit_minutes: 15
+epsilon: 8.9
+mesh: 128
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+bootstrap: 344
+replicates: 20000

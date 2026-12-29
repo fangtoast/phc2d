@@ -1,0 +1,12 @@
+experiment_id: EXP-INV-457
+source: ../EXP-INV-444_202612201309
+positions: ../EXP-INV-453_202612201405
+epsilon: 8.9
+fine: 192
+allocation: 48
+workers: 22
+rounds: 2
+seed: 457
+repeats: 4
+replicates: 20000
+budget: M9 48 cores 35 minutes maximum 28 core hours

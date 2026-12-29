@@ -1,0 +1,40 @@
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+experiment_id: EXP-INV-896
+stage: high_order_multivalley_guided_generation
+description: Three-seed paired-noise guided diffusion (300-step DDPM) and flow matching (50-step ODE) on high-order multi-valley bands (B4-B5, B7-B8, B8-B9 + sealed frequencies 0.62, 0.58, 0.78) using frozen EXP-PHY-010 MV_HYBRID_TPWE laws + Periodic TV.
+inputs:
+  laws_source_experiment: EXP-PHY-010
+  seeds: [20262381, 20262382, 20262383]
+  samples_per_seed_per_target: 64
+  priors:
+    - gap_unet_ddpm
+    - freq_unet_ddpm
+    - freq_unet_flow
+tasks:
+  high_order_primary:
+    - {lower_band: 4, frequencies: [0.54, 0.59]}
+    - {lower_band: 7, frequencies: [0.56, 0.59]}
+    - {lower_band: 8, frequencies: [0.76, 0.80]}
+  high_order_reserved_unseen:
+    - {lower_band: 4, frequency: 0.62}
+    - {lower_band: 7, frequency: 0.58}
+    - {lower_band: 8, frequency: 0.78}
+  low_order_non_regression:
+    - {lower_band: 3, frequencies: [0.44, 0.49]}
+arms:
+  - G0_unguided
+  - G6_M2_TV
+  - G6_M2_HO_TRI_TV
+  - G6_MV_HYBRID_TPWE_TV
+mpb_evaluation:
+  k_grid_side: 9
+  resolution_primary: 64
+  resolution_escalation: 128
+  min_num_bands_rule: "max(11, lower_band + 2)"
+  wsl_independent_acceptance: true
+budget:
+  max_n56_gpu_hours: 1.5
+  max_m9_cpu_core_hours: 250.0
+  max_wsl_minutes: 25

@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-267
+source: ../EXP-INV-266_202612192303
+split: [0,32,48]
+lower_band: 3
+epsilon: [1,8.9]
+polarization: TE

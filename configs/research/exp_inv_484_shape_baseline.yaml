@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-484
+physics: ../EXP-INV-468_202612201513
+learned: ../EXP-INV-478_202612201557
+seed: 484
+replicates: 20000
+n: 67

@@ -1,0 +1,39 @@
+experiment_id: EXP-INV-107
+dataset: data/gap_balanced_9000_v51_frequency/positive.h5
+split: development
+materials: [1, 8.9]
+polarization: TE
+lattice: square
+seed: 2026121407
+tasks:
+  - [1, free, null]
+  - [2, free, null]
+  - [3, free, null]
+  - [4, free, null]
+  - [5, free, null]
+  - [6, free, null]
+  - [7, free, null]
+  - [8, free, null]
+  - [9, free, null]
+  - [3, cover, 0.49]
+  - [3, center, 0.49]
+  - [2, cover, 0.43]
+center_tolerance: 0.002
+grid: 64
+base_models: EXP-INV-034/pair
+samples_per_pair_per_seed: 32
+seeds: 3
+workers_per_task: 12
+search_steps: [55, 65]
+coarse: [9]
+final: [9,17,25,33,49]
+resolution: [128,160,192,256]
+edge_gate: 0.0005
+budget:
+  prior_cpu_gpu: [143.95, 0.957]
+  ceiling_combined: [600,8]
+  forecast_cpu_gpu: [100, 0.4]
+  remote_limit_cpu_gpu: [380,4]
+  local_cpu_limit: 30
+  stop: identity mismatch, cap, failed solver, or end of planned rounds and verification
+  platforms: [M9, N56]

@@ -323,9 +323,10 @@ class DiffusionSampler:
                 guided_estimate = guidance_callback(clean_estimate, timestep)
                 if guided_estimate.shape != clean_estimate.shape:
                     raise ValueError("guidance callback must preserve the x0 shape")
-                if clip_x0:
-                    guided_estimate = torch.clamp(guided_estimate, -1.0, 1.0)
-                prediction = self.scheduler.epsilon_from_x0(guided_estimate, timestep, sample)
+                if guided_estimate is not clean_estimate:
+                    if clip_x0:
+                        guided_estimate = torch.clamp(guided_estimate, -1.0, 1.0)
+                    prediction = self.scheduler.epsilon_from_x0(guided_estimate, timestep, sample)
             sample = self.scheduler.step(prediction, timestep, sample, generator=generator,
                                          clip_x0=clip_x0, variance_type=variance_type)
             if trajectory_callback is not None:

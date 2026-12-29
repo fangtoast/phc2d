@@ -1,0 +1,20 @@
+experiment_id: EXP-INV-134
+source: configs/research/exp_inv_132_first_point.yaml
+feedback: runs/20261215/EXP-INV-121_202612151033
+screen: runs/20261215/EXP-INV-119_202612151015
+locks:
+  configs/research/exp_inv_132_first_point.yaml: c02f66a2be02dc530fb14c2a3486110bfdedef010290b4796dca4c5a2a2ca91d
+  runs/20261215/EXP-INV-121_202612151033/prior.npz: b25401015a4631a301ea33c5322fae100849027cb0beb605051c51804b94f9ed
+  runs/20261215/EXP-INV-121_202612151033/config.resolved.yaml: 3cdc5815a710308d94dddf2d4db38e8d39df5522f7dc5468ad5b92019488c510
+  runs/20261215/EXP-INV-119_202612151015/config.resolved.yaml: b7f4321125986cec44b41c13713469978c0eb925abfbab7a58b07585c27a4b7f
+sample: {seed: 202612151, order_seed: 134, each: 2}
+solver: {workers: 4, resolution: 128, lower_band: 8, tolerance: 0.0005}
+methods:
+  full: [8]
+  two_then_six: [2, 8]
+  direction: [1, 8]
+  skip_full: [8]
+  skip_direction: [1, 8]
+primary: skip_full
+bootstrap: {seed: 13415, draws: 10000}
+budget: {local_minutes: 55, remote_jobs: 0, new_fees: false}

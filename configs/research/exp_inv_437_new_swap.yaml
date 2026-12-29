@@ -1,0 +1,15 @@
+experiment_id: EXP-INV-437
+prior: ../EXP-INV-427_202612201109
+
+seed_base: 214000327680
+count: 65536
+minimum: 20
+max_fraction: 0.02
+gap_min: -0.01
+competition: 0.002
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+epsilon: 8.9
+mesh: 64
+slices: 16
+workers: 3
+budget: M9 48 cores 20 minutes maximum 16 core hours

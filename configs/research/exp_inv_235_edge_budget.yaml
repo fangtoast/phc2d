@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-235
+source: ../EXP-INV-234_202612192058
+families: 32
+rounds: 2
+seed: 235
+draws: 20000
+budget: WSL 1 CPU 180 seconds

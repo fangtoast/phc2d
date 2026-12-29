@@ -1,0 +1,15 @@
+experiment_id: EXP-INV-338
+source: ../EXP-INV-300_202612200136
+reference: ../EXP-INV-337_202612200419
+case: 8
+size: 64
+goal: 0.44
+epsilon: 8.9
+mesh: 128
+offset: 0.000511917256122876
+sizes: [8,16,32]
+random: 32
+seed: 338
+workers: 16
+limit_minutes: 15
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]

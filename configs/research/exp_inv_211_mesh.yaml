@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-211
+source: ../EXP-INV-210_202612191744
+trajectory: ../EXP-INV-209_202612191743
+prior: ../EXP-INV-208_202612191737
+epsilon: 8.9
+meshes: [128,192,256]
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+mpb: [192,160]

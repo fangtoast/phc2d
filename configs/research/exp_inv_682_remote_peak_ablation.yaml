@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-682
+source: ../EXP-INV-674_202612210537
+reference: ../EXP-INV-675_202612210538
+groups: ['field:214001517466', 'field:214001574974']
+fine: 192
+epsilon: 8.9
+workers: 128
+pairs: 16
+steps: 64
+budget: M9 128 cores 25 minutes max 53.34 core hours

@@ -1,0 +1,9 @@
+after: ../EXP-INV-545_202612202024
+budget: M9 2 x 7 cores 75 minutes maximum 17.5 core hours
+experiment_id: EXP-INV-546
+reuse: ../EXP-INV-540_202612201958
+shards: 2
+source: ../EXP-INV-543_202612202013
+structures: 14
+task_sha256: 6de7882116718e4659e7c80cc2cc943d102a56c489be318bf76bafe53dc0c077
+workers: 7

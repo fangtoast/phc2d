@@ -1,0 +1,6 @@
+budget: M9 4 cores 120 minutes maximum 8 core hours
+experiment_id: EXP-INV-426
+source: ../EXP-INV-424_202612201102
+structures: 4
+task_sha256: cea29df84187e769f2a2b66a6e119bdfa76088d146ad9ab45d238623726250ff
+workers: 4

@@ -1,0 +1,13 @@
+experiment_id: EXP-INV-143
+development: runs/20261213/EXP-INV-083_202612132214
+plan: runs/20261215/EXP-INV-142_202612152244/dev_plan.npz
+locks:
+  runs/20261213/EXP-INV-083_202612132214/development.json: 783e2f7870989d8af57cfcbc38737ca443c5eac95c7d2bad8f2455628376f848
+  runs/20261213/EXP-INV-083_202612132214/development.npz: bbbdb303fc67fd81bff62909e5fc29c3aa8ea1afd5f863f38164a4ba9109a899
+  runs/20261213/EXP-INV-083_202612132214/aligned_64.npz: bfe835513371990f24b492837e3a0fac037501284c86de3be399b353e54e8dce
+  runs/20261215/EXP-INV-142_202612152244/dev_plan.npz: 75e905164ee107ede3ae2acceacb84bb3f7a8314e2a0b9d74add123c1800e46d
+primary: broad
+control: original
+bootstrap: {seed: 20261215, draws: 10000}
+solver: {resolution: 128, workers: 4, max_difference: 0.000005}
+budget: {local_minutes: 25, max_points: 784, remote_jobs: 0, new_fees: false}

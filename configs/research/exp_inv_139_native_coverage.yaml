@@ -1,0 +1,13 @@
+experiment_id: EXP-INV-139
+sources:
+  126: [runs/20261215/EXP-INV-126_202612151158, 0a7bc15ccab379d85da52c67ab1c39d5a4dba9052f9d097ab19622bdbf9b23dc]
+  135: [runs/20261215/EXP-INV-135_202612151949, 33b99af8fbb88a1fc98c40ddb5ecea5574101af971cb86cad12fe95730f06c9c]
+reuse: runs/20261215/EXP-INV-136_202612152014
+manifest: c66969fd16ee3ce416ba2dbd4854844aa674a70c30d6f0fad38e985e110e7052
+reference: 01ce1286d9cf766db87e5072100010285bf0d430996fb98b25cdb028a7f57c4f
+targets: {2: [0.39, 0.43], 3: [0.44, 0.49]}
+router: scores/original/siamese/adaptive52
+controls: [original/forward, original/siamese, original/response, refit/forward, refit/siamese, refit/response]
+solver: {resolution: 128, workers: 4, tolerance: 0.0005}
+budget: {local_minutes: 40, max_points: 3012, remote_jobs: 0, new_fees: false}
+bootstrap: {draws: 10000, seed: 20261215}

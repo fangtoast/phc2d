@@ -1,0 +1,22 @@
+experiment_id: EXP-INV-154
+stage: dense_reference_preflight
+comparisons: runs/20261216/EXP-INV-154_202612160645/comparisons
+comparison_sha256: 888f47ac4971919f6a373cb6ff6d6784f5e5290a4ebecc8746dbb2d280725e61
+solver:
+  lower_band: 8
+  frequency: 0.76
+  tolerance: 0.0005
+  base_resolution: 128
+  resolution_levels: [160, 192]
+  fine_sampling_gate: true
+  grid_sides: [9, 17, 25, 33]
+same_point_tolerance: 0.000005
+order_seed: 202612161543
+budget:
+  families_per_batch: 2
+  max_new: 156
+  per_mask_minutes: 30
+  local_minutes: 2520
+  k_workers: 4
+  remote_jobs: 0
+  new_fees: false

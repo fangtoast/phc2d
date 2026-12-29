@@ -1,0 +1,31 @@
+experiment_id: EXP-INV-242
+source: ../EXP-INV-175_202612191104
+order_sha256: 62975b18e917c4b6ca4ad78d9533c5d61ff3b28d5668117601f03450dbb3f93c
+seed: 175
+start: 32
+stop: 48
+patch_sizes: [16, 32, 64]
+draws_per_size_direction: 16
+targets: [0.44, 0.49]
+kernel_ridge: 0.01
+epsilon: 8.9
+mesh: 128
+pairs: 64
+methods: [random, fill, ablate, phase, kernel, single, fixed, reselect, direct]
+
+parents: ../EXP-INV-215_202612191802
+offset: 0.000511917256122876
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+step: 64
+calls: 8
+feedback: [initial, both]
+
+sizes: [16,32,64]
+workers: 16
+bootstrap_seed: 242
+replicates: 20000
+exchange_seed: 242
+exchange_rounds: 2
+exchange_pixels: 32
+exchange_per_side: 4
+budget: M9 16 cores 12 min maximum 3.2 core hours

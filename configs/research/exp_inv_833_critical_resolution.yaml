@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-833
+workers: 4
+structures: 4
+source: ../EXP-INV-809_202612211251
+pilot: ../EXP-INV-814_202612211301
+extra: ../EXP-INV-826_202612211438
+budget: M9 4 cores 150 min max 10 core hours

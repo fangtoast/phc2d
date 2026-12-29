@@ -1,0 +1,11 @@
+experiment_id: EXP-INV-121
+archive: runs/20261215/EXP-INV-118_202612150935
+screen: runs/20261215/EXP-INV-119_202612151015
+seeds: [20262381, 20262382]
+parents: [adaptive, kernel, historical, farthest]
+child_rules: [spread, fixed]
+decision: screen_positive
+primary: {arm: adaptive/spread, control: kernel/spread}
+queries: {base: 44, parent: 52, children: 8, anchors: 4}
+bootstrap: {seed: 20261215, draws: 10000}
+budget: {local_minutes: 12, remote_jobs: 0, new_fees: false}

@@ -1,0 +1,15 @@
+experiment_id: EXP-INV-130
+seed: 20262383
+calibration: 20262382
+feedback: runs/20261215/EXP-INV-121_202612151033
+cost: runs/20261215/EXP-INV-122_202612151058
+allocation: runs/20261215/EXP-INV-129_202612151614
+controls: runs/20261215/EXP-INV-125_202612151132
+hashes:
+  transfer: 45af105ef59f44e4ce32abf8afdd7d09806419ae11076d74894fb234516fa0e5
+  cost: e4531d34b30374940d117f1ec1c3a20a283330f150a2fb51ad68656e2ba0af14
+  supplement: e26ecae5214696f5dee1d08314ddc40d9a4c54f084b40be40cf06e6f33838617
+  allocation: 511b61ab1eeb75e6ec0a66f1cef7100913e4a8a9bc82c0762aa1caea4bf296e6
+  controls: 7f3f0f8c13597a0a2fc429b07ae4aed2003ebdd58b82fe79be15c563442a8955
+tolerance: 0.0000001
+budget: {stage_minutes: 30, compute_minutes: 12, device: RTX 5090, mpb_calls: 0, remote_jobs: 0, new_fees: false}

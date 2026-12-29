@@ -1,0 +1,11 @@
+experiment_id: EXP-INV-560
+source: ../EXP-INV-528_202612201848
+table: ../EXP-INV-493_202612201631
+model: null
+epsilon: 8.9
+mesh: 128
+fine: 192
+workers: 64
+penalty: 10
+seed: 561
+budget: M9 64 cores 15 minutes maximum 16 core hours

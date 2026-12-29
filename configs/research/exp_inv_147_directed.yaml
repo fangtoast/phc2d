@@ -1,0 +1,15 @@
+experiment_id: EXP-INV-147
+reference: runs/20261216/EXP-INV-145_202612160018
+locks:
+  runs/20261216/EXP-INV-145_202612160018/results.json: c8b3d52dee346c1c9c697f00288373719d043a86406b48850885b043d3b733c6
+  runs/20261216/EXP-INV-145_202612160018/transfer.npz: 607146aab1ca21418aa15be3bb1bfe9fad479a51ac4e36cbe0a7c6af32cbf959
+  runs/20261216/EXP-INV-145_202612160018/design.npz: cde80904b548eb9b2e734b6639558b9c7c6bd59319f09f619bbe2f2d903a825c
+  src/phc2d/replay/generated_masks.py: 2a17d9f90d7d0e29a003d4fca1e39bdb102436e958056aa01d1788e55925537a
+  src/phc2d/solvers/full_cell.py: 6d164e7349d5f19113a59ef232085f3a0f498948b717284ecac65a3729759513
+family: 9
+target: 0.80
+arm: 3
+lower_band: 8
+solver: {base_resolution: 128, resolution_levels: [160, 192], grid_sides: [9, 17, 25, 33], fine_sampling_gate: true, tolerance: 0.0005, k_workers: 4, parallel_grids: true}
+same_point_tolerance: 0.000005
+budget: {local_minutes: 45, masks: 1, remote_jobs: 0, new_fees: false}

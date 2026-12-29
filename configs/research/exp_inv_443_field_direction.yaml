@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-443
+source: ../EXP-INV-438_202612201154
+dense: ../EXP-INV-439_202612201252
+methods: [add, remove, exchange, free]
+seed: 443
+replicates: 20000
+budget: WSL replay only, zero additional remote core hours

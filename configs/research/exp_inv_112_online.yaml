@@ -1,0 +1,12 @@
+experiment_id: EXP-INV-112
+parents: runs/20261214/EXP-INV-102_202612142004
+sampler: runs/20261215/EXP-INV-109_202612150021
+reference: runs/20261215/EXP-INV-110_202612150655
+ids: [0, 3, 4, 7]
+strata: [hit, near, outside, closed]
+targets: [0.76, 0.80]
+first: [original, adaptive, adaptive, original]
+solver: {workers: 4, resolution: 128, lower_band: 8, tolerance: 0.0005}
+prefixes: [52, 68, 84]
+primary: adaptive68_wall_over_original84
+budget: {local_minutes: 25, remote_jobs: 0, new_fees: false}

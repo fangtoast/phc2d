@@ -1,0 +1,5 @@
+experiment_id: EXP-INV-730
+source: ../EXP-INV-707_202612210701
+pred: ../EXP-INV-716_202612210729
+reference: ../EXP-INV-717_202612210730
+arms: [RR, RC, CR, CC, PP, CP]

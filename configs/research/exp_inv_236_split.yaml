@@ -1,0 +1,16 @@
+experiment_id: EXP-INV-236
+source: ../EXP-INV-218_202612191814
+inventory: ../EXP-INV-229_202612192039
+seed: 236
+rounds: 2
+pixels: 32
+per_side: 4
+families: 32
+lower_band: 3
+epsilon: 8.9
+mesh: 128
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+workers: 24
+draws: 20000
+budget: M9 24 single-thread processes 10 min max 4 core hours
+pair_source: ../EXP-INV-234_202612192058

@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-695
+source: ../EXP-INV-680_202612210544
+control: ../EXP-INV-694_202612210634
+fine: 192
+epsilon: 8.9
+workers: 64
+seed: 694
+replicates: 20000
+budget: M9 64 cores 25 minutes max 26.67 core hours

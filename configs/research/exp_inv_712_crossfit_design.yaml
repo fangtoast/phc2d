@@ -1,0 +1,11 @@
+experiment_id: EXP-INV-712
+source: ../EXP-INV-680_202612210544
+control: ../EXP-INV-702_202612210651
+proposal: ../EXP-INV-679_202612210542
+fine: 192
+epsilon: 8.9
+workers: 128
+seed: 712
+replicates: 20000
+model: ../EXP-INV-711_202612210713
+budget: M9 128 cores 45 minutes max 96 core hours

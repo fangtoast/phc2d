@@ -1,0 +1,27 @@
+experiment_id: EXP-INV-937
+assets: runs/20261228/EXP-INV-901_202612280127
+training: runs/20261228/EXP-INV-897_202612280033
+reference: runs/20261228/EXP-INV-908_202612280225
+first: runs/20261228/EXP-INV-912_202612280247
+dense: runs/20261228/EXP-INV-913_202612280255
+selection: runs/20261228/EXP-INV-932_202612280442
+old_lock_sha256: d1081389a64ecfbabbf0725a776b8c3c2d1e00cda2caa78c0104a726aecad694
+targets:
+  1: [0.32341, 0.27341]
+  2: [0.43341, 0.46659]
+  3: [0.48659, 0.46341]
+  4: [0.59341, 0.61659]
+offset: 0.00341
+priors: [20262381, 20262382, 20262383]
+noise: [20269371, 20269372, 20269373]
+arms: [cnn, pwe]
+count: 64
+bootstrap: {seed: 20269374, iterations: 10000}
+thresholds: {valid_difference: -0.03, classes_difference: 0, max_seconds_median: 5, ideal_savings: 0.2}
+budget: {cpu_core_h: 0.10, gpu_h: 0, new_mpb: 0, remote: false}
+proposed_validation:
+  status: pending_authorization
+  main: {bands: [1, 2, 3, 4], grid: 9, draws: 3072}
+  dense: {bands: [4], grid: 15, draws: 768}
+  screening: {generation_max_g2: 9, fourth_max_g2: 36, batch_size: 8, limit: 32, min_hits: 16, min_classes: 8}
+  cap: {cpu_core_h: 18, gpu_h: 0.3, shards: 3}

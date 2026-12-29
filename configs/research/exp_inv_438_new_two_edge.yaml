@@ -1,0 +1,15 @@
+experiment_id: EXP-INV-438
+source: ../EXP-INV-437_202612201153
+epsilon: 8.9
+methods: [add, remove, exchange, free]
+mesh: 128
+fine: 192
+steps: 5
+changes: 8
+rounds: 2
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+threshold: 0.0005
+workers: 22
+allocation: 48
+seed: 438
+budget: M9 48 cores 60 min maximum 48 core hours

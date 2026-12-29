@@ -1,0 +1,30 @@
+experiment_id: EXP-INV-131
+seeds: [20262381, 20262382]
+sources:
+  screen:
+    folder: runs/20261215/EXP-INV-119_202612151015
+    actions: ca2897012d39c65cb0a5fa1ab5d7a853fb56788abd4d16f4513e68e87281c37f
+    metrics: e60a1483611d6366ff413f7e4417711e7495c46132df5397847cac116df4d030
+    methods: [direct, screen_positive, control, diagnostic_control]
+  feedback:
+    folder: runs/20261215/EXP-INV-121_202612151033
+    actions: cf6ee36449f7323d1332ffc43cfc9f11cad9c1e2f0fe85dc0aaaa06f88de1751
+    metrics: 2b3f69dcc6b47e39b39bc27b3f1504b46044640427c1967a7204c39006f3a441
+    methods: [adaptive/spread, adaptive/fixed, kernel/spread]
+  allocation:
+    folder: runs/20261215/EXP-INV-129_202612151614
+    actions: 8ce3291ad0427c465632c5820a828ff0d7dd4c21ba5d5ae616f031ed3fd182e1
+    metrics: 9cf9648618020c58c669b930810d2b05cc019b0f3a757f7b29bc18a11ee23e8a
+    methods: [balanced, child12, parent60, score52, locate52, base44]
+reference_lock: 511b61ab1eeb75e6ec0a66f1cef7100913e4a8a9bc82c0762aa1caea4bf296e6
+contrasts:
+  direct_model: {direct: 1, control: -1}
+  screen_model: {screen_positive: 1, control: -1}
+  screen_rerank: {screen_positive: 1, diagnostic_control: -1}
+  history: {adaptive/spread: 1, kernel/spread: -1}
+  placement: {adaptive/spread: 1, adaptive/fixed: -1}
+  child12: {child12: 1, balanced: -1}
+  parent60: {parent60: 1, balanced: -1}
+  interaction: {balanced: 1, score52: -1, locate52: -1, base44: 1}
+bootstrap: {seed: 20261215, draws: 10000}
+budget: {local_minutes: 5, remote_jobs: 0, mpb_calls: 0, new_fees: false}

@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-602
+sources: [../EXP-INV-600_202612210010, ../../20261220/EXP-INV-595_202612202352]
+group: field:214001269260
+epsilon: 8.9
+workers: 64
+fine: 192
+grid: x -12 to -7 and y 25 to 30 divided by 272
+budget: M9 64 cores 15 minutes maximum 16 core hours

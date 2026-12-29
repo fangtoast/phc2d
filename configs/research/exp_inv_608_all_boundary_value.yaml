@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-608
+parent: ../EXP-INV-604_202612210024
+source: ../EXP-INV-606_202612210029
+epsilon: 8.9
+workers: 64
+fine: 192
+budget: M9 64 cores 10 minutes maximum 10.67 core hours

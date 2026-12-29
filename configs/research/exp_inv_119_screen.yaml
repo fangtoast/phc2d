@@ -1,0 +1,13 @@
+experiment_id: EXP-INV-119
+previous: runs/20261215/EXP-INV-118_202612150935
+seeds: [20262381, 20262382]
+future_seed: 20262383
+placement: spread
+methods: [direct, screen_all, screen_positive, small_gain, combined]
+primary: screen_positive
+control: original/siamese/adaptive68
+diagnostic_control: original/siamese/spread
+tolerance: 0.0005
+geometry: {opening: 1, min_pixels: 4, max_removed: 0.01}
+bootstrap: {seed: 20261215, draws: 10000}
+budget: {local_minutes: 12, remote_jobs: 0, new_fees: false}

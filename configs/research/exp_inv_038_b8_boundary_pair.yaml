@@ -1,0 +1,24 @@
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+experiment_id: EXP-INV-038
+parent_run: runs/20261208/EXP-INV-037_202612081007
+request: {lower_band: 8, frequency: 0.80}
+geometry:
+  coordinates: original zero-based row and column
+  pixels_per_edit: 8
+  parents:
+    - {label: miss23, training_seed: 20262381, noise_id: 23, row_remove: 21, row_add: 22, first_column: 28}
+    - {label: hit11, training_seed: 20262382, noise_id: 11, row_remove: 41, row_add: 42, first_column: 0}
+solver:
+  polarization: TE
+  num_bands: 10
+  epsilon_air: 1.0
+  epsilon_material: 8.9
+  base_resolution: 128
+  resolution_levels: [160, 192]
+  grid_sides: [9, 17, 25, 33]
+  tolerance: 0.0005
+  fine_sampling_gate: true
+  source_sha256: 9471113a7931615b77b272be255cbcbac6cdf5d1f99c7557bfc6c4142d69d3e4
+budget: {new_spectra: 4, wsl_allocated_cpu_hours: 6, gpu_card_hours: 0, training: false}

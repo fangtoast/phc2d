@@ -1,0 +1,24 @@
+experiment_id: EXP-INV-148
+source: runs/20261216/EXP-INV-145_202612160018
+previous: runs/20261216/EXP-INV-147_202612160026
+original: runs/20261214/EXP-INV-102_202612142004/aligned.npz
+locks:
+  runs/20261216/EXP-INV-145_202612160018/transfer.npz: 607146aab1ca21418aa15be3bb1bfe9fad479a51ac4e36cbe0a7c6af32cbf959
+  runs/20261216/EXP-INV-145_202612160018/history.csv: 4e201ca95a6aeec8d6e3c07184566206666bf2a352f667856c9e296412a5dc20
+  runs/20261216/EXP-INV-145_202612160018/design.npz: cde80904b548eb9b2e734b6639558b9c7c6bd59319f09f619bbe2f2d903a825c
+  runs/20261216/EXP-INV-145_202612160018/results.json: c8b3d52dee346c1c9c697f00288373719d043a86406b48850885b043d3b733c6
+  runs/20261214/EXP-INV-102_202612142004/aligned.npz: 66eadf6df7f0de793c26a5ef7dd42e425c809c45a3379c283ae8c9bef56b4b28
+  runs/20261216/EXP-INV-147_202612160026/results.json: d18191b7267c91f0db6efd359966adadd500f7512b5afb125aa4f3a67f08d098
+  runs/20261216/EXP-INV-147_202612160026/arm3/refined_spectrum.npz: 063bd99cad567ed5b9b2059b9deb283d3a7c33cc549db063e9922dedacc17d3c
+  runs/20261216/EXP-INV-147_202612160026/arm3/refinement.json: ebc3688edebfb27e5dc9d16c39588da56a8be18ea11df9059c25bcefa4ab422b
+  runs/20261216/EXP-INV-147_202612160026/arm3/identity.json: f41407ae9cb907f672788a18168b2c1e24b2bcfd5e72f0d20d01bae173c1865f
+  src/phc2d/replay/generated_masks.py: 2a17d9f90d7d0e29a003d4fca1e39bdb102436e958056aa01d1788e55925537a
+  src/phc2d/solvers/full_cell.py: 6d164e7349d5f19113a59ef232085f3a0f498948b717284ecac65a3729759513
+primary: broad
+control: original
+targets: [0.76, 0.80]
+order_seed: 20261216148
+bootstrap: {seed: 20261216, draws: 10000}
+solver: {base_resolution: 128, resolution_levels: [160, 192], grid_sides: [9, 17, 25, 33], fine_sampling_gate: true, tolerance: 0.0005, k_workers: 4, parallel_grids: true}
+same_point_tolerance: 0.000005
+budget: {local_minutes: 960, per_mask_minutes: 30, max_new: 57, families_per_batch: 4, remote_jobs: 0, new_fees: false}

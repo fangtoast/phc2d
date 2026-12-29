@@ -1,0 +1,12 @@
+experiment_id: EXP-INV-746
+source: ../EXP-INV-745_202612210841
+geometry: ../../20261203/EXP-INV-032_202612032250/geometry
+training_hash: e952ff7dc042c9fd5ff2e113d4ac304439d5a0ac2319590d6eebec1addf97e5c
+prior: ../EXP-INV-672_202612210535
+pool: ../../20261219/EXP-INV-166_202612190457
+edits: ../EXP-INV-707_202612210701
+anchor: ../EXP-INV-740_202612210825
+cached: [../EXP-INV-704_202612210653, ../EXP-INV-713_202612210718, ../EXP-INV-718_202612210731]
+workers: 4
+max_fraction: 0.02
+minimum_groups: 48

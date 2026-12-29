@@ -1,0 +1,11 @@
+experiment_id: EXP-INV-754
+source: ../EXP-INV-753_202612210911
+baseline: ../EXP-INV-681_202612210549
+previous: ../EXP-INV-722_202612210745
+matched: ../EXP-INV-752_202612210905
+workers: 33
+shards: 4
+structures: 131
+seed: 754
+replicates: 20000
+budget: M9 4 jobs x 33 cores 110 min max 242 core hours

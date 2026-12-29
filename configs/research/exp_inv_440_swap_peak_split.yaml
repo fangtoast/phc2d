@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-440
+base: ../EXP-INV-434_202612201136
+split: ../EXP-INV-436_202612201146
+epsilon: 8.9
+seed: 440
+replicates: 20000
+budget: WSL replay only, zero remote core hours

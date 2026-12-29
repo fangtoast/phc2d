@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-741
+source: ../EXP-INV-707_202612210701
+field: ../EXP-INV-716_202612210729
+reference: ../EXP-INV-738_202612210822
+seed: 741
+replicates: 20000
+
+paired: ../EXP-INV-739_202612210823
+arms: [raw, perimeter, shared, separate]

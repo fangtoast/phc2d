@@ -84,7 +84,8 @@ def test_unrepresentable_intervals_are_resampled_deterministically():
     np.testing.assert_array_equal(conditions, repeated)
 
 
-def test_training_and_unfiltered_sampling_smoke(tmp_path, monkeypatch):
+@pytest.mark.parametrize("flow", [False, True])
+def test_training_and_unfiltered_sampling_smoke(tmp_path, monkeypatch, flow):
     torch = pytest.importorskip('torch')
     torch.set_num_threads(1)
     data, _ = _dataset(tmp_path)
@@ -96,6 +97,9 @@ def test_training_and_unfiltered_sampling_smoke(tmp_path, monkeypatch):
               'diffusion': {'num_train_timesteps': 4, 'schedule': 'cosine'},
               'training': {'num_pairs': 1, 'steps': 1, 'batch_size': 2,
                            'validation_interval': 1, 'validation_count': 2, 'learning_rate': .0002}}
+    if flow:
+        config['training']['objective'] = 'flow_matching'
+        config['flow_steps'] = 3
     path = tmp_path / 'config.yaml'
     path.write_text(yaml.safe_dump(config))
     monkeypatch.setenv('PHC2D_DEPLOYED_GIT_COMMIT', 'training-commit')

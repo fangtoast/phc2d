@@ -1,0 +1,13 @@
+experiment_id: EXP-INV-115
+parents: runs/20261214/EXP-INV-102_202612142004
+sampler: runs/20261215/EXP-INV-109_202612150021
+reference: runs/20261215/EXP-INV-110_202612150655
+children: runs/20261215/EXP-INV-114_202612150756
+ids: [0, 3, 4, 7]
+strata: [hit, near, outside, closed]
+stress: [5, 13]
+targets: [0.76, 0.80]
+first: [parent, children, children, parent, parent, children]
+solver: {workers: 4, resolution: 128, lower_band: 8, tolerance: 0.0005}
+primary: total_wall_children_over_parent_median
+budget: {local_minutes: 20, remote_jobs: 0, new_fees: false}

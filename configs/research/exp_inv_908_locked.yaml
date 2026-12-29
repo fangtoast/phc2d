@@ -1,0 +1,27 @@
+experiment_id: EXP-INV-908
+assets: EXP-INV-901
+lock_sha256: d1081389a64ecfbabbf0725a776b8c3c2d1e00cda2caa78c0104a726aecad694
+priors: [20262381,20262382,20262383]
+noise: [20269171,20269172,20269173]
+targets:
+  1: [0.31627,0.26627]
+  2: [0.42627,0.47373]
+  3: [0.49373,0.45627]
+  4: [0.58627,0.62373]
+panels: [new, new]
+arms:
+  new: [none, ho, cnn, pwe]
+count: 64
+steps: 50
+tau: 0.002
+delta: 0.008
+direct_weight: 0.25
+max_g2: 9
+binary_forward: [pwe]
+step_l2: 0.55
+tv_l2: 0.6
+isolation_l2: 1
+schedule: [4,5,6,7,8,9,10,11]
+bootstrap: {seed: 20269177, iterations: 10000}
+mpb: {resolution: 64, polarization: te, bands: 11, epsilon: [1, 8.9], tolerance: 1.0e-7, centered_side: 9}
+budget: {cpu_core_h: 30, gpu_h: 0.4, candidates: 6144, shards: 3, workers_per_shard: 64}

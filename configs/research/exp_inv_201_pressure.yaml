@@ -1,0 +1,12 @@
+experiment_id: EXP-INV-201
+source: ../EXP-INV-182_202612191455
+reserved: ../EXP-INV-175_202612191104
+prior: ../EXP-INV-197_202612191612/selection.json
+cases: [206,774,776]
+count: 48
+limit: 12
+seed: 201
+epsilon: 8.9
+mesh: 128
+grid: 16
+levels: 4

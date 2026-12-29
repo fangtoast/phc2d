@@ -1,0 +1,14 @@
+experiment_id: EXP-INV-869
+fields: ../EXP-INV-805_202612211242
+dev: ../EXP-INV-842_202612211747
+fallback: ../EXP-INV-846_202612212138
+mpb: ../EXP-INV-845_202612211948
+new_fields: ../EXP-INV-850_202612212151
+new: ../EXP-INV-851_202612212155
+new_mpb: ../EXP-INV-852_202612212200
+fresh: true
+seed: 869
+replicates: 20000
+epsilon: 8.9
+tolerance: 0.001
+budget: WSL Ubuntu meep_env 5 minutes single thread

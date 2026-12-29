@@ -1,0 +1,11 @@
+experiment_id: EXP-INV-371
+data: [../EXP-INV-364_202612200652, ../EXP-INV-365_202612200655, ../EXP-INV-367_202612200703]
+first: ../EXP-INV-362_202612200641
+train: 32
+epsilon: 8.9
+seed: 371
+replicates: 20000
+workers: 64
+mesh: 128
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+budget: M9 64 single thread workers 10 minutes maximum 10.67 core hours

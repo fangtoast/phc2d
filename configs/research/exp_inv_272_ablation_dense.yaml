@@ -1,0 +1,40 @@
+experiment_id: EXP-INV-272
+source: ../EXP-INV-271_202612192316
+prior:
+- ../EXP-INV-243_202612192141
+- ../EXP-INV-246_202612192150
+- ../EXP-INV-249_202612192202
+- ../EXP-INV-264_202612192242
+task_sha256: 7b9bd9ca35dd17d4a14cc58d7012bcb595768be35cdfe035376bc2a1f20ba096
+choices_sha256: 8671e8adbe773d2a4648b7781a5563c65ec449bde1bcd424965d242a89a07cfb
+lower_band: 3
+polarization: TE
+epsilon:
+- 1
+- 8.9
+targets:
+- 0.44
+- 0.49
+tolerance: 0.0005
+base_resolution: 128
+resolution_levels:
+- 160
+- 192
+grid_sides:
+- 9
+- 17
+- 25
+- 33
+workers: 6
+slices: 8
+structures: 48
+bootstrap_seed: 271
+bootstrap_replicates: 20000
+pairs:
+- - full24
+  - fixed
+- - full24
+  - no_swap
+- - full24
+  - single_field
+budget: M9 8 x 6 CPUs 70 min max 56 core hours

@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-856
+parent: ../EXP-INV-804_202612211241
+small: ../EXP-INV-807_202612211244
+cached: ../EXP-INV-842_202612211747
+source: ../EXP-INV-855_202612212212
+seed: 856
+replicates: 20000
+budget: WSL Ubuntu meep_env 1 thread 5 min

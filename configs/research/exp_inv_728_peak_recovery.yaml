@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-728
+sources: [../EXP-INV-680_202612210544, ../EXP-INV-702_202612210651, ../EXP-INV-726_202612210752]
+seed: 728
+replicates: 20000
+threshold: 0.0005
+separation: 0.0625

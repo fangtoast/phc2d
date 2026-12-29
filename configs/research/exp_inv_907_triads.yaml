@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-907
+source: runs/20261228/EXP-INV-906_202612280202
+arms: [pwe, cnn, ho, none]
+max_g2: 9
+max_power_distance_difference: 0.01
+max_fill_difference: 0.02
+phase_floor: 1.0e-10
+budget: {cpu_core_h: 0.65, new_mpb: 0, gpu_h: 0}

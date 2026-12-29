@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-195
+source: ../EXP-INV-175_202612191104
+start: 64
+stop: 80
+seed: 195
+epsilon: 8.9
+mesh: 128
+grid: 16
+levels: 3
+maximum: 8

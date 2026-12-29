@@ -1,0 +1,16 @@
+experiment_id: EXP-INV-114
+archive: runs/20261215/EXP-INV-110_202612150655
+selection: runs/20261215/EXP-INV-113_202612150751
+locks:
+  - runs/20261214/EXP-INV-108_202612142350/freeze.json
+  - runs/20261215/EXP-INV-109_202612150021/transfer.lock.json
+panels:
+  dev: runs/20261213/EXP-INV-083_202612132214/aligned_64.npz
+  086_B8: runs/20261213/EXP-INV-086_202612132239/training_replay/aligned.npz
+  102_B8: runs/20261214/EXP-INV-102_202612142004/aligned.npz
+targets: [0.76, 0.80]
+parent_points: 52
+child_points: [2, 8]
+primary: {panel: dev, method: siamese, rule: reorder8, control: parent68}
+bootstrap: {seed: 20261215, draws: 10000}
+budget: {local_minutes: 10, remote_jobs: 0, new_fees: false}

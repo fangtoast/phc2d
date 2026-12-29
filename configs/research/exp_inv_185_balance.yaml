@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-185
+source: ../EXP-INV-182_202612191455
+points: [206,774,776]
+ratio: 0.25
+cpu: 4
+minutes: 3

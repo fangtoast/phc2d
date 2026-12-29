@@ -1,0 +1,4 @@
+experiment_id: EXP-INV-773
+sources: [../EXP-INV-707_202612210701, ../EXP-INV-716_202612210729, ../EXP-INV-733_202612210806]
+seed: 773
+replicates: 20000

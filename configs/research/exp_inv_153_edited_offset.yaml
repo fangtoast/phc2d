@@ -1,0 +1,29 @@
+experiment_id: EXP-INV-153
+scope: selected_offset_diagnostic
+seed: 20262381
+row: 174
+action: 2
+target: 0.76
+source: runs/20261216/EXP-INV-146_202612160022
+nominal: runs/20261214/EXP-INV-092_202612141006/block06/b06part0/mpb/out/cell_9
+controls: runs/20261214/EXP-INV-093_202612141108
+parent: 2ced84fa9b76cb466d5e84b6ecb8d33327e0b2c8f95fcb5269355ba1c1466e0b
+geometry_grid: 512
+offset_pixels: [-1, 1]
+solver:
+  lower_band: 8
+  base_resolution: 256
+  resolution_levels: [320, 384]
+  grid_sides: [9, 17, 25, 33]
+  mesh_size: 16
+  fine_sampling_gate: true
+  tolerance: 0.0005
+budget: {workers: 4, minutes_per_offset: 300, remote_jobs: 0, new_fees: false}
+locks:
+  runs/20261216/EXP-INV-146_202612160022/inputs.npz: 16bcab3195866761eac5f0674f1c72e1f4fc01d971ecda3e5510affb03e1599b
+  runs/20261216/EXP-INV-146_202612160022/roster.json: b40fc991907666a0014eea1c836959bef34b348dca8e7ede6908c75faec37736
+  runs/20261216/EXP-INV-146_202612160022/lock.json: 3dc11a1926db48e47f1b60648e94337e297ec3c600182da646d76e31a488f2ea
+  runs/20261216/EXP-INV-146_202612160022/results.json: d476157d77febfbbbaf9cece477bcb3aedbb9a2ca3bdc898895eae457980907d
+  runs/20261214/EXP-INV-092_202612141006/block06/b06part0/mpb/out/cell_9/refinement.json: 8ec5a75024f0d6073f60da5568d7967e1f67398673556c0c17faadac3b807cb2
+  runs/20261214/EXP-INV-092_202612141006/block06/b06part0/mpb/out/cell_9/identity.json: 22d0bee1d4c36943808413acf8af13c88ec03007cba295d313648f71c4d36bb7
+  runs/20261214/EXP-INV-092_202612141006/block06/b06part0/mpb/out/cell_9/refined_spectrum.npz: 1d85478a489c7f062646195a934cc42505e518984261d758ac4886e269483069

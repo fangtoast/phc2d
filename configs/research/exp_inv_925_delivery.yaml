@@ -1,0 +1,11 @@
+experiment_id: EXP-INV-925
+history: runs/20261228/EXP-INV-919_202612280323
+reference: runs/20261228/EXP-INV-924_202612280359
+old: runs/20261228/EXP-INV-906_202612280202
+new: runs/20261228/EXP-INV-908_202612280225
+old_features: runs/20261228/EXP-INV-907_202612280208
+new_features: runs/20261228/EXP-INV-910_202612280239
+budgets: [1, 2, 4, 8, 16, 32]
+policies: [rank, order, round, cover]
+bootstrap: {seed: 20269251, iterations: 10000}
+budget: {cpu_core_h: 0.08, gpu_h: 0, new_mpb: 0}

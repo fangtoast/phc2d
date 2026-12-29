@@ -1,0 +1,14 @@
+experiment_id: EXP-INV-220
+source: ../EXP-INV-216_202612191805
+pool_sha256: 2356b7ad0b5688b3727e4dd26b5661fd0311aad5f6a86322b6eaa8c56f23a978
+parent: 26
+child: 286
+mask_sha256: 8a27200b11fa3c0b10596272cf57ef7a366e37a0009e8a68c275b72ef89328c4
+lower_band: 3
+epsilon: [1, 8.9]
+polarization: TE
+k: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5],[-0.12121212121212122,0],[0.12121212121212122,0]]
+resolutions: [128,192]
+tolerance: 0.0005
+workers: 16
+budget: M9 16 CPUs x 8 min maximum 2.134 core hours, single thread processes

@@ -1,0 +1,17 @@
+experiment_id: EXP-INV-137
+scope: revealed_B8_replay
+seeds: [20262381, 20262382, 20262383]
+source: runs/20261215/EXP-INV-132_202612151843
+gate: runs/20261215/EXP-INV-133_202612151914
+locks:
+  inputs.json: 69f7e82e879dc612a0a6fe18b9b740df041d8672729494f8fb1b84975815659c
+  plans.json: b1c611cc7d05ef4d77578ec8fc1a35801058d46e0806804fd52b397dffef50a2
+  actions.json: 11c1aee4e25ad475d4d3448a28fead98ca224dfeab566458eb662ea3048b93d0
+reference:
+  20262381: runs/20261215/EXP-INV-118_202612150935/20262381_grid.npz
+  20262382: runs/20261215/EXP-INV-118_202612150935/20262382_grid.npz
+  20262383: runs/20261215/EXP-INV-130_202612151644/20262383_grid.npz
+primary: skip_both
+control: skip_thin
+bootstrap: {seed: 20261215, draws: 10000}
+budget: {local_minutes: 5, remote_jobs: 0, mpb_calls: 0, new_fees: false}

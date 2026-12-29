@@ -1,0 +1,12 @@
+experiment_id: EXP-INV-093
+stage: nominal_hit_perturbation_pilot
+source: runs/20261213/EXP-INV-089_202612132221
+training_seed: 20262381
+lower_band: 8
+frequencies: [0.76, 0.80]
+selection: all_confirmed_screened
+geometry_grid: 512
+offset_pixels: [-1, 0, 1]
+solver: {base_resolution: 128, resolution_levels: [160, 192], grid_sides: [9, 17, 25, 33], tolerance: 0.0005, fine_sampling_gate: true}
+m9: {cores: 128, k_workers: 10, minutes: 18, memory_gib: 240, new_fees: false}
+budget: {pilot_core_hours: 38.4, stop: after_one_job_or_timeout}

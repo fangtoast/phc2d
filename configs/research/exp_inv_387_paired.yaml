@@ -1,0 +1,26 @@
+experiment_id: EXP-INV-387
+source: ../EXP-INV-300_202612200136
+dense: ../EXP-INV-320_202612200236
+locked: ../EXP-INV-321_202612200242
+reader: ../EXP-INV-322_202612200247
+previous: ../EXP-INV-336_202612200413
+grid: ../../20261219/EXP-INV-261_202612192230
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+sides: [9,33]
+radius: 0.2
+parents: 32
+bootstrap: 342
+replicates: 20000
+ridge_fraction: 0.01
+model: ../EXP-INV-341_202612200441
+length: 0.1111111111111111
+replay: ../EXP-INV-342_202612200445
+extra: 6
+budget: 62
+limit_seconds: 180
+leader: ../EXP-INV-385_202612200809
+holdout: ../EXP-INV-377_202612200741
+goals: [0.44, 0.49]
+seed: 386
+resamples: 20000
+trace: ../EXP-INV-386_202612200817

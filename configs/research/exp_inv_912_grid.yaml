@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-912
+source: runs/20261228/EXP-INV-908_202612280225
+cache: runs/20261228/EXP-INV-909_202612280228
+seed: 20269312
+draws: 32
+arms: [pwe, cnn]
+mpb: {resolution: 64, polarization: te, bands: 11, epsilon: [1, 8.9], tolerance: 1.0e-7, centered_side: 15}
+budget: {cpu_core_h: 20, gpu_h: 0, shards: 3, workers: 64, cells: 1536}

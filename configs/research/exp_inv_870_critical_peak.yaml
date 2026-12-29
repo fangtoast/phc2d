@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-870
+source: ../../20261221/EXP-INV-860_202612212304
+id: 246
+steps: [16,20,24]
+epsilon: 8.9
+allocated: 36
+workers: 18
+mesh: [320,384,512,640,768,896]
+budget: M9 36 cores 25 min plus 1.32 spent total max 16.32 core hours

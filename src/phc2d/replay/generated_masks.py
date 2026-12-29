@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
@@ -27,10 +28,12 @@ from phc2d.solvers.full_cell import (
 from phc2d.solvers.mpb_parallel import MPBParallelConfig, MPBWorkerJob, run_mpb_worker_jobs
 
 
-def solver_config(resolution: int) -> FullCellMpbBandSolverConfig:
+def solver_config(resolution: int, *, epsilon_material: float = 8.9) -> FullCellMpbBandSolverConfig:
+    if not np.isfinite(epsilon_material) or epsilon_material <= 1:
+        raise ValueError("material permittivity must be finite and greater than air")
     return FullCellMpbBandSolverConfig(
         num_bands=10, resolution=resolution, polarization="TE", epsilon_air=1.0,
-        epsilon_material=8.9, eigensolver_tolerance=1e-7, band_guard_count=4,
+        epsilon_material=float(epsilon_material), eigensolver_tolerance=1e-7, band_guard_count=4,
         band_order_policy="frequency_ascending", mesh_size=3,
     )
 
@@ -119,21 +122,44 @@ def label_dataset(dataset: Path, output: Path, workers: int, per_family: int, *,
 
 
 def solve_mask_stage(mask: np.ndarray, points: np.ndarray, output: Path, *,
-                     resolution: int, stage: str) -> tuple[np.ndarray, dict[str, Any]]:
+                     resolution: int, stage: str, k_workers: int = 1,
+                     epsilon_material: float = 8.9) -> tuple[np.ndarray, dict[str, Any]]:
     """Run one immutable, restartable MPB stage for a hard binary mask."""
-    cfg = solver_config(resolution)
+    if isinstance(k_workers, bool) or not isinstance(k_workers, int) or k_workers < 1 or not len(points):
+        raise ValueError("expected positive k_workers and nonempty k points")
+    count = min(k_workers, len(points))
+    if hasattr(os, "sched_getaffinity") and count > len(os.sched_getaffinity(0)):
+        raise ValueError("k_workers exceeds the available CPU affinity")
+    cfg = solver_config(resolution, epsilon_material=epsilon_material)
     identity = {"schema": "inv_gen_mpb_mask_v1", "mask_sha256": hashlib.sha256(
         np.ascontiguousarray(mask, dtype=np.uint8).tobytes()).hexdigest(),
         "shape": list(mask.shape), "solver": asdict(cfg), "k_points": points.tolist(), "stage": stage}
+    chunks = np.array_split(points, count)
+    if count > 1:
+        # Splitting changes MPB's starting subspace. Never mix serial and partitioned shards.
+        identity["k_block_lengths"] = [len(chunk) for chunk in chunks]
     _freeze_identity(output, identity)
-    job = MPBWorkerJob(sample_id="candidate", sample_index=0, split="generated", rho=mask,
-                       solver_input=mask, k_points=points, solver_config=cfg)
-    result, _ = run_mpb_worker_jobs([job], config=MPBParallelConfig(workers=1, min_workers=1,
-        max_workers=1, fail_fast=False), shard_dir=output / "shards",
+    jobs = [MPBWorkerJob(sample_id="candidate" if count == 1 else f"k_{i:04d}",
+                         sample_index=i, split="generated", rho=mask, solver_input=mask,
+                         k_points=chunk, solver_config=cfg) for i, chunk in enumerate(chunks)]
+    result, summary = run_mpb_worker_jobs(jobs, config=MPBParallelConfig(
+        workers=count, min_workers=1, max_workers=count, fail_fast=True), shard_dir=output / "shards",
         solver_fn=solve_bands_for_periodic_binary_grid_mpb)
-    if not result or result[0].bands is None:
-        raise RuntimeError(result[0].error if result else "MPB produced no result")
-    return result[0].bands, result[0].shard_payload()
+    result.sort(key=lambda row: row.sample_index)
+    for row in result:
+        if row.status != "computed" or row.bands is None:
+            raise RuntimeError(row.error or "MPB produced no result")
+    if len(result) != count:
+        raise RuntimeError("incomplete MPB k-point stage")
+    for job, row in zip(jobs, result):
+        if (row.sample_index != job.sample_index or row.sample_id != job.sample_id
+                or row.bands.shape != (len(job.k_points), cfg.num_bands)
+                or not np.isfinite(row.bands).all()):
+            raise RuntimeError("invalid MPB k-point block")
+    if count == 1:
+        return result[0].bands, result[0].shard_payload()
+    return np.concatenate([row.bands for row in result]), {
+        "blocks": [row.shard_payload() for row in result], "summary": summary}
 
 
 def coarse_masks(source: Path, output: Path, workers: int, *, lower_band: int = 4,
@@ -245,12 +271,16 @@ def refine_mask(mask: np.ndarray, output: Path, *, lower_band: int = 4,
                 frequency: float = 0.57, tolerance: float = 5e-4,
                 base_resolution: int = 64, resolution_levels: tuple[int, int] = (96, 128),
                 fine_sampling_gate: bool = False,
-                grid_sides: tuple[int, ...] = (9, 17, 25)) -> dict[str, Any]:
+                grid_sides: tuple[int, ...] = (9, 17, 25), k_workers: int = 1,
+                parallel_grids: bool = False, epsilon_material: float = 8.9) -> dict[str, Any]:
     """Audit BZ sampling and resolution for the exact thresholded candidate."""
     identity = {"schema": "inv_gen_refinement_v1", "mask_sha256": hashlib.sha256(
         np.ascontiguousarray(mask, dtype=np.uint8).tobytes()).hexdigest(),
         "shape": list(mask.shape), "lower_band": lower_band, "frequency": frequency,
         "tolerance": tolerance}
+    material = {} if epsilon_material == 8.9 else {"epsilon_material": float(epsilon_material)}
+    solver_config(base_resolution, **material)
+    identity.update(material)
     if base_resolution != 64 or resolution_levels != (96, 128) or fine_sampling_gate or grid_sides != (9, 17, 25):
         identity.update(base_resolution=base_resolution, resolution_levels=list(resolution_levels),
                         fine_sampling_gate=fine_sampling_gate, grid_sides=list(grid_sides))
@@ -258,6 +288,8 @@ def refine_mask(mask: np.ndarray, output: Path, *, lower_band: int = 4,
         raise ValueError("resolution levels must be strictly increasing")
     if len(grid_sides) < 3 or any(a >= b for a, b in zip(grid_sides, grid_sides[1:])):
         raise ValueError("at least three strictly increasing grid sides are required")
+    if isinstance(k_workers, bool) or not isinstance(k_workers, int) or k_workers < 1:
+        raise ValueError("k_workers must be a positive integer")
     _freeze_identity(output, identity)
     points = np.empty((0, 2), dtype=np.float64)
     bands = np.empty((0, 10), dtype=np.float32)
@@ -266,8 +298,9 @@ def refine_mask(mask: np.ndarray, output: Path, *, lower_band: int = 4,
         grid, _ = build_full_bz_grid(side)
         if side == 25 or (25 not in grid_sides and side == grid_sides[-1]):
             grid = np.vstack([grid, [[0, 0], [-0.5, 0], [0, -0.5], [-0.5, -0.5]]])
+        options = {"k_workers": k_workers} if (parallel_grids or side == grid_sides[-1]) and k_workers > 1 else {}
         values, _ = solve_mask_stage(mask, grid, output / f"grid_{side}", resolution=base_resolution,
-                                     stage=f"grid_{side}")
+                                     stage=f"grid_{side}", **material, **options)
         points = np.vstack([points, grid])
         bands = np.vstack([bands, values])
         records.append(gap_record(bands, lower_band, frequency))
@@ -277,7 +310,7 @@ def refine_mask(mask: np.ndarray, output: Path, *, lower_band: int = 4,
                     lower_band_min_one_based=lower_band, lower_band_max_one_based=lower_band)
                 if len(extra):
                     values, _ = solve_mask_stage(mask, extra, output / f"pre_refine_{index}",
-                                                 resolution=base_resolution, stage=f"pre_refine_{index}")
+                                                 resolution=base_resolution, stage=f"pre_refine_{index}", **material)
                     points, bands = np.vstack([points, extra]), np.vstack([bands, values])
                 records.append(gap_record(bands, lower_band, frequency))
     refinement_steps = (1 / 100, 1 / 200) if grid_sides[-1] > 25 else (1 / 50, 1 / 100)
@@ -286,7 +319,7 @@ def refine_mask(mask: np.ndarray, output: Path, *, lower_band: int = 4,
             lower_band_min_one_based=lower_band, lower_band_max_one_based=lower_band)
         if len(extra):
             values, _ = solve_mask_stage(mask, extra, output / f"refine_{index}", resolution=base_resolution,
-                                         stage=f"refine_{index}")
+                                         stage=f"refine_{index}", **material)
             points = np.vstack([points, extra])
             bands = np.vstack([bands, values])
         records.append(gap_record(bands, lower_band, frequency))
@@ -294,7 +327,7 @@ def refine_mask(mask: np.ndarray, output: Path, *, lower_band: int = 4,
     resolution_rows = [records[-1]]
     for resolution in resolution_levels:
         edge_bands, _ = solve_mask_stage(mask, edge_points, output / f"resolution_{resolution}",
-                                        resolution=resolution, stage=f"resolution_{resolution}")
+                                        resolution=resolution, stage=f"resolution_{resolution}", **material)
         lower = float(edge_bands[0, lower_band - 1])
         upper = float(edge_bands[1, lower_band])
         resolution_rows.append({"lower_edge_frequency": lower, "upper_edge_frequency": upper})
@@ -329,6 +362,7 @@ def extend_refinement(mask: np.ndarray, prior: Path, output: Path, *, grid_side:
     previous_sides = tuple(prior_identity.get("grid_sides", (9, 17, 25)))
     if grid_side <= previous_sides[-1]:
         raise ValueError("extension grid must be denser than the prior grid")
+    material = {k: prior_identity[k] for k in ("epsilon_material",) if k in prior_identity}
     base = int(prior_identity.get("base_resolution", 64))
     levels = tuple(prior_identity.get("resolution_levels", (96, 128)))
     lower_band, frequency = int(prior_identity["lower_band"]), float(prior_identity["frequency"])
@@ -344,7 +378,7 @@ def extend_refinement(mask: np.ndarray, prior: Path, output: Path, *, grid_side:
     records = list(prior_result["sampled_grids_and_refinement"])
     grid, _ = build_full_bz_grid(grid_side)
     values, _ = solve_mask_stage(mask, grid, output / f"grid_{grid_side}", resolution=base,
-                                 stage=f"grid_{grid_side}")
+                                 stage=f"grid_{grid_side}", **material)
     points, bands = np.vstack([points, grid]), np.vstack([bands, values])
     records.append(gap_record(bands, lower_band, frequency))
     for index, step in enumerate((1 / 100, 1 / 200)):
@@ -352,14 +386,14 @@ def extend_refinement(mask: np.ndarray, prior: Path, output: Path, *, grid_side:
             lower_band_min_one_based=lower_band, lower_band_max_one_based=lower_band)
         if len(extra):
             values, _ = solve_mask_stage(mask, extra, output / f"refine_{index}", resolution=base,
-                                         stage=f"refine_{index}")
+                                         stage=f"refine_{index}", **material)
             points, bands = np.vstack([points, extra]), np.vstack([bands, values])
         records.append(gap_record(bands, lower_band, frequency))
     edge_points = points[[records[-1]["lower_edge_k_index"], records[-1]["upper_edge_k_index"]]]
     resolution_rows = [records[-1]]
     for resolution in levels:
         edge_bands, _ = solve_mask_stage(mask, edge_points, output / f"resolution_{resolution}",
-                                        resolution=resolution, stage=f"resolution_{resolution}")
+                                        resolution=resolution, stage=f"resolution_{resolution}", **material)
         resolution_rows.append({"lower_edge_frequency": float(edge_bands[0, lower_band - 1]),
                                 "upper_edge_frequency": float(edge_bands[1, lower_band])})
     def change(a: dict[str, Any], b: dict[str, Any]) -> float:
@@ -417,6 +451,10 @@ def main() -> None:
     refine.add_argument("--resolution-levels", type=int, nargs=2, default=(96, 128))
     refine.add_argument("--fine-sampling-gate", action="store_true")
     refine.add_argument("--grid-sides", type=int, nargs="+", default=(9, 17, 25))
+    refine.add_argument("--epsilon-material", type=float, default=8.9)
+    refine.add_argument("--parallel-grids", action="store_true")
+    refine.add_argument("--k-workers", type=int, default=1,
+                        help="MPB processes for contiguous blocks of the largest grid only")
     extend = sub.add_parser("extend")
     extend.add_argument("--mask", type=Path, required=True)
     extend.add_argument("--prior", type=Path, required=True)
@@ -441,7 +479,8 @@ def main() -> None:
                              base_resolution=args.base_resolution,
                              resolution_levels=tuple(args.resolution_levels),
                              fine_sampling_gate=args.fine_sampling_gate,
-                             grid_sides=tuple(args.grid_sides))
+                             grid_sides=tuple(args.grid_sides), k_workers=args.k_workers, parallel_grids=args.parallel_grids,
+                             epsilon_material=args.epsilon_material)
     else:
         result = extend_refinement(np.load(args.mask, allow_pickle=False), args.prior,
                                    args.output, grid_side=args.grid_side)

@@ -1,0 +1,3 @@
+experiment_id: EXP-INV-512
+source: ../EXP-INV-502_202612201645
+mesh: [192,256]

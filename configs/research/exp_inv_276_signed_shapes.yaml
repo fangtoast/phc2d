@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-276
+source: ../EXP-INV-274_202612192323
+choices_sha256: 0f0670d0bf50830b0d9057aa308ca29068befebd9c37b0b3ab49ef0b15c7550e
+batch_sha256: 82a3aed5920552c862fd05e9aeea591e165537745aca143a98c8fbd89774381d
+conditions: [fixed, reselect]
+parents: 32

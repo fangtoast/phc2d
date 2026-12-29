@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-510
+source: ../EXP-INV-502_202612201645
+reference: ../EXP-INV-478_202612201557
+positions: [3275, 3210]
+fine: 192
+epsilon: 8.9
+allocation: 16
+workers: 8
+rounds: 2

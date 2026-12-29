@@ -1,0 +1,15 @@
+experiment_id: EXP-INV-122
+feedback: runs/20261215/EXP-INV-121_202612151033
+seeds: [20262381, 20262382]
+plans: [spread, next, far]
+schedules:
+  full: [8]
+  split: [4, 8]
+  staged: [2, 4, 8]
+  serial: [1, 2, 3, 4, 5, 6, 7, 8]
+  two: [2]
+  four: [4]
+primary: spread/split
+control: spread/full
+bootstrap: {seed: 20261215, draws: 10000}
+budget: {local_minutes: 12, remote_jobs: 0, new_fees: false}

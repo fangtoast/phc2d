@@ -1,0 +1,7 @@
+# B8 overlap audit
+
+Extract to a fresh directory and run `python -I verify.py` with Python 3.11+ and NumPy 2.x. No solver or external data are required.
+
+The six NPZ files are identical to the generated-cohort observations and choices in panel 137 of the main verification archive. The table of 700 initially missed parents comes from the separate edge-crossing analysis. The three-scenario records concern only the 14 unedited parents with confirmed hits and passing nominal geometry. Their binary masks are matched by SHA-256 across archives. The audit checks target frequency, shared noise identifier, original band edges, numerical radii, classifications and outcomes. This is a check of archived records, with no new simulations.
+
+The perturbation results do not measure robustness of the selected edits. The 14 screened parents are a subset of 20 nominal hits among 768 generated requests. The 48 requests with unresolved original status do not enter the 700 confirmed misses. The single confirmed repair is an opportunity in the existing candidate pool. Actions are indexed 0 for the unedited parent, 1 for the thin bridge and 2 for the ordinary boundary.

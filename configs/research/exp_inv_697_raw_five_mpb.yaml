@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-697
+source: ../EXP-INV-692_202612210628
+reference: ../EXP-INV-675_202612210538
+shards: 16
+max_workers: 8
+budget: M9 16 x 8 cores 90 min max 192 core hours

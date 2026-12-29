@@ -1,0 +1,11 @@
+experiment_id: EXP-INV-423
+source: ../EXP-INV-366_202612200702
+fit: ../EXP-INV-421_202612201051
+epsilon: 8.9
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+near: 0.8011472862741492
+seed: 423
+workers: 48
+allocation: 96
+replicates: 20000
+budget: M9 96 cores 12 min maximum 19.2 core hours

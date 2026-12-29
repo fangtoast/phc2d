@@ -1,0 +1,15 @@
+experiment_id: EXP-INV-478
+source: ../EXP-INV-467_202612201512
+epsilon: 8.9
+mesh: 128
+fine: 192
+changes: 8
+steps: 5
+rounds: 2
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+seed: 478
+train: ../EXP-INV-470_202612201536
+prior_pairs: 5
+allocation: 96
+workers: 44
+budget: M9 96 cores up to 100 minutes maximum 160 core hours

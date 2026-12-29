@@ -5,7 +5,7 @@ page_type: landing
 status: draft
 audience: 研究使用者、导师与结果审阅者
 owner: 研究生维护，导师审阅研究主张
-last_reviewed: 2026-12-01
+last_reviewed: 2026-12-12
 reading_time: 5 minutes
 primary_layer: L3
 ---
@@ -19,7 +19,19 @@ primary_layer: L3
 
 # 当前结果
 
-各领域的当前结论：[正向预测](../forward/results.md) · [逆向设计](../inverse/results.md) · [数据建设](../data/results.md) · [物理验证](../physics/results.md) · [工程维护](../engineering/results.md)。
+项目要解决的是同一个设计模型能否随要求变化，持续交付经得起复核的结构。把目标交给生成器后，至少有三种不同的“成功”。**找到一个合格结构、提高整批命中率、证明模型响应了指定条件**，各自需要不同的证据。
+
+## 现在最值得追问的三个问题 { #research-questions }
+
+| 要判断什么 | 已经观察到什么 | 还需要什么 |
+|---|---|---|
+| 在固定次数内能交付吗？ | [九带对测试](../results/inverse/EXP-INV-034-九带对交付测试.md)中，18 个指定频率任务有 13 个在三个训练种子下都交付了至少一个确认解。每批有 64 个原始候选。 | 逐个目标检查未判定比例和多批次稳定性。13/18 的分母是目标数。 |
+| 模型真的会跟随频率变化吗？ | 在 B8–B9 上，[配对复验](../results/inverse/EXP-INV-074-B8未判定统一复核.md)显示部分调频收益区间仍允许负值。 | 固定起始噪声，只改频率，再交叉评价。两个方向都要检查。 |
+| 知道应该改动哪一块材料吗？ | [历史几何编辑对](../results/inverse/EXP-INV-081-历史几何编辑对恢复.md)可以比较修改前后的上下带边。 | 在没参与开发的母晶胞上，检验同一起点的多个可选改法。此前的配对记录不能代替这项比较。 |
+
+## 各领域的结论与下一步 { #domain-results }
+
+按领域继续阅读，[正向预测](../forward/results.md) · [逆向设计](../inverse/results.md) · [数据建设](../data/results.md) · [物理验证](../physics/results.md) · [工程维护](../engineering/results.md)。
 
 查某个实验时，先从领域结论页确认比较对象和适用范围，再沿实验编号核对证据。按[证据等级](../概念/研究主线与证据等级.md)区分代理评估、求解器回放与物理验证。准备复现时，先读[分级复现](../指南/分级复现.md)，再查[实验协议与决策](../planning/README.md)。
 
@@ -35,7 +47,11 @@ primary_layer: L3
 
 <!-- result-overview:end -->
 
-按领域查看最近核对的结论。此前维护的项目总表保留在下方，表内状态反映各条记录整理时的进展。[实验与证据库](../results/README.md) · [结果写作规范](实验结果规范.md)
+上表取各领域人工维护的第一条结论。需要查前后的对照条件时，从领域页进入具体实验。下一轮要比较什么，见[研究规划](../planning/README.md)。准备组会时可以从[专题报告与图集](../reports/README.md)了解整段研究的背景。
+
+## 查阅历史记录 { #historical-records }
+
+下方总表保留整理时的状态，部分判断已有后续复核。[实验与证据库](../results/README.md) · [结果写作规范](实验结果规范.md)
 
 <details markdown="1"><summary>展开历史结果总表</summary>
 

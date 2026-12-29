@@ -1,0 +1,14 @@
+experiment_id: EXP-INV-876
+source: ../EXP-INV-874_202612220754
+original: ../EXP-INV-873_202612220754
+epsilon: 8.9
+workers: 32
+shards: 32
+fine: 192
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+minimum_groups: 48
+protocol: [704,706,707,716,717,718]
+seed: 717
+replicates: 20000
+tuning_tolerance: 0.001
+budget: M9 16 jobs x 64 cores 25 min max 426.67 core hours

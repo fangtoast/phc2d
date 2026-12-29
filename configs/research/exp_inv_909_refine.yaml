@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-909
+source: runs/20261228/EXP-INV-908_202612280225
+seed: 20269279
+arms: [none,ho,cnn,pwe]
+draws_per_frequency_group: 2
+mpb: {polarization: te, bands: 11, epsilon: [1, 8.9], tolerance: 1.0e-7}
+checks: {r128: [128,9], k15: [64,15]}
+budget: {cpu_core_h: 10, gpu_h: 0, workers: 48, cells: 128}

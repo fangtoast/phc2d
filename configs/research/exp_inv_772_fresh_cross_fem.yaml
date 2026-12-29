@@ -1,0 +1,12 @@
+experiment_id: EXP-INV-772
+source: ../EXP-INV-771_202612211015
+original: ../EXP-INV-747_202612210852
+extra: ../EXP-INV-750_202612210859
+epsilon: 8.9
+workers: 32
+shards: 32
+fine: 192
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+seed: 772
+replicates: 20000
+budget: M9 16 jobs x 64 cores 45 min max 768 core hours

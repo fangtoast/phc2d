@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-188
+source: ../EXP-INV-187_202612191534
+indices: [206,774,776]
+control: [423,660,639]
+epsilon: 8.9
+meshes: [64,128]
+workers: 8

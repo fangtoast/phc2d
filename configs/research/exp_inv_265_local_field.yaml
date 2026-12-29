@@ -1,0 +1,11 @@
+experiment_id: EXP-INV-265
+source: ../EXP-INV-243_202612192141
+selection: ../EXP-INV-242_202612192138
+lower_band: 3
+polarization: TE
+epsilon: [1,8.9]
+families: [32,48]
+tasks: [gap, center, cover]
+tolerance: 0.0005
+identity_tolerance: 1.0e-10
+reference: ../EXP-INV-263_202612192240

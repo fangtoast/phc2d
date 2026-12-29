@@ -1,0 +1,12 @@
+# Audit high-cutoff proxy center and width shifts across matched B8 frequencies.
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+experiment_id: EXP-INV-061
+stable_run: runs/20261210/EXP-INV-058_202612100101
+frequency_run: runs/20261210/EXP-INV-059_202612100319
+training_seeds: [20262381, 20262382, 20262383]
+frequencies: [0.76, 0.80]
+proxy: {cutoff: 15, grid_side: 9, lower_band: 8}
+gate: {min_resolved_pairs: 30, min_center_direction_fraction: 0.8}
+budget: {max_gpu_card_hours: 0.5, max_allocated_cpu_hours: 2, max_new_mpb_spectra: 0}

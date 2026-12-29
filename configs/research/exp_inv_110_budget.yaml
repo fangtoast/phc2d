@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-110
+archive: runs/20261215/EXP-INV-109_202612150021
+panels: [dev, 086_B8, 102_B8, 102_B2, 102_B3]
+prefixes: [52, 60, 68]
+policies: [farthest, kernel, adaptive]
+rounds: {kernel60x16: [16, 16], kernel84x20: [40, 20], kernel84x40: [40, 40]}
+primary: [kernel52, farthest52]
+bootstrap: {seed: 20261215, draws: 10000}
+budget: {local_minutes: 20, device: '5090', remote_jobs: 0}

@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-886
+source: ../../20261221/EXP-INV-850_202612212151
+radius: 4
+area: 24
+min_air_area: 9
+budget: WSL Ubuntu meep_env single CPU 20 minutes

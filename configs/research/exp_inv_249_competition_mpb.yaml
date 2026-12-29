@@ -1,0 +1,16 @@
+experiment_id: EXP-INV-249
+source: ../EXP-INV-248_202612192159
+task_sha256: 08cb89d03f47dcb34b90920f2d2b22e0c882cf68bc7a01f8749007c99895363a
+choices_sha256: 35c634d5284386c42c5a82718bea9dc65a7697c8451a568a80e3b719215c6f4c
+lower_band: 3
+polarization: TE
+epsilon: [1,8.9]
+targets: [0.44,0.49]
+tolerance: 0.0005
+base_resolution: 128
+resolution_levels: [160,192]
+grid_sides: [9,17,25,33]
+workers: 16
+slices: 1
+structures: 18
+budget: M9 16 cores 120 min 32 core hours

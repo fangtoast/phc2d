@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-425
+source: ../EXP-INV-423_202612201059
+epsilon: 8.9
+seed: 425
+workers: 96
+mesh: 128
+modes: 6
+replicates: 20000
+budget: M9 96 cores 8 min maximum 12.8 core hours

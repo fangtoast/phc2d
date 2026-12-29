@@ -1,0 +1,14 @@
+budget: M9 112 cores 180 minutes maximum 336 core hours
+experiment_id: EXP-INV-429
+methods:
+- base
+- ritz4
+- sum16
+- near16
+- ritz16
+- sum4
+- near4
+source: ../EXP-INV-428_202612201110
+structures: 125
+task_sha256: b9debb24ecd2222f01c83bfd9afa4c2c71db89c3b2806b4c20fb436f53f16b1a
+workers: 112

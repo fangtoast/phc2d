@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-652
+mpb: ../EXP-INV-635_202612210252
+ref: ../EXP-INV-634_202612210251
+tracked: ../EXP-INV-650_202612210414
+coarse: ../EXP-INV-644_202612210342
+groups: [332145, 336855, 402834, 311359, 345049, 350347, 441348]
+methods: [mpb128, mpb192, mpb256, fem192, fem256]
+epsilon: 8.9
+workers: 64
+budget: M9 64 cores 20 minutes max 21.34 core hours

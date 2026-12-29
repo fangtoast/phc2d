@@ -1,0 +1,5 @@
+experiment_id: EXP-INV-717
+source: ../EXP-INV-707_202612210701
+predict: ../EXP-INV-716_202612210729
+seed: 717
+replicates: 20000

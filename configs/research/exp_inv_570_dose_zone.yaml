@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-570
+source: ../EXP-INV-569_202612202201
+parent: ../EXP-INV-562_202612202132
+origin: ../EXP-INV-561_202612202130
+epsilon: 8.9
+workers: 32
+shards: 5
+fine: 192
+doses: [2,4,8,16]
+budget: M9 5 x 32 cores 15 minutes maximum 40 core hours

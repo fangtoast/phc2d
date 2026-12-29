@@ -1,0 +1,11 @@
+experiment_id: EXP-INV-865
+fields: ../EXP-INV-850_202612212151
+cached: ../EXP-INV-851_202612212155
+frozen: ../EXP-INV-859_202612212257
+source: ../EXP-INV-854_202612212206
+development: ../EXP-INV-864_202612212326
+labels: ../EXP-INV-855_202612212212
+epsilon: 8.9
+seed: 865
+replicates: 20000
+budget: WSL Ubuntu meep_env one thread five minutes

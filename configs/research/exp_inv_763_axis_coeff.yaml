@@ -1,0 +1,14 @@
+experiment_id: EXP-INV-763
+interaction: ../EXP-INV-702_202612210651
+proposal: ../EXP-INV-679_202612210542
+field: ../EXP-INV-676_202612210537
+lower: ../EXP-INV-759_202612210928
+ridge: 1.0
+seed: 763
+replicates: 20000
+budget: WSL Ubuntu meep_env single thread 5 minutes
+
+transfer: ../EXP-INV-740_202612210825
+fields: ../EXP-INV-706_202612210700
+
+baseline: ../EXP-INV-762_202612210936

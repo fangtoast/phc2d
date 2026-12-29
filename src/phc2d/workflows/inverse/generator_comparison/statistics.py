@@ -65,3 +65,36 @@ def _mean_ci(values: Sequence[float], *, seed: int, iterations: int) -> tuple[fl
     rng = np.random.default_rng(int(seed))
     samples = rng.choice(array, size=(int(iterations), int(array.size)), replace=True).mean(axis=1)
     return float(np.quantile(samples, 0.025)), float(np.quantile(samples, 0.975))
+
+
+def paired_band_contrast(left: np.ndarray, right: np.ndarray, *, seed: int,
+                         iterations: int = 10_000) -> dict:
+    """Equal-weight contrast on aligned (band, query, prior, shared noise) arrays.
+
+    Keep band strata fixed, resample queries within each stratum and share
+    resampled prior and noise indices across all queries. Batch statistics
+    (e.g. number of distinct topologies) use a singleton last axis.
+    """
+    a, b = np.asarray(left, dtype=float), np.asarray(right, dtype=float)
+    if a.ndim != 4 or a.shape != b.shape or not all(a.shape) or iterations < 1:
+        raise ValueError("Expected aligned nonempty 4D panels and positive iterations")
+    if not (np.isfinite(a).all() and np.isfinite(b).all()):
+        raise ValueError("Incomplete comparison panel")
+    delta = a - b
+    bands, queries, priors, draws = delta.shape
+    rng = np.random.default_rng(seed)
+    samples = np.empty(iterations)
+    for start in range(0, iterations, 128):
+        n = min(iterations - start, 128)
+        band = np.arange(bands)[None, :, None, None, None]
+        query = rng.integers(queries, size=(n, bands, queries, 1, 1))
+        prior = rng.integers(priors, size=(n, 1, 1, priors, 1))
+        noise = rng.integers(draws, size=(n, 1, 1, priors, draws))
+        samples[start:start+n] = delta[band, query, prior, noise].mean(axis=(1, 2, 3, 4))
+    means = delta.mean(axis=(1, 2, 3))
+    return {
+        "mean": float(means.mean()),
+        "bands": means.tolist(),
+        "leave_one_band_out": ((means.sum() - means) / (bands - 1)).tolist() if bands > 1 else [],
+        "ci95": np.percentile(samples, [2.5, 97.5]).tolist(),
+    }

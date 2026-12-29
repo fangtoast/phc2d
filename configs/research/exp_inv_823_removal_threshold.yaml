@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-823
+previous: ../EXP-INV-782_202612211057
+training: ../EXP-INV-783_202612211057
+old_field: ../EXP-INV-748_202612210859
+source: ../EXP-INV-809_202612211251
+replay: ../EXP-INV-807_202612211244
+field: ../EXP-INV-805_202612211242
+test: ../EXP-INV-822_202612211354
+seed: 823
+replicates: 20000

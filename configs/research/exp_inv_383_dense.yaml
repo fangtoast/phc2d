@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-383
+source: ../EXP-INV-382_202612200756
+structures: 12
+workers: 12
+task_sha256: 4194cba806d1d1eb1f9337de409969a34df343acb51a9287e5433781262d4f5e
+goal: 0.44
+tolerance: 0.0005
+budget: M9 12 single threaded tasks 120 minutes maximum 24 core hours

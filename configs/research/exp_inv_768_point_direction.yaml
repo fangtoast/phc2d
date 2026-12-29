@@ -1,0 +1,11 @@
+experiment_id: EXP-INV-768
+source: ../EXP-INV-766_202612210954
+training: ../EXP-INV-763_202612210943
+interaction: ../EXP-INV-702_202612210651
+seed: 768
+replicates: 20000
+dead_zone: 1.0
+budget: WSL Ubuntu meep_env single thread 5 minutes
+
+selection: ../EXP-INV-761_202612210935
+proposal: ../EXP-INV-679_202612210542

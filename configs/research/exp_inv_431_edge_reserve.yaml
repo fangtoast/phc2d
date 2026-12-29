@@ -1,0 +1,12 @@
+experiment_id: EXP-INV-431
+source: ../EXP-INV-424_202612201102
+parents: .
+target: 0.49
+epsilon: 8.9
+offset: 0.000511917256122876
+meshes: [128,192]
+step: 64
+reserve: [-1,0,0.001,0.002]
+allocation: 96
+workers: 40
+budget: M9 96 cores 15 min maximum 24 core hours

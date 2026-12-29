@@ -1,0 +1,34 @@
+experiment_id: EXP-INV-127
+parent: EXP-INV-107
+phase: E1
+dataset: development_107_288_traces
+grouping: root_plus_periodic_D4_near_duplicates
+near_distance_pixels: 40
+train_external_weights: false
+folds: 3
+seed: 12701
+history: 4
+lookahead: 4
+models: [imitation, feedback, history]
+controls: [hold, small_edit, edit_size, history_masked]
+primary: per_root_mean_regret_including_hold_mixed_states
+secondary: [selection_gain, accepted_recall, future_gain_mae, pixel_recall, free_gap_change]
+score: local_FEM_merit
+calibration: {lower_bands: [3,8], eps: 8.9, resolution: 128, grids: [9,17,25,33,49]}
+budget: {M9_core_hours: 12, N56_card_hours: 3, expected_core_hours: 4, expected_gpu_hours: 0.4}
+stop: [identity, leakage, nonfinite, solver_failure, budget]
+
+supplement:
+  new_development_starts: 12
+  sources_excluded: [081, 107]
+  local_four_point_steps: 16
+  arms: [random, learned_neighborhood, field_fixed]
+  equal_sizes: [3,7,15,27]
+  metric: best_local_merit_change
+  solver: Q1_FEM_64
+  scope: diagnostic_only
+  replay: {solver: MPB, resolution: 64, grid: 9, count: 48, scope: coarse_diagnostic}
+  posthoc_dense: {lower_band: 4, mode: free, all_arms_and_initial: true, count: 12, grids: [9,17,25,33,49], resolution: 128, edge_checks: [160,192,256]}
+training: {batch: 64, epochs: 10, lr: 0.001, optimizer: AdamW, fold_seeds: [12701,12702,12703]}
+posthoc: [forced_choice, action_history_interactions, masked_history, permute_history_by_state_within_fold]
+posthoc_edge_diagnostic: {all_B4: 12, resolutions: [320,384], centers_from: 128, axial_offsets: [0,0.005,-0.005], alters_primary: false}

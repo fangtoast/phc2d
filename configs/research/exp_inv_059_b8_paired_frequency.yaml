@@ -1,0 +1,12 @@
+# Matched B8 target-switching validation after three-seed delivery.
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+experiment_id: EXP-INV-059
+stable_run: runs/20261210/EXP-INV-058_202612100101
+training_seeds: [20262381, 20262382, 20262383]
+frequencies: [0.76, 0.80]
+lower_band: 8
+sampling: {count: 64, batch_size: 16, variance_type: posterior}
+guidance: {cutoff: 15, max_pixels: 8, timestep: 0, grid_side: 9}
+budget: {max_new_dense_spectra: 192, max_allocated_cpu_hours: 320, max_gpu_card_hours: 1.0, wsl_reserved_cpu_hours: 12, worker_cpu_reserved_hours: 4, m9_reserved_cpu_hours: 304}

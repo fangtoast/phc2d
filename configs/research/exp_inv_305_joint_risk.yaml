@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-305
+source: ../EXP-INV-302_202612200143
+benchmark: ../EXP-INV-303_202612200147
+bootstrap: 305
+replicates: 20000
+interval: 0.9875
+budget: WSL single thread 180 seconds

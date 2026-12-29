@@ -1,0 +1,15 @@
+experiment_id: EXP-INV-085
+phase: development
+sources: [EXP-INV-082, EXP-INV-083]
+split: frozen_48_16
+targets: [0.76, 0.80]
+band: 8
+num_bands: 10
+width: 32
+epochs: 60
+seeds: [20261213, 20261214, 20261215]
+batch: 32
+lr: 0.002
+gpu_hours: 2
+methods: [ordered, response, direct, siamese, forward]
+selection: development_mean_regret

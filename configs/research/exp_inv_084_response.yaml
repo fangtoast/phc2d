@@ -1,0 +1,12 @@
+experiment_id: EXP-INV-084
+phase: historical_pilot
+source: EXP-INV-081
+seed: 20261213
+batch: 32
+epochs: 60
+width: 32
+bands: 10
+learning_rate: 0.002
+validation_fraction: 0.2
+loss: normalized_common_grid_smooth_l1_plus_edges_and_margin
+gpu_hours: 1

@@ -1,0 +1,17 @@
+experiment_id: EXP-INV-901
+dataset: runs/20261201/EXP-INV-027_202612011735/source_data
+manifest: 5480d3d6ee23be2586962a58f8069b29fe4dcd6491332b41c02cb0594cc4f5df
+priors: runs/20261213/EXP-INV-089_202612132221
+seeds: [20262381,20262382,20262383]
+noise: [20269171,20269172,20269173]
+draws: 64
+targets:
+  1: [0.29,0.32,0.27]
+  2: [0.39,0.43,0.47]
+  3: [0.44,0.49,0.46]
+  4: [0.54,0.59,0.62]
+offsets: [-0.00373,-0.00281,-0.00193,0.00193,0.00281,0.00373]
+development_only: true
+alpha: 0.001
+budget: {cpu_core_h: 0.4, gpu_h: 0, new_mpb: 0}
+future_comparison: {original: 13824, new: 6144, arms_new: [unguided, best_A, cnn800, pwe]}

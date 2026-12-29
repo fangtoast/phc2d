@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-879
+source: ../EXP-INV-877_202612220801
+cached: ../EXP-INV-878_202612220805
+reference: .
+epsilon: 8.9
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+tolerance: 0.001
+budget: WSL Ubuntu meep_env one thread 30 min per cohort

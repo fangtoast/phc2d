@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-708
+source: ../EXP-INV-702_202612210651
+proposal: ../EXP-INV-679_202612210542
+eval: ../EXP-INV-680_202612210544
+control: ../EXP-INV-694_202612210634
+observed: ../EXP-INV-699_202612210648
+limits: [0,1,3,8,100]
+budget: WSL 1 CPU 300 seconds

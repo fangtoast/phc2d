@@ -1,0 +1,22 @@
+experiment_id: EXP-INV-225
+source: ../EXP-INV-224_202612192026
+prior: [../EXP-INV-217_202612191807, ../EXP-INV-223_202612192022]
+task_sha256: 9976aee73c05ede296fec6b0d037fe35577c1cd3874392eb49f30500270e3651
+choices_sha256: c13009f47bc2756bcfca28a3b9c5a231794c805280327068f9cb1a26b41cb171
+lower_band: 3
+polarization: TE
+epsilon: [1,8.9]
+targets: [0.44,0.49]
+tolerance: 0.0005
+base_resolution: 128
+resolution_levels: [160,192]
+grid_sides: [9,17,25,33]
+workers: 16
+slices: 5
+structures: 79
+start: 0
+stop: 32
+methods: [no_swap, single_field, single_only, fixed]
+bootstrap_seed: 224
+bootstrap_replicates: 20000
+budget: M9 5 x 16 CPUs, 70 min per slice max 93.34 core hours

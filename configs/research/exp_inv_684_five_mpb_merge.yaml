@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-684
+source: ../EXP-INV-675_202612210538
+base: ../EXP-INV-681_202612210549
+extra: ../EXP-INV-683_202612210559
+seed: 584
+replicates: 20000
+budget: WSL 1 CPU 300 seconds

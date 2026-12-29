@@ -72,6 +72,126 @@ schema:
     decision: Current research disposition, separated into a controlled state and concise summary.
 
 experiments:
+  - id: EXP-FWD-064
+    title: 动量窗与双尺度混合本征算子
+    task: forward
+    status: completed
+    mapping_status: complete
+    research_question: 动量窗与双尺度修正能否改善精化窄隙判定？
+    spec: [experiments/research/EXP-FWD-064-动量窗与双尺度混合本征算子.md]
+    config: [configs/research/exp_fwd_064_kinetic_twoscale_bloch.yaml]
+    runs:
+      local: [runs/20261227/EXP-FWD-064_202612270900]
+      referenced_not_local: [runs/20261227/EXP-FWD-064_202612270900]
+    result: [docs/forward/evidence/EXP-FWD-064-动量窗与双尺度混合本征算子.md]
+    report: []
+    related_experiments: [EXP-FWD-061, EXP-PHY-011, EXP-PHY-012]
+    decision: {state: blocked, summary: 四臂闭合组均误报，未通过物理门。}
+    tags: [bloch, k5]
+  - id: EXP-PHY-013
+    title: 有限阵列四通道功率与阻带标度
+    task: physical_validation
+    status: completed
+    mapping_status: complete
+    research_question: 无限晶胞带宽能否预测有限阵列透射衰减？
+    spec: [experiments/research/EXP-PHY-013-有限阵列四通道功率与阻带标度.md]
+    config: [configs/research/exp_phy_013_finite_array_power_balance.yaml]
+    runs:
+      local: [runs/20261226/EXP-PHY-013_202612262043]
+      referenced_not_local: []
+    result: [docs/results/field-physics/EXP-PHY-013-有限阵列功率与阻带.md]
+    report: []
+    related_experiments: [EXP-PHY-011, EXP-PHY-012]
+    decision: {state: blocked, summary: 94/96 通过，暂缓 EM1。}
+    tags: [photonics]
+  - id: EXP-FWD-060
+    title: 形状项开隙加权
+    task: forward
+    status: pilot
+    mapping_status: complete
+    research_question: 提高形状损失中真实开隙样本的权重，能否减少高阶漏判并保留误报改善？
+    spec: [experiments/research/EXP-FWD-060-形状项开隙加权.md]
+    config:
+      - configs/research/exp_fwd_060_paracloud.yaml
+      - configs/research/exp_fwd_060_shape_weight.yaml
+    runs:
+      local: [runs/20261216/EXP-FWD-060_202612160216]
+      referenced_not_local: []
+    result: [docs/forward/evidence/EXP-FWD-060-形状项开隙加权.md]
+    report: []
+    related_experiments: []
+    decision:
+      state: blocked
+      summary: K5 开发集种子 0 的两档加权均未达晋级条件，保留原模型，未执行测试集评价或物理验收。
+    tags: [k5, shape-loss, surrogate]
+
+  - id: EXP-FWD-061
+    title: 张量修正混合Bloch本征算子
+    task: forward
+    status: completed
+    mapping_status: complete
+    research_question: 能否同时通过固定和加密评价？
+    spec: [experiments/research/EXP-FWD-061-张量修正混合Bloch本征算子.md]
+    config: [configs/research/exp_fwd_061_hybrid_bloch_pwe.yaml]
+    runs:
+      local: [runs/20261226/EXP-FWD-061_202612262043]
+      referenced_not_local: []
+    result: [docs/forward/evidence/EXP-FWD-061-混合本征算子双轨评价.md]
+    report: []
+    related_experiments: [EXP-PHY-011, EXP-PHY-012]
+    decision: {state: blocked, summary: 首种子固定网格通过，物理门未通过，不扩种。}
+    tags: [photonics]
+  - id: EXP-PHY-011
+    title: 共同漏判窄隙密集复核
+    task: physical_validation
+    status: completed
+    mapping_status: complete
+    research_question: 粗网格窄隙在加密与升分辨率后能否保持？
+    spec: [experiments/research/EXP-PHY-011-共同漏判窄隙密集复核.md]
+    config: [configs/research/exp_phy_011_narrow_gap_audit.yaml]
+    runs:
+      local: [runs/20261226/EXP-PHY-011_202612261828, runs/20261226/EXP-PHY-011_202612261816, runs/20261226/EXP-PHY-011_202612261813]
+      referenced_not_local: []
+    result: [docs/forward/evidence/EXP-PHY-011-共同漏判窄隙复核.md]
+    report: []
+    related_experiments: [EXP-FWD-060]
+    decision: {state: continue, summary: 共同漏判中确认 4 个真隙与 27 个闭合。}
+    tags: [bloch, k5]
+  - id: EXP-PHY-012
+    title: 各向异性PWE截断与延迟基准
+    task: physical_validation
+    status: completed
+    mapping_status: complete
+    research_question: 何种截断可兼顾带边误差与计算预算？
+    spec: [experiments/research/EXP-PHY-012-各向异性PWE截断与延迟基准.md]
+    config: [configs/research/exp_phy_012_anisotropic_pwe_benchmark.yaml]
+    runs:
+      local: [runs/20261226/EXP-PHY-012_202612261815]
+      referenced_not_local: []
+    result: [docs/forward/evidence/EXP-PHY-012-平面波截断与延迟.md]
+    report: []
+    related_experiments: [EXP-FWD-060]
+    decision: {state: continue, summary: 61 维小骨干通过整轮计时。}
+    tags: [bloch, k5]
+  - id: EXP-DAT-199
+    title: B4 主动与随机回灌前瞻对照
+    task: data
+    status: pilot
+    mapping_status: complete
+    research_question: 相同标签预算下，主动回灌能否提升 B4–B5 对 0.57 的后续选样效果？
+    spec: [experiments/research/EXP-DAT-199-B4主动与随机回灌前瞻对照.md]
+    config: [configs/research/exp_dat_199_b4_paired_feedback.yaml]
+    runs:
+      local: [runs/20261123/EXP-DAT-199_202611231730]
+      referenced_not_local: []
+    result: [docs/results/data-provenance/EXP-DAT-199-B4回灌前瞻对照.md]
+    report: [docs/reports/PHC项目全景与研究讨论_20261204.md]
+    related_experiments: []
+    decision:
+      state: pending
+      summary: 单带对独立候选池的 MPB 复核未显示主动回灌相对随机回灌的稳定优势。
+    tags: [data, active-learning, mpb]
+
   - id: EXP-DAT-200
     title: 主动学习带边代理回顾对照
     task: data
@@ -723,6 +843,31 @@ experiments:
       state: pending
       summary: Continuous Query 公平对照已完成；未找到独立的后续采用或停止决策记录。
     tags: [query, v2-10k, continuous-k, fair-comparison]
+
+  - id: EXP-QRY-002
+    title: 连续波矢与混合本征快速对照
+    task: query
+    status: pilot
+    mapping_status: complete
+    research_question: 固定网格插值、连续波矢查询和混合本征求解的速度及带隙可靠性如何比较？
+    spec:
+      - experiments/research/EXP-QRY-002-连续波矢与混合本征快速对照.md
+    config:
+      - configs/research/exp_qry_002_quick_compare.yaml
+    runs:
+      local:
+        - runs/20261227/EXP-QRY-002_202612271344
+      referenced_not_local: []
+    result:
+      - docs/forward/evidence/EXP-QRY-002-连续波矢快速对照.md
+    report: []
+    related_experiments:
+      - EXP-QRY-001
+      - EXP-FWD-064
+    decision:
+      state: pending
+      summary: 单种子独立几何试点已完成；确认窄隙仅 2 个，WSL 物理求解复核和多种子尚未完成。
+    tags: [query, continuous-k, band-edge, narrow-gap, pilot]
 
   - id: EXP-INV-001
     title: V2 10k mixture inverse 重训与 Test625 replay
@@ -1557,6 +1702,29 @@ experiments:
       summary: 432/432 个新增代理测试 cell 有记录。F50-Graded Local-only 容量对照的三个 seed 耗尽训练预算，结果页待人工审阅。
     tags: [single-domain, ablation, global-local]
 
+  - id: EXP-INV-017
+    title: 生成式逆向物理可行性
+    task: inverse
+    status: planned
+    mapping_status: partial
+    research_question: 在固定几何表示与 TE 求解协议下，候选几何族能否覆盖目标清单要求的带隙？
+    spec: [experiments/research/EXP-INV-017-生成式逆向物理可行性.md]
+    config:
+      - configs/research/generative_inverse/contract.yaml
+      - configs/research/generative_inverse/geometry_pilot.yaml
+      - configs/research/generative_inverse/mpb_protocol.yaml
+      - configs/research/target_manifests/inv_gen_001_pilot_target_v1.json
+    runs:
+      local: []
+      referenced_not_local: []
+    result: []
+    report: []
+    related_experiments: []
+    decision:
+      state: pending
+      summary: 已准备候选几何和目标清单，MPB 协议尚未冻结，无实验结果。
+    tags: [inverse, generative, feasibility]
+
   - id: EXP-INV-018
     title: 生成式逆向骨干与结构表示对照
     task: inverse
@@ -1594,28 +1762,54 @@ experiments:
     report: []
     related_experiments: [EXP-INV-017, EXP-INV-018]
     decision:
-      state: stop
+      state: blocked
+      qualification: stop
       summary: 单种子DDPM与随机各20个候选MPB粗筛均未覆盖0.57，有限加密复核各两例均未命中；按结果调整下一轮几何采样。
     tags: [inverse, diffusion, mpb, pilot]
+
+  - id: EXP-INV-022
+    title: 两阶段多带对条件扩散
+    task: inverse
+    status: pilot
+    mapping_status: complete
+    research_question: 同一扩散模型能否为九个冻结带对目标分别生成通过 MPB 复核的晶胞？
+    spec: [experiments/research/EXP-INV-022-两阶段多带对扩散.md]
+    config: [configs/research/generative_inverse_multiband.yaml]
+    runs:
+      local: [runs/20261117/EXP-INV-022_multiband_202611172130]
+      referenced_not_local: []
+    result:
+      - docs/results/inverse/EXP-INV-022-单模型九带对验证.md
+      - docs/results/inverse/EXP-INV-022-多带对首轮验证.md
+      - docs/results/inverse/EXP-INV-022-带边采样校准.md
+    report:
+      - docs/reports/生成式逆向设计阶段报告_20261202.md
+      - docs/reports/PHC项目全景与研究讨论_20261204.md
+    related_experiments: [EXP-DAT-007, EXP-DAT-008]
+    decision:
+      state: continue
+      summary: 同一检查点多批搜索累计覆盖 9/9，单批固定预算耗尽时未达 9/9。
+    tags: [inverse, diffusion, multiband, mpb]
 
   - id: EXP-INV-023
     title: 远程多带对扩散扩展
     task: inverse
-    status: planned
+    status: blocked
     mapping_status: complete
     research_question: 将两阶段条件 Diffusion 的训练、候选采样和九个相邻带对的 MPB replay 迁移到远程 GPU/CPU 后，能否在独立资源账本下完成可复现的物理验收？
     spec: [experiments/research/EXP-INV-023-远程多带对扩展.md]
     config: [configs/research/generative_inverse_remote.yaml]
     runs:
-      local: []
+      local: [runs/20261119/EXP-INV-023_remote_evidence]
       referenced_not_local: []
-    result: []
+    result: [docs/results/inverse/EXP-INV-023-远程多带对续作.md]
     report: []
     related_experiments: [EXP-INV-022, EXP-INV-019]
     decision:
-      state: active
-      summary: 不可变部署、数据哈希和 N40 throughput preflight 已通过；prior 远程训练运行中，待几何稳定性门后进入条件训练。
-    tags: [inverse, generative, diffusion, mpb, remote, planned]
+      state: blocked
+      qualification: active
+      summary: 原 active 记录对应远程训练阶段。后续 M9 密网格 MPB 复核通过 8/9 个带对，B7–B8 未通过，本实验九带对验收仍受阻。
+    tags: [inverse, generative, diffusion, mpb, remote]
 
   - id: EXP-INV-027
     title: v51生成式基线诊断
@@ -1806,6 +2000,317 @@ experiments:
       state: accepted
       summary: 三组192个终点逐张复现。主组t=224确认一例开隙但0.80落在隙外，三组t=19掩膜均与终点一致。
     tags: [inverse, generative, v51, trajectory, paired]
+
+  - id: EXP-INV-089
+    title: 周期 U-Net 与 DiT 生成范式对照
+    task: inverse
+    status: pilot
+    mapping_status: complete
+    research_question: 配对噪声下，Flow Matching 和 DDPM 的 MPB 命中与几何筛后命中如何变化？
+    spec: [experiments/research/EXP-INV-089-生成范式对照.md]
+    config:
+      - configs/research/exp_inv_089_dit.yaml
+      - configs/research/exp_inv_089_unet.yaml
+    runs:
+      local: [runs/20261213/EXP-INV-089_202612132221]
+      referenced_not_local: []
+    result: [docs/inverse/evidence/EXP-INV-089-速度模型早期试算.md]
+    report: []
+    related_experiments: [EXP-INV-027]
+    decision:
+      state: pending
+      summary: 三种子 U-Net 原始命中排序不一致。DDPM 在三组筛后均占优，仅第二组的配对区间排除零。
+    tags: [inverse, flow-matching, ddpm, dit]
+
+  - id: EXP-INV-101
+    title: 细桥环与多带边联合优化
+    task: inverse
+    status: pilot
+    mapping_status: complete
+    research_question: 细桥环的轮廓细化与多带边联合优化能否提高 B2–B3 的相对带隙？
+    spec: [experiments/research/EXP-INV-101-细桥环与多带边联合优化.md]
+    config: [configs/research/exp_inv_101_b2_refine.yaml]
+    runs:
+      local: [runs/20261214/EXP-INV-101_202612141825]
+      referenced_not_local: []
+    result: [docs/inverse/evidence/EXP-INV-101-细桥环与多带边联合优化.md]
+    report: []
+    related_experiments: []
+    decision:
+      state: continue
+      summary: 更细的二值几何扩大了试点带隙，细桥对尺寸扰动敏感，仍需独立检验多场景共同带隙。
+    tags: [inverse, geometry, bandgap]
+
+  - id: EXP-INV-107
+    title: 自主带隙搜索
+    task: inverse
+    status: pilot
+    mapping_status: complete
+    research_question: 从开发集或生成器起点出发，多起点物理反馈能否超过各任务的开发集基线？
+    spec: [experiments/research/EXP-INV-107-自主带隙搜索.md]
+    config: [configs/research/exp_inv_107_autonomous.yaml]
+    runs:
+      local: [runs/20261214/EXP-INV-107_202612142326]
+      referenced_not_local: []
+    result: [docs/inverse/evidence/EXP-INV-107-自主带隙搜索.md]
+    report: []
+    related_experiments: []
+    decision:
+      state: continue
+      summary: 六个自由带对和三个频率任务超过开发集基线，九项提升均来自开发集起点。
+    tags: [inverse, physical-feedback, bandgap]
+
+  - id: EXP-INV-111
+    title: 九带对文献复核
+    task: inverse
+    status: pilot
+    mapping_status: complete
+    research_question: 固定自主搜索的九个晶胞换用 1/11.4 后，频率相对带隙与绝对带宽如何对照文献？
+    spec: [experiments/research/EXP-INV-111-九带对文献复核.md]
+    config: [configs/research/exp_inv_111_literature.yaml]
+    runs:
+      local: [runs/20261215/EXP-INV-111_202612150712]
+      referenced_not_local: []
+    result: [docs/inverse/evidence/EXP-INV-111-九带对文献复核.md]
+    report: []
+    related_experiments: [EXP-INV-107]
+    decision:
+      state: continue
+      summary: 五组相对带隙高于所核文献较高值，六组绝对带宽高于 Kao。对称性和求解协议不同，保留比较限制。
+    tags: [inverse, literature, mpb]
+
+  - id: EXP-INV-169
+    title: 相位干预固定检验
+    task: inverse
+    status: pilot
+    mapping_status: complete
+    research_question: 匹配编辑中，正向相位干预能否在加密 MPB 下获得更大的 B3–B4 有符号带宽？
+    spec: [experiments/research/EXP-INV-169-相位干预固定检验.md]
+    config: [configs/research/exp_inv_169_phase_test.yaml]
+    runs:
+      local: [runs/20261219/EXP-INV-169_202612190558]
+      referenced_not_local: []
+    result: [docs/inverse/evidence/EXP-INV-169-相位干预固定检验.md]
+    report: []
+    related_experiments: []
+    decision:
+      state: continue
+      summary: 正负方向比较有 31/32 组符合预期，母体 13 反向。与不编辑相比，正向编辑明确改善 26 组。
+    tags: [inverse, phase, mpb]
+
+  - id: EXP-INV-887
+    title: 连续边界的三场景开隙验证
+    task: inverse
+    status: pilot
+    mapping_status: complete
+    research_question: 两带局部能量差选出的连续边界编辑能否改善三场景共同带隙？
+    spec: [experiments/research/EXP-INV-887-连续边界的三场景开隙验证.md]
+    config: [configs/research/exp_inv_887_contiguous_response.yaml]
+    runs:
+      local: [runs/20261222/EXP-INV-887_202612220848]
+      referenced_not_local: []
+    result: [docs/inverse/evidence/EXP-INV-887-连续边界的三场景开隙验证.md]
+    report: []
+    related_experiments: []
+    decision:
+      state: pending
+      summary: 标称开隙数由 35 增至 37，共同开隙数仍为 4。该数值扰动试点已暂停。
+    tags: [inverse, fabrication, fem]
+
+  - id: EXP-INV-888
+    title: 跨带对几何频谱规律发现与消融
+    task: inverse
+    status: completed
+    mapping_status: complete
+    research_question: 二维光子晶体前九个相邻TE带对中，平移与D4不变的三波双谱相位相对纯幅值能否显著提升带隙宽度预测并跨生成器迁移？
+    spec: [experiments/research/EXP-INV-888-跨带对几何物理规律发现与消融.md]
+    config: [configs/research/exp_inv_888_physlaw_discovery.yaml]
+    runs:
+      local: [runs/20261223/EXP-INV-888_202612232145]
+      referenced_not_local: []
+    result: []
+    report: []
+    related_experiments: [EXP-INV-027, EXP-INV-034, EXP-INV-089]
+    decision:
+      state: accepted
+      summary: B1–B5四个主带对上双谱相位均通过BH-FDR置换检验，冻结M2解析规律供在线扩散引导复用。
+    tags: [inverse, generative, physlaw, bispectrum, discovery]
+
+  - id: EXP-INV-889
+    title: 解析规律梯度方向与二值化边界门控
+    task: inverse
+    status: completed
+    mapping_status: complete
+    research_question: 冻结解析双谱规律的梯度方向在离散二值边界像素翻转下能否真实扩大MPB带隙并提升目标覆盖？
+    spec: [experiments/research/EXP-INV-889-解析规律梯度方向与二值化保留门控.md]
+    config: [configs/research/exp_inv_889_physlaw_gradient_gate.yaml]
+    runs:
+      local: [runs/20261223/EXP-INV-889_202612232145]
+      referenced_not_local: []
+    result: []
+    report: []
+    related_experiments: [EXP-INV-888, EXP-INV-169]
+    decision:
+      state: accepted
+      summary: 64个B3–B4开发起点固定翻转预算下，仅含相位的完整M2梯度实现正平均展宽并把命中从21提至31。
+    tags: [inverse, generative, physlaw, binary-edit, mpb]
+
+  - id: EXP-INV-890
+    title: PhysLaw-Diff规律引导扩散生成与消融
+    task: inverse
+    status: completed
+    mapping_status: complete
+    research_question: 零重训条件下将冻结双谱解析规律与周期TV注入扩散采样，能否在真实MPB与无孤立像素筛查下超越无引导与CNN代理引导？
+    spec: [experiments/research/EXP-INV-890-PhysLaw-Diff规律引导生成与消融.md]
+    config: [configs/research/exp_inv_890_physlaw_diff_main.yaml]
+    runs:
+      local: [runs/20261224]
+      referenced_not_local: []
+    result:
+      - docs/inverse/evidence/EXP-INV-890-PhysLaw-Diff首轮验证汇总.md
+      - docs/inverse/evidence/EXP-INV-890-PhysLaw-Diff三种子与分级收敛验证.md
+    report: []
+    related_experiments: [EXP-INV-888, EXP-INV-889, EXP-INV-892, EXP-INV-895]
+    decision:
+      state: continue
+      summary: B3–B4三种子完成G0..G6与CNN对照；后续已在EXP-INV-895补齐全域G6、CNN+TV公平对照与跨骨干通用性验证。
+    tags: [inverse, generative, physlaw, diffusion, tv-regularization]
+
+  - id: EXP-INV-891
+    title: 跨带对大尺度物理干预与场机制解释
+    task: inverse
+    status: pilot
+    mapping_status: partial
+    research_question: 冻结的相位规律能否预测相邻低带对与高带对的配对干预方向？
+    spec: [experiments/research/EXP-INV-891-跨带对大尺度物理干预与场机制解释.md]
+    config: []
+    runs:
+      local: [runs/20261223/EXP-INV-891_20261223, runs/20261224/EXP-INV-891_b1_p2]
+      referenced_not_local: []
+    result:
+      - docs/inverse/evidence/EXP-INV-890-PhysLaw-Diff首轮验证汇总.md
+      - docs/inverse/evidence/EXP-INV-890-PhysLaw-Diff三种子与分级收敛验证.md
+    report: []
+    related_experiments: [EXP-INV-169, EXP-INV-888]
+    decision:
+      state: pending
+      summary: M9 相位干预中，正向优于负向的比例在 B2–B3 为 18/24，在 B4–B5 为 13/24。证据收录于 EXP-INV-890 联合汇总，场机制仍待独立核验。
+    tags: [inverse, phase, mpb]
+
+  - id: EXP-INV-892
+    title: PhysLaw-Diff未见频率与跨源泛化验收
+    task: inverse
+    status: completed
+    mapping_status: complete
+    research_question: 冻结公式与引导参数后，PhysLaw-Diff在四个预留未见频率上能否超越无引导先验并通过多分辨率与WSL复核？
+    spec: [experiments/research/EXP-INV-892-PhysLaw-Diff未见频率与跨源泛化验收.md]
+    config: [configs/research/exp_inv_890_physlaw_diff_main.yaml]
+    runs:
+      local: [runs/20261223/EXP-INV-892_unseen_20261223, runs/20261224]
+      referenced_not_local: []
+    result: []
+    report: []
+    related_experiments: [EXP-INV-888, EXP-INV-890, EXP-INV-895]
+    decision:
+      state: continue
+      summary: 四个预留频率三种子G3将Gap-Only命中率从7.7%提至37.0%，后续在EXP-INV-895补齐预留频率上的G6与CNN+TV筛后对照。
+    tags: [inverse, generative, physlaw, unseen-frequency, generalization]
+
+  - id: EXP-INV-895
+    title: PhysLaw-Diff全域TV扩展、跨骨干通用引导与交付验证
+    task: inverse
+    status: completed
+    mapping_status: complete
+    research_question: PhysLaw+Periodic TV在全12个目标任务、CNN+TV公平对照、U-Net/DiT×DDPM/Flow跨骨干即插即用、高阶/软拓扑公式升级与双档形态学清理MPB复算下能否一致保持合法命中优势？
+    spec: [experiments/research/EXP-INV-895-PhysLaw-Diff全域TV与跨骨干通用引导验证.md]
+    config: [configs/research/exp_inv_895_physlaw_backbone_and_tv.yaml]
+    runs:
+      local: [runs/20261224/EXP-INV-895_202612242255, runs/20261224/EXP-INV-895_laws]
+      referenced_not_local: []
+    result: [docs/inverse/evidence/EXP-INV-895-PhysLaw-Diff全域TV与跨骨干通用引导验证.md]
+    report: []
+    related_experiments: [EXP-INV-027, EXP-INV-089, EXP-INV-888, EXP-INV-890, EXP-INV-892, EXP-PHY-009]
+    decision:
+      state: continue
+      summary: 全域12任务三种子G6使合法命中率翻倍；50步ODE U-Net Flow+M2_HO_TRI+TV达64.1%合法命中（反超CNN+TV 57.3%）；r=128/192收敛与WSL meep_env 13/13零误差复核通过。
+    tags: [inverse, generative, physlaw, cross-backbone, dit, flow-matching, cnn-tv]
+
+  - id: EXP-PHY-009
+    title: 自由形态光子晶体多波Bragg微扰与环面能带拓扑机制验证
+    task: physical_validation
+    status: completed
+    mapping_status: complete
+    research_question: 二阶Schrieffer-Wolff偏振投影三波微扰、实空间环面同调/软Minkowski不变量与倒空间电能量反转/Zak相位/多谷熵能否统一解释B1–B5频谱相位机制与B7–B10失效边界？
+    spec: [experiments/research/EXP-PHY-009-多波Bragg微扰与环面能带拓扑机制验证.md]
+    config: [configs/research/exp_phy_009_bragg_topology_mechanism.yaml]
+    runs:
+      local: [runs/20261224/EXP-PHY-009_202612242240, runs/20261224/EXP-PHY-009_offline_discovery]
+      referenced_not_local: []
+    result: [docs/results/field-physics/EXP-PHY-009-多波Bragg微扰与环面能带拓扑机制验证.md]
+    report: []
+    related_experiments: [EXP-INV-888, EXP-INV-891, EXP-INV-895]
+    decision:
+      state: continue
+      summary: M2_HO_TOPODIFF在B3–B4达R²=0.5922（超越离散M5=0.5796），多谷竞争熵与R²相关r=-0.8674，B3–B4相位反转触发83.3% Zak相位π跳变并通过WSL独立复核（max|ΔW|=1.21e-9）。
+    tags: [physical-validation, bragg-perturbation, zak-phase, minkowski, topology]
+
+  - id: EXP-PHY-010
+    title: 各向异性子像素张量Bloch-PWE与高阶多谷物理规律发现
+    task: physical_validation
+    status: completed
+    mapping_status: complete
+    research_question: 满足Li傅里叶因子化的Ho-Chan-Soukoulis子像素各向异性逆介电张量结合时间反演多谷光滑包络与多波截断残差能否闭合B4–B5与B7–B10高多谷熵带对的预测、迁移与二值边界梯度干预鸿沟？
+    spec: [experiments/research/EXP-PHY-010-各向异性张量Bloch-PWE与高阶多谷规律发现.md]
+    config: [configs/research/exp_phy_010_anisotropic_multivalley_pwe.yaml]
+    runs:
+      local: [runs/20261225/EXP-PHY-010_202612250310]
+      referenced_not_local: []
+    result: [docs/results/field-physics/EXP-PHY-010-各向异性张量Bloch-PWE与高阶多谷规律验证.md]
+    report: []
+    related_experiments: [EXP-PHY-009, EXP-INV-034, EXP-INV-888, EXP-INV-896]
+    decision:
+      state: continue
+      summary: 子像素各向异性张量将原始带边MAE降低27.5%–35.7%，B4–B5/B7–B8/B8–B9五折R²提升至0.883/0.864/0.701，720结构二值边界翻转真实MPB与WSL零误差复核通过，并揭示灰度松弛法向调和偏置消除定理。
+    tags: [physical-validation, bloch-pwe, li-factorization, multivalley, high-order-bands]
+
+  - id: EXP-INV-896
+    title: 高阶多谷Bloch-PWE规律引导扩散与流匹配生成验证
+    task: inverse
+    status: completed
+    mapping_status: complete
+    research_question: 零神经代理的子像素各向异性多谷Bloch-PWE结合STE界面梯度与周期TV能否在三种子U-Net Flow/DDPM的高阶主任务（B4–B5,B7–B8,B8–B9）与封存未见频率上显著超越单公式傅里叶相位律？
+    spec: [experiments/research/EXP-INV-896-高阶多谷Bloch-PWE规律引导生成验证.md]
+    config: [configs/research/exp_inv_896_high_order_multivalley_guidance.yaml]
+    runs:
+      local: [runs/20261225/EXP-INV-896_202612250340]
+      referenced_not_local: []
+    result: [docs/inverse/evidence/EXP-INV-896-高阶多谷Bloch-PWE规律引导生成验证.md]
+    report: []
+    related_experiments: [EXP-PHY-009, EXP-PHY-010, EXP-INV-895]
+    decision:
+      state: continue
+      summary: 50步U-Net Flow+MV-Hybrid-TPWE+TV在三种子高阶主任务达42.4%合法命中（M2_HO_TRI+TV为20.5%，B7–B8达76.0%）、封存未见频率达44.1%，零MPB Best-of-64首挑100.0%，r=128与WSL 9/9复核通过。
+    tags: [inverse, generative, flow-matching, bloch-pwe, high-order-bands, unseen-frequency]
+
+  - id: EXP-INV-943
+    title: 现有冠军漂移分解、界面梯度保真度与三维SOI光锥可行性诊断
+    task: inverse
+    status: completed
+    mapping_status: complete
+    research_question: 在1550 nm与±10 nm系统刻蚀偏差及独立硬DRC合同下，EXP-INV-111自由形态冠军的共同带隙衰减由何种物理机制主导，双端点各向异性多谷梯度对真实MPB共同带隙增量的保真度如何，映射到220 nm三维SOI（悬空硅膜与SiO2底衬）后哪些带对可在光锥以下存活？
+    spec: [experiments/research/EXP-INV-943-现有冠军漂移分解与三维SOI光锥可行性诊断.md]
+    config: [configs/research/exp_inv_943_p0_drift_and_soi3d_audit.yaml]
+    runs:
+      local: [runs/20261229/EXP-INV-943_202612290029]
+      referenced_not_local: []
+    result: [docs/inverse/evidence/EXP-INV-943-现有冠军漂移分解与三维SOI光锥诊断.md]
+    report: []
+    related_experiments: [EXP-INV-101, EXP-INV-107, EXP-INV-111, EXP-INV-887, EXP-PHY-010, EXP-INV-896]
+    decision:
+      state: continue
+      qualification: modify
+      summary: 115组三场景MPB确认100%单调嵌套且B4–B5/B5–B6共同带隙缩水43.9%–47.4%源于带边频移（0/9冠军通过硬DRC）；18独立母系边界翻转确认Aniso-TPWE-Drift正反符号一致率100%（ρ=0.707），并要求启用Eikonal水平集链式回传；220 nm SOI下SiO2底衬仅B1–B3低频圆孔存活，悬空硅膜异形在B1–B4存活（26.2%/13.4%/25.7%）且B4–B5需附加光锥频率上限。
+    tags: [inverse, fabrication-drc, common-gap-drift, soi-3d-slab, light-cone, meep-transmission]
 
 deferred_history:
   - scope: 2026-05 至 2026-06 初期的 legacy reproduction、FEM/MPB 与 smoke runs

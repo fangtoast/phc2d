@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-813
+source: ../EXP-INV-809_202612211251
+field: ../EXP-INV-805_202612211242
+guard: ../EXP-INV-800_202612211236
+epsilon: 8.9
+workers: 32
+fine: 192
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+budget: M9 32 CPUs 10 min max 5.34 core hours

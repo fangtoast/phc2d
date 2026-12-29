@@ -1,0 +1,5 @@
+experiment_id: EXP-INV-827
+source: ../EXP-INV-822_202612211354
+validation: ../EXP-INV-823_202612211400
+seed: 827
+replicates: 20000

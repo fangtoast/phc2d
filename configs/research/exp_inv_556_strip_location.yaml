@@ -1,0 +1,11 @@
+experiment_id: EXP-INV-556
+source: ../EXP-INV-550_202612202043
+epsilon: 8.9
+workers: 32
+shards: 32
+fine: 192
+seed: 20261220556
+contexts: 16
+strips: [[6,23],[7,28],[10,29],[16,27],[8,54]]
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+budget: M9 32 x 32 cores 7 minutes maximum 119.47 core hours

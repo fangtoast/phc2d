@@ -1,0 +1,11 @@
+# Diagnostic repeated boundary-width guidance on closed B8 cells.
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+experiment_id: EXP-INV-064
+parent_run: runs/20261210/EXP-INV-063_202612100622
+training_seed: 20262381
+frequency: 0.80
+parent_noise_ids: [58, 61, 51, 38, 22, 31, 37, 17]
+guidance: {cutoff: 15, grid_side: 9, max_pixels_per_step: 8, steps: 3}
+budget: {max_new_dense_spectra: 8, max_allocated_cpu_hours: 20, m9_reserved_cpu_hours: 12.6666666667, wsl_reserved_cpu_hours: 4, max_gpu_card_hours: 0.25}

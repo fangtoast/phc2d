@@ -1,0 +1,12 @@
+experiment_id: EXP-INV-579
+source: ../EXP-INV-578_202612202219
+training: ../EXP-INV-573_202612202209
+shared: ../EXP-INV-577_202612202218
+epsilon: 8.9
+workers: 32
+shards: 32
+fine: 192
+seed: 579
+pairs: 16
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+budget: M9 32 x 32 cores 15 minutes maximum 256 core hours

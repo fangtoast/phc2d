@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-690
+sources: [../EXP-INV-629_202612210234, ../EXP-INV-675_202612210538]
+ref: ../EXP-INV-689_202612210619
+epsilon: 8.9
+pairs: 16
+distance: 0.125
+thresholds: [0.0005, 1.0e-7]
+budget: WSL 1 CPU 300 seconds

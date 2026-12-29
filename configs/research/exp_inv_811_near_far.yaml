@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-811
+lock: ../EXP-INV-806_202612211244
+result: ../EXP-INV-807_202612211244
+old_lock: ../EXP-INV-782_202612211057
+old_result: ../EXP-INV-783_202612211057
+seed: 811
+replicates: 20000

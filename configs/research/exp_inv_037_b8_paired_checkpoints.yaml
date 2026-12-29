@@ -1,0 +1,62 @@
+# Paired B8 checkpoint comparison on the frozen EXP-INV-034 noise.
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+experiment_id: EXP-INV-037
+dataset: EXP-DAT-195/v51
+baseline_run: runs/20261204/EXP-INV-034_202612041213
+trajectory_run: runs/20261205/EXP-INV-036_202612050938/coverage_followup_20261208
+checkpoint_run: runs/20261203/EXP-INV-032_202612032250
+request: {lower_band: 8, upper_band: 9, frequency: 0.80}
+pilot:
+  training_seed: 20262381
+  previous_checkpoint_sha256: 597a190e5894f23fd248aa4fc9f7fae188c86140e4d8c0a07104690bc831c19e
+  current_checkpoint_sha256: a6141dccb9d60fe975d1f978619f43a2bcd699ba2810d72477ae6cd3593ecfaf
+  sampling_seed: 20263211
+  count: 64
+  batch_size: 16
+  num_train_timesteps: 300
+  schedule: cosine
+  variance_type: posterior
+  threshold: 0
+  require_exact_archived_current_output: true
+  reuse_verified_dense_spectra: true
+  min_confirmed_hits_for_three_seed_replay: 1
+solver:
+  polarization: TE
+  num_bands: 10
+  epsilon_air: 1.0
+  epsilon_material: 8.9
+  base_resolution: 128
+  resolution_levels: [160, 192]
+  grid_sides: [9, 17, 25, 33]
+  tolerance: 0.0005
+  fine_sampling_gate: true
+  source_sha256: 9471113a7931615b77b272be255cbcbac6cdf5d1f99c7557bfc6c4142d69d3e4
+budget:
+  max_allocated_cpu_hours: 104
+  max_gpu_card_hours: 0.25
+  wsl_independent_reserved: 2
+  estimated_cpu_hours_per_new_mask: 1.1135880208333333
+  automatic_retry: false
+  automatic_job_changes: false
+independent_0p80:
+  candidate_method: previous_checkpoint
+  request: {lower_band: 8, upper_band: 9, frequency: 0.80}
+  raw_candidates_per_seed: 64
+  batch_size: 16
+  min_confirmed_hits_per_seed: 1
+  max_allocated_cpu_hours: 311
+  wsl_reserved_cpu_hours: 6
+  max_gpu_card_hours: 0.25
+  requires_pilot_wsl_agreement: true
+  cohorts:
+    - training_seed: 20262381
+      evaluation_seed: 20264211
+      checkpoint_sha256: 597a190e5894f23fd248aa4fc9f7fae188c86140e4d8c0a07104690bc831c19e
+    - training_seed: 20262382
+      evaluation_seed: 20264311
+      checkpoint_sha256: e5b2dc1e1b503d2338aca62a62636e00a3414a901b5d8c0c782d454c512831d4
+    - training_seed: 20262383
+      evaluation_seed: 20264411
+      checkpoint_sha256: e76597c4689edfd8772e6bda3ba489ee396014f8d1ce5061afbb393becc9d0f4

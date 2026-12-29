@@ -1,0 +1,13 @@
+experiment_id: EXP-INV-166
+source: runs/20261219/EXP-INV-160_202612190157
+lower_band: 3
+seed: 166
+parents_per_seed_condition: 4
+pixels_each_direction: 32
+candidate_count: 4096
+minimum_phase_effect: 0.0005
+neutral_max: 0.00015
+max_nonphase_range: 0.0006
+max_perimeter_range_pixels: 12
+max_amplitude_range_sd: 0.30
+budget: M9 8 CPUs x 8 min max 1.067 core hours, estimate 100 seconds, no solver

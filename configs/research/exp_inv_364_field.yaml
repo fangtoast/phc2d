@@ -1,0 +1,14 @@
+experiment_id: EXP-INV-364
+source: ../EXP-INV-362_202612200641
+solver: ../../20261219/EXP-INV-187_202612191534/fe.py
+count: 64
+train: 32
+workers: 32
+mesh: 128
+epsilon: 8.9
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+rings: [1,2,4]
+ridge: 0.001
+seed: 364
+replicates: 20000
+budget: M9 32 single thread workers 10 minutes maximum 5.34 core hours

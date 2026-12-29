@@ -1,0 +1,4 @@
+experiment_id: EXP-INV-517
+sources: [../EXP-INV-494_202612201633, ../EXP-INV-511_202612201714]
+replicates: 20000
+seed: 517

@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-580
+source: ../EXP-INV-578_202612202219
+epsilon: 8.9
+workers: 16
+shards: 8
+resolutions: [192,256,320]
+seed: 578
+budget: M9 8 x 16 cores 25 minutes maximum 53.34 core hours

@@ -1,0 +1,16 @@
+experiment_id: EXP-INV-255
+source: ../EXP-INV-253_202612192209
+prior: ../EXP-INV-241_202612192130
+parent: 23
+methods: [uniform, adaptive, two_rounds, limiting]
+lower_band: 3
+polarization: TE
+epsilon: [1,8.9]
+frequency: 0.49
+tolerance: 0.0005
+base_resolution: 128
+resolution_levels: [160,192]
+grid_sides: [9,17,25,33]
+workers: 4
+slices: 1
+budget: M9 8 CPUs 70 min

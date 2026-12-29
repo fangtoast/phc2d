@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-530
+source: ../EXP-INV-529_202612201849
+epsilon: 8.9
+resolutions: [192,256]
+weight: 0.23
+workers: 64
+seed: 530
+replicates: 20000
+budget: M9 64 cores 20 minutes maximum 21.34 core hours

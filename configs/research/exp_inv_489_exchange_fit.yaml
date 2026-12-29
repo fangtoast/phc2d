@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-489
+train: ../EXP-INV-452_202612201355
+test: ../EXP-INV-468_202612201513
+seed: 489
+ridge: 0.001
+budget: archived trajectories only

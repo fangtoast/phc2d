@@ -1,0 +1,11 @@
+experiment_id: EXP-INV-432
+epsilon: 8.9
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+mesh: 128
+regions: 4
+threshold: 0.0005
+workers: 40
+seed: 432
+budget: M9 96 cores 15 min maximum 24 core hours
+allocation: 96
+fine: 192

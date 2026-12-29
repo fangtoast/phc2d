@@ -1,0 +1,20 @@
+experiment_id: EXP-INV-736
+source: ../EXP-INV-733_202612210806
+actions: ../EXP-INV-707_202612210701
+locked: ../EXP-INV-730_202612210803
+fresh: ../EXP-INV-731_202612210804
+prior: ../EXP-INV-734_202612210814
+contact: ../EXP-INV-735_202612210815
+energy: ../EXP-INV-716_202612210729
+arms: [raw, fitted, magnitude, internal, contact, local]
+original: ../EXP-INV-704_202612210653
+cache: ../EXP-INV-713_202612210718
+extra: ../EXP-INV-718_202612210731
+epsilon: 8.9
+workers: 32
+shards: 32
+fine: 192
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+seed: 736
+replicates: 20000
+budget: M9 16 jobs x 64 cores 45 min max 768 core hours

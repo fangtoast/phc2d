@@ -1,0 +1,13 @@
+experiment_id: EXP-INV-340
+source: ../EXP-INV-300_202612200136
+reference: ../EXP-INV-339_202612200431
+levels: [32,64]
+site: [8,10]
+threshold: 41
+neighbors: 8
+points: [[-0.5,-0.5],[0,0.09090909090909091],[0.01,-0.09],[-0.5,0],[0,-0.5],[0,0]]
+epsilon: 8.9
+goal: 0.44
+resolutions: [128,192]
+workers: 12
+limit_minutes: 12

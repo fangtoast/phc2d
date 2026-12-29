@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-372
+source: ../EXP-INV-371_202612200719
+prior: ../EXP-INV-368_202612200711
+parents: ../EXP-INV-367_202612200703
+structures: 19
+workers: 19
+task_sha256: 0ec63da761c362407e830df54dc33496547f736b94fefbbb8bf4f246dbcf7da1
+seed: 372
+replicates: 20000
+budget: M9 19 cores maximum 120 minutes 38 core hours

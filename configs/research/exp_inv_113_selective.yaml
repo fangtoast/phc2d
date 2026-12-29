@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-113
+archive: runs/20261215/EXP-INV-110_202612150655
+timing: runs/20261215/EXP-INV-112_202612150722
+panels: [dev, 086_B8, 102_B8, 102_B2, 102_B3]
+threshold: 0.0005
+primary: {panel: dev, method: siamese, arm: close, control: fixed52}
+bootstrap: {seed: 20261215, draws: 10000}
+budget: {local_minutes: 10, remote_jobs: 0, new_fees: false}

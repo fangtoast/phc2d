@@ -1,0 +1,15 @@
+# Independent three-seed B8 direct-margin verification.
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+experiment_id: EXP-INV-072
+gate_run: runs/20261210/EXP-INV-071_202612102118
+cohorts:
+  - {training_seed: 20262381, sampling_seed: 20270901, checkpoint: runs/20261209/EXP-INV-052_202612091917/high/checkpoint_step_4500.pt, sha256: 1f6fbba08f2dc06bc7e7610fa8c41a9bfaf47f34bd152003cbe3aa8658eb2b41}
+  - {training_seed: 20262382, sampling_seed: 20270902, checkpoint: runs/20261210/EXP-INV-058_202612100101/seed_20262382/high/checkpoint_step_4500.pt, sha256: 9ee1d35bbef91ee962ef20f5681caf3b4f42ee5da76ebeb8c086e368ad2c7858}
+  - {training_seed: 20262383, sampling_seed: 20270903, checkpoint: runs/20261210/EXP-INV-058_202612100101/seed_20262383/high/checkpoint_step_4500.pt, sha256: 037e508656244870baf8c857649047163d9bce5f673464f5715fb22d43ca99d5}
+frequencies: [0.76, 0.80]
+proxy_biases: {0.76: 0.012008368968963623, 0.80: 0.013196736574172974}
+sampling: {count: 64, batch_size: 16, variance_type: posterior}
+guidance: {cutoff: 15, grid_side: 9, timestep: 0, max_pixels: 8, width_steps: 4, margin_steps: 4}
+budget: {max_new_dense_spectra: 384, max_independent_replays: 6, max_allocated_cpu_hours: 700, max_gpu_card_hours: 4.0}

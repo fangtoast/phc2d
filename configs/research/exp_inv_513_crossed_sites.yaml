@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-513
+source: ../EXP-INV-494_202612201633
+case: 87801
+common: [0, 1, 2, 3, 167, 149]
+mesh: [192, 256]
+epsilon: 8.9
+allocation: 8
+workers: 4
+regret_limit: 0.00005

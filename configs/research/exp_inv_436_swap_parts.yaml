@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-436
+source: ../EXP-INV-434_202612201136
+epsilon: 8.9
+mesh: 128
+fine: 192
+rounds: 2
+workers: 22
+allocation: 48
+seed: 436
+budget: M9 48 cores 25 min maximum 20 core hours

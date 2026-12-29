@@ -1,0 +1,12 @@
+experiment_id: EXP-INV-144
+development: runs/20261215/EXP-INV-143_202612152346
+results_sha256: 65c07754f29e26d80ecc94e425332606a9d1956e147d79bfd530e2ac8fb6c1d6
+supplement_sha256: ef819439f2c31adf9aae81f46c4a1b744e78c0d5f0d2f7d8ad269170196f56bb
+solver_sha256: 2a17d9f90d7d0e29a003d4fca1e39bdb102436e958056aa01d1788e55925537a
+family: 37
+target: 0.76
+arms: [4, 3]
+lower_band: 8
+solver: {base_resolution: 128, resolution_levels: [160, 192], grid_sides: [9, 17, 25, 33], fine_sampling_gate: true, tolerance: 0.0005, k_workers: 4, parallel_grids: true}
+same_point_tolerance: 0.000005
+budget: {local_minutes: 100, masks: 2, remote_jobs: 0, new_fees: false}

@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-391
+source: ../EXP-INV-377_202612200741
+tolerance: 0.0005
+workers: 2
+extension: 41
+seed: 377
+budget: M9 2 cores 120 minutes max 4 core hours
+replicates: 20000
+parents: ../EXP-INV-375_202612200731
+choices: ../EXP-INV-376_202612200738

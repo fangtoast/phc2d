@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-640
+source: ../EXP-INV-639_202612210314
+epsilon: 8.9
+mesh: 256
+fractions: [0.01, 0.25, 0.5, 0.75, 1]
+workers: 64
+seed: 640
+replicates: 20000
+budget: M9 64 cores 30 minutes max 32 core hours

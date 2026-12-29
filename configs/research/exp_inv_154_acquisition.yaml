@@ -1,0 +1,33 @@
+experiment_id: EXP-INV-154
+stage: acquisition_preflight
+geometry: runs/20261216/EXP-INV-154_202612160645
+geometry_sha256: b099924da2dd7a2ac4defdec7097522683c5d3d52cf2d8bb4e554c305e0a7c57
+development: runs/20261213/EXP-INV-086_202612132239/training_replay
+history: runs/20261214/EXP-INV-108_202612142350/freeze.json
+sampler: runs/20261215/EXP-INV-109_202612150021/config.resolved.yaml
+archive: runs/20261214/EXP-INV-102_202612142004
+controls: runs/20261215/EXP-INV-110_202612150655
+children: runs/20261215/EXP-INV-116_202612150856
+direction: runs/20261216/EXP-INV-145_202612160018
+targets: {8: [0.76, 0.80]}
+queries: {parent: 52, children: 8, anchors: 4}
+fits: [original, refit]
+methods: [forward, siamese, response]
+arms: [adaptive, kernel, blind, fixed]
+prefixes: [52, 68]
+interpolation: ordinary_idw
+primary: [original, original/siamese/adaptive68]
+secondary: [broad, original]
+max_score_error: 0.0000001
+budget: {device: 'RTX 5090', threads: 1, local_minutes: 15, mpb_points: 0, remote_jobs: 0}
+locks:
+  runs/20261214/EXP-INV-108_202612142350/freeze.json: e7256b1b578862239402c9689fbf6fa568efc15d0564b41bcb38851c96c9eb18
+  runs/20261215/EXP-INV-109_202612150021/config.resolved.yaml: b34c25cb322bd0ab54450949abb666d9323b0687e500f4b1a8c40645a21b59b2
+  runs/20261214/EXP-INV-102_202612142004/freeze.json: f689ca1de1f1df63c214d07b1117e6873493bf2fb85c0a0e76b5666bfc608d76
+  runs/20261214/EXP-INV-102_202612142004/aligned.npz: 66eadf6df7f0de793c26a5ef7dd42e425c809c45a3379c283ae8c9bef56b4b28
+  runs/20261215/EXP-INV-110_202612150655/102_B8.npz: 9278bab2bc85990d3b01125c8d14e214f9da29bac6f3ed88ef9a1fc94252851b
+  runs/20261215/EXP-INV-110_202612150655/fixed_102_B8.npz: f2fad6f22c1a8923c0613b53202fe1aa257dbb0b1d7ebe167372e555b4039480
+  runs/20261215/EXP-INV-116_202612150856/102_B8_plans.npz: 512b1f957e2f9a12a2ef50805b4542f63b2afe4f8d956ae26a45785363571aca
+  runs/20261215/EXP-INV-116_202612150856/102_B8_actions.npz: 50c76bcf7f9973a7173bd8a340e87fae74fa62734a4c80dde70a6ced51046114
+  runs/20261216/EXP-INV-145_202612160018/transfer.npz: 607146aab1ca21418aa15be3bb1bfe9fad479a51ac4e36cbe0a7c6af32cbf959
+  runs/20261216/EXP-INV-145_202612160018/history.csv: 4e201ca95a6aeec8d6e3c07184566206666bf2a352f667856c9e296412a5dc20

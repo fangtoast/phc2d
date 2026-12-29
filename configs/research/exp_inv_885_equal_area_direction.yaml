@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-885
+fields: ../../20261221/EXP-INV-850_202612212151
+actions: ../../20261221/EXP-INV-854_202612212206
+seed: 885
+replicates: 20000
+budget: WSL Ubuntu meep_env 1 CPU 5 minutes

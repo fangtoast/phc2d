@@ -1,0 +1,14 @@
+experiment_id: EXP-INV-591
+source: ../EXP-INV-588_202612202309
+baseline: ../EXP-INV-579_202612202230
+training: ../EXP-INV-573_202612202209
+epsilon: 8.9
+workers: 32
+shards: 16
+fine: 192
+seed: 584
+pairs: 16
+steps: 64
+budget: M9 16 x 32 cores 25 minutes maximum 213.34 core hours
+reference: ../EXP-INV-589_202612202310
+development: false

@@ -1,0 +1,13 @@
+experiment_id: EXP-INV-926
+fit: runs/20261228/EXP-INV-897_202612280033
+geometry: runs/20261201/EXP-INV-027_202612011735/source_data
+selection: runs/20261228/EXP-INV-900_202612280121
+source: runs/20261228/EXP-INV-908_202612280225
+dense: [runs/20261228/EXP-INV-912_202612280247, runs/20261228/EXP-INV-913_202612280255]
+screen: runs/20261228/EXP-INV-924_202612280359
+policies: runs/20261228/EXP-INV-925_202612280405
+ratios: [1, 10, 100, 1000]
+batches: [24, 100, 1000]
+seed: 20269261
+iterations: 10000
+budget: {cpu_core_h: 0.15, gpu_h: 0, new_mpb: 0}

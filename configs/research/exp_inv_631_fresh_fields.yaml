@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-631
+source: ../EXP-INV-629_202612210234
+parent: ../EXP-INV-628_202612210233
+epsilon: 8.9
+distance: 0.125
+mesh: 192
+workers: 16
+budget: M9 16 cores 10 minutes max 2.67 core hours

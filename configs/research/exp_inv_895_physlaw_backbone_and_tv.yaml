@@ -1,0 +1,103 @@
+experiment_id: EXP-INV-895
+stage: S1_S2_S3_W3
+description: Full-task Spectral+TV (G6) expansion, fair label-budget & matched-TV neural surrogate controls, mid-trajectory gradient fork test, same-prior Flow unseen-frequency benchmark, 15x15 BZ convergence, cross-backbone plug-and-play validation, and two-tier morphological cleanup delivery protocol.
+seeds: [20262381, 20262382, 20262383]
+checkpoints:
+  gap_only_unet_ddpm:
+    20262381: runs/20261204/EXP-INV-034_202612041213/checkpoints/pair_20262381.pt
+    20262382: runs/20261204/EXP-INV-034_202612041213/checkpoints/pair_20262382.pt
+    20262383: runs/20261204/EXP-INV-034_202612041213/checkpoints/pair_20262383.pt
+  freq_unet_ddpm:
+    20262381: runs/20261213/EXP-INV-089_202612132221/unet_ddpm/train/checkpoint_best.pt
+    20262382: runs/20261213/EXP-INV-089_202612132221/seed_20262382/unet_ddpm/train/checkpoint_best.pt
+    20262383: runs/20261213/EXP-INV-089_202612132221/seed_20262383/unet_ddpm/train/checkpoint_best.pt
+  freq_unet_flow:
+    20262381: runs/20261213/EXP-INV-089_202612132221/unet_flow/train/checkpoint_best.pt
+    20262382: runs/20261213/EXP-INV-089_202612132221/seed_20262382/unet_flow/train/checkpoint_best.pt
+    20262383: runs/20261213/EXP-INV-089_202612132221/seed_20262383/unet_flow/train/checkpoint_best.pt
+  freq_dit_ddpm:
+    20262381: runs/20261213/EXP-INV-089_202612132221/dit_ddpm/train/checkpoint_best.pt
+    20262382: runs/20261213/EXP-INV-089_202612132221/seed_20262382/dit_ddpm/train/checkpoint_best.pt
+    20262383: runs/20261213/EXP-INV-089_202612132221/seed_20262383/dit_ddpm/train/checkpoint_best.pt
+  freq_dit_flow:
+    20262381: runs/20261213/EXP-INV-089_202612132221/dit_flow/train/checkpoint_best.pt
+    20262382: runs/20261213/EXP-INV-089_202612132221/seed_20262382/dit_flow/train/checkpoint_best.pt
+    20262383: runs/20261213/EXP-INV-089_202612132221/seed_20262383/dit_flow/train/checkpoint_best.pt
+  freq_cvae_reference:
+    20262381: runs/20261201/EXP-INV-027_202612011735/comparison_samples/cvae/seed_20262381/training/checkpoint_best.pt
+    20262382: runs/20261201/EXP-INV-027_202612011735/comparison_samples/cvae/seed_20262382/training/checkpoint_best.pt
+    20262383: runs/20261201/EXP-INV-027_202612011735/comparison_samples/cvae/seed_20262383/training/checkpoint_best.pt
+  cnn_surrogate:
+    remote_n56_path: physlaw_diff_20261224/ckpts/cnn_surrogate.pt
+    sha256: c8a30e043891ad645fefbb8d9285009a90371ace5725a275df1e9986e9a2c79e
+laws:
+  base_m2_dir: runs/20261223/EXP-INV-888_202612232145/laws
+  upgraded_laws_dir: runs/20261224/EXP-INV-895_laws
+targets:
+  primary_core:
+    - {lower_band: 3, frequency: 0.44}
+    - {lower_band: 3, frequency: 0.49}
+  primary_extended:
+    - {lower_band: 1, frequency: 0.29}
+    - {lower_band: 1, frequency: 0.32}
+    - {lower_band: 2, frequency: 0.39}
+    - {lower_band: 2, frequency: 0.43}
+    - {lower_band: 4, frequency: 0.54}
+    - {lower_band: 4, frequency: 0.59}
+  reserved_unseen:
+    - {lower_band: 1, frequency: 0.27}
+    - {lower_band: 2, frequency: 0.47}
+    - {lower_band: 3, frequency: 0.46}
+    - {lower_band: 4, frequency: 0.62}
+guidance_defaults:
+  ddpm:
+    first_timestep: 240
+    last_timestep: 20
+    interval: 1
+    step_size: 1.50
+    beta_start: 2.0
+    beta_end: 10.0
+    binarization_mode: soft
+    target_width: 0.06
+    lambda_width: 1.0
+    lambda_center: 25.0
+    lambda_reg: 0.10
+    lambda_tv: 0.05
+  flow_50step:
+    first_timestep: 42
+    last_timestep: 4
+    interval: 1
+    beta_start: 2.0
+    beta_end: 10.0
+    binarization_mode: soft
+    target_width: 0.06
+    lambda_width: 1.0
+    lambda_center: 25.0
+    lambda_reg: 0.10
+    lambda_tv: 0.05
+sampling:
+  candidates_per_condition: 64
+  batch_size: 32
+  sampling_seed: 20269001
+  variance_type: posterior
+wave3_fairness_and_mechanism:
+  label_budgets_b3_dev: [100, 200, 400, 800]
+  matched_tv_ablation_modes: [TV_ONLY, G1_TV, G2_TV, M2_G6, M2_HO_G6, M2_HO_TRI_G6]
+  mid_trajectory_fork:
+    flow_fork_step: 16
+    ddpm_fork_timestep: 140
+    num_trajectories_per_prior: 64
+    arms: [plus_physlaw_tv, minus_physlaw_tv, magnitudes_tv, ortho_rand_tv, tv_only]
+  flow_unseen4_baselines: [HO_TRI_TV_0.05, GLNO_10k_0.0, GLNO_10k_0.05, GLNO_10k_1.50, MatchedCNN_800_TV]
+  bz_kgrid_convergence:
+    reference_nk: 9
+    dense_nk: 15
+    resolution: 64
+    num_candidates: 64
+budget:
+  max_n56_gpu_card_hours: 2.0
+  max_m9_cpu_core_hours: 600.0
+  wave3_estimated_n56_gpu_card_hours: 0.35
+  wave3_estimated_m9_cpu_core_hours: 150.0
+  m9_shards: 32
+  m9_workers_per_shard: 32

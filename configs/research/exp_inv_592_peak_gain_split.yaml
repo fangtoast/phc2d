@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-592
+development: [../EXP-INV-583_202612202301, ../EXP-INV-579_202612202230, ../EXP-INV-584_202612202303]
+reserve: [../EXP-INV-588_202612202309, ../EXP-INV-589_202612202310]
+tolerance: 1.0e-7
+replicates: 20000
+seed: 592

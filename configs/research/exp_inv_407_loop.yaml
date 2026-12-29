@@ -1,0 +1,15 @@
+experiment_id: EXP-INV-407
+source: ../EXP-INV-404_202612200946
+train: ../EXP-INV-399_202612200928
+regions: 4
+mesh: 128
+fine: 192
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+epsilon: 8.9
+steps: 8
+methods: [physics, fixed, isotropic, joint]
+workers: 112
+seed: 407
+replicates: 20000
+ridge: 0.0001
+budget: M9 112 cores 15 min maximum 28 core hours

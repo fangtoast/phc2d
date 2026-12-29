@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-293
+fixed: ../EXP-INV-287_202612200056
+symmetric: ../EXP-INV-290_202612200106
+seed: 293
+replicates: 20000
+parents: ../../20261219/EXP-INV-273_202612192321

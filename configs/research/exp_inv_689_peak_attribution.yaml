@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-689
+source: ../EXP-INV-675_202612210538
+fields: ../EXP-INV-674_202612210537
+initial: ../EXP-INV-673_202612210536
+epsilon: 8.9
+tol: 1.0e-7
+budget: WSL 1 CPU 300 seconds

@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-104
+ranking: runs/20261214/EXP-INV-085_202612140508
+spectrum: runs/20261214/EXP-INV-103_202612142124
+primary: 102_B8/idw/ranked_minus_paired
+inputs: [center84, idw, learned, known]
+comparators: [forward, siamese, response]
+panels: [dev_B8, 086_B8, 102_B8, 102_B2, 102_B3, generated_20262381, generated_20262382]
+bootstrap: {seed: 20261214, draws: 10000}
+budget: {gpu: RTX 5090, max_minutes: 15, remote_jobs: 0}

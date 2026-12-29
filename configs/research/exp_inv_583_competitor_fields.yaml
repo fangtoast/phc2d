@@ -1,0 +1,11 @@
+experiment_id: EXP-INV-583
+source: ../EXP-INV-578_202612202219
+parent: ../EXP-INV-576_202612202217
+extra: ../EXP-INV-581_202612202244
+selector: ../EXP-INV-582_202612202252
+distance: 0.125
+counts: [4]
+epsilon: 8.9
+mesh: 128
+workers: 64
+budget: M9 64 cores 20 minutes maximum 21.34 core hours

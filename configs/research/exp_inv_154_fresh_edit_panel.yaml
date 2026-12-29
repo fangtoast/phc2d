@@ -1,0 +1,35 @@
+experiment_id: EXP-INV-154
+stage: geometry_only
+pool_seed: 202612160154000
+pool_size: 4096
+sample_count: 32
+targets: [0.76, 0.80]
+lower_band: 8
+exclusion_fraction: 0.01
+selector: configs/research/exp_fwd_040_band_pairs.yaml
+primary: direct_spread_52_8_8_minus_original_siamese_68
+secondary: broad_bidirectional_minus_original_sites
+bootstrap: {seed: 20261216154, draws: 10000}
+budget: {inference_batch: 32, threads: 1, max_minutes: 20, mpb_points: 0, remote_jobs: 0, new_fees: false}
+locks:
+  configs/research/exp_fwd_040_band_pairs.yaml: 7ab0df2f67b6d5917d74be047b1424b934d96872f83e361e32816a7c6736d23c
+  src/phc2d/data/periodic_geometry.py: ee1941464001c4a7efa02ba5dd06284d370aec80390db2f7ef74bd8001c8c9ae
+  src/phc2d/inverse/local_edits.py: b8efba7f22554e32fd33f49a11827e7f5bd55956e17893e0abb5a6c3dafd74bb
+  src/phc2d/workflows/inverse/design_diagnostics/direction_transfer.py: 3b7272a01e23e9d3aa6ad458ae483eb6bbb5a1c444a12742dce84167ecb3991e
+  src/phc2d/surrogates/full_cell.py: 0674e5fb4207420d6e4927680f3c4cc3fcd2b61d41b544944dc04f545e63131b
+reference_masks:
+  - [runs/20261212/EXP-FWD-041_202612122212/geometry.npz, material_area_fraction_grid_64]
+  - [runs/20261201/EXP-INV-027_202612011735/source_data/geometry.npz, binary_mask]
+  - [runs/20261201/EXP-INV-027_202612011735/main_cache_evidence/retrieval_main/merged/pool/candidates.npz, binary_mask]
+  - [runs/20261213/EXP-INV-083_202612132214/development.npz, parents]
+  - [runs/20261213/EXP-INV-083_202612132214/development.npz, children]
+  - [runs/20261213/EXP-INV-086_202612132239/training_replay/pairs.npz, x]
+  - [runs/20261213/EXP-INV-086_202612132239/choices.npy, null]
+  - [runs/20261214/EXP-INV-102_202612142004/choices.npy, null]
+  - [runs/20261214/EXP-INV-092_202612141006/20262381/pool.npy, null]
+  - [runs/20261214/EXP-INV-092_202612141006/20262382/pool.npy, null]
+  - [runs/20261214/EXP-INV-092_202612141006/20262383/pool.npy, null]
+  - [runs/20261215/EXP-INV-126_202612151158/masks.npy, null]
+  - [runs/20261215/EXP-INV-135_202612151949/masks.npy, null]
+  - [runs/20261215/EXP-INV-143_202612152346/design.npz, cells]
+  - [runs/20261216/EXP-INV-145_202612160018/design.npz, cells]

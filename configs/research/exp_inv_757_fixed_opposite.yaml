@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-757
+source: ../EXP-INV-679_202612210542
+probes: ../EXP-INV-702_202612210651
+epsilon: 8.9
+mesh: 192
+workers: 64
+replicates: 20000
+seed: 757
+minimum: 20
+budget: M9 64 cores 40 min max 42.67 core hours

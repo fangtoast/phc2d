@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-564
+source: ../EXP-INV-561_202612202130
+epsilon: 8.9
+workers: 64
+shards: 1
+fine: 192
+seed: 564
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+budget: M9 64 cores 8 minutes maximum 8.54 core hours

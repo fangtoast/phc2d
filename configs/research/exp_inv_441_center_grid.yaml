@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-441
+source: ../EXP-INV-439_202612201252
+uniform_side: 17
+center_side: 33
+seed: 441
+replicates: 20000
+budget: WSL replay, zero extra remote core hours

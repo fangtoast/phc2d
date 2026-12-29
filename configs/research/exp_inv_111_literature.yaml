@@ -1,0 +1,41 @@
+experiment_id: EXP-INV-111
+parent: EXP-INV-107
+primary: frozen_nine_8.9
+comparison: same_masks_11.4
+polarization: TE
+lattice: square
+band_pairs_lower: [1,2,3,4,5,6,7,8,9]
+mesh: [9,17,25,33,49]
+resolution: [128,192,256,320,384]
+additional_resolution_if_unresolved: [256,320,384,512]
+edge_tolerance: 0.0005
+solver: MPB
+cpu_partition: amd_m9_768
+budget: {forecast_cpu_hours: 28, maximum_remote_cpu_hours: 215, maximum_local_cpu_hours: 10, gpu_hours: 0}
+stop: solver_drift_failed_identity_or_budget
+
+diagnostics:
+  - dataset: EXP-INV-107
+    selection: leave_one_pair_out_ridge_alpha1_top3
+    features: [parent_gap, center, fill, perimeter, thin]
+    evaluation: archived_second_round_coarse_MPB
+  - bias: periodic_four_neighbors_one_pixel
+    eps: [1, 8.9]
+    grid_union: [9, 17, 25]
+    resolution: 128
+  - independent: Q1_FEM_at_MPB_edge_points
+    grid: [128, 192, 256]
+  - reference: Kao_2005_Fig12_to_20
+    doi: 10.1007/s00340-005-1877-3
+    raster_xrefs_by_band: [125, 127, 129, 144, 146, 148, 175, 171, 173]
+    same_mask_contrasts: [8.9, 11.4]
+    role: approximate_only
+    pdf_sha256: be1cdb8acbc66bacd0b733d7a613d9cc550a92b80bd8ff0f33c0c3974d56cd6c
+references:
+  relative_frequency:
+    Yan_2021: {doi: 10.1364/OE.430079, table: 2, R: [0.2851, 0.3224, 0.2965, 0.3253, 0.3049, 0.3709, 0.4527, 0.3380, 0.3605]}
+    Meng_2015: {via: Yan_2021_table_2, R: [0.2840, 0.3068, 0.2718, 0.3036, 0.2674, 0.3387, 0.4427, 0.2931, 0.2806]}
+  squared_frequency:
+    Men_2010: {doi: 10.1016/j.jcp.2010.01.023, figures: [8, 18, 24, 25, 26, 27], J: [null, 0.3168, 0.2923, null, null, 0.2801, 0.4412, 0.339, 0.349]}
+  absolute_frequency:
+    Kao_2005: {figures: [12, 13, 14, 15, 16, 17, 18, 19, 20], delta: [0.0989, 0.1518, 0.1425, 0.1766, 0.1929, 0.1489, 0.2104, 0.1811, 0.1390]}

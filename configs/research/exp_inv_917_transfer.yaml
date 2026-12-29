@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-917
+source: runs/20261228/EXP-INV-908_202612280225
+reference: runs/20261228/EXP-INV-914_202612280309
+arms: [pwe, cnn]
+max_g2: 36
+direct_weight: 0.25
+k_grid_side: 9
+budget: {cpu_core_h: 0.25, gpu_h: 0, new_mpb: 0}

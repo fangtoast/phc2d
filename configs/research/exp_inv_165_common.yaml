@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-165
+source: runs/20261219/EXP-INV-161_202612190227
+cost_source: runs/20261219/EXP-INV-164_202612190357
+lower_band: 3
+threshold: 0.02
+fold_seeds: [157,158,159,160,161]
+process_hours: 80
+repeats: 20
+seed: 165
+budget: M9 4 CPUs x 5 min max 0.334 core hours, estimated 65 seconds, no new charges

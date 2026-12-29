@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-493
+fit: ../EXP-INV-489_202612201627
+third: ../EXP-INV-477_202612201555
+fourth: ../EXP-INV-480_202612201601
+budget: archived exchange trajectories only
+train: ../EXP-INV-452_202612201355
+test: ../EXP-INV-468_202612201513
+ridge: 0.001
+bands: ../EXP-INV-492_202612201630

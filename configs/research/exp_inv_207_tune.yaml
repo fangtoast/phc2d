@@ -1,0 +1,14 @@
+experiment_id: EXP-INV-207
+source: ../EXP-INV-204_202612191635
+parents: ../EXP-INV-175_202612191104
+start: 80
+stop: 98
+epsilon: 8.9
+mesh: 128
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+seed: 207
+probes: [64,128,256]
+cap: 512
+step: 64
+calls: 8
+tol: 0.001

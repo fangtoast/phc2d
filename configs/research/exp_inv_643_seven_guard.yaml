@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-643
+source: ../EXP-INV-634_202612210251
+parent: ../EXP-INV-629_202612210234
+probes: ../EXP-INV-633_202612210244
+threshold: 0.0000001
+seed: 643
+replicates: 20000
+budget: WSL CPU single thread 5 minutes

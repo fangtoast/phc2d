@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-191
+source: ../EXP-INV-187_202612191534
+indices: [774,206,776]
+epsilon: 8.9
+mesh: 128
+workers: 32
+seed: 191
+count: 96

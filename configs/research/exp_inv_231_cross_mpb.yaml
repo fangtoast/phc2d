@@ -1,0 +1,18 @@
+experiment_id: EXP-INV-231
+source: ../EXP-INV-230_202612192040
+prior: ../EXP-INV-217_202612191807
+task_sha256: 93a6062dbfa75594f68940b7b706be5855bf30edd38594774ab5a4812f002345
+choices_sha256: 54b9ee4933a749138b68bee239f6359dcd27878cb8437905e2327e2e99a6605d
+lower_band: 3
+polarization: TE
+epsilon: [1,8.9]
+tolerance: 0.0005
+base_resolution: 128
+resolution_levels: [160,192]
+grid_sides: [9,17,25,33]
+workers: 11
+slices: 3
+structures: 33
+bootstrap_seed: 231
+bootstrap_replicates: 20000
+budget: M9 33 cores 70 min max 38.5 core hours

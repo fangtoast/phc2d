@@ -1,0 +1,11 @@
+experiment_id: EXP-INV-914
+pairs: runs/20261228/EXP-INV-899_202612280107
+source: runs/20261228/EXP-INV-908_202612280225
+matches: runs/20261228/EXP-INV-910_202612280239
+dense: runs/20261228/EXP-INV-913_202612280255
+arms: [pwe, cnn]
+max_g2: 9
+direct_weight: 0.25
+k_grid_side: 9
+bootstrap: {seed: 20269184, iterations: 10000}
+budget: {cpu_core_h: 0.3, new_mpb: 0, gpu_h: 0}

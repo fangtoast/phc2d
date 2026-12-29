@@ -1,0 +1,23 @@
+experiment_id: EXP-INV-205
+source: runs/20261219/EXP-INV-204_202612191635
+solver_archive_sha256: 436b6ac529198715c789fa368a89d962a5b4ec3f9004af108d760c9f2beb584c
+task_sha256: 0bc92c13c4b29dbff0c8e2ad85f2cde37b53185507e903d9dd28de5b9a2350ae
+choices_sha256: a1912e6b136a88c2bd185eb7b1bcf2658968c34c1b1914bb5c93f9f39f2bd5aa
+targets: [0.44, 0.49]
+parent_marker: -1
+lower_band: 3
+polarization: TE
+epsilon: [1, 8.9]
+grid_sides: [9, 17, 25, 33]
+resolutions: [128, 160, 192]
+fine_sampling_gate: true
+tolerance: 0.0005
+threads: 1
+bootstrap_seed: 177
+bootstrap_replicates: 20000
+comparisons: 27
+minimum_joint_open: 10
+center_tolerance: 0.001
+workers: 16
+slices: 16
+budget: M9 16 x 16, expected 145 to 175 core hours, limit 50 minutes per slice (213.34 core hours), stop at identity or solver failure or timeout

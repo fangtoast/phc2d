@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-814
+lock: ../EXP-INV-809_202612211251
+result: ../EXP-INV-810_202612211251
+extra: ../EXP-INV-813_202612211301
+seven: ../EXP-INV-807_202612211244
+seed: 814
+replicates: 20000
+arms: [direction, guard, critical, opposite]

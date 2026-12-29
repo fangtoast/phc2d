@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-190
+cases: [774,206,776]
+epsilon: 8.9
+mesh: 64
+grid: 16
+levels: 4
+source: ../EXP-INV-187_202612191534
+edits: ../EXP-INV-188_202612191535

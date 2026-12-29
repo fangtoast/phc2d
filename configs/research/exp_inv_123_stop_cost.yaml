@@ -1,0 +1,20 @@
+experiment_id: EXP-INV-123
+replay: runs/20261215/EXP-INV-122_202612151058
+generated: runs/20261214/EXP-INV-092_202612141006
+archive: runs/20261215/EXP-INV-118_202612150935
+cases:
+  - [20262381, 2, 2, 0]
+  - [20262382, 55, 8, 3]
+  - [20262382, 4, 2, 1]
+  - [20262381, 0, 8, 4]
+  - [20262381, 74, 2, 2]
+  - [20262382, 65, 8, 5]
+  - [20262382, 136, 2, 3]
+  - [20262381, 193, 8, 0]
+  - [20262381, 134, 2, 4]
+  - [20262382, 208, 8, 1]
+  - [20262382, 201, 2, 5]
+  - [20262381, 195, 8, 2]
+solver: {workers: 4, resolution: 128, lower_band: 8, tolerance: 0.0005}
+primary: split_vs_full_median_child_wall_ratio
+budget: {local_minutes: 19, remote_jobs: 0, new_fees: false}

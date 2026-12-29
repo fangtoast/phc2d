@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-756
+source: ../EXP-INV-755_202612210914
+physical: ../EXP-INV-702_202612210651
+seed: 756
+replicates: 20000
+minimum: 20

@@ -96,3 +96,20 @@ def test_periodic_unet_fourier_branch_preserves_image_contract():
     )
     output = model(torch.randn((2, 1, 16, 16)), torch.tensor([1, 2]), torch.zeros((2, 4)))
     assert output.shape == (2, 1, 16, 16)
+
+
+def test_flow_exact_saved_noise_replay():
+    args = dict(shape=(4, 3), condition=torch.zeros(4, 1), steps=5, device="cpu")
+    def velocity(x, t, c):
+        return x.sin()
+    noise = torch.randn(args["shape"], generator=torch.Generator().manual_seed(71))
+    copy = noise.clone()
+    a = euler_sample(velocity, **args, seed=71)
+    b = euler_sample(velocity, **args, initial_state=noise)
+    assert torch.equal(a, b)
+    assert torch.equal(noise, copy)
+    with pytest.raises(ValueError):
+        euler_sample(velocity, **args, initial_state=noise, seed=71)
+    for bad in (noise[0], noise.double()):
+        with pytest.raises(ValueError):
+            euler_sample(velocity, **args, initial_state=bad)

@@ -1,0 +1,5 @@
+experiment_id: EXP-INV-554
+source: ../EXP-INV-552_202612202058
+grids: [294, 289]
+steps: 5
+tolerance: 1.0e-10

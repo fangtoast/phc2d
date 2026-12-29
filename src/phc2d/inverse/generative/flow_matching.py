@@ -37,27 +37,55 @@ def euler_sample(
     steps: int,
     device: Any,
     seed: int | None = None,
+    initial_state: Any | None = None,
     guidance_callback: Any | None = None,
+    clean_guidance_callback: Any | None = None,
 ) -> Any:
-    """Integrate a learned velocity field from Gaussian noise to a clean state."""
+    """Integrate a learned velocity field from Gaussian noise to a clean state.
+
+    Supply a saved initial noise tensor instead of a seed for paired replays.
+    When ``clean_guidance_callback`` is provided, constructs the terminal clean
+    projection ``x1_hat = clamp(x_t + (1 - t) * v_theta, -1, 1)`` at each ODE
+    step, applies the clean-state guidance callback with remaining integer step
+    ``steps - 1 - index``, and converts the guided clean estimate back into an
+    updated velocity ``v' = (x1_guided - x_t) / max(1 - t, 1e-3)``.
+    """
 
     import torch
 
     if len(shape) < 2 or int(steps) < 1:
         raise ValueError("shape must include batch and state dimensions and steps must be positive")
+    if guidance_callback is not None and clean_guidance_callback is not None:
+        raise ValueError("provide at most one of guidance_callback or clean_guidance_callback")
     batch = int(shape[0])
     if int(condition.shape[0]) != batch:
         raise ValueError("condition batch must match the requested sample batch")
-    generator = torch.Generator(device=str(device))
-    if seed is not None:
-        generator.manual_seed(int(seed))
-    state = torch.randn(shape, generator=generator, device=device, dtype=condition.dtype)
+    if initial_state is None:
+        generator = torch.Generator(device=str(device))
+        if seed is not None:
+            generator.manual_seed(int(seed))
+        state = torch.randn(shape, generator=generator, device=device, dtype=condition.dtype)
+    else:
+        if seed is not None:
+            raise ValueError("Choose either a seed or an initial state")
+        if tuple(initial_state.shape) != tuple(shape) or initial_state.dtype != condition.dtype:
+            raise ValueError("Initial state must match requested shape and condition dtype")
+        state = initial_state.to(device=device, copy=True)
     dt = 1.0 / float(steps)
     for index in range(int(steps)):
         time = torch.full((batch,), index / float(steps), device=device, dtype=condition.dtype)
         velocity = model(state, time, condition)
         if velocity.shape != state.shape:
             raise ValueError("Flow Matching model must preserve the state shape")
+        if clean_guidance_callback is not None:
+            rem = max(1.0 - (index / float(steps)), 1.0e-3)
+            clean_estimate = torch.clamp(state + rem * velocity, -1.0, 1.0)
+            step_idx = torch.full((batch,), int(steps) - 1 - index, device=device, dtype=torch.long)
+            guided_clean = clean_guidance_callback(clean_estimate, step_idx)
+            if guided_clean.shape != clean_estimate.shape:
+                raise ValueError("clean_guidance_callback must preserve the clean-state shape")
+            if guided_clean is not clean_estimate:
+                velocity = (torch.clamp(guided_clean, -1.0, 1.0) - state) / rem
         state = state + dt * velocity
         if guidance_callback is not None:
             state = guidance_callback(state, time)

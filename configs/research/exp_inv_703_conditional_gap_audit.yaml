@@ -1,0 +1,4 @@
+experiment_id: EXP-INV-703
+source: ../../20261219/EXP-INV-166_202612190457
+targets: ['0.44','0.49']
+budget: WSL 1 CPU 300 seconds

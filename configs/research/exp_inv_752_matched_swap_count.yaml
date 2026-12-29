@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-752
+source: ../EXP-INV-722_202612210745
+baseline: ../EXP-INV-681_202612210549
+proposal: ../EXP-INV-679_202612210542
+interaction: ../EXP-INV-702_202612210651
+codes: ../EXP-INV-709_202612210710
+seed: 752
+replicates: 20000
+workers: 42
+budget: M9 42 cores 90 min max 63 core hours

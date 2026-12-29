@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-456
+field: ../EXP-INV-444_202612201309
+labels: ../EXP-INV-453_202612201405
+epsilon: 8.9
+ridge: 0.1
+seed: 456
+replicates: 20000

@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-578
+source: ../EXP-INV-576_202612202217
+reference: ../EXP-INV-567_202612202147
+epsilon: 8.9
+workers: 64
+mesh: 128
+fine: 192
+seed: 578
+doses: [2,4,8,16]
+budget: M9 64 cores 15 minutes maximum 16 core hours

@@ -1,0 +1,14 @@
+experiment_id: EXP-INV-873
+revision: 6104b420692a29e2c5aa97143f397c1232862954
+source: ../../../runs/20261221/EXP-INV-847_202612212144
+seeds: [20262381, 20262382, 20262383]
+checkpoints:
+ - a6141dccb9d60fe975d1f978619f43a2bcd699ba2810d72477ae6cd3593ecfaf
+ - 1956ed8ea115961b21ce1d9e4460c1a167949c5077e8da06d1fb96096c74026d
+ - 1888fc414c4f60b1689177168e4ed9770d0a1251f6a1ff02421372f7ab74f734
+conditions: [{lower_band: 3, frequency: 0.44}, {lower_band: 3, frequency: 0.49}]
+noise: 20268731
+count: 64
+batch: 16
+variance: posterior
+budget: N56 gpu_4090 1 GPU 4 CPUs 20 min

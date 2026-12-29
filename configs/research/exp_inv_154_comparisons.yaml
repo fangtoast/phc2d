@@ -1,0 +1,11 @@
+experiment_id: EXP-INV-154
+stage: comparison_preflight
+measurements: runs/20261216/EXP-INV-154_202612160645/measurements
+measurement_sha256: 87dc366a1f35287857a16d1e686c6623538b68ef4368e1ee07ec6838121511bc
+bootstrap: {draws: 10000, seed: 202612161542}
+locks:
+  runs/20261215/EXP-INV-110_202612150655/metrics.json: 575ded8e2be9d7230dd2e2269d271edfc48557f07a3a0b401d4107bfa36c9202
+  runs/20261215/EXP-INV-116_202612150856/metrics.json: 52eacf7bb54752f01ef4c9618fa1015606d9cc390b3a7d6ff3c16c1cea9e207f
+  src/phc2d/workflows/inverse/design_diagnostics/dense_direction_results.py: 6c5c5194001dfcf8a465f5963bdace610db3080800f9f0d6fedbc19ec3688ecb
+  src/phc2d/workflows/inverse/design_diagnostics/dense_direction.py: 08c130cd4623903c133f7e66628378cdcc456a871baabba1782309c4c90bda97
+budget: {mpb_points: 0, remote_jobs: 0, new_fees: false}

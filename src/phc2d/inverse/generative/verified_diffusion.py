@@ -232,6 +232,26 @@ def audit_condition_plan(data: Path, config_path: Path, plan_path: Path, *, seed
     return result
 
 
+def _flow_objective(config):
+    objective = config['training'].get('objective', 'ddpm')
+    if objective not in ('ddpm', 'flow_matching'):
+        raise ValueError('unknown training objective')
+    if objective == 'flow_matching' and (config.get('model_name') == 'conditional_vae_grid'
+                                         or config['training'].get('band_loss_weight')):
+        raise ValueError('flow requires an unweighted velocity model')
+    return objective == 'flow_matching'
+
+
+def _velocity_loss(model, clean, condition, time_scale, generator=None):
+    import torch
+    from phc2d.inverse.generative.flow_matching import linear_probability_path, flow_matching_loss
+
+    t = torch.rand(len(clean), generator=generator, device=clean.device)
+    noise = torch.randn(clean.shape, generator=generator, device=clean.device, dtype=clean.dtype)
+    state, velocity = linear_probability_path(noise, clean, t)
+    return flow_matching_loss(model(state, t * time_scale, condition), velocity)
+
+
 def train(data: Path, config_path: Path, output: Path, *, seed: int, device: str,
           resume: bool = False, condition_plan: Path | None = None, condition_plan_sha256: str | None = None,
           initialize_from: Path | None = None, initialize_sha256: str | None = None) -> dict:
@@ -251,7 +271,9 @@ def train(data: Path, config_path: Path, output: Path, *, seed: int, device: str
     training = config['training']
     if training.get('precision', 'fp32') != 'fp32':
         raise ValueError('verified training currently supports fp32 precision only')
-    expected_objective = ('vae_mean_latent_bce_logits_plus_final_kl' if config.get('model_name') == 'conditional_vae_grid'
+    is_flow = _flow_objective(config)
+    expected_objective = ('fixed_noise_velocity_mse' if is_flow else
+                          'vae_mean_latent_bce_logits_plus_final_kl' if config.get('model_name') == 'conditional_vae_grid'
                           else 'fixed_noise_diffusion_mse')
     if training.get('validation_objective', expected_objective) != expected_objective:
         raise ValueError('unsupported validation objective')
@@ -306,7 +328,7 @@ def train(data: Path, config_path: Path, output: Path, *, seed: int, device: str
     is_vae = config.get('model_name') == 'conditional_vae_grid'
     if is_vae and training.get('band_loss_weight'):
         raise ValueError('band loss weighting requires diffusion training')
-    scheduler = None if is_vae else NoiseScheduler(torch=torch, device=torch_device, **config['diffusion'])
+    scheduler = None if is_vae or is_flow else NoiseScheduler(torch=torch, device=torch_device, **config['diffusion'])
     optimizer = torch.optim.AdamW(model.module.parameters(), lr=float(training['learning_rate']))
     rng = np.random.default_rng(seed + 2)
     history, best, started, start_step, previous_elapsed = [], float('inf'), time.monotonic(), 0, 0.0
@@ -336,7 +358,7 @@ def train(data: Path, config_path: Path, output: Path, *, seed: int, device: str
             initial = torch.load(initialize_from, map_location=torch_device, weights_only=False)
             source = initial['resolved']
             source_config = source['config']
-            if (source['seed'] != seed
+            if (_flow_objective(source_config) != is_flow or source['seed'] != seed
                     or any(source_config.get(key) != config.get(key) for key in ('model_name', 'model', 'diffusion'))
                     or any(source_config['training'].get(key) != training.get(key)
                            for key in ('num_pairs', 'frequency_condition'))):
@@ -366,7 +388,9 @@ def train(data: Path, config_path: Path, output: Path, *, seed: int, device: str
             cond = cond.clone()
             cond[:, pairs:pairs + 2] = 0
         model.module.train()
-        if is_vae:
+        if is_flow:
+            loss = _velocity_loss(model, x, cond, config['diffusion']['num_train_timesteps'])
+        elif is_vae:
             logits, mu, logvar = model.module((x + 1) / 2, cond, logits=True)
             beta = float(training.get('kl_weight', .01)) * min((step + 1) / int(training.get('kl_warmup_steps', 1000)), 1)
             loss = vae_loss(logits, (x + 1) / 2, mu, logvar, beta=beta, from_logits=True)[0]
@@ -397,7 +421,10 @@ def train(data: Path, config_path: Path, output: Path, *, seed: int, device: str
                 if not training.get('frequency_condition', True):
                     vc = vc.clone()
                     vc[:, pairs:pairs + 2] = 0
-                if is_vae:
+                if is_flow:
+                    scale = config['diffusion']['num_train_timesteps']
+                    val_losses.append(float(_velocity_loss(model, vx, vc, scale, generator)))
+                elif is_vae:
                     logits, mu, logvar = model.module((vx + 1) / 2, vc, sample=False, logits=True)
                     val_losses.append(float(vae_loss(logits, (vx + 1) / 2, mu, logvar,
                         beta=float(training.get('kl_weight', .01)), from_logits=True)[0]))
@@ -444,7 +471,8 @@ def train(data: Path, config_path: Path, output: Path, *, seed: int, device: str
 
 def generate(checkpoint_path: Path, output: Path, *, conditions: list[dict], count: int,
              seed: int, device: str, batch_size: int, expected_config: dict | None = None,
-             noise_offset: int = 0, variance_type: str = 'posterior') -> dict:
+             noise_offset: int = 0, variance_type: str = 'posterior',
+             guidance_callback=None, guidance_identity: dict | None = None) -> dict:
     """Generate every requested condition with identical noise seeds, without filtering."""
     import torch
 
@@ -452,6 +480,10 @@ def generate(checkpoint_path: Path, output: Path, *, conditions: list[dict], cou
         raise FileExistsError(output)
     if count < 1 or batch_size < 1 or not conditions or noise_offset < 0 or noise_offset % batch_size:
         raise ValueError('invalid generation request')
+    if (guidance_callback is None) != (guidance_identity is None):
+        raise ValueError('guidance callback and identity must be provided together')
+    if guidance_callback is not None and len(conditions) != 1:
+        raise ValueError('guided generation requires exactly one request')
     checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=False)
     saved_commit = checkpoint['resolved'].get('code_commit')
     current_commit = os.environ.get('PHC2D_DEPLOYED_GIT_COMMIT')
@@ -470,11 +502,14 @@ def generate(checkpoint_path: Path, output: Path, *, conditions: list[dict], cou
             raise ValueError('invalid generation condition')
     model = _model(config, device)
     is_vae = config.get('model_name') == 'conditional_vae_grid'
-    if variance_type not in {'posterior', 'posterior_mean'} or (is_vae and variance_type != 'posterior'):
+    is_flow = _flow_objective(config)
+    if (is_vae or is_flow) and guidance_callback is not None:
+        raise ValueError('x0 guidance requires a diffusion checkpoint')
+    if variance_type not in {'posterior', 'posterior_mean'} or ((is_vae or is_flow) and variance_type != 'posterior'):
         raise ValueError('unsupported sampling variance for checkpoint model')
     model.module.load_state_dict(checkpoint['state_dict'])
     model.module.eval()
-    scheduler = None if is_vae else NoiseScheduler(torch=torch, device=device, **config['diffusion'])
+    scheduler = None if is_vae or is_flow else NoiseScheduler(torch=torch, device=device, **config['diffusion'])
     output.mkdir(parents=True)
     reports = []
     with torch.no_grad():
@@ -488,14 +523,21 @@ def generate(checkpoint_path: Path, output: Path, *, conditions: list[dict], cou
                 if frequency_conditioned:
                     condition[:, pairs] = float(request['frequency'])
                     condition[:, pairs + 1] = 1
-                if is_vae:
+                if is_flow:
+                    from phc2d.inverse.generative.flow_matching import euler_sample
+                    scale = config['diffusion']['num_train_timesteps']
+                    values = euler_sample(
+                        lambda x, t, c: model(x, t * scale, c),
+                        shape=(size, *config['model']['input_shape']), condition=condition,
+                        steps=config['flow_steps'], seed=seed + noise_offset + start, device=device)
+                elif is_vae:
                     generator = torch.Generator(device=device).manual_seed(seed + noise_offset + start)
                     latent = torch.randn((size, model.module.latent_dim), generator=generator, device=device)
                     values = model.module.decode(latent, condition)
                 else:
                     values = DiffusionSampler(scheduler).sample(model=model, condition=condition,
                         num_samples=size, seed=seed + noise_offset + start, device=device, clip_x0=True,
-                        variance_type=variance_type)
+                        variance_type=variance_type, guidance_callback=guidance_callback)
                 samples.append(values[:, 0].cpu().numpy())
             raw = np.concatenate(samples)
             if not np.isfinite(raw).all():
@@ -510,8 +552,12 @@ def generate(checkpoint_path: Path, output: Path, *, conditions: list[dict], cou
               'noise_offset': noise_offset, 'batch_size': batch_size,
               'noise_ids': list(range(noise_offset, noise_offset + count)),
               'shared_noise_across_conditions': True, 'filtering': False, 'conditions': reports}
-    if not is_vae:
+    if is_flow:
+        result.update(objective='flow_matching', flow_steps=config['flow_steps'])
+    elif not is_vae:
         result['variance_type'] = variance_type
+    if guidance_identity is not None:
+        result['guidance'] = guidance_identity
     (output / 'manifest.json').write_text(json.dumps(result, indent=2), encoding='utf8')
     return result
 

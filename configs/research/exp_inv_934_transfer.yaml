@@ -1,0 +1,12 @@
+experiment_id: EXP-INV-934
+source:
+  ddpm: runs/20261228/EXP-INV-911_202612280242
+  old: runs/20261228/EXP-INV-906_202612280202
+  new: runs/20261228/EXP-INV-908_202612280225
+arms:
+  ddpm: [pwe, cnn, ho, none]
+  old: [ho, none]
+  new: [ho, none]
+reference: runs/20261228/EXP-INV-932_202612280442
+priors: [20262381, 20262382, 20262383]
+budget: {cpu_core_h: 0.13, gpu_h: 0, shards: 3, new_mpb: 0}

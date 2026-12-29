@@ -1,0 +1,12 @@
+experiment_id: EXP-INV-806
+source: ../EXP-INV-805_202612211242
+model: ../EXP-INV-738_202612210822
+direction: ../EXP-INV-762_202612210936
+historical: ../EXP-INV-706_202612210700
+reference: ../EXP-INV-780_202612211048
+evaluation: ../EXP-INV-807_202612211244
+arms: [no_contact, total, shared, direction]
+epsilon: 8.9
+size: 360
+groups: 60
+guard: ../EXP-INV-800_202612211236

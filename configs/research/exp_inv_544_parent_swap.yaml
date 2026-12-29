@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-544
+source: ../EXP-INV-543_202612202013
+epsilon: 8.9
+workers: 64
+meshes: [192, 256]
+samples: [0, 0.25, 1]
+budget: M9 64 cores 12 minutes maximum 12.8 core hours

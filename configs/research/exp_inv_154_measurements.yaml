@@ -1,0 +1,14 @@
+experiment_id: EXP-INV-154
+stage: independent_sparse_measurements
+acquisition: runs/20261216/EXP-INV-154_202612160645/acquisition
+acquisition_sha256: 55eeefa6f59ac1bd439f538598c741dd8f772e8ccc8dff131c3bfaecc7392c5a
+solver: {resolution: 128, workers: 4, max_difference: 0.000005}
+order_seed: 202612161541
+controls: [0, 3, 4, 7]
+geometry: {opening: 1, min_pixels: 4, max_removed: 0.01}
+budget:
+  parents: {max_points: 4480, minutes: 90}
+  children: {max_points: 992, minutes: 30}
+  control_points_per_phase: 32
+  remote_jobs: 0
+  new_fees: false

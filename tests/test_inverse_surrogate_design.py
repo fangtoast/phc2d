@@ -94,7 +94,7 @@ def test_artifact_audit_rejects_altered_candidate_trace(tmp_path):
 
 
 def test_candidate_snapshot_audits_small_reduction_drift_but_rejects_larger(monkeypatch, tmp_path):
-    import phc2d.inverse.surrogate_design as module
+    from phc2d.workflows.inverse.surrogate_design import nominal_trials as module
     source,options=inputs()
     source_bytes=json.dumps(source.to_mapping()).encode()
     config_bytes=json.dumps({'search_options':options,'seeds':[0],

@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-705
+source: ../EXP-INV-687_202612210617
+fem: ../EXP-INV-688_202612210617
+levels: [128,160,192,256]
+workers: 24
+epsilon: 8.9
+budget: M9 24 cores 15 min maximum 6 core hours

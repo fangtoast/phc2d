@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-808
+model: ../EXP-INV-806_202612211244
+result: ../EXP-INV-807_202612211244
+guard: ../EXP-INV-800_202612211236
+field: ../EXP-INV-805_202612211242
+seed: 808
+replicates: 20000
+arms: [direction, guard, critical, opposite]

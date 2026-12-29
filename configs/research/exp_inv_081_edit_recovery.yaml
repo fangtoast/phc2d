@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-081
+source: runs/20261201/EXP-INV-027_202612011735
+requests: retrieval_main
+pairs: 1088
+split: development
+lineage_key: group
+solver: {base_resolution: 128, resolution_levels: [160, 192], grid_sides: [9, 17, 25, 33], tolerance: 0.0005, fine_sampling_gate: true}
+budget: {new_mpb: 0, training: 0}

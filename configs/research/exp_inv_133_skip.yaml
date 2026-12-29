@@ -1,0 +1,23 @@
+experiment_id: EXP-INV-133
+scope: post_hoc
+source: runs/20261215/EXP-INV-132_202612151843
+panels: ["20262381", "20262382", "20262383", B2, B3]
+locks:
+  decisions.json: f1e895fed81c68730fd7776b57727bca72f962fd9e6566e8aeabd2038f036b1d
+  cross_lock.json: dda424dbff87f4a1594b489972d06b951f2d6304a6c6cc2baeb6f83e8572f5d2
+  lock.json: 0856d151e9d6363708ed128d1969e9faa0a1803d7e9563e96c46342e8e30d0ad
+mask_hash:
+  "20262381": e1e7a0fda741e20ec0c1ca7fdca44902a56ed55725c26cdd38c0afc43584eb82
+  "20262382": 6692d876eb1e2feb7d9cf364afb19eede35eb08daa43ae9f2a90135f0a3630c8
+  "20262383": 760c78c84bdc4a1230703eca3f91c96037f2629f8bd2070f056e74286ec90a4e
+  B2: 9f9997bb28b067fa2eeb028a28425c28b9802fcd76448ee14cec768f0a4bc800
+  B3: 8d1b13224f6e0d8b8152a03ec093a7bec12b508e2fc46cc64b8ee434ffd22605
+reference:
+  "20262381": runs/20261215/EXP-INV-118_202612150935/20262381_grid.npz
+  "20262382": runs/20261215/EXP-INV-118_202612150935/20262382_grid.npz
+  "20262383": runs/20261215/EXP-INV-130_202612151644/20262383_grid.npz
+primary: skip_direction
+control: direction
+adverse_shift: [0.000001, 0.00001, 0.0001, 0.0005]
+bootstrap: {seed: 20261215, draws: 10000}
+budget: {local_minutes: 5, remote_jobs: 0, mpb_calls: 0, new_fees: false}

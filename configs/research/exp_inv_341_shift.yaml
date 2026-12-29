@@ -1,0 +1,14 @@
+experiment_id: EXP-INV-341
+source: ../EXP-INV-300_202612200136
+dense: ../EXP-INV-320_202612200236
+locked: ../EXP-INV-321_202612200242
+reader: ../EXP-INV-322_202612200247
+previous: ../EXP-INV-336_202612200413
+grid: ../../20261219/EXP-INV-261_202612192230
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+sides: [9,33]
+radius: 0.2
+parents: 32
+bootstrap: 341
+replicates: 20000
+ridge_fraction: 0.01

@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-769
+transfer: ../EXP-INV-740_202612210825
+prediction: ../EXP-INV-762_202612210936
+seed: 769
+replicates: 20000
+budget: WSL Ubuntu meep_env single thread 5 min

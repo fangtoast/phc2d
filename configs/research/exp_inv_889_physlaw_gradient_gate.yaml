@@ -1,0 +1,28 @@
+experiment_id: EXP-INV-889
+stage: P3
+description: Analytic law gradient direction validation (offline replay on EXP-INV-169 + 64 independent development starts prepared for M9 MPB verification).
+inputs:
+  v51_source_data: runs/20261201/EXP-INV-027_202612011735/source_data
+  v51_manifest_sha256: 5480d3d6ee23be2586962a58f8069b29fe4dcd6491332b41c02cb0594cc4f5df
+  inv_169_dir: runs/20261219/EXP-INV-169_202612190558
+  inv_169_metrics: runs/20261219/EXP-INV-169_202612190558/metrics.json
+  inv_169_edges: runs/20261219/EXP-INV-169_202612190558/edge_diagnostic.csv
+  law_dir_from_p1: runs/20261223/EXP-INV-888_physlaw/laws
+gradient_gate:
+  core_lower_band: 3
+  target_frequencies: [0.44, 0.49]
+  num_dev_starts: 64
+  timing_pilot_starts: 16
+  binarization_modes: [soft, ste]
+  temperatures: [2.0, 6.0, 12.0]
+  damping: 1.0e-5
+  step_size: 0.08
+  lambda_width: 1.0
+  lambda_center: 2.0
+  lambda_reg: 0.25
+  methods: [random, filling, amplitude, m2_full_law, shuffled_phase, cnn_gradient, field_energy, finite_difference]
+  seed: 20261223
+budget:
+  local_stage_mpb_core_hours: 0
+  m9_proposed_max_cpu_hours: 500
+  m9_default_max_cores: 1024

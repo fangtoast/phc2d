@@ -1,0 +1,15 @@
+# B8 nonconvergence sensitivity on four frozen masks.
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+experiment_id: EXP-INV-073
+parent_run: runs/20261210/EXP-INV-072_202612102337/seed_20262381
+training_seed: 20262381
+lower_band: 8
+cases:
+  - {frequency: 0.76, noise_id: 16, mask_sha256: b9ba88e5a9c81cd7a8d838eaab1eec8d4d8330236c93c04f3aa2ff7b6af66142}
+  - {frequency: 0.76, noise_id: 25, mask_sha256: 909d623c604392d6e9502e7c86eb5384067f7e71dc5c09785d4e16b0ee92c432}
+  - {frequency: 0.80, noise_id: 51, mask_sha256: f1c92e15a9a9f3453076ab2a05ab3da822ff462518f95071912eb5da7b3ea85e}
+  - {frequency: 0.80, noise_id: 34, mask_sha256: b728e449b4ddea02cd7d265ad1fd402439a5d14bfb68be558790ec039baee88f}
+solver: {base_resolution: 192, resolution_levels: [224, 256], grid_sides: [9, 17, 25, 33], fine_sampling_gate: true, tolerance: 0.0005}
+budget: {max_new_dense_spectra: 4, max_allocated_cpu_hours: 40, max_gpu_card_hours: 0, wall_minutes: 180, cpus_requested: 8, cpus_allocated_limit: 13, memory_gb: 32}

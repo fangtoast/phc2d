@@ -1,0 +1,14 @@
+experiment_id: EXP-INV-445
+source: ../EXP-INV-438_202612201154
+epsilon: 8.9
+mesh: 128
+fine: 192
+changes: 8
+steps: 5
+rounds: 2
+diag: [[-1,-1],[-1,1]]
+denominator: 9
+seed: 445
+allocation: 96
+workers: 44
+budget: M9 96 cores 60 minutes maximum 96 core hours

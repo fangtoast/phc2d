@@ -1,0 +1,13 @@
+experiment_id: EXP-INV-434
+source: ../EXP-INV-432_202612201129
+epsilon: 8.9
+methods: [add, remove, exchange, free]
+mesh: 128
+fine: 192
+steps: 5
+changes: 8
+rounds: 2
+workers: 40
+allocation: 96
+seed: 434
+budget: M9 96 cores 25 min maximum 40 core hours

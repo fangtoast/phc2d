@@ -1,0 +1,19 @@
+experiment_id: EXP-INV-424
+source: ../EXP-INV-396_202612200910
+prior: ../EXP-INV-377_202612200741
+parents: .
+cases: [0,1,3,4,5,6,7,8,9,10,12,13,14,15,16,17,20,21]
+methods: [fixed]
+target: 0.49
+step_k: 33
+epsilon: 8.9
+mesh: 128
+offset: 0.000511917256122876
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+step: 64
+calls: 8
+workers: 48
+budget: M9 96 cores 15 min maximum 24 core hours
+
+allocation: 96
+resume_minutes: 13

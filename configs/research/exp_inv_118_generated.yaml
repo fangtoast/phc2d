@@ -1,0 +1,11 @@
+experiment_id: EXP-INV-118
+generated: runs/20261214/EXP-INV-092_202612141006
+labels: runs/20261214/EXP-INV-103_202612142124
+history: runs/20261214/EXP-INV-108_202612142350
+sampling: runs/20261215/EXP-INV-109_202612150021
+seeds: [20262381, 20262382]
+queries: {parent: 52, children: 8, anchors: 4}
+rules: [parent, spread]
+primary: {arm: direct/spread, control: original/siamese/adaptive68}
+bootstrap: {seed: 20261215, draws: 10000}
+budget: {device: '5090', staging_minutes: 25, local_minutes: 20, remote_jobs: 0, new_fees: false}

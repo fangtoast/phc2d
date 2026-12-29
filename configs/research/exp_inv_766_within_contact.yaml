@@ -1,0 +1,13 @@
+experiment_id: EXP-INV-766
+interaction: ../EXP-INV-702_202612210651
+proposal: ../EXP-INV-679_202612210542
+workers: 64
+epsilon: 8.9
+mesh: 192
+min_gap: 0.001
+min_energy: 0.00001
+max_ratio: 1.25
+min_span: 0.2
+seed: 766
+replicates: 20000
+budget: M9 64 cores 15 min max 16 core hours

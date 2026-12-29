@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-611
+sets: [../EXP-INV-605_202612210025, ../EXP-INV-610_202612210050]
+fem: [../EXP-INV-606_202612210029, ../EXP-INV-609_202612210049]
+indices: [[0,9,8,12],[6,27,28,34]]
+levels: [128,160,192]
+budget: M9 24 cores 25 minutes maximum 10 core hours

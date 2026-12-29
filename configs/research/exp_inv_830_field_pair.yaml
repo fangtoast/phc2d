@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-830
+source: ../EXP-INV-819_202612211337
+fixed: ../EXP-INV-828_202612211449
+calibration: ../EXP-INV-818_202612211332
+seed: 819
+replicates: 20000

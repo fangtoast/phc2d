@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-635
+source: ../EXP-INV-634_202612210251
+shards: 32
+max_workers: 17
+seed: 635
+replicates: 20000
+budget: M9 32 shards at most 17 cores each 90 minutes max 816 core hours

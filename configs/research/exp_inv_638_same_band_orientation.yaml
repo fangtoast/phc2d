@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-638
+cohorts:
+  - [../EXP-INV-614_202612210111, ../EXP-INV-617_202612210137]
+  - [../EXP-INV-633_202612210244, ../EXP-INV-631_202612210242]
+seed: 638
+replicates: 20000
+min_energy: 0.00001
+min_difference: 0.2
+budget: WSL CPU single thread 5 minutes

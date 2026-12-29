@@ -1,0 +1,11 @@
+experiment_id: EXP-INV-929
+selection: runs/20261228/EXP-INV-900_202612280121
+reference: runs/20261228/EXP-INV-903_202612280147
+transfer: runs/20261228/EXP-INV-928_202612280425
+dense: runs/20261228/EXP-INV-913_202612280255
+max_g2: 9
+direct_weight: 0.25
+k_grid_side: 9
+seed: 20269291
+iterations: 10000
+budget: {cpu_core_h: 0.05, gpu_h: 0, new_mpb: 0}

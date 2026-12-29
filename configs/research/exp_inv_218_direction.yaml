@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-218
+source: ../EXP-INV-216_202612191805
+families: 32
+sizes: [16, 32, 64]
+epsilon: 8.9
+mesh: 128
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+threshold: 0.0005
+seed: 218
+replicates: 20000

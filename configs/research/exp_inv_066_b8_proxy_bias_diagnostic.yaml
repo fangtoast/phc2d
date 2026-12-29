@@ -1,0 +1,12 @@
+# Diagnose B8 proxy edge bias on matched guided outputs.
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+experiment_id: EXP-INV-066
+parent_run: runs/20261210/EXP-INV-065_202612100904
+training_seed: 20262381
+frequencies: [0.76, 0.80]
+proxy: {cutoff: 15, grid_side: 9, lower_band: 8}
+calibration_noise_ids: [0, 31]
+validation_noise_ids: [32, 63]
+budget: {max_gpu_card_hours: 0.5, max_allocated_cpu_hours: 2, max_new_mpb_spectra: 0}

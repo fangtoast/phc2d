@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-474
+source: ../EXP-INV-460_202612201439
+levels: [224,256,288,320]
+allocation: 32
+workers: 28
+tolerance: 0.0005
+budget: M9 32 cores 30 minutes maximum 16 core hours

@@ -1,0 +1,16 @@
+# Paired new-noise B8 direct-margin pilot.
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+experiment_id: EXP-INV-071
+gate_run: runs/20261210/EXP-INV-070_202612101854
+checkpoint: runs/20261209/EXP-INV-052_202612091917/high/checkpoint_step_4500.pt
+checkpoint_sha256: 1f6fbba08f2dc06bc7e7610fa8c41a9bfaf47f34bd152003cbe3aa8658eb2b41
+training_seed: 20262381
+sampling_seed: 20269901
+frequencies: [0.76, 0.80]
+proxy_biases: {0.76: 0.012008368968963623, 0.80: 0.013196736574172974}
+arms: [stable_width, width_direct_margin]
+sampling: {count: 64, batch_size: 16, variance_type: posterior}
+guidance: {cutoff: 15, grid_side: 9, timestep: 0, max_pixels: 8, stable_width_steps: 1, width_steps: 4, margin_steps: 4}
+budget: {max_new_dense_spectra: 256, max_independent_replays: 4, max_allocated_cpu_hours: 500, max_gpu_card_hours: 2.0}

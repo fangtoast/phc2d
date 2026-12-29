@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-502
+base: ../EXP-INV-468_202612201513
+shape: ../EXP-INV-478_202612201557
+indices: [0, 1, 2, 3, 129, 134, 127]
+mesh: [192, 256]
+epsilon: 8.9
+allocation: 8
+workers: 4
+budget: M9 8 cores 45 minutes maximum 6 core hours

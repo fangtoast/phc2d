@@ -1,0 +1,10 @@
+experiment_id: EXP-INV-174
+source: runs/20261201/EXP-INV-027_202612011735/source_data
+manifest: 5480d3d6ee23be2586962a58f8069b29fe4dcd6491332b41c02cb0594cc4f5df
+development: runs/20261219/EXP-INV-166_202612190457
+split: validation
+lower_band: 3
+max_fraction: 0.02
+seed: 174
+minimum: 32
+budget: M9 8 CPUs x 10 minutes, estimated 120 s, max 1.34 core hours, no solver or GPU

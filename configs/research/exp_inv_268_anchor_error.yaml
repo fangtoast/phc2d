@@ -1,0 +1,12 @@
+experiment_id: EXP-INV-268
+audit: ../EXP-INV-263_202612192240
+features: ../EXP-INV-265_202612192301
+scores: ../EXP-INV-266_202612192303
+recommendations: ../EXP-INV-267_202612192305
+source: ../EXP-INV-243_202612192141
+selection: ../EXP-INV-242_202612192138
+tolerance: 0.0005
+bins: [64,256]
+lower_band: 3
+polarization: TE
+epsilon: [1,8.9]

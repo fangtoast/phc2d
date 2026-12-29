@@ -1,0 +1,7 @@
+experiment_id: EXP-INV-189
+source: ../EXP-INV-182_202612191455
+edits: ../EXP-INV-188_202612191535
+resolutions: [192]
+step: 0.005
+modes: [pos,neg,diag_hi,diag_lo]
+cases: [206,774,776]

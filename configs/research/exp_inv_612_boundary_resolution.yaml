@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-612
+source: ../EXP-INV-609_202612210049
+reference: ../EXP-INV-607_202612210039
+indices: [6,28,27,34]
+levels: [192,256,320,384]
+workers: 32
+epsilon: 8.9
+budget: M9 64 cores 20 minutes maximum 21.34 core hours

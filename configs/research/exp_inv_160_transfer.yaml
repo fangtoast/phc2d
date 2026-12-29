@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-160
+source: runs/20261219/EXP-INV-159_202612190127
+lower_band: 3
+threshold: 0.02
+fold_seeds: [157,158,159,160,161]
+permutations: 199
+group_bootstrap: 2000
+seed: 160
+budget: M9 4 CPUs x 5 min max 0.334 core hours, estimated 65 seconds, no new charges

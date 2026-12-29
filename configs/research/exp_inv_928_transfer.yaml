@@ -1,0 +1,11 @@
+experiment_id: EXP-INV-928
+old: runs/20261228/EXP-INV-906_202612280202
+new: runs/20261228/EXP-INV-908_202612280225
+old_features: runs/20261228/EXP-INV-907_202612280208
+new_features: runs/20261228/EXP-INV-910_202612280239
+spectra: runs/20261228/EXP-INV-914_202612280309
+neighbors: 8
+far: 0.01
+seed: 20269281
+iterations: 10000
+budget: {cpu_core_h: 0.10, gpu_h: 0, new_mpb: 0, shards: 3}

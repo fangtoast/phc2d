@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-053
+request: {lower_band: 8, frequency: 0.80}
+baseline: runs/20261209/EXP-INV-052_202612091917
+guided: runs/20261209/EXP-INV-052_202612091917
+cutoffs: [3, 5]
+sampling_grid_side: 9
+pilot_noise_ids: [0, 4, 23, 52]
+budget: {max_gpu_card_hours: 0.25, max_allocated_cpu_hours: 2, max_new_mpb_spectra: 0}

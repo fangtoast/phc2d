@@ -1,0 +1,6 @@
+experiment_id: EXP-INV-479
+train: ../EXP-INV-470_202612201536
+valley: ../EXP-INV-473_202612201545
+prior_pairs: 5
+seed: 479
+replicates: 20000

@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-377
+source: ../EXP-INV-376_202612200738
+parents: ../EXP-INV-375_202612200731
+structures: 78
+workers: 78
+task_sha256: ee6b2bda733ab21140ada36fd34005d5fd00ea3a51177e264928db9804fd85a8
+seed: 377
+replicates: 20000
+budget: M9 78 single threaded tasks 120 minutes maximum 156 core hours

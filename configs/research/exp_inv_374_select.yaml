@@ -1,0 +1,8 @@
+experiment_id: EXP-INV-374
+source: ../EXP-INV-373_202612200726
+seed: 374
+replicates: 20000
+ridge: 0.01
+train_requests: 64
+budgets: [0.125,0.25,0.5]
+budget: WSL single-thread replay, no solver

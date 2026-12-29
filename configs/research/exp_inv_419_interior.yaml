@@ -1,0 +1,9 @@
+experiment_id: EXP-INV-419
+epsilon: 8.9
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+mesh: 128
+regions: 4
+threshold: 0.0005
+workers: 112
+seed: 419
+budget: M9 112 cores 15 min maximum 28 core hours

@@ -1,0 +1,17 @@
+experiment_id: EXP-INV-626
+prior: ../../20261220/EXP-INV-586_202612202306
+
+seed_base: 214001310720
+count: 131072
+minimum: 40
+max_fraction: 0.02
+gap_min: -0.01
+competition: 0.002
+refs: [[0,0],[-0.5,0],[0,-0.5],[-0.5,-0.5]]
+epsilon: 8.9
+mesh: 64
+slices: 16
+workers: 4
+budget: M9 64 cores 30 minutes maximum 32 core hours
+training: ../EXP-INV-618_202612210138
+extra: [../EXP-INV-614_202612210111, ../EXP-INV-615_202612210112, ../EXP-INV-619_202612210140, ../EXP-INV-621_202612210210, ../EXP-INV-624_202612210228]
