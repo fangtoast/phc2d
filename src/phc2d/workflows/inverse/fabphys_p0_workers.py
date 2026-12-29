@@ -12,7 +12,11 @@ from typing import Any
 import numpy as np
 
 from phc2d.data.full_cell_grid import build_full_bz_grid
-from phc2d.data.periodic_geometry import periodic_signed_distance
+from phc2d.data.periodic_geometry import (
+    periodic_d4_matches,
+    periodic_d4_reference_index,
+    periodic_signed_distance,
+)
 from phc2d.physics.anisotropic_bloch_pwe import fold_time_reversal_kpoints
 from phc2d.physics.common_gap import decompose_nested_common_gap
 from phc2d.solvers.full_cell import (
@@ -34,7 +38,7 @@ def upsample_binary_grid(mask: np.ndarray, target_side: int) -> np.ndarray:
 
 
 def build_classical_template(kind: str, param: Any, side: int) -> tuple[str, np.ndarray]:
-    """Construct square-lattice classical circle, square, or bridged-ring binary cells."""
+    """Construct square-lattice classical circle, square, bridged-ring, dual-circle, or vein cells."""
     yy, xx = (np.indices((side, side), dtype=np.float64) + 0.5) / float(side) - 0.5
     if kind == "circle":
         r = float(param)
@@ -51,6 +55,25 @@ def build_classical_template(kind: str, param: Any, side: int) -> tuple[str, np.
         bridge = (np.abs(xx) <= 0.5 * bw) | (np.abs(yy) <= 0.5 * bw)
         mat = (~annular_air) | bridge
         return f"ring_ro{ro:.2f}_ri{ri:.2f}_bw{bw:.2f}", mat.astype(np.uint8)
+    if kind == "dual_circle":
+        r_center = float(param["r_center"])
+        r_corner = float(param["r_corner"])
+        d_center = np.hypot(xx, yy)
+        dx_c = 0.5 - np.abs(xx)
+        dy_c = 0.5 - np.abs(yy)
+        d_corner = np.hypot(dx_c, dy_c)
+        mat = (d_center >= r_center) & (d_corner >= r_corner)
+        return f"dual_rc{r_center:.2f}_rk{r_corner:.2f}", mat.astype(np.uint8)
+    if kind == "diagonal_vein":
+        w_orth = float(param.get("w_orth", 0.0))
+        w_diag = float(param["w_diag"])
+        # Periodic distance to x+y = integer and x-y = integer diagonals on [-0.5, 0.5]^2.
+        s1 = (xx + yy) - np.rint(xx + yy)
+        s2 = (xx - yy) - np.rint(xx - yy)
+        diag = (np.abs(s1) / np.sqrt(2.0) <= 0.5 * w_diag) | (np.abs(s2) / np.sqrt(2.0) <= 0.5 * w_diag)
+        orth = (np.abs(xx) <= 0.5 * w_orth) | (np.abs(yy) <= 0.5 * w_orth) if w_orth > 0.0 else False
+        mat = diag | orth
+        return f"vein_wd{w_diag:.2f}_wo{w_orth:.2f}", np.asarray(mat, dtype=np.uint8)
     raise ValueError(f"unknown classical template kind {kind!r}")
 
 
@@ -103,6 +126,10 @@ def solve_2d_three_scenario_worker(task: dict[str, Any]) -> dict[str, Any]:
         "nominal_upper": dec.nominal_upper,
         "nominal_width": dec.nominal_width,
         "nominal_rel_gap": dec.nominal_relative_gap,
+        "erode_lower": dec.erode_lower,
+        "erode_upper": dec.erode_upper,
+        "dilate_lower": dec.dilate_lower,
+        "dilate_upper": dec.dilate_upper,
         "erode_rel_gap": dec.erode_relative_gap,
         "dilate_rel_gap": dec.dilate_relative_gap,
         "erode_lower_drift": dec.erode_lower_drift,
@@ -114,6 +141,7 @@ def solve_2d_three_scenario_worker(task: dict[str, Any]) -> dict[str, Any]:
             dec.total_edge_drift / dec.nominal_width if dec.nominal_width > 1e-6 else None
         ),
         "monotonicity_holds": dec.monotonicity_holds,
+        "extra_meta": task.get("extra_meta", {}),
     }
 
 
@@ -238,10 +266,50 @@ def spearman_rank_corr(x: np.ndarray, y: np.ndarray) -> float:
     return float(np.dot(rx, ry) / denom) if denom > 1e-12 else 0.0
 
 
+def count_unique_d4_periodic(masks: np.ndarray, *, max_hamming_fraction: float = 0.01) -> int:
+    """Count unique binary cells modulo periodic torus translations and square D4 symmetry."""
+    arr = np.asarray(masks, dtype=np.uint8)
+    if arr.ndim != 3 or len(arr) == 0:
+        return 0
+    max_px = int(round(float(max_hamming_fraction) * arr.shape[1] * arr.shape[2]))
+    kept: list[np.ndarray] = []
+    for mask in arr:
+        if not kept:
+            kept.append(mask)
+            continue
+        ref_stack = np.stack(kept, axis=0)
+        counts, transformed = periodic_d4_reference_index(ref_stack)
+        matches = periodic_d4_matches(mask, counts, transformed, max_pixels=max_px)
+        if not matches:
+            kept.append(mask)
+    return len(kept)
+
+
+def paired_bootstrap_ci(
+    diffs: np.ndarray,
+    *,
+    n_boot: int = 10000,
+    alpha: float = 0.05,
+    seed: int = 2026944,
+) -> tuple[float, float]:
+    """Compute non-parametric paired bootstrap confidence interval for mean difference."""
+    d = np.asarray(diffs, dtype=np.float64)
+    if d.size == 0:
+        return 0.0, 0.0
+    rng = np.random.default_rng(int(seed))
+    idx = rng.integers(0, d.size, size=(int(n_boot), d.size))
+    means = d[idx].mean(axis=1)
+    lo = float(np.quantile(means, 0.5 * float(alpha)))
+    hi = float(np.quantile(means, 1.0 - 0.5 * float(alpha)))
+    return lo, hi
+
+
 __all__ = [
     "apply_equal_area_boundary_flip",
     "build_classical_template",
+    "count_unique_d4_periodic",
     "folded_bz_with_trim",
+    "paired_bootstrap_ci",
     "solve_2d_endpoints_worker",
     "solve_2d_three_scenario_worker",
     "solve_3d_slab_worker",

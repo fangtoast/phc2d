@@ -50,6 +50,8 @@ class ConstrainedRobustToConfig:
     envelope_temperature: float = 0.004
     target_frequency: float | None = None
     lambda_target: float = 4.0
+    upper_frequency_ceiling: float | None = None
+    lambda_ceiling: float = 8.0
     lambda_tv: float = 0.02
     fill_bounds: tuple[float, float] = (0.22, 0.82)
     lambda_fill: float = 8.0
@@ -66,6 +68,8 @@ class ConstrainedRobustToConfig:
             raise ValueError("0 < beta_start <= beta_end required")
         if not (0.0 < self.fill_bounds[0] < self.fill_bounds[1] < 1.0):
             raise ValueError("fill_bounds must satisfy 0 < min_fill < max_fill < 1")
+        if self.upper_frequency_ceiling is not None and float(self.upper_frequency_ceiling) <= 0.0:
+            raise ValueError("upper_frequency_ceiling must be > 0 when set")
 
 
 @dataclass(frozen=True)
@@ -149,8 +153,10 @@ def local_eikonal_ste_scenarios_torch(
         hard = (level >= 0.0).to(dtype=soft.dtype)
         return soft + (hard - soft).detach()
 
-    u_erode = _ste(phi - delta)
     u_nom = _ste(phi)
+    if delta <= 0.0:
+        return phi, u_nom, u_nom, u_nom
+    u_erode = _ste(phi - delta)
     u_dilate = _ste(phi + delta)
     return phi, u_erode, u_nom, u_dilate
 
@@ -174,12 +180,14 @@ def compute_robust_drift_objective_torch(
     temperature: float = 0.004,
     target_frequency: float | None = None,
     lambda_target: float = 4.0,
+    upper_frequency_ceiling: float | None = None,
+    lambda_ceiling: float = 8.0,
     lambda_tv: float = 0.02,
     fill_bounds: tuple[float, float] = (0.22, 0.82),
     lambda_fill: float = 8.0,
     ledger: OperatorCallLedger | None = None,
 ) -> tuple[Any, dict[str, Any]]:
-    """Differentiable loss minimizing ``-R_common`` + optional target/TV/fill penalties."""
+    """Differentiable loss minimizing ``-R_common`` + optional target/light-cone-ceiling/TV/fill penalties."""
     import torch
 
     env = evaluate_robust_multivalley_envelope_torch(
@@ -191,7 +199,7 @@ def compute_robust_drift_objective_torch(
         target_frequency=target_frequency,
     )
     if ledger is not None:
-        ledger.record(batch_size=int(u_nom.shape[0]), scenarios_evaluated=2)
+        ledger.record(batch_size=int(u_nom.shape[0]), scenarios_evaluated=int(env["scenarios_evaluated"]))
 
     rel_gap = env["smooth_common_rel_gap"]
     loss_vec = -rel_gap
@@ -200,6 +208,11 @@ def compute_robust_drift_objective_torch(
         shortfall = torch.relu(-env["smooth_target_margin"])
         center_err = (env["smooth_common_center"] - float(target_frequency)).square()
         loss_vec = loss_vec + float(lambda_target) * (shortfall + 0.5 * center_err)
+
+    if upper_frequency_ceiling is not None:
+        ceiling_excess = torch.relu(env["smooth_upper_erode"] - float(upper_frequency_ceiling))
+        env["ceiling_excess"] = ceiling_excess
+        loss_vec = loss_vec + float(lambda_ceiling) * ceiling_excess.square()
 
     if float(lambda_tv) > 0.0:
         loss_vec = loss_vec + float(lambda_tv) * periodic_tv_per_sample_torch(u_nom)
@@ -249,6 +262,7 @@ def run_constrained_robust_topology_optimization(
     )
 
     batch_n = int(init.shape[0])
+    best_selection_scores = np.full((batch_n,), -np.inf, dtype=np.float64)
     best_scores = np.full((batch_n,), -np.inf, dtype=np.float64)
     best_masks = (init >= 0.0).astype(np.uint8)
     best_latents = init.copy()
@@ -279,6 +293,8 @@ def run_constrained_robust_topology_optimization(
             temperature=config.envelope_temperature,
             target_frequency=config.target_frequency,
             lambda_target=config.lambda_target,
+            upper_frequency_ceiling=config.upper_frequency_ceiling,
+            lambda_ceiling=config.lambda_ceiling,
             lambda_tv=config.lambda_tv,
             fill_bounds=config.fill_bounds,
             lambda_fill=config.lambda_fill,
@@ -294,9 +310,14 @@ def run_constrained_robust_topology_optimization(
         optimizer.step()
 
         scores_np = diag["smooth_common_rel_gap"].detach().cpu().numpy().astype(np.float64)
+        sel_scores = scores_np.copy()
+        if "ceiling_excess" in diag:
+            excess_np = diag["ceiling_excess"].detach().cpu().numpy().astype(np.float64)
+            sel_scores = sel_scores - float(config.lambda_ceiling) * excess_np
         phi_np = phi.detach().cpu().numpy().astype(np.float32)
         masks_np = (phi_np >= 0.0).astype(np.uint8)
-        improved = scores_np > best_scores
+        improved = sel_scores > best_selection_scores
+        best_selection_scores = np.where(improved, sel_scores, best_selection_scores)
         best_scores = np.where(improved, scores_np, best_scores)
         best_masks[improved] = masks_np[improved]
         best_latents[improved] = phi_np[improved]

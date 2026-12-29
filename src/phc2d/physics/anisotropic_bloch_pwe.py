@@ -554,7 +554,7 @@ class AnisotropicBlochOperator:
 def evaluate_robust_multivalley_envelope_torch(
     operator: AnisotropicBlochOperator,
     erode_fraction: Any,
-    dilate_fraction: Any,
+    dilate_fraction: Any | None = None,
     *,
     lower_band: int,
     temperature: float = 0.004,
@@ -565,6 +565,8 @@ def evaluate_robust_multivalley_envelope_torch(
 
     Exploits nested TE monotonicity ``G_common = U_dilate - L_erode`` so only two
     operator calls per step are needed to bound all three manufacturing states.
+    When ``dilate_fraction is None`` or ``dilate_fraction is erode_fraction`` (single-scenario
+    nominal control ``AB-1-Nom``), only one eigensolve is executed (``scenarios_evaluated = 1``).
     """
     import torch
 
@@ -575,32 +577,39 @@ def evaluate_robust_multivalley_envelope_torch(
     if lb < 1 or lb + 1 > operator.num_bands:
         raise ValueError(f"lower_band={lb} exceeds operator.num_bands={operator.num_bands}")
 
+    single_scenario = dilate_fraction is None or (dilate_fraction is erode_fraction)
     freqs_erode = operator.dispersion_torch(erode_fraction, backend=backend)
-    freqs_dilate = operator.dispersion_torch(dilate_fraction, backend=backend)
+    freqs_dilate = freqs_erode if single_scenario else operator.dispersion_torch(dilate_fraction, backend=backend)
     bundle = operator._tensors(freqs_erode.device, freqs_erode.dtype)
     log_w = bundle["log_w"]
 
     fl_erode = freqs_erode[:, :, lb - 1]
+    fu_erode = freqs_erode[:, :, lb]
     fu_dilate = freqs_dilate[:, :, lb]
 
     smooth_l_erode = tau * torch.logsumexp(fl_erode / tau + log_w, dim=1)
-    smooth_u_dilate = -tau * torch.logsumexp(-fu_dilate / tau + log_w, dim=1)
+    smooth_u_erode = -tau * torch.logsumexp(-fu_erode / tau + log_w, dim=1)
+    smooth_u_dilate = smooth_u_erode if single_scenario else -tau * torch.logsumexp(-fu_dilate / tau + log_w, dim=1)
     smooth_width = smooth_u_dilate - smooth_l_erode
     denom = (smooth_u_dilate + smooth_l_erode).clamp_min(1e-6)
     smooth_rel_gap = 2.0 * smooth_width / denom
     smooth_center = 0.5 * (smooth_u_dilate + smooth_l_erode)
 
     hard_l_erode = fl_erode.amax(dim=1)
-    hard_u_dilate = fu_dilate.amin(dim=1)
+    hard_u_erode = fu_erode.amin(dim=1)
+    hard_u_dilate = hard_u_erode if single_scenario else fu_dilate.amin(dim=1)
     hard_width = hard_u_dilate - hard_l_erode
 
     out: dict[str, Any] = {
+        "scenarios_evaluated": 1 if single_scenario else 2,
         "smooth_lower_erode": smooth_l_erode,
+        "smooth_upper_erode": smooth_u_erode,
         "smooth_upper_dilate": smooth_u_dilate,
         "smooth_common_width": smooth_width,
         "smooth_common_rel_gap": smooth_rel_gap,
         "smooth_common_center": smooth_center,
         "hard_lower_erode": hard_l_erode,
+        "hard_upper_erode": hard_u_erode,
         "hard_upper_dilate": hard_u_dilate,
         "hard_common_width": hard_width,
     }

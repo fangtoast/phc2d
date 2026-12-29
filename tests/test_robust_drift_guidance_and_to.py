@@ -119,3 +119,57 @@ def test_equal_budget_ledger_and_p4m_symmetry_between_to_and_fabphys_flow() -> N
     for mask in bin_samples:
         assert periodic_d4_equivalent(mask, np.rot90(mask, 1))
         assert periodic_d4_equivalent(mask, np.fliplr(mask))
+
+
+def test_single_scenario_fair_budget_and_light_cone_upper_ceiling() -> None:
+    """AB-1-Nom (etch_offset=0) must execute 1 solve/step and upper_frequency_ceiling must pull down U_erode."""
+    op = AnisotropicBlochOperator((32, 32), k_grid_side=5, max_g2=9, num_bands=6, epsilon=(1.0, 11.4))
+    rng = np.random.default_rng(7)
+    init = rng.normal(-0.08, 0.25, size=(2, 32, 32)).astype(np.float32)
+
+    nom_cfg = ConstrainedRobustToConfig(
+        lower_band=2,
+        steps=8,
+        learning_rate=0.08,
+        filter_radius_over_a=0.08,
+        etch_offset_over_a=0.0,
+    )
+    rob_cfg = ConstrainedRobustToConfig(
+        lower_band=2,
+        steps=4,
+        learning_rate=0.08,
+        filter_radius_over_a=0.08,
+        etch_offset_over_a=0.014,
+    )
+    nom_res = run_constrained_robust_topology_optimization(op, init, config=nom_cfg, device="cpu")
+    rob_res = run_constrained_robust_topology_optimization(op, init, config=rob_cfg, device="cpu")
+    assert nom_res.operator_solves == rob_res.operator_solves == 16
+
+    ceil_cfg = ConstrainedRobustToConfig(
+        lower_band=2,
+        steps=8,
+        learning_rate=0.09,
+        filter_radius_over_a=0.08,
+        etch_offset_over_a=0.014,
+        upper_frequency_ceiling=0.38,
+        lambda_ceiling=14.0,
+        fill_bounds=(0.20, 0.90),
+    )
+    free_cfg = ConstrainedRobustToConfig(
+        lower_band=2,
+        steps=8,
+        learning_rate=0.09,
+        filter_radius_over_a=0.08,
+        etch_offset_over_a=0.014,
+        upper_frequency_ceiling=None,
+        fill_bounds=(0.20, 0.90),
+    )
+    res_free = run_constrained_robust_topology_optimization(op, init, config=free_cfg, device="cpu")
+    res_ceil = run_constrained_robust_topology_optimization(op, init, config=ceil_cfg, device="cpu")
+    u_free = evaluate_robust_multivalley_envelope_torch(
+        op, torch.tensor(res_free.nominal_masks, dtype=torch.float64), lower_band=2
+    )["hard_upper_erode"]
+    u_ceil = evaluate_robust_multivalley_envelope_torch(
+        op, torch.tensor(res_ceil.nominal_masks, dtype=torch.float64), lower_band=2
+    )["hard_upper_erode"]
+    assert float(u_ceil.mean()) < float(u_free.mean())

@@ -55,6 +55,8 @@ class FabPhysGuidanceConfig:
     target_frequency: float | None = None
     target_width: float = 0.12
     lambda_target: float = 4.0
+    upper_frequency_ceiling: float | None = None
+    lambda_ceiling: float = 8.0
     lambda_tv: float = 0.025
     fill_bounds: tuple[float, float] = (0.22, 0.82)
     lambda_fill: float = 6.0
@@ -180,6 +182,8 @@ def make_fabphys_clean_guidance_callback(
                 temperature=config.envelope_temperature,
                 target_frequency=config.target_frequency,
                 lambda_target=config.lambda_target,
+                upper_frequency_ceiling=config.upper_frequency_ceiling,
+                lambda_ceiling=config.lambda_ceiling,
                 lambda_tv=config.lambda_tv,
                 fill_bounds=config.fill_bounds,
                 lambda_fill=config.lambda_fill,

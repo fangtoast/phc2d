@@ -109,3 +109,49 @@ def test_decompose_nested_common_gap_identity_and_monotonicity_audit() -> None:
     # Invert erode and dilate to violate nested Rayleigh monotonicity:
     bad = decompose_nested_common_gap(dilate, nom, erode, lower_band=2)
     assert not bad.monotonicity_holds
+
+
+def test_classical_templates_d4_dedup_and_paired_bootstrap() -> None:
+    from phc2d.workflows.inverse.fabphys_p0_workers import (
+        build_classical_template,
+        count_unique_d4_periodic,
+        paired_bootstrap_ci,
+    )
+
+    _, dc = build_classical_template("dual_circle", {"r_center": 0.28, "r_corner": 0.20}, 64)
+    _, dv = build_classical_template("diagonal_vein", {"w_diag": 0.16, "w_orth": 0.12}, 64)
+    assert dc.shape == (64, 64) and 0.1 < float(dc.mean()) < 0.9
+    assert dv.shape == (64, 64) and 0.1 < float(dv.mean()) < 0.9
+
+    # Periodic shift and D4 rotation of dc must deduplicate to 1, while dv adds a 2nd unique class.
+    shifted = np.roll(np.rot90(dc, 1), shift=(7, -5), axis=(0, 1))
+    assert count_unique_d4_periodic(np.stack([dc, shifted, dv], axis=0)) == 2
+
+    lo, hi = paired_bootstrap_ci(np.array([0.04, 0.05, 0.03, 0.06, 0.045]))
+    assert 0.03 <= lo <= hi <= 0.06
+
+
+def test_paired_comparisons_keep_failed_clusters_and_select_only_valid_champions():
+    from phc2d.workflows.inverse.fabphys_p1_comparisons import aggregate_task_comparisons
+
+    task = dict(task_id="case", lower_band=2, tier="ebl", period_nm=720,
+                upper_frequency_ceiling=0.45, cladding_3d="box")
+    cfg = {"tasks": [task], "optimization": {"n_clusters": 2}}
+    ledger = {"case": {"arms": {name: {} for name in ("AB-1", "AB-1-Nom", "AB-5-TO")}}}
+
+    def row(method, cluster, gap, valid):
+        return {
+            "extra_meta": dict(task_id="case", method=method, cluster_id=cluster, drc_passed=valid),
+            "common_rel_gap": gap, "nominal_rel_gap": gap, "drift_to_nominal_ratio": 0.0,
+            "erode_upper": 0.47, "name": method,
+        }
+
+    winner = row("AB-1", 1, 0.12, True)
+    rows = [winner, row("AB-1", 0, 0.30, False), row("AB-0", 0, 0.04, True)]
+    summary, champions = aggregate_task_comparisons(cfg, rows, ledger)
+    arm = summary["case"]["arms"]["AB-1"]
+    assert arm["per_cluster_common_rel_gap"] == [0.0, 0.12]
+    assert arm["mean_common_rel_gap"] == 0.06
+    assert champions[("case", "AB-1")] is winner
+    assert ("case", "AB-1-Nom") not in champions
+    assert summary["case"]["paired_comparisons"]["ab1_minus_ab0_best"]["mean_diff"] == 0.02
