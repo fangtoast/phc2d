@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 294" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="15" fill="#13394c">
+<title>晶胞 B 的周期延拓与能带切片</title>
+<desc>EXP-INV-022 calibration_b4/refined_spectrum.npz, ky = 0, kx = n/25, n = 0..12. Shading uses extrema across the sampled k points.</desc>
+<defs><pattern id="cell" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#ecf4ed"/><path fill="#123e52" transform="scale(.9375)" d="M0 0H64v1H0ZM0 1H64v1H0ZM0 2H64v1H0ZM0 3H64v1H0ZM0 4H64v1H0ZM0 5H44v1H0ZM52 5H64v1H52ZM0 6H14v1H0ZM22 6H42v1H22ZM54 6H64v1H54ZM0 7H12v1H0ZM24 7H41v1H24ZM55 7H64v1H55ZM0 8H11v1H0ZM25 8H40v1H25ZM56 8H64v1H56ZM0 9H10v1H0ZM26 9H39v1H26ZM57 9H64v1H57ZM0 10H9v1H0ZM27 10H38v1H27ZM58 10H64v1H58ZM0 11H8v1H0ZM27 11H38v1H27ZM58 11H64v1H58ZM0 12H8v1H0ZM28 12H37v1H28ZM59 12H64v1H59ZM0 13H8v1H0ZM28 13H37v1H28ZM59 13H64v1H59ZM0 14H8v1H0ZM28 14H37v1H28ZM59 14H64v1H59ZM0 15H7v1H0ZM28 15H37v1H28ZM59 15H64v1H59ZM0 16H7v1H0ZM28 16H37v1H28ZM59 16H64v1H59ZM0 17H8v1H0ZM28 17H37v1H28ZM59 17H64v1H59ZM0 18H8v1H0ZM28 18H37v1H28ZM59 18H64v1H59ZM0 19H8v1H0ZM28 19H37v1H28ZM59 19H64v1H59ZM0 20H8v1H0ZM27 20H38v1H27ZM58 20H64v1H58ZM0 21H9v1H0ZM27 21H38v1H27ZM58 21H64v1H58ZM0 22H10v1H0ZM26 22H39v1H26ZM57 22H64v1H57ZM0 23H11v1H0ZM25 23H40v1H25ZM56 23H64v1H56ZM0 24H12v1H0ZM24 24H41v1H24ZM55 24H64v1H55ZM0 25H14v1H0ZM22 25H42v1H22ZM54 25H64v1H54ZM0 26H44v1H0ZM52 26H64v1H52ZM0 27H64v1H0ZM0 28H64v1H0ZM0 29H64v1H0ZM0 30H64v1H0ZM0 31H64v1H0ZM0 32H64v1H0ZM0 33H64v1H0ZM0 34H64v1H0ZM0 35H11v1H0ZM21 35H64v1H21ZM0 36H9v1H0ZM23 36H45v1H23ZM51 36H64v1H51ZM0 37H8v1H0ZM24 37H42v1H24ZM54 37H64v1H54ZM0 38H7v1H0ZM25 38H41v1H25ZM55 38H64v1H55ZM0 39H6v1H0ZM26 39H40v1H26ZM56 39H64v1H56ZM0 40H5v1H0ZM27 40H39v1H27ZM57 40H64v1H57ZM0 41H4v1H0ZM28 41H38v1H28ZM58 41H64v1H58ZM0 42H4v1H0ZM28 42H37v1H28ZM59 42H64v1H59ZM0 43H3v1H0ZM29 43H37v1H29ZM59 43H64v1H59ZM0 44H3v1H0ZM29 44H37v1H29ZM59 44H64v1H59ZM0 45H3v1H0ZM29 45H36v1H29ZM60 45H64v1H60ZM0 46H3v1H0ZM29 46H36v1H29ZM60 46H64v1H60ZM0 47H3v1H0ZM29 47H36v1H29ZM60 47H64v1H60ZM0 48H3v1H0ZM29 48H36v1H29ZM60 48H64v1H60ZM0 49H3v1H0ZM29 49H36v1H29ZM60 49H64v1H60ZM0 50H3v1H0ZM29 50H36v1H29ZM60 50H64v1H60ZM0 51H3v1H0ZM29 51H37v1H29ZM59 51H64v1H59ZM0 52H3v1H0ZM29 52H37v1H29ZM59 52H64v1H59ZM0 53H4v1H0ZM28 53H37v1H28ZM59 53H64v1H59ZM0 54H4v1H0ZM28 54H38v1H28ZM58 54H64v1H58ZM0 55H5v1H0ZM27 55H39v1H27ZM57 55H64v1H57ZM0 56H6v1H0ZM26 56H40v1H26ZM56 56H64v1H56ZM0 57H7v1H0ZM25 57H41v1H25ZM55 57H64v1H55ZM0 58H8v1H0ZM24 58H42v1H24ZM54 58H64v1H54ZM0 59H9v1H0ZM23 59H45v1H23ZM51 59H64v1H51ZM0 60H11v1H0ZM21 60H64v1H21ZM0 61H64v1H0ZM0 62H64v1H0ZM0 63H64v1H0Z"/></pattern></defs>
+<rect width="850" height="294" fill="white"/>
+<g font-size="18" font-weight="bold"><text x="22" y="26">晶胞 B 周期重复</text><text x="305" y="26">沿一个方向看第四、第五条能带</text></g>
+<g transform="translate(22 49)"><rect width="180" height="180" fill="url(#cell)"/><rect x="60" y="60" width="60" height="60" fill="none" stroke="#ffba51" stroke-width="3"/></g>
+<text x="22" y="263">橙框内为一个晶胞</text>
+<path d="M226 140h43l-9 -8m9 8l-9 8" stroke="#486271" fill="none" stroke-width="2"/>
+<text x="229" y="124">MPB</text>
+<text x="295" y="52">a / λ</text><text x="531" y="282">kₓ（倒格基矢单位）</text>
+<text x="334" y="225.00" text-anchor="end">0.44</text><path stroke="#d9e6e9" d="M348 220.00h394"/>
+<text x="334" y="195.40" text-anchor="end">0.48</text><path stroke="#d9e6e9" d="M348 190.40h394"/>
+<text x="334" y="165.80" text-anchor="end">0.52</text><path stroke="#d9e6e9" d="M348 160.80h394"/>
+<text x="334" y="136.20" text-anchor="end">0.56</text><path stroke="#d9e6e9" d="M348 131.20h394"/>
+<text x="334" y="106.60" text-anchor="end">0.60</text><path stroke="#d9e6e9" d="M348 101.60h394"/>
+<text x="334" y="77.00" text-anchor="end">0.64</text><path stroke="#d9e6e9" d="M348 72.00h394"/>
+<text x="348.00" y="248" text-anchor="middle">0.00</text>
+<text x="446.40" y="248" text-anchor="middle">0.12</text>
+<text x="544.80" y="248" text-anchor="middle">0.24</text>
+<text x="643.20" y="248" text-anchor="middle">0.36</text>
+<text x="741.60" y="248" text-anchor="middle">0.48</text>
+<rect x="348" y="115.19" width="394" height="15.73" fill="#ffedd3"/><path stroke="#ae431e" stroke-dasharray="5 4" d="M348 123.80h394"/><text x="752" y="129.80" fill="#ae431e">目标 0.57</text>
+<polyline stroke="#087470" stroke-width="2" fill="none" points="348.00,115.19 380.80,115.11 413.60,114.85 446.40,114.42 479.20,113.84 512.00,113.11 544.80,112.27 577.60,111.34 610.40,110.37 643.20,109.41 676.00,108.56 708.80,107.90 741.60,107.53"/>
+<circle cx="348.00" cy="115.19" r="3.3" fill="#087470"/>
+<circle cx="380.80" cy="115.11" r="3.3" fill="#087470"/>
+<circle cx="413.60" cy="114.85" r="3.3" fill="#087470"/>
+<circle cx="446.40" cy="114.42" r="3.3" fill="#087470"/>
+<circle cx="479.20" cy="113.84" r="3.3" fill="#087470"/>
+<circle cx="512.00" cy="113.11" r="3.3" fill="#087470"/>
+<circle cx="544.80" cy="112.27" r="3.3" fill="#087470"/>
+<circle cx="577.60" cy="111.34" r="3.3" fill="#087470"/>
+<circle cx="610.40" cy="110.37" r="3.3" fill="#087470"/>
+<circle cx="643.20" cy="109.41" r="3.3" fill="#087470"/>
+<circle cx="676.00" cy="108.56" r="3.3" fill="#087470"/>
+<circle cx="708.80" cy="107.90" r="3.3" fill="#087470"/>
+<circle cx="741.60" cy="107.53" r="3.3" fill="#087470"/>
+<text x="752" y="102.80" fill="#087470" font-weight="bold">B5</text>
+<polyline stroke="#173d70" stroke-width="2" fill="none" points="348.00,130.93 380.80,131.34 413.60,132.87 446.40,135.85 479.20,140.26 512.00,145.82 544.80,152.26 577.60,159.34 610.40,166.84 643.20,174.61 676.00,182.49 708.80,190.34 741.60,197.91"/>
+<circle cx="348.00" cy="130.93" r="3.3" fill="#173d70"/>
+<circle cx="380.80" cy="131.34" r="3.3" fill="#173d70"/>
+<circle cx="413.60" cy="132.87" r="3.3" fill="#173d70"/>
+<circle cx="446.40" cy="135.85" r="3.3" fill="#173d70"/>
+<circle cx="479.20" cy="140.26" r="3.3" fill="#173d70"/>
+<circle cx="512.00" cy="145.82" r="3.3" fill="#173d70"/>
+<circle cx="544.80" cy="152.26" r="3.3" fill="#173d70"/>
+<circle cx="577.60" cy="159.34" r="3.3" fill="#173d70"/>
+<circle cx="610.40" cy="166.84" r="3.3" fill="#173d70"/>
+<circle cx="643.20" cy="174.61" r="3.3" fill="#173d70"/>
+<circle cx="676.00" cy="182.49" r="3.3" fill="#173d70"/>
+<circle cx="708.80" cy="190.34" r="3.3" fill="#173d70"/>
+<circle cx="741.60" cy="197.91" r="3.3" fill="#173d70"/>
+<text x="752" y="200.91" fill="#173d70" font-weight="bold">B4</text>
+</svg>

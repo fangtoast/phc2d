@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from phc2d.reporting.docs_audit import audit_documentation
+from phc2d.reporting.docs_audit import audit_documentation, markdown_anchors
 
 
 _META = """| Metadata | Value |
@@ -339,3 +339,12 @@ related_results: []""",
 
     assert result["status"] == "pass"
     assert result["front_matter_failures"] == {}
+
+
+def test_explicit_heading_anchors_and_legacy_bookmarks() -> None:
+    anchors, duplicates = markdown_anchors(
+        '## 实验对照 { #paired-edits }\n### 判断标准 { #7 }\n'
+        '## 旧地址 { #旧版 }\n<a id="旧版"></a>\n'
+    )
+    assert {"paired-edits", "7", "旧版", "实验对照"} <= anchors
+    assert duplicates == ["旧版"]

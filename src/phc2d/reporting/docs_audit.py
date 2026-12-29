@@ -24,6 +24,7 @@ _MARKDOWN_LINK = re.compile(r"!?\[[^\]]*]\(([^)]+)\)")
 _REFERENCE_DEFINITION = re.compile(r"^\s{0,3}\[[^\]\n]+\]:\s*(<[^>\n]+>|\S+)", re.MULTILINE)
 _EXPLICIT_ANCHOR = re.compile(r"<a\s+(?:id|name)=[\"']([^\"']+)[\"'][^>]*>", re.IGNORECASE)
 _HEADING = re.compile(r"^#{1,6}\s+(.+?)\s*$", re.MULTILINE)
+_HEADING_ID = re.compile(r"\s+\{\s*#([^\s}]+)(?:\s+[^}]*)?\}$")
 _LOCAL_ABSOLUTE_PATH = re.compile(r"(?:\b[A-Za-z]:[\\/]|/mnt/[A-Za-z]/)")
 _EXTERNAL_PREFIXES = ("http://", "https://", "mailto:", "tel:", "data:")
 _ARTIFACT_NAMESPACES = ("data/", "runs/", "checkpoints/")
@@ -98,7 +99,13 @@ def _github_slug(value: str) -> str:
 def markdown_anchors(text: str) -> tuple[set[str], list[str]]:
     """Return the recognized anchor names and any duplicate explicit names."""
     explicit = _EXPLICIT_ANCHOR.findall(text)
-    headings = {_github_slug(value) for value in _HEADING.findall(text)}
+    headings = set()
+    for title in _HEADING.findall(text):
+        # MkDocs attr_list permits explicit Unicode and numeric IDs on headings.
+        if identifier := _HEADING_ID.search(title):
+            explicit.append(identifier.group(1))
+            title = title[:identifier.start()]
+        headings.add(_github_slug(title))
     duplicates = sorted({value for value in explicit if explicit.count(value) > 1})
     return set(explicit) | {value for value in headings if value}, duplicates
 
