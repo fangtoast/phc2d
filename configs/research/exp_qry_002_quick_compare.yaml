@@ -1,0 +1,44 @@
+experiment_id: EXP-QRY-002
+stage: pilot
+dataset:
+  path: data/full_cell_binary_fourier_k5_bz9_10000_xingyi_v1.h5
+  sha256: 7d2c6bef128c7ee61e0c5ca0eb9561b95992ccf8e53f325274c4889752ea86b6
+  grid_field: material_area_fraction_grid_64
+  k_field: k_points
+  target_field: Wh
+  train_split: idx_train
+  selection_split: idx_val
+  independent_split: idx_test
+  group_disjointness: verify_family_id_and_geometry_hash
+  heldout_041: sealed
+methods:
+  fixed_grid: global_local_with_bilinear_and_periodic_smooth_interpolation
+  query: fno2d_query_physical_2d_k
+  eigen: exp_fwd_064_arm1_and_arm4_development_selection
+  sampling_control: mpb_81_with_same_interpolation
+training:
+  seed: 0
+  selection_split: idx_val
+  same_label_budget: true
+query_training:
+  seed: 0
+  cpu_threads: 4
+  batch_size: 64
+  epochs: 300
+  validate_every: 5
+  validation_structures: 128
+  max_train_seconds: 9000
+  learning_rate: 0.0005
+  model:
+    width: 20
+    depth: 2
+    modes: [10, 10]
+    query_hidden_dim: 64
+budget:
+  gpu_hours_max_including_preflight: 4
+  cpu_core_hours_max_including_preflight: 128
+gates:
+  preflight_requires: [dataset_hash, gpu, finite_forward_backward, throughput]
+  independent_physical_requires: [unseen_structures, unseen_k_reference, bz_refinement, resolution_convergence, wsl_meep_env_replay]
+  unknown_physical_labels: separate
+  f2b_existing_physical_gate: unchanged

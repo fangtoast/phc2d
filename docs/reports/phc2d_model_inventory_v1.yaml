@@ -4,7 +4,7 @@
 # Copyright (c) 2026 fangtoast. All rights reserved.
 
 version: 1
-updated_at: "2026-10-28"
+updated_at: "2026-12-29"
 authority:
   registry_command: phc2d models list
   master_report: docs/reports/phc2d_project_full_introduction_20260724.md
@@ -462,6 +462,29 @@ entries:
       - {path: runs/20260810/full_cell_upgrade_50k_evaluation_20260810085944/promotion_decisions.csv, sha256: 4b633b93b9bb278a2b78852c139590bd8433ff3f4d30360c14a0fc31387b2a8b}
     claim_boundary: Formal joint-lane model result exists and beats the old FNO baseline, but precision and storage replacement gates were not met.
 
+  - id: hybrid_bloch_pwe_gl_v1
+    display_name: hybrid_bloch_pwe_gl_v1
+    category: neural_model
+    family: hybrid_bloch
+    task: full_cell_full_band
+    input_output: material_weight_grid -> Wh
+    registry_status: registered
+    implementation_status: implemented
+    evidence_status: pilot
+    report_scope: appendix
+    report_tokens: ["`hybrid_bloch_pwe_gl_v1`"]
+    implementation: src/phc2d/models/band/hybrid_bloch_pwe.py
+    configs: [configs/research/exp_fwd_061_hybrid_bloch_pwe.yaml, configs/research/exp_fwd_064_kinetic_twoscale_bloch.yaml]
+    result_report: docs/forward/evidence/EXP-FWD-064-动量窗与双尺度混合本征算子.md
+    related_result_reports:
+      - docs/forward/evidence/EXP-FWD-061-混合本征算子双轨评价.md
+    data: {dataset_scope: "K5 Binary, 8000 training and 1000 development cells", seeds: [0]}
+    headline_metrics: {}
+    source_artifacts:
+      - {path: runs/20261226/EXP-FWD-061_202612262043/results.json, sha256: d5f8e31fc44d8c39c17d2f677da623e40f1625eac8f4d402452b31103032ad42}
+      - {path: runs/20261227/EXP-FWD-064_202612270900/results.json, sha256: b200d9d763f3deb43176d916a7a5b42877784d16b65598a641695eaff8d98b6b}
+    claim_boundary: Both EXP-FWD-061 variants and all four EXP-FWD-064 variants passed the fixed-grid checks but failed the refined physics gate on the development set.
+
   - id: global_local_band_operator_v1
     display_name: global_local_band_operator_v1
     category: neural_model
@@ -484,6 +507,44 @@ entries:
       - docs/results/forward/EXP-FWD-022-分支依赖与独立能力.md
       - docs/results/forward/EXP-FWD-023-七种训练制度十二域完整结果.md
     claim_boundary: Historical exploratory surrogate evidence from EXP-FWD-020 (two kernels and three seeds; G2 not_passed), validation-only EXP-FWD-022 (11/30 converged), and seed0 EXP-FWD-023; no model promotion or physical validation. Data and seed fields describe EXP-FWD-020; EXP-FWD-023 uses separate seed0 checkpoints, not a pooled twelve-domain training result.
+
+  - id: global_local_region_query_v1
+    display_name: global_local_region_query_v1
+    category: neural_model
+    family: global_local_neural_operator
+    task: full_cell_full_band
+    input_output: material_weight_grid -> Wh
+    registry_status: registered
+    implementation_status: implemented
+    evidence_status: no_result
+    report_scope: future
+    report_tokens: ["`global_local_region_query_v1`"]
+    implementation: src/phc2d/models/band/region_readout.py
+    configs: []
+    result_report: null
+    data: {dataset_scope: "planned K5 Binary training and development split", seeds: []}
+    headline_metrics: {}
+    source_artifacts: []
+    claim_boundary: Region-query model is implemented for controlled research, without trained results or physical validation.
+
+  - id: global_local_spectral_basis_v1
+    display_name: global_local_spectral_basis_v1
+    category: neural_model
+    family: global_local_neural_operator
+    task: full_cell_full_band
+    input_output: material_weight_grid -> Wh
+    registry_status: registered
+    implementation_status: implemented
+    evidence_status: no_result
+    report_scope: future
+    report_tokens: ["`global_local_spectral_basis_v1`"]
+    implementation: src/phc2d/models/band/factorized_operator.py
+    configs: [configs/research/exp_fwd_048_spectral_basis.yaml]
+    result_report: null
+    data: {dataset_scope: "K5 Binary training and development split", seeds: []}
+    headline_metrics: {}
+    source_artifacts: []
+    claim_boundary: EXP-FWD-048 spectral basis variants are under training; registration and tests do not establish research results.
 
   - id: official_fno_band_v1
     display_name: official_fno_band_v1

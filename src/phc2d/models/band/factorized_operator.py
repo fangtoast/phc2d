@@ -49,6 +49,11 @@ def _build_factorized_band_operator(
     branch_fusion: str,
     dense_head_hidden_dim: int | None = None,
     fusion_factory: Any | None = None,
+    spectral_basis_rank: int | None = None,
+    spectral_basis_mode: str = "fixed",
+    region_readout: str | None = None,
+    region_grid: Any = (4, 4),
+    region_heads: int = 4,
 ) -> Any:
     """Compose the native operator with an optional reusable branch fusion.
 
@@ -223,6 +228,27 @@ def _build_factorized_band_operator(
                 dropout=float(dropout),
                 dense_hidden_dim=dense_head_hidden_dim,
             )
+            if spectral_basis_rank is not None:
+                if self.head_kind != "dense" or dense_head_hidden_dim is not None:
+                    raise ValueError("spectral basis requires the linear dense head")
+                from phc2d.models.spectral_basis_head import make_spectral_basis_head
+
+                self.head = make_spectral_basis_head(
+                    torch=torch, nn=nn, latent_dim=model_width, output_shape=out_shape,
+                    rank=spectral_basis_rank, mode=spectral_basis_mode,
+                )
+            if region_readout is not None:
+                if spectral_basis_rank is not None or dense_head_hidden_dim is not None:
+                    raise ValueError("region readout cannot be combined with another head")
+                from phc2d.models.band.region_readout import make_region_readout
+
+                self.head = make_region_readout(
+                    torch=torch, nn=nn, functional=functional, latent_dim=model_width,
+                    output_shape=out_shape, k_points=k_points, grid=region_grid,
+                    mode=region_readout, hidden_dim=int(head_hidden_dim),
+                    band_embedding_dim=int(band_embedding_dim),
+                    frequencies=fourier_frequencies, heads=int(region_heads),
+                )
 
         def set_component_mask(self, disabled_branches: Any = ()) -> None:
             """Apply a frozen diagnostic branch mask without changing parameters."""
@@ -269,13 +295,13 @@ def _build_factorized_band_operator(
                 raise ValueError(f"lane_id values must be in [0, {lane_count - 1}]")
             return self.lane_embedding(lane)
 
-        def forward(
+        def encode_structure(
             self,
             x: Any,
             *,
-            k_points: Any | None = None,
             lane_id: Any | None = None,
         ) -> Any:
+            """Encode each structure once for one or more wavevector queries."""
             if x.ndim == 3:
                 x = x.unsqueeze(1)
             if x.ndim != 4 or int(x.shape[1]) != in_channels:
@@ -288,11 +314,24 @@ def _build_factorized_band_operator(
             features = self.lift(x)
             for block in self.blocks:
                 features = block(features, lane_features)
-            latent = functional.gelu(self.norm(features)).mean(dim=(-2, -1))
+            normalized = functional.gelu(self.norm(features))
+            return normalized if region_readout is not None else normalized.mean(dim=(-2, -1))
+
+        def forward(
+            self,
+            x: Any,
+            *,
+            k_points: Any | None = None,
+            lane_id: Any | None = None,
+        ) -> Any:
+            latent = self.encode_structure(x, lane_id=lane_id)
             return self.head(latent, k_points)
 
     FactorizedBandOperator.__phc2d_architecture_module__ = "phc2d.models.full_cell_upgrades"
-    return FactorizedBandOperator()
+    model = FactorizedBandOperator()
+    if region_readout == "spectral_attention":
+        model.__phc2d_architecture_variant__ = "spectral_attention_v1"
+    return model
 
 
 def build_factorized_band_operator(**kwargs: Any) -> Any:
@@ -424,6 +463,11 @@ def build_global_local_band_operator_v1(
     dropout: float = 0.05,
     enabled_branches: Any = ("spectral", "local"),
     dense_head_hidden_dim: int | None = None,
+    spectral_basis_rank: int | None = None,
+    spectral_basis_mode: str = "fixed",
+    region_readout: str | None = None,
+    region_grid: Any = (4, 4),
+    region_heads: int = 4,
 ) -> Any:
     """Build the fixed-fusion spectral and periodic large-kernel bridge."""
 
@@ -452,4 +496,9 @@ def build_global_local_band_operator_v1(
         local_operator_kind="convnext",
         branch_fusion="fixed_mean",
         dense_head_hidden_dim=dense_head_hidden_dim,
+        spectral_basis_rank=spectral_basis_rank,
+        spectral_basis_mode=spectral_basis_mode,
+        region_readout=region_readout,
+        region_grid=region_grid,
+        region_heads=region_heads,
     )

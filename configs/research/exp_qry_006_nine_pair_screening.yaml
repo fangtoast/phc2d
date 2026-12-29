@@ -1,0 +1,27 @@
+experiment_id: EXP-QRY-006
+stage: protocol_preparation
+geometry_scope: new_k5_binary_te
+random_structures: 512
+random_structures_per_fraction_stratum: 128
+enriched_initial_structures: 512
+enriched_max_structures: 768
+enriched_max_screen_candidates: 8192
+coarse_open_gap_range: [0.0, 0.01]
+coarse_near_closed_gap_range: [-0.005, 0.0]
+enriched_near_closed_fraction: 0.25
+target_pairs: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+query_budgets: [16, 32, 64]
+primary_query_budget: 32
+gap_noninferiority_recall_margin_percentage_points: 5
+gap_noninferiority_false_open_margin_percentage_points: 1
+one_sided_confidence: 0.95
+bootstrap_resamples: 10000
+minimum_confirmed_narrow_gap_mothers: 64
+minimum_confirmed_closed_mothers: 256
+seeds: [0, 1, 2]
+timing_structures_per_group: 32
+timing_sampling: evenly_spaced_in_frozen_roster
+timing_warmups: 20
+timing_repeats: 5
+budget: {gpu_hours_max: 12, cpu_core_hours_max: 704}
+heldout_041: sealed

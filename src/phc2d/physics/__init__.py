@@ -5,6 +5,12 @@ Email: fangtoast@foxmail.com
 Copyright (c) 2026 fangtoast. All rights reserved.
 """
 
+from phc2d.physics.anisotropic_bloch_pwe import (
+    AnisotropicBlochOperator,
+    fold_time_reversal_kpoints,
+    make_circular_g_basis,
+    resolve_multivalley_feature_names,
+)
 from phc2d.physics.bandgaps import AdjacentBandGap, enumerate_adjacent_gaps
 from phc2d.physics.eigen_residual import (
     canonicalize_complex_efield,
@@ -29,6 +35,10 @@ from phc2d.physics.guided_objective import (
 )
 
 __all__ = [
+    "AnisotropicBlochOperator",
+    "fold_time_reversal_kpoints",
+    "make_circular_g_basis",
+    "resolve_multivalley_feature_names",
     "AdjacentBandGap",
     "enumerate_adjacent_gaps",
     "FoldedSquareLatticeFrequencies",

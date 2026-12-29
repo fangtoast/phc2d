@@ -1,0 +1,34 @@
+experiment_id: EXP-QRY-004
+stage: physics_guidance_preparation
+dataset_sha256: 7d2c6bef128c7ee61e0c5ca0eb9561b95992ccf8e53f325274c4889752ea86b6
+split: idx_train
+roster:
+  seed: 20261228
+  material_fraction_strata: 4
+  structures_per_stratum: 128
+  points_per_structure: 8
+  uniform_points: 4
+  perturbed_coarse_extrema: 4
+  jitter: 0.027777777777777776
+supervision:
+  frequency_weight: 0.1
+  slope_weight: 0.1
+  teacher: Arm2_KineticSingle_Edge
+  teacher_checkpoint_sha256: b65b23fb8305b491059def804ea9c286e0d0f1b4d75c1366a571974e0f5cc4a6
+  teacher_dense_points_per_structure: 24
+  teacher_selection_scope: nine_development_cells_not_f2b_acceptance
+  normalized_near_degeneracy_threshold: 0.0001
+  mpb_central_difference_step: 0.003472222222222222
+  mpb_half_step_audit_every_nth_structure: 10
+  mpb_half_step_gradient_atol: 0.001
+  mpb_half_step_gradient_relative_tolerance: 0.05
+  close_degeneracies_separately: true
+seeds: [0, 1, 2]
+budget:
+  gpu_hours_max_including_preflight_and_retries: 30
+  cpu_core_hours_max_including_preflight_and_retries: 192
+  stop_before_exceeding: true
+evaluation:
+  selection_split: idx_val
+  heldout_041: sealed
+  independent_reference_required: true

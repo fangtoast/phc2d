@@ -41,12 +41,50 @@ class DiffusionAttentionBlock(nn.Module):
         return tokens + gate2 * self.mlp(self.norm(tokens) * (1 + scale2) + bias2)
 
 
+def periodic_patch_sum(pixels, shape, stride, halo):
+    """Sum overlapping windows on the torus, including contributions from corners."""
+    h, w = shape
+    grid = pixels.transpose(1, 2).reshape(len(pixels), -1, h // stride, w // stride)
+    wrapped = F.pad(grid, (1, 1, 1, 1), mode="circular")
+    return F.fold(wrapped.flatten(2), shape, stride + 2 * halo,
+                  stride=stride, padding=stride + halo)
+
+
+class SpectralReadout(nn.Module):
+    """Fuse the pixel state and patch prediction with their periodic low modes."""
+
+    def __init__(self, input_shape, *, radius, hidden, learned):
+        super().__init__()
+        c, h, w = input_shape
+        if not 0 < radius <= min(h, w) // 2:
+            raise ValueError("spectral radius must be within both Nyquist limits")
+        ky = (torch.fft.fftfreq(h) * h).round()[:, None]
+        kx = (torch.fft.rfftfreq(w) * w).round()[None, :]
+        distance = torch.sqrt(ky.square() + kx.square())
+        self.register_buffer("keep", distance <= radius, persistent=False)
+        self.register_buffer("shell", distance.round().long().clamp_max(radius), persistent=False)
+        self.gain = nn.Parameter(torch.ones(2 * c, radius + 1)) if learned else None
+        self.mix = nn.Sequential(nn.Conv2d(4 * c, hidden, 1), nn.SiLU(), nn.Conv2d(hidden, c, 1))
+        nn.init.zeros_(self.mix[-1].weight)
+        nn.init.zeros_(self.mix[-1].bias)
+
+    def filtered(self, values):
+        modes = torch.fft.rfft2(values.float())
+        weights = self.keep if self.gain is None else self.gain[:, self.shell] * self.keep
+        return torch.fft.irfft2(modes * weights, s=values.shape[-2:]).to(values.dtype)
+
+    def forward(self, state, prediction):
+        local = torch.cat((state, prediction), dim=1)
+        return prediction + self.mix(torch.cat((local, self.filtered(local)), dim=1))
+
+
 class ConditionalPatchDiT(nn.Module):
     """Predict pixel noise using absolute positions or reciprocal-lattice relative attention."""
     __phc2d_architecture_module__ = "phc2d.models.diffusion_transformer"
 
 
-    def __init__(self, input_shape, condition_dim, patch_size=8, width=96, depth=4, heads=4, lattice=False):
+    def __init__(self, input_shape, condition_dim, patch_size=8, width=96, depth=4, heads=4,
+                 lattice=False, patch_halo=0, spectral_readout=None):
         super().__init__()
         self.input_shape = tuple(input_shape)
         c, h, w = self.input_shape
@@ -56,7 +94,11 @@ class ConditionalPatchDiT(nn.Module):
             raise ValueError("patch size must divide both axes and width must be divisible by heads and four")
         self.patch_size = patch_size
         self.width = width
-        self.embed = nn.Conv2d(c, width, patch_size, stride=patch_size)
+        if not 0 <= patch_halo < patch_size:
+            raise ValueError("patch halo must be nonnegative and smaller than the stride")
+        self.patch_halo = patch_halo
+        window = patch_size + 2 * patch_halo
+        self.embed = nn.Conv2d(c, width, window, stride=patch_size)
         self.time = nn.Sequential(nn.Linear(width, width), nn.SiLU(), nn.Linear(width, width))
         self.condition = nn.Sequential(nn.Linear(condition_dim, width), nn.SiLU(), nn.Linear(width, width))
         rows, cols = h // patch_size, w // patch_size
@@ -75,14 +117,19 @@ class ConditionalPatchDiT(nn.Module):
                                     for _ in range(depth))
         self.norm = nn.LayerNorm(width, elementwise_affine=False)
         self.final_mod = nn.Sequential(nn.SiLU(), nn.Linear(width, 2 * width))
-        self.readout = nn.Linear(width, c * patch_size ** 2)
+        self.readout = nn.Linear(width, c * window ** 2)
+        if patch_halo:
+            counts = periodic_patch_sum(torch.ones(1, rows * cols, window ** 2),
+                                        (h, w), patch_size, patch_halo)
+            self.register_buffer("overlap_counts", counts, persistent=False)
         nn.init.zeros_(self.readout.weight)
         nn.init.zeros_(self.readout.bias)
+        self.spectral = SpectralReadout(self.input_shape, **spectral_readout) if spectral_readout else None
 
     def forward(self, x, timestep, condition):
         if tuple(x.shape[1:]) != self.input_shape:
             raise ValueError("input grid does not match model metadata")
-        patches = self.embed(x)
+        patches = self.embed(F.pad(x, (self.patch_halo,) * 4, mode="circular") if self.patch_halo else x)
         b, _, rows, cols = patches.shape
         tokens = patches.flatten(2).transpose(1, 2)
         if self.positions is not None:
@@ -93,7 +140,12 @@ class ConditionalPatchDiT(nn.Module):
         bias, scale = self.final_mod(embedding)[:, None].chunk(2, dim=-1)
         pixels = self.readout(self.norm(tokens) * (1 + scale) + bias)
         p = self.patch_size
-        return pixels.reshape(b, rows, cols, -1, p, p).permute(0, 3, 1, 4, 2, 5).reshape_as(x)
+        if self.patch_halo:
+            total = periodic_patch_sum(pixels, self.input_shape[-2:], p, self.patch_halo)
+            result = total / self.overlap_counts.to(total.dtype)
+        else:
+            result = pixels.reshape(b, rows, cols, -1, p, p).permute(0, 3, 1, 4, 2, 5).reshape_as(x)
+        return result if self.spectral is None else self.spectral(x, result)
 
 
 class PeriodicSeamDiT(ConditionalPatchDiT):

@@ -1,0 +1,29 @@
+# Author: fangtoast
+# Email: fangtoast@foxmail.com
+# Copyright (c) 2026 fangtoast. All rights reserved.
+experiment_id: EXP-PHY-010
+stage: multivalley_anisotropic_pwe_discovery
+description: Ho-Chan-Soukoulis anisotropic tensor Bloch-PWE + multi-valley D4-star smooth envelope + multi-wave spectral-phase residual discovery and high-order binary boundary-edit MPB verification.
+inputs:
+  v51_source_data: runs/20261201/EXP-INV-027_202612011735/source_data
+  v51_manifest_sha256: 5480d3d6ee23be2586962a58f8069b29fe4dcd6491332b41c02cb0594cc4f5df
+  inv_034_csv: runs/20261204/EXP-INV-034_202612041213/candidate_physical.csv
+analysis:
+  band_pairs: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+  primary_max_g2: 25
+  scaling_cutoffs_g2: [13, 18, 25, 36, 49]
+  scaling_band_pairs: [3, 4, 7, 8, 9]
+  k_grid_side: 9
+  sigma_px: 0.55
+  ridge_alpha: 0.1
+  n_splits: 5
+  binary_edit_bands:
+    - {lower_band: 4, target_freq: 0.59, target_width: 0.08, count: 48, flip_budget: 48}
+    - {lower_band: 7, target_freq: 0.59, target_width: 0.05, count: 48, flip_budget: 48}
+    - {lower_band: 8, target_freq: 0.80, target_width: 0.05, count: 48, flip_budget: 48}
+  mpb_resolution: 64
+  seed: 20261225
+budget:
+  max_n56_gpu_hours: 0.3
+  max_m9_cpu_core_hours: 30.0
+  max_wsl_minutes: 15

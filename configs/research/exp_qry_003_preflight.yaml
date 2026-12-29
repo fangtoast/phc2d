@@ -1,0 +1,13 @@
+experiment_id: EXP-QRY-003
+stage: technical_preflight
+source_commit: 05b680813f9b80ce85507b78522e1d692a06b841
+source_archive_sha256: af7bacaa77bb4c2c3d4748581a3aab38f7ad21476aa066b0213c0c534d71d645
+dataset_sha256: 7d2c6bef128c7ee61e0c5ca0eb9561b95992ccf8e53f325274c4889752ea86b6
+train_examples: 64
+heads: [dense, k_conditioned]
+batch_sizes: [8, 16, 32, 64]
+steps_per_head_and_batch: 4
+gpu_hours_limit: 0.25
+cpu_core_hours_limit: 1
+stop_conditions: [dataset_hash_mismatch, nonfinite_loss_or_gradient, budget_limit]
+interpretation: throughput_and_memory_preflight_only

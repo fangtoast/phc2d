@@ -1,0 +1,18 @@
+experiment_id: EXP-QRY-005
+stage: protocol_preparation
+geometry_scope: new_k5_binary_te
+target_pairs: [4, 7, 8, 9]
+structures_per_pair: 32
+random_per_pair: 16
+near_closure_per_pair: 16
+near_closure_abs_coarse_gap_max: 0.01
+selection_pair_fixed_before_spectrum: true
+query_budgets: [8, 16, 32]
+primary_query_budget: 16
+comparison: [fixed_periodic_cubic, continuous_no_derivatives, continuous_derivatives, full_eigen]
+same_f_eigen_and_unique_k_budget: true
+mpb_resolutions: [64, 96, 128]
+search_levels: 4
+seeds: [0, 1, 2]
+budget: {gpu_hours_max: 8, cpu_core_hours_max: 160}
+heldout_041: sealed

@@ -121,6 +121,13 @@ def prepare_training(run: TrainingRun) -> PreparedTraining:
         output_shape=contract["target_shape"],
         **model_kwargs,
     ).to(device)
+    basis_rank = model_kwargs.get("spectral_basis_rank")
+    if basis_rank is not None:
+        from phc2d.forward.training.spectral_basis import install_frozen_basis
+
+        if final_fit or run.resolved.get("continuation"):
+            raise ValueError("spectral basis training requires an isolated training split")
+        install_frozen_basis(model, run.resolved.get("spectral_basis"), contract, basis_rank)
     warm_start: dict[str, Any] | None = None
     if run.resolved.get("continuation"):
         from phc2d.forward.training.warm_start import load_weight_only_warm_start
@@ -180,6 +187,8 @@ def prepare_training(run: TrainingRun) -> PreparedTraining:
     val_loader = DataLoader(val_dataset, shuffle=False, **loader_kwargs)
     mean_t = torch.as_tensor(contract["target_mean"], dtype=torch.float32, device=device)
     std_t = torch.as_tensor(contract["target_std"], dtype=torch.float32, device=device)
+    if run.model_name == "hybrid_bloch_pwe_gl_v1":
+        model.set_normalization(mean_t, std_t)
     loss_fn = make_full_cell_loss(training.get("loss"), mean=mean_t, std=std_t, torch=torch)
     k_points_t = (
         torch.as_tensor(contract["k_points"], dtype=torch.float32, device=device)

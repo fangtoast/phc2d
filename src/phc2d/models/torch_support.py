@@ -213,16 +213,23 @@ def make_band_head(
             if resolved is None or int(resolved.numel()) == 0:
                 raise ValueError("k_conditioned head requires k_points")
             resolved = torch.as_tensor(resolved, dtype=latent.dtype, device=latent.device)
-            if resolved.ndim != 2 or resolved.shape[-1] != 2:
-                raise ValueError("k_points must have shape (n_k_points, 2)")
+            if resolved.ndim not in (2, 3) or resolved.shape[-1] != 2:
+                raise ValueError("k_points must have shape (K, 2) or (batch, K, 2)")
+            if resolved.ndim == 3 and resolved.shape[0] != latent.shape[0]:
+                raise ValueError("batched k_points must match the structure batch")
             point_features = self._fourier_features(resolved)
             band_indices = torch.arange(n_bands, device=latent.device)
             band_features = self.band_embedding(band_indices).to(dtype=latent.dtype)
-            point_grid = point_features[:, None, :].expand(-1, n_bands, -1)
-            band_grid = band_features[None, :, :].expand(resolved.shape[0], -1, -1)
-            query = self.query_encoder(torch.cat((point_grid, band_grid), dim=-1))
+            if resolved.ndim == 2:
+                point_grid = point_features[:, None, :].expand(-1, n_bands, -1)
+                band_grid = band_features[None, :, :].expand(resolved.shape[0], -1, -1)
+                query = self.query_encoder(torch.cat((point_grid, band_grid), dim=-1))[None, :, :, :]
+            else:
+                point_grid = point_features[:, :, None, :].expand(-1, -1, n_bands, -1)
+                band_grid = band_features[None, None, :, :].expand(resolved.shape[0], resolved.shape[1], -1, -1)
+                query = self.query_encoder(torch.cat((point_grid, band_grid), dim=-1))
             structure = self.structure_projection(latent)[:, None, None, :]
-            fused = self.fusion_norm(structure + query[None, :, :, :])
+            fused = self.fusion_norm(structure + query)
             return self.predictor(fused).squeeze(-1)
 
     return DenseBandHead() if kind == "dense" else KConditionedBandHead()

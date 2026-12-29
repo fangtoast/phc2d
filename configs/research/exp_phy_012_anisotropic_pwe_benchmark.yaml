@@ -1,0 +1,9 @@
+experiment_id: EXP-PHY-012
+baseline: runs/20261216/EXP-FWD-060_202612160216/seed_0
+source: configs/research/exp_fwd_060_shape_weight.yaml
+cutoffs: [9, 13, 18, 25, 36, 49]
+batch: 64
+gpu_hours: 2
+cpu_hours: 3
+threads: 3
+epoch_limit: 45

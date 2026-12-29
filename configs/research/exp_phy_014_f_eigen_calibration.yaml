@@ -1,0 +1,18 @@
+experiment_id: EXP-PHY-014
+stage: development_calibration
+dataset_sha256: 7d2c6bef128c7ee61e0c5ca0eb9561b95992ccf8e53f325274c4889752ea86b6
+cases: [2221, 5774, 1144, 3700, 3705, 4081, 8984, 5473, 9296]
+resolutions: [64, 96, 128]
+frequency_bands: 11
+band_guard_count: 1
+plane_wave_max_g2: [18, 32, 50]
+polarization: TE
+derivative_step: 0.003472222222222222
+half_step_gradient_atol: 0.001
+half_step_gradient_relative_tolerance: 0.05
+time_reversal_point: [-0.17, -0.23]
+gpu_hours_max: 2
+cpu_core_hours_max: 80
+boundary_frequency_difference_max: 0.000001
+normalized_degeneracy_threshold: 0.0001
+nondegenerate_direction_cosine_min: 0.98

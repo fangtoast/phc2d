@@ -1,0 +1,10 @@
+base: configs/research/exp_fwd_041_paired_heads.yaml
+base_sha256: dd0b52d12c7bf2dd6b91bba6f7de532a0116dced4d3fd5f56fef8febc1ee2406
+platform: n40
+partition: gpu_4090
+gpu_name: NVIDIA GeForce RTX 4090
+torch: 2.1.2+cu118
+cpus_per_task: 6
+minutes_per_task: 150
+checkpoint_margin_minutes: 5
+max_parallel: 8

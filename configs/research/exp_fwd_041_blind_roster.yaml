@@ -1,0 +1,15 @@
+experiment_id: EXP-FWD-041
+role: blind_geometry_roster
+generation_config: configs/research/full_cell_binary_fourier_k5_bz9_10000_xingyi_v1.yaml
+generation_config_sha256_lf: 4fffcdb9bccca3bf08d58d418d2d03bfc097183917cf49e9426d3eb745959e97
+reference_sha256: 7d2c6bef128c7ee61e0c5ca0eb9561b95992ccf8e53f325274c4889752ea86b6
+master_seed: 2026121241
+sample_id_prefix: fwd041_blind_k5
+per_stratum: 250
+max_candidates_per_stratum: 275
+selection: first_unseen_within_stratum_by_ascending_index
+grid_field: material_area_fraction_grid_64
+binary_threshold: 0.5
+reject_aligned_hamming_le: 0.005
+workers: 2
+wall_time_limit_s: 900

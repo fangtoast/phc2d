@@ -1,0 +1,9 @@
+experiment_id: EXP-PHY-013
+f0: runs/20261226/EXP-PHY-011_202612261828
+generated: runs/20261204/EXP-INV-034_202612041213/candidate_physical.csv
+radii: [0.18, 0.22, 0.26, 0.30, 0.34, 0.38, 0.42, 0.46]
+bands: [3, 4, 7, 8]
+sizes: [5, 9]
+resolution: 24
+workers: 3
+core_hours: 15

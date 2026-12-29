@@ -13,6 +13,8 @@ import json
 from pathlib import Path
 from typing import Any, Callable, Sequence
 
+from phc2d.plot.atlas_models import FULL_CELL_UPGRADES, REGISTERED_MODEL_GROUPS
+
 
 FORMATS = ("png", "svg", "pdf", "tiff")
 PALETTE = {
@@ -35,58 +37,6 @@ PALETTE = {
     "warning_edge": "#A9792A",
     "hero": "#F0C0CC",
     "hero_edge": "#B84F69",
-}
-
-
-REGISTERED_MODEL_GROUPS: dict[str, tuple[str, ...]] = {
-    "Fixed full-band / pilot": (
-        "mlp",
-        "res_mlp",
-        "res_mlp_wide",
-        "pod_res_mlp",
-        "lifted_cnn",
-        "fno_lite",
-        "fno2d_band",
-        "fno2d_band_v2",
-    ),
-    "Continuous query": (
-        "mlp_query",
-        "deep_onet_query",
-        "deep_onet_query_v2",
-        "fno2d_query",
-        "fno2d_query_v2",
-    ),
-    "TE field": (
-        "unet_field",
-        "unet_field_v2",
-        "fno_field",
-        "fno_field_v2",
-    ),
-    "Full-cell upgrades": (
-        "mlp_mixer_band_v1",
-        "res_mlp_gated_v2",
-        "convnext_band_v1",
-        "tfno2d_band_v3",
-        "dual_lane_band_operator_v1",
-        "global_local_band_operator_v1",
-        "official_fno_band_v1",
-        "official_tucker_tfno_band_v1",
-        "global_local_channel_gate_v1",
-    ),
-    "Component and generative identities": (
-        "fno2d_band_component_v1",
-        "tfno2d_band_component_v1",
-        "convnext_band_component_v1",
-        "dual_lane_band_component_v1",
-        "standard_conditional_ddpm_grid",
-        "periodic_conditional_ddpm_grid",
-        "conditional_patch_dit",
-        "lattice_relative_dit",
-        "conditional_vae_grid",
-        "conditional_gan_grid",
-        "mdn_parametric",
-        "cinn_parametric",
-    ),
 }
 
 
@@ -199,7 +149,7 @@ def _box(
     if detail:
         axis.text(
             x + width / 2,
-            center - 2.1,
+            center - min(2.1, 0.35 * height),
             detail,
             ha="center",
             va="top",
@@ -293,16 +243,16 @@ def registry_coverage() -> dict[str, Any]:
 
 def _plot_architecture_poster(output_base: Path, formats: Sequence[str]) -> list[Path]:
     figure, axis = _canvas(
-        "phc2d architecture poster: 36 registered models + inverse generators",
-        "Paper-style map of the main computational motifs; each family is expanded in the following atlas figures.",
+        f"phc2d architecture poster for {len(_registry_specs())} registered models",
+        "The panels highlight selected architectures. The registry overview lists every model once.",
         (19.0, 12.5),
     )
     cards = (
         (2, 52, "1 | Fixed Full-Wh (8)", "baseline", (("vector", "MLP / ResMLP", "baseline"), ("local", "Lifted CNN", "local"), ("spectral", "FNO / BandBlock", "operator"), ("Wh", "fixed matrix", "inverse"))),
         (35, 52, "2 | Continuous query (5)", "operator", (("structure", "grid encoder", "baseline"), ("k query", "MLP / trunk", "local"), ("fusion", "concat / product / gate", "operator"), ("bands", "at queried k", "inverse"))),
         (68, 52, "3 | TE field (4)", "field", (("grid + context", "periodic input", "field"), ("U-Net / FNO", "spatial backbone", "operator"), ("field map", "preserve H,W", "field"), ("frequency", "scalar head", "inverse"))),
-        (2, 10, "4 | Full-cell operators (9)", "local", (("tokens", "Mixer", "baseline"), ("large kernel", "ConvNeXt", "local"), ("global op.", "TFNO", "operator"), ("lane FiLM", "conditional", "warning"))),
-        (35, 10, "5 | Global-local bridge (1)", "hero", (("Tucker FFT", "global branch", "operator"), ("DWConv 7x7", "periodic local branch", "local"), ("fixed mean", "equal fusion", "hero"), ("Wh[81,10]", "shared head", "inverse"))),
+        (2, 10, f"4 | Full-cell operators ({len(FULL_CELL_UPGRADES)})", "local", (("tokens", "Mixer", "baseline"), ("large kernel", "ConvNeXt", "local"), ("global op.", "TFNO", "operator"), ("lane FiLM", "conditional", "warning"))),
+        (35, 10, "5 | Global-Local example", "hero", (("Tucker FFT", "global branch", "operator"), ("DWConv 7x7", "periodic local branch", "local"), ("fixed mean", "equal fusion", "hero"), ("Wh[81,10]", "shared head", "inverse"))),
         (68, 10, "6 | Attribution + inverse", "warning", (("frozen masks", "4 registry identities", "warning"), ("target Wh", "condition", "baseline"), ("mode + latent", "generator", "operator"), ("candidates", "analytic decode", "inverse"))),
     )
     for x, y, title, accent, items in cards:
@@ -313,7 +263,7 @@ def _plot_architecture_poster(output_base: Path, formats: Sequence[str]) -> list
             _box(axis, x + 4.2, box_y, 21.6, 4.8, label, detail, kind=kind, fontsize=7.0)
             if index < len(items) - 1:
                 _arrow(axis, (x + 15, box_y), (x + 15, box_y - 1.2), color=f"{accent}_edge")
-    axis.text(50, 4.4, "Color key: violet = vector/baseline | cyan = global operator | peach = local mixing | rose = fields/latest bridge | green = outputs", ha="center", fontsize=8.0, color=PALETTE["muted"])
+    axis.text(50, 4.4, "Color key: violet = vector/baseline | cyan = global operator | peach = local mixing | rose = fields and Global-Local | green = outputs", ha="center", fontsize=8.0, color=PALETTE["muted"])
     return _save_figure(figure, output_base, formats)
 
 
@@ -325,11 +275,11 @@ def _plot_registry_overview(output_base: Path, formats: Sequence[str]) -> list[P
         (20.0, 12.5),
     )
     layouts = {
-        "Fixed full-band / pilot": (2, 49, 31, 41),
-        "Continuous query": (35, 49, 30, 41),
-        "TE field": (67, 49, 31, 41),
-        "Full-cell upgrades": (2, 7, 47, 37),
-        "Component and generative identities": (51, 7, 47, 37),
+        "Fixed full-band / pilot": (2, 53, 31, 37),
+        "Continuous query": (35, 53, 30, 37),
+        "TE field": (67, 53, 31, 37),
+        "Full-cell upgrades": (2, 6, 47, 44),
+        "Component and generative identities": (51, 6, 47, 44),
     }
     kinds = {
         "Fixed full-band / pilot": "baseline",
@@ -344,14 +294,17 @@ def _plot_registry_overview(output_base: Path, formats: Sequence[str]) -> list[P
         columns = 2 if len(names) >= 6 else 1
         rows = (len(names) + columns - 1) // columns
         card_width = (width - 4.4 - (columns - 1) * 1.4) / columns
-        card_height = min(6.7, (height - 6.5 - (rows - 1) * 1.0) / rows)
+        card_height = min(6.7, (height - 7.3 - (rows - 1) * 1.0) / rows)
         for index, name in enumerate(names):
             row, column = divmod(index, columns)
             card_x = x + 2.0 + column * (card_width + 1.4)
             card_y = y + height - 6.3 - (row + 1) * card_height - row * 1.0
             spec = specs[name]
             shape = _shape_text(spec.defaults.get("output_shape"))
-            detail = f"{spec.input_repr} -> {spec.output_target} [{shape}]"
+            inputs = spec.input_repr.replace(
+                "binary_mask_or_sdf_grid+physical_condition", "mask/SDF + condition"
+            ).replace("periodic_mask/", "periodic mask/")
+            detail = f"{inputs} -> {spec.output_target} [{shape}]"
             _box(
                 axis,
                 card_x,
@@ -367,7 +320,7 @@ def _plot_registry_overview(output_base: Path, formats: Sequence[str]) -> list[P
     axis.text(
         50,
         2.2,
-        "Dashed = registered placeholder. Pink = latest EXP-FWD-020 architecture; implemented, not authorized for training, and has no performance evidence.",
+        "Dashed borders mark placeholders. Pink highlights the fixed-mean Global-Local operator detailed in figure 6.",
         ha="center",
         fontsize=8.2,
         color=PALETTE["muted"],
@@ -555,26 +508,20 @@ def _plot_field_models(output_base: Path, formats: Sequence[str]) -> list[Path]:
 
 def _plot_full_cell_upgrades(output_base: Path, formats: Sequence[str]) -> list[Path]:
     figure, axis = _canvas(
-        "Full-cell Full-Wh upgrades: five established encoders and one new bridge",
-        "Each encoder produces a global latent followed by the shared dense or k-conditioned band head. The new global-local model is expanded in the next figure.",
-        (19.0, 11.0),
+        "Full-cell models for band prediction",
+        "Follow each column of steps from the input features to the readout. The next figure expands the fixed-mean Global-Local operator.",
+        (20.0, 14.0),
     )
-    cards = (
-        (2, 58, 30, 31, "A | mlp_mixer_band_v1", (("adaptive pool", "16x16 tokens", "baseline"), ("token projection", "C -> 256 + position", "local"), ("Mixer x 8", "token MLP then channel MLP", "operator"), ("LN + token mean", "z [B,256]", "inverse"))),
-        (35, 58, 30, 31, "B | res_mlp_gated_v2", (("flatten + Linear", "4096 -> 320", "baseline"), ("gated block x 8", "GELU(Wg u) * Wv u", "local"), ("scale + DropPath", "residual add", "operator"), ("LayerNorm", "z [B,320]", "inverse"))),
-        (68, 58, 30, 31, "C | convnext_band_v1", (("patch stem", "4x4 / stride 4", "baseline"), ("stages 2/3/6", "48 -> 96 -> 192", "local"), ("periodic DW 7x7", "channel MLP + residual", "operator"), ("GAP + LayerNorm", "z [B,192]", "inverse"))),
-        (2, 16, 30, 34, "D | tfno2d_band_v3", (("1x1 lift", "C -> 64", "baseline"), ("operator x 6", "Tucker spectral + local 3x3 + channel", "operator"), ("learned gates", "normalized sigmoid fusion", "local"), ("GN + GELU + mean", "z [B,64]", "inverse"))),
-        (35, 16, 30, 34, "E | dual_lane_band_operator_v1", (("grid + lane id", "Embedding(2,16)", "warning"), ("operator x 6", "TFNO three branches", "operator"), ("per-block FiLM", "gamma,beta from lane", "local"), ("GN + GELU + mean", "z [B,64]", "inverse"))),
-        (68, 16, 30, 34, "F | global_local_band_operator_v1", (("1x1 lift", "C -> 64", "baseline"), ("operator x 6", "Tucker spectral + periodic local", "hero"), ("fixed mean", "no learned branch gate", "local"), ("GN + GELU + mean", "z [B,64]", "inverse"))),
-    )
-    for x, y, width, height, title, items in cards:
-        _panel(axis, x, y, width, height, title)
-        for index, (label, detail, kind) in enumerate(items):
-            box_y = y + height - 12.0 - index * 6.1
-            _box(axis, x + 4, box_y, width - 8, 5.0, label, detail, kind=kind, fontsize=7.2)
-            if index < len(items) - 1:
-                _arrow(axis, (x + width / 2, box_y), (x + width / 2, box_y - 1.1))
-    axis.text(50, 7.8, "All six default to material_weight_grid -> Wh[81,10]; only dual-lane accepts lane_id. Interface support for k_points is not unseen-k validation.", ha="center", fontsize=8.2, color=PALETTE["muted"])
+    for index, (name, steps) in enumerate(FULL_CELL_UPGRADES.items()):
+        row, column = divmod(index, 4)
+        x, y = 2 + column * 24.5, 64 - row * 28
+        _panel(axis, x, y, 22.5, 25.8, f"{chr(65 + index)} | {name}")
+        for stage, (label, detail, kind) in enumerate(steps):
+            box_y = y + 17.0 - stage * 5.3
+            _box(axis, x + 2, box_y, 18.5, 4.2, label, detail, kind=kind, fontsize=7.6)
+            if stage < len(steps) - 1:
+                _arrow(axis, (x + 11.25, box_y), (x + 11.25, box_y - 1.1))
+    axis.text(50, 3.4, "The reference grid comes from each model specification. Accuracy at new wavevectors requires separate evaluation.", ha="center", fontsize=8.2, color=PALETTE["muted"])
     return _save_figure(figure, output_base, formats)
 
 
@@ -644,14 +591,14 @@ def _plot_global_local(output_base: Path, formats: Sequence[str]) -> list[Path]:
 
     _panel(axis, 2, 7, 96, 10, "C | Controlled identity and evidence boundary")
     axis.text(5, 11.7, "Compared with tfno2d_band_v3: remove the channel branch, replace learned sigmoid fusion with fixed mean, and upgrade local 3x3 dense Conv to periodic ConvNeXt-style 7x7 depthwise mixing.", fontsize=7.9, color=PALETTE["muted"])
-    axis.text(5, 8.7, "Current status: implemented_not_authorized. No training, validation, held-out test, cross-domain, real-MPB or physical evidence exists yet.", fontsize=8.2, color=PALETTE["hero_edge"], fontweight="bold")
+    axis.text(5, 8.7, "The fixed mean distinguishes this model from the learned channel gate. See the model inventory for the evidence available for each variant.", fontsize=8.2, color=PALETTE["hero_edge"], fontweight="bold")
     return _save_figure(figure, output_base, formats)
 
 
 def _plot_components_inverse(output_base: Path, formats: Sequence[str]) -> list[Path]:
     figure, axis = _canvas(
         "Component-attribution identities and implemented inverse generators",
-        "Left: four registered EXP-FWD-019 model identities. Right: three implemented inverse architectures that are not part of the forward-model registry.",
+        "Four attribution controls appear on the left. The right compares a registered periodic diffusion model with three non-registry generators.",
         (19.0, 10.5),
     )
     _panel(axis, 2, 10, 49, 79, "A | Registered component-attribution models")
@@ -666,19 +613,24 @@ def _plot_components_inverse(output_base: Path, formats: Sequence[str]) -> list[
         _box(axis, 6, y, 21, 9.5, name, backbone, kind="warning", fontsize=7.1)
         _arrow(axis, (27, y + 4.8), (31, y + 4.8), color="warning_edge")
         _box(axis, 31, y, 16, 9.5, "frozen attribution control", mask, kind="operator", fontsize=6.9)
-    axis.text(26.5, 15.2, "These identities retain checkpoint/model provenance; validation-only component evidence is not held-out or physical validation.", ha="center", fontsize=7.5, color=PALETTE["muted"])
+    axis.text(26.5, 15.2, "Each control retains its own model and checkpoint identity.", ha="center", fontsize=7.5, color=PALETTE["muted"])
 
-    _panel(axis, 54, 10, 44, 79, "B | Non-registry inverse architectures")
+    _panel(axis, 54, 10, 44, 79, "B | Inverse architectures")
     inverse_rows = (
+        ("periodic_seam_dit (registered)", (
+            ("patch DiT", "time + condition", "baseline"),
+            ("circular 3x3", "residual filter", "local"),
+            ("pixel sum", "grid noise", "inverse"),
+        )),
         ("direct_inverse_mlp", (("target Wh", "condition", "baseline"), ("MLP", "2 hidden GELU layers", "operator"), ("sigmoid", "one structure", "inverse"))),
         ("single_mode_generator", (("Wh + z", "condition + Gaussian latent", "baseline"), ("conditional MLP", "2 hidden GELU layers", "operator"), ("sigmoid", "candidate set", "inverse"))),
         ("mixture_conditional_generator", (("Wh", "condition encoder", "baseline"), ("mode + z", "embedding + latent", "local"), ("deep decoder", "x4 GELU -> sigmoid", "operator"), ("candidates", "one-to-many", "inverse"))),
     )
     for row_index, (name, items) in enumerate(inverse_rows):
-        y = 68 - row_index * 20.0
+        y = 70 - row_index * 16.3
         axis.text(58, y + 9.5, name, fontsize=8.6, fontweight="bold", color=PALETTE["ink"])
         _flow(axis, y, items, x0=58, x1=94, height=7.7)
-    axis.text(76, 15.2, "adapted PINO = fno_field_v2 backbone + physics-informed training losses; it is a regime, not another architecture.", ha="center", fontsize=7.5, color=PALETTE["warning_edge"], fontweight="bold")
+    axis.text(76, 15.2, "Adapted PINO trains fno_field_v2 with physics-informed losses.", ha="center", fontsize=7.5, color=PALETTE["warning_edge"], fontweight="bold")
     return _save_figure(figure, output_base, formats)
 
 

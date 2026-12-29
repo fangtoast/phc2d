@@ -1,0 +1,10 @@
+base: configs/research/exp_fwd_043_open_gap.yaml
+base_sha256: 60bed60e877a2864c20a85ac994461b9d1c7f2756d6488adb82210945a20a166
+platform: n40
+partition: gpu_4090
+gpu_name: NVIDIA GeForce RTX 4090
+torch: 2.1.2+cu118
+cpus_per_task: 6
+minutes_per_task: 150
+checkpoint_margin_minutes: 5
+max_parallel: 8
