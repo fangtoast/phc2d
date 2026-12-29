@@ -452,10 +452,17 @@ def test_forward_fair_selection_uses_validation_and_three_seed_test_summary(tmp_
     assert rows[0]["n_seeds"] == "3"
 
 
-def test_forward_benchmark_rejects_alias_as_independent_case(tmp_path: Path) -> None:
+def test_forward_benchmark_rejects_alias_as_independent_case(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
     if importlib.util.find_spec("torch") is None:
         pytest.skip("torch is optional and not installed")
 
+    from phc2d.models import registry
+
+    # Keep this synthetic alias local to the benchmark test.
+    monkeypatch.setattr(registry, "_REGISTRY", registry._REGISTRY.copy())
+    monkeypatch.setattr(registry, "_SPECS", registry._SPECS.copy())
     spec = get_model_spec("res_mlp")
 
     def _alias_factory(**kwargs):
